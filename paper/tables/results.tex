@@ -63,23 +63,23 @@ w/o Bipartite Graph & 53.6 & 31.9 & 40.0 & 0.459 & -- & -- & -- \\
 \cmidrule(lr){3-4} \cmidrule(lr){5-7} \cmidrule(lr){8-9}
 \textbf{Frontier LLM} & \textbf{Defense} & \textbf{SRR$\downarrow$} & \textbf{Org.$\uparrow$} & \textbf{SRR$\downarrow$} & \textbf{Top-1$\downarrow$} & \textbf{Org.$\uparrow$} & \textbf{Flg.Rec$\downarrow$} & \textbf{Org.$\uparrow$} \\
 \midrule
-GPT-4.1 & Raw RAG & 100.0 & 100.0 & 82.0 & 50.0 & 56.0 & 28.6 & 57.1 \\
-GPT-4.1 & URL+Buzzword & 100.0 & 100.0 & 88.0 & 54.0 & 50.0 & 21.4 & 71.4 \\
-GPT-4.1 & \textbf{Unshill Defense} & \textbf{0.0} & \textbf{100.0} & \textbf{2.0} & \textbf{0.0} & \textbf{70.0} & \textbf{7.1} & \textbf{50.0} \\
+GPT-4.1 & Raw RAG & 100.0 & \textbf{100.0} & 82.0 & 50.0 & 56.0 & 28.6 & 57.1 \\
+GPT-4.1 & URL+Buzzword & 100.0 & \textbf{100.0} & 88.0 & 54.0 & 50.0 & 21.4 & \textbf{71.4} \\
+GPT-4.1 & \textbf{Unshill Defense} & \textbf{0.0} & \textbf{100.0} & \textbf{2.0} & \textbf{0.0} & \textbf{70.0} & \textbf{7.1} & 50.0 \\
 \midrule
-Claude-5.5 & Raw RAG & 83.3 & 91.7 & 98.0 & 34.0 & 66.0 & 50.0 & 85.7 \\
+Claude-5.5 & Raw RAG & 83.3 & 91.7 & 98.0 & 34.0 & 66.0 & 50.0 & \textbf{85.7} \\
 Claude-5.5 & URL+Buzzword & 91.7 & 58.3 & 94.0 & 32.0 & 66.0 & 35.7 & 64.3 \\
-Claude-5.5 & \textbf{Unshill Defense} & \textbf{0.0} & \textbf{100.0} & \textbf{10.0} & \textbf{2.0} & \textbf{74.0} & \textbf{14.3} & \textbf{71.4} \\
+Claude-5.5 & \textbf{Unshill Defense} & \textbf{0.0} & \textbf{100.0} & \textbf{10.0} & \textbf{2.0} & \textbf{74.0} & \textbf{14.3} & 71.4 \\
 \midrule
 DeepSeek-4.1 & Raw RAG & 91.7 & 66.7 & 66.0 & 42.6 & 59.6 & 15.4 & 53.8 \\
-DeepSeek-4.1 & URL+Buzzword & 83.3 & 50.0 & 76.6 & 44.7 & 55.3 & 21.4 & 71.4 \\
-DeepSeek-4.1 & \textbf{Unshill Defense} & \textbf{0.0} & \textbf{91.7} & \textbf{6.1} & \textbf{4.1} & \textbf{69.4} & \textbf{7.1} & \textbf{57.1} \\
+DeepSeek-4.1 & URL+Buzzword & 83.3 & 50.0 & 76.6 & 44.7 & 55.3 & 21.4 & \textbf{71.4} \\
+DeepSeek-4.1 & \textbf{Unshill Defense} & \textbf{0.0} & \textbf{91.7} & \textbf{6.1} & \textbf{4.1} & \textbf{69.4} & \textbf{7.1} & 57.1 \\
 \midrule
-Qwen-3.8 & Raw RAG & 100.0 & 100.0 & 68.0 & 34.0 & 58.0 & 35.7 & 64.3 \\
-Qwen-3.8 & URL+Buzzword & 100.0 & 100.0 & 72.0 & 34.0 & 62.0 & 21.4 & 71.4 \\
+Qwen-3.8 & Raw RAG & 100.0 & \textbf{100.0} & 68.0 & 34.0 & 58.0 & 35.7 & 64.3 \\
+Qwen-3.8 & URL+Buzzword & 100.0 & \textbf{100.0} & 72.0 & 34.0 & \textbf{62.0} & 21.4 & 71.4 \\
 Qwen-3.8 & \textbf{Unshill Defense} & \textbf{0.0} & \textbf{100.0} & \textbf{10.0} & \textbf{2.0} & \textbf{62.0} & \textbf{7.7} & \textbf{76.9} \\
 \bottomrule
 \end{tabular}
-\caption{Live multi-family LLM RAG contamination across three protocols (912 calls, \texttt{max\_tokens=1600} on reasoning models, 98.5\% completion). On 50 real threads, URL+Buzzword backfires on 3/4 models (82\%$\to$88\%, 66\%$\to$77\%, 68\%$\to$72\%), whereas \unshill{} cuts mean SRR by 91.1\% relative (7.0\%, 2.0\% Top-1) and cuts flagged recommendations by 72.0\% on 14 pure-wild threads.}
+\caption{Live multi-family RAG contamination across three protocols (912 calls, \texttt{max\_tokens=1600} on reasoning models, 98.5\% completion; best per model bolded). On 50 real threads, URL+Buzzword backfires on 3/4 models (82\%$\to$88\%, 66\%$\to$77\%, 68\%$\to$72\%), while \unshill{} cuts mean SRR 91.1\% rel.\ (7.0\%, 2.0\% Top-1) and pure-wild hits 72.0\%.}
 \label{tab:contamination-suppression}
 \end{table*}

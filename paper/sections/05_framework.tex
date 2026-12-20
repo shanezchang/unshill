@@ -4,7 +4,12 @@
 \unshill{} operates as a deterministic, four-stage, zero-LLM upstream defense (Figure~\ref{fig:pipeline}).
 Each trust decision decomposes into inspectable graph, lexical-claim, and temporal invariants rather than opaque classifier weights.
 
-\input{figures/fig2_pipeline}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_architecture.pdf}
+\caption{The \unshill{} upstream provenance architecture. Dual-track live and archival Reddit streams populate a PostgreSQL~17 corpus $\mathcal{C}=(\mathcal{P},\mathcal{M})$ (left). \textbf{Stage~1} extracts link-less entities, applies syntactic ownership binding to reject stack prepositions, and builds the heterogeneous behavioral graph $\graph=(\users,\subs,\entities)$. \textbf{Stage~2} evaluates 11 zero-LLM invariants---log-lift bipartite peeling $B^*$, community base-rate lift, temporal $\jsdiv$ pivot splits, shingling/burst cadence, and the loyal-fan hard-negative guard---through a smooth log-odds gate or calibrated tree model. \textbf{Stage~3} prunes quarantined nodes from each reply tree $\tree_p$ and forwards verified churn, paid WTP, and peer dissent signals to any downstream LLM.}
+\label{fig:pipeline}
+\end{figure*}
 
 \subsection{Link-less Entity and Directed Churn Extraction}
 To recover commercial targets after link stripping, a single-pass extractor combines three precision-oriented layers:

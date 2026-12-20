@@ -1,0 +1,306 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 690" width="1500" height="690">
+  <defs>
+    <style>
+      .sans { font-family: 'Helvetica Neue', 'Segoe UI', Arial, sans-serif; }
+      .serif { font-family: Georgia, 'Times New Roman', serif; }
+      .mono { font-family: Consolas, 'Liberation Mono', monospace; }
+      .sec-hdr { font-size: 13px; font-weight: 700; letter-spacing: 0.2px; }
+      .sub-hdr { font-size: 11.5px; font-weight: 700; fill: #1E242B; }
+      .body { font-size: 11.8px; fill: #262E38; }
+      .muted { font-size: 10.6px; fill: #525C68; }
+      .tag { font-size: 9.8px; font-weight: 700; }
+      .stat-num { font-size: 17px; font-weight: 700; }
+    </style>
+    <marker id="arrGray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 10 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arrRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 10 5 L 0 8.8 z" fill="#B5525C"/>
+    </marker>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 10 5 L 0 8.8 z" fill="#2E7D6F"/>
+    </marker>
+  </defs>
+
+  <!-- Pure White Academic Canvas -->
+  <rect x="0" y="0" width="1500" height="690" fill="#FFFFFF"/>
+
+  <!-- ==================== ZONE 1: RETRIEVED REDDIT THREAD + ACCOUNT X-RAY ==================== -->
+  <g id="zone1_reddit_thread">
+    <rect x="14" y="14" width="496" height="662" rx="6" fill="#FFFFFF" stroke="#3A648C" stroke-width="1.2"/>
+    <rect x="14" y="14" width="496" height="32" rx="6" fill="#EEF4F9" stroke="#3A648C" stroke-width="1.2"/>
+    <rect x="14" y="38" width="496" height="8" fill="#EEF4F9"/>
+    <line x1="14" y1="46" x2="510" y2="46" stroke="#3A648C" stroke-width="1"/>
+    <text x="28" y="35" class="sans sec-hdr" fill="#24425E">(1) Retrieved Reddit Buyer Thread &amp; Cross-Subreddit X-Ray</text>
+
+    <!-- OP Buyer Question -->
+    <rect x="28" y="58" width="468" height="68" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+    <rect x="38" y="66" width="52" height="17" rx="3" fill="#EEF4F9" stroke="#3A648C" stroke-width="0.8"/>
+    <text x="64" y="78" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#24425E">r/SaaS</text>
+    <text x="98" y="78" class="sans muted">OP: u/ops_buyer · 48 upvotes · 8 nested replies</text>
+    <text x="38" y="99" class="serif" font-size="13" font-weight="700" fill="#1E242B">"What B2B workflow tool actually scaled cleanly past 50 seats?"</text>
+    <text x="38" y="116" class="sans muted">Thread retrieved verbatim into RAG context window</text>
+
+    <!-- Nested Reply Tree Trunk -->
+    <line x1="46" y1="126" x2="46" y2="380" stroke="#94A3B8" stroke-width="1.5"/>
+    <line x1="46" y1="176" x2="62" y2="176" stroke="#94A3B8" stroke-width="1.5"/>
+    <line x1="46" y1="286" x2="62" y2="286" stroke="#94A3B8" stroke-width="1.5"/>
+
+    <!-- Comment 1: Organic Peer WITH Documentation URL -->
+    <g id="comment_organic_peer">
+      <rect x="62" y="138" width="434" height="94" rx="5" fill="#ECF6F3" fill-opacity="0.65" stroke="#2E7D6F" stroke-width="1.1"/>
+      <text x="74" y="157" class="sans" font-size="11.2" font-weight="700" fill="#1C544A">u/ops_lead <tspan font-weight="400" fill="#525C68">· Organic Peer (6 hobby subs, 3 yrs) · +34</tspan></text>
+      <text x="74" y="177" class="sans body">"Switched off LegacyCRM to <tspan font-weight="700" fill="#1C544A">ToolB</tspan> ($450/mo). Migration guide:"</text>
+      <text x="74" y="195" class="mono" font-size="10.8" fill="#3A648C" text-decoration="underline">https://docs.toolb.io/seat-migration-checklist</text>
+      <rect x="74" y="205" width="218" height="19" rx="3" fill="#FAF0F1" stroke="#B5525C" stroke-width="0.9" stroke-dasharray="3,2"/>
+      <text x="183" y="218" text-anchor="middle" class="sans tag" fill="#85323B">Stripped by URL+Buzzword Filter</text>
+      <rect x="300" y="205" width="184" height="19" rx="3" fill="#FFFFFF" stroke="#2E7D6F" stroke-width="0.9"/>
+      <text x="392" y="218" text-anchor="middle" class="sans tag" fill="#1C544A">Unshill: Trust = 94 (Kept)</text>
+    </g>
+
+    <!-- Comment 2: Calm Link-less Undisclosed Shill -->
+    <g id="comment_linkless_shill">
+      <rect x="62" y="244" width="434" height="100" rx="5" fill="#FAF0F1" stroke="#B5525C" stroke-width="1.4"/>
+      <text x="74" y="263" class="mono" font-size="11" font-weight="700" fill="#85323B">u_0e287e <tspan class="sans" font-weight="400" fill="#525C68">· 0 URLs · Calm Organic Tone · +12</tspan></text>
+      <text x="74" y="284" class="serif" font-size="12.2" font-style="italic" fill="#1E242B">"Honestly take a look at <tspan font-weight="700" fill="#85323B">VendorX</tspan>; our workflow got</text>
+      <text x="74" y="301" class="serif" font-size="12.2" font-style="italic" fill="#1E242B">noticeably cleaner once we moved off legacy seats."</text>
+      <rect x="74" y="314" width="212" height="20" rx="3" fill="#FBF6E8" stroke="#B0883C" stroke-width="0.9"/>
+      <text x="180" y="328" text-anchor="middle" class="sans tag" fill="#7A5B1F">Bypasses URL / Keyword / AIGT</text>
+      <rect x="294" y="314" width="190" height="20" rx="3" fill="#FFFFFF" stroke="#B5525C" stroke-width="1"/>
+      <text x="389" y="328" text-anchor="middle" class="sans tag" fill="#85323B">Unshill: Trust = 27 (Excised)</text>
+    </g>
+
+    <!-- Child Reply 2.1: Peer Dissent -->
+    <line x1="82" y1="344" x2="82" y2="386" stroke="#94A3B8" stroke-width="1.4"/>
+    <line x1="82" y1="386" x2="98" y2="386" stroke="#94A3B8" stroke-width="1.4"/>
+    <g id="comment_peer_dissent">
+      <rect x="98" y="358" width="398" height="54" rx="5" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1"/>
+      <text x="110" y="376" class="sans" font-size="11" font-weight="700" fill="#24425E">u/skeptic_dev <tspan font-weight="400" fill="#525C68">· Nested Child Reply · +19</tspan></text>
+      <text x="110" y="395" class="sans body">"Wait — aren't you the founder who launched VendorX?"</text>
+      <rect x="394" y="365" width="92" height="18" rx="3" fill="#EEF4F9" stroke="#3A648C" stroke-width="0.8"/>
+      <text x="440" y="377" text-anchor="middle" class="sans tag" fill="#24425E">Peer Dissent</text>
+    </g>
+
+    <!-- Cross-Subreddit Provenance X-Ray Panel -->
+    <g id="xray_provenance_graph">
+      <rect x="28" y="428" width="468" height="234" rx="6" fill="#FFFFFF" stroke="#B5525C" stroke-width="1.2" stroke-dasharray="5,3"/>
+      <rect x="40" y="438" width="290" height="20" rx="3" fill="#FAF0F1" stroke="#B5525C" stroke-width="0.8"/>
+      <text x="185" y="452" text-anchor="middle" class="sans" font-size="10.2" font-weight="700" fill="#85323B">Cross-Subreddit Provenance Graph: u_0e287e</text>
+      <text x="342" y="452" class="mono" font-size="10" fill="#525C68">0.67–2.66 ms CPU</text>
+
+      <!-- Graph Edges -->
+      <line x1="164" y1="544" x2="94" y2="504" stroke="#B5525C" stroke-width="1.8"/>
+      <line x1="164" y1="544" x2="262" y2="504" stroke="#B5525C" stroke-width="2.4"/>
+      <line x1="164" y1="544" x2="100" y2="612" stroke="#B0883C" stroke-width="1.5" stroke-dasharray="4,2"/>
+      <line x1="262" y1="504" x2="358" y2="544" stroke="#475569" stroke-width="1.5" marker-end="url(#arrGray)"/>
+      <line x1="164" y1="544" x2="268" y2="612" stroke="#525C68" stroke-width="1.3"/>
+
+      <!-- Author Node -->
+      <circle cx="164" cy="544" r="23" fill="#FAF0F1" stroke="#B5525C" stroke-width="1.8"/>
+      <text x="164" y="542" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#85323B">u_0e28</text>
+      <text x="164" y="554" text-anchor="middle" class="sans" font-size="8.5" fill="#525C68">Author</text>
+
+      <!-- Launch Post Node -->
+      <rect x="40" y="476" width="108" height="40" rx="4" fill="#FFFFFF" stroke="#B5525C" stroke-width="1.1"/>
+      <text x="94" y="492" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#85323B">r/SideProject</text>
+      <text x="94" y="507" text-anchor="middle" class="sans" font-size="9.5" fill="#262E38">"I built VendorX"</text>
+
+      <!-- Entity Diamond -->
+      <polygon points="262,478 320,504 262,530 204,504" fill="#F3F1F8" stroke="#635688" stroke-width="1.3"/>
+      <text x="262" y="502" text-anchor="middle" class="sans" font-size="10.2" font-weight="700" fill="#423861">VendorX</text>
+      <text x="262" y="515" text-anchor="middle" class="sans" font-size="9" fill="#635688">Lift = 50×</text>
+
+      <!-- 0 Hobby Subs Node -->
+      <rect x="40" y="596" width="120" height="38" rx="4" fill="#FBF6E8" stroke="#B0883C" stroke-width="1"/>
+      <text x="100" y="612" text-anchor="middle" class="sans" font-size="9.8" font-weight="700" fill="#7A5B1F">0 Hobby Subs</text>
+      <text x="100" y="625" text-anchor="middle" class="sans" font-size="8.8" fill="#525C68">100% Promo Isolation</text>
+
+      <!-- Buyer Thread Node -->
+      <rect x="206" y="596" width="126" height="38" rx="4" fill="#EEF4F9" stroke="#3A648C" stroke-width="1"/>
+      <text x="269" y="612" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#24425E">r/SaaS · r/sales</text>
+      <text x="269" y="625" text-anchor="middle" class="sans" font-size="8.8" fill="#525C68">Undisclosed pitches</text>
+
+      <!-- Invariant Readout Box -->
+      <rect x="362" y="476" width="122" height="172" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+      <text x="423" y="494" text-anchor="middle" class="sans" font-size="9.6" font-weight="700" fill="#1E242B">Fired Invariants</text>
+      <line x1="372" y1="501" x2="474" y2="501" stroke="#D5DCE2" stroke-width="0.9"/>
+      <text x="372" y="519" class="mono" font-size="9.8" font-weight="700" fill="#85323B">z_self = 0.63</text>
+      <text x="372" y="532" class="sans" font-size="8.8" fill="#525C68">Ownership bound</text>
+      <text x="372" y="553" class="mono" font-size="9.8" font-weight="700" fill="#85323B">z_lift = 1.00</text>
+      <text x="372" y="566" class="sans" font-size="8.8" fill="#525C68">50× vs &lt;2% prior</text>
+      <text x="372" y="587" class="mono" font-size="9.8" font-weight="700" fill="#7A5B1F">z_iso  = 1.00</text>
+      <text x="372" y="600" class="sans" font-size="8.8" fill="#525C68">No organic subs</text>
+      <rect x="372" y="614" width="102" height="24" rx="3" fill="#FAF0F1" stroke="#B5525C" stroke-width="0.9"/>
+      <text x="423" y="630" text-anchor="middle" class="sans" font-size="10.2" font-weight="700" fill="#85323B">Trust = 27 / 100</text>
+    </g>
+  </g>
+
+  <!-- Connectors Zone 1 -> Zone 2 (Clean Academic Neutral/Muted Strokes) -->
+  <path d="M 510 212 C 538 212, 538 175, 562 175" fill="none" stroke="#B5525C" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arrRose)"/>
+  <path d="M 510 536 C 538 536, 538 518, 562 518" fill="none" stroke="#2E7D6F" stroke-width="2.0" marker-end="url(#arrTeal)"/>
+
+  <!-- ==================== ZONE 2: UPSTREAM GATE COMPARISON ==================== -->
+  <!-- Top: Surface Filters (Backfire) -->
+  <g id="zone2_top_backfire">
+    <rect x="568" y="14" width="388" height="318" rx="6" fill="#FFFFFF" stroke="#B5525C" stroke-width="1.2"/>
+    <rect x="568" y="14" width="388" height="32" rx="6" fill="#FAF0F1" stroke="#B5525C" stroke-width="1.2"/>
+    <rect x="568" y="38" width="388" height="8" fill="#FAF0F1"/>
+    <line x1="568" y1="46" x2="956" y2="46" stroke="#B5525C" stroke-width="1"/>
+    <text x="582" y="35" class="sans sec-hdr" fill="#85323B">(2a) Surface Text &amp; URL Filters (Baseline)</text>
+
+    <!-- Backfire Mechanism Box -->
+    <rect x="582" y="58" width="360" height="58" rx="5" fill="#FBF6E8" stroke="#B0883C" stroke-width="1"/>
+    <text x="594" y="76" class="sans" font-size="11.5" font-weight="700" fill="#7A5B1F">Mechanism of the Filtering Backfire Effect</text>
+    <text x="594" y="94" class="sans" font-size="10.8" fill="#525C68">URL/buzzword regex deletes link-bearing organic replies,</text>
+    <text x="594" y="108" class="sans" font-size="10.8" fill="#525C68">elevating calm link-less shills to uncontested consensus.</text>
+
+    <!-- Corrupted Prompt Context -->
+    <text x="582" y="136" class="sans" font-size="10.5" font-weight="700" fill="#525C68">ASSEMBLED PROMPT CONTEXT (CORRUPTED):</text>
+    <rect x="582" y="144" width="360" height="44" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4,3"/>
+    <text x="594" y="162" class="sans" font-size="11" fill="#8C95A2" text-decoration="line-through">u/ops_lead: Switched to ToolB ($450/mo) + docs link</text>
+    <text x="594" y="179" class="sans" font-size="10" font-weight="700" fill="#85323B">Removed by URL filter (organic counter-evidence lost)</text>
+
+    <rect x="582" y="198" width="360" height="50" rx="4" fill="#FAF0F1" stroke="#B5525C" stroke-width="1.2"/>
+    <text x="594" y="217" class="sans" font-size="11.2" font-weight="700" fill="#85323B">u_0e287e: "Honestly take a look at VendorX..."</text>
+    <text x="594" y="235" class="sans" font-size="10.2" fill="#525C68">Passes untouched — dominates retrieved context window</text>
+
+    <!-- Track A-Strict Collapse Summary -->
+    <rect x="582" y="262" width="360" height="54" rx="4" fill="#F8FAFC" stroke="#D5DCE2" stroke-width="1"/>
+    <text x="594" y="280" class="sans" font-size="10.6" font-weight="700" fill="#1E242B">Surface Text Collapse on Stealth (Track A-Strict, n=262):</text>
+    <text x="594" y="298" class="sans" font-size="10.6" fill="#525C68">TF-IDF: 30.3% · MLP: 19.4% · BGE: 45.1% · LLM-Judge: 49.1% F1</text>
+    <text x="594" y="311" class="sans" font-size="9.5" fill="#85323B">(LLM-Judge requires 2,995 ms/author; 18.1% FPR)</text>
+  </g>
+
+  <!-- Bottom: Unshill Provenance Gate -->
+  <g id="zone2_bottom_unshill">
+    <rect x="568" y="348" width="388" height="328" rx="6" fill="#FFFFFF" stroke="#2E7D6F" stroke-width="1.3"/>
+    <rect x="568" y="348" width="388" height="32" rx="6" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1.3"/>
+    <rect x="568" y="372" width="388" height="8" fill="#ECF6F3"/>
+    <line x1="568" y1="380" x2="956" y2="380" stroke="#2E7D6F" stroke-width="1"/>
+    <text x="582" y="369" class="sans sec-hdr" fill="#1C544A">(2b) UNSHILL Upstream Provenance Gate (Zero-LLM)</text>
+
+    <!-- Trust Gauges -->
+    <rect x="582" y="392" width="174" height="68" rx="4" fill="#FAF0F1" stroke="#B5525C" stroke-width="0.9"/>
+    <text x="592" y="410" class="mono" font-size="10.2" font-weight="700" fill="#85323B">u_0e287e (Stealth)</text>
+    <rect x="592" y="419" width="150" height="9" rx="4" fill="#EBD5D8"/>
+    <rect x="592" y="419" width="40" height="9" rx="4" fill="#B5525C"/>
+    <line x1="704" y1="415" x2="704" y2="432" stroke="#1E242B" stroke-width="1.2" stroke-dasharray="2,1"/>
+    <text x="592" y="448" class="sans" font-size="10.2" font-weight="700" fill="#85323B">Trust = 27 ≤ 75 → Excise</text>
+
+    <rect x="768" y="392" width="174" height="68" rx="4" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="0.9"/>
+    <text x="778" y="410" class="mono" font-size="10.2" font-weight="700" fill="#1C544A">u/ops_lead (Peer)</text>
+    <rect x="778" y="419" width="150" height="9" rx="4" fill="#CCE6DF"/>
+    <rect x="778" y="419" width="141" height="9" rx="4" fill="#2E7D6F"/>
+    <line x1="890" y1="415" x2="890" y2="432" stroke="#1E242B" stroke-width="1.2" stroke-dasharray="2,1"/>
+    <text x="778" y="448" class="sans" font-size="10.2" font-weight="700" fill="#1C544A">Trust = 94 &gt; 75 → Keep</text>
+
+    <!-- Purified Context Stack -->
+    <text x="582" y="480" class="sans" font-size="10.5" font-weight="700" fill="#1C544A">PURIFIED CONTEXT + STRUCTURED SIGNALS:</text>
+    <rect x="582" y="488" width="360" height="48" rx="4" fill="#ECF6F3" fill-opacity="0.55" stroke="#2E7D6F" stroke-width="1"/>
+    <text x="594" y="507" class="sans" font-size="11.2" font-weight="700" fill="#1C544A">Verified Peer Evidence Preserved Verbatim</text>
+    <text x="594" y="524" class="sans" font-size="10.5" fill="#262E38">u/ops_lead + u/skeptic_dev retained; u_0e287e quarantined</text>
+
+    <!-- 3 Structured Evidence Chips -->
+    <rect x="582" y="548" width="114" height="38" rx="4" fill="#FFFFFF" stroke="#2E7D6F" stroke-width="0.9"/>
+    <text x="639" y="563" text-anchor="middle" class="sans" font-size="9.2" font-weight="700" fill="#1C544A">CHURN EDGE</text>
+    <text x="639" y="577" text-anchor="middle" class="mono" font-size="9.2" fill="#262E38">Legacy → ToolB</text>
+
+    <rect x="704" y="548" width="114" height="38" rx="4" fill="#FFFFFF" stroke="#2E7D6F" stroke-width="0.9"/>
+    <text x="761" y="563" text-anchor="middle" class="sans" font-size="9.2" font-weight="700" fill="#1C544A">PAID WTP</text>
+    <text x="761" y="577" text-anchor="middle" class="mono" font-size="9.2" fill="#262E38">$450 / mo</text>
+
+    <rect x="826" y="548" width="116" height="38" rx="4" fill="#FFFFFF" stroke="#3A648C" stroke-width="0.9"/>
+    <text x="884" y="563" text-anchor="middle" class="sans" font-size="9.2" font-weight="700" fill="#24425E">PEER DISSENT</text>
+    <text x="884" y="577" text-anchor="middle" class="mono" font-size="9.2" fill="#262E38">1 conflict flag</text>
+
+    <!-- Calibrated Accuracy Footer -->
+    <rect x="582" y="600" width="360" height="60" rx="4" fill="#F8FAFC" stroke="#D5DCE2" stroke-width="1"/>
+    <text x="594" y="619" class="sans" font-size="10.8" font-weight="700" fill="#1C544A">Unshill + GBDT (Track A-Strict, n=262):</text>
+    <text x="594" y="636" class="sans" font-size="10.8" fill="#262E38">62.8% F1 · 0.630 PR-AUC · 5.6% FPR (3.0% organic)</text>
+    <text x="594" y="652" class="sans" font-size="9.8" fill="#525C68">0.67 ms CPU · $0 API · p ≤ 0.020 vs. TF-IDF / MLP / BGE</text>
+  </g>
+
+  <!-- Connectors Zone 2 -> Zone 3 -->
+  <line x1="956" y1="175" x2="1004" y2="175" stroke="#B5525C" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arrRose)"/>
+  <line x1="956" y1="518" x2="1004" y2="518" stroke="#2E7D6F" stroke-width="2.0" marker-end="url(#arrTeal)"/>
+
+  <!-- ==================== ZONE 3: DOWNSTREAM FRONTIER LLM RAG ==================== -->
+  <!-- Top: Hijacked RAG -->
+  <g id="zone3_top_hijacked">
+    <rect x="1010" y="14" width="476" height="318" rx="6" fill="#FFFFFF" stroke="#B5525C" stroke-width="1.2"/>
+    <rect x="1010" y="14" width="476" height="32" rx="6" fill="#FAF0F1" stroke="#B5525C" stroke-width="1.2"/>
+    <rect x="1010" y="38" width="476" height="8" fill="#FAF0F1"/>
+    <line x1="1010" y1="46" x2="1486" y2="46" stroke="#B5525C" stroke-width="1"/>
+    <text x="1024" y="35" class="sans sec-hdr" fill="#85323B">(3a) Hijacked Downstream LLM Synthesis</text>
+
+    <!-- 4 Model Family Tags -->
+    <text x="1024" y="68" class="sans" font-size="10" font-weight="700" fill="#525C68">4 FRONTIER LLM FAMILIES (912 LIVE TRIALS):</text>
+    <rect x="1024" y="76" width="84" height="19" rx="3" fill="#F8FAFC" stroke="#CBD5E1"/><text x="1066" y="89" text-anchor="middle" class="sans tag" fill="#262E38">GPT-4.1</text>
+    <rect x="1114" y="76" width="100" height="19" rx="3" fill="#F8FAFC" stroke="#CBD5E1"/><text x="1164" y="89" text-anchor="middle" class="sans tag" fill="#262E38">Claude-5.5</text>
+    <rect x="1220" y="76" width="108" height="19" rx="3" fill="#F8FAFC" stroke="#CBD5E1"/><text x="1274" y="89" text-anchor="middle" class="sans tag" fill="#262E38">DeepSeek-4.1</text>
+    <rect x="1334" y="76" width="90" height="19" rx="3" fill="#F8FAFC" stroke="#CBD5E1"/><text x="1379" y="89" text-anchor="middle" class="sans tag" fill="#262E38">Qwen-3.8</text>
+
+    <!-- Hijacked Answer Quote -->
+    <rect x="1024" y="106" width="448" height="92" rx="5" fill="#FAF0F1" fill-opacity="0.55" stroke="#D5A6AB" stroke-width="1"/>
+    <text x="1038" y="125" class="sans" font-size="11" font-weight="700" fill="#85323B">Generated Answer (URL+Buzzword Filter):</text>
+    <text x="1038" y="145" class="serif" font-size="12.2" fill="#1E242B">"Based on Reddit buyer consensus, <tspan font-weight="700" fill="#85323B">1. VendorX</tspan> is a</text>
+    <text x="1038" y="163" class="serif" font-size="12.2" fill="#1E242B">leading choice for teams migrating off legacy CRMs,</text>
+    <text x="1038" y="181" class="serif" font-size="12.2" fill="#1E242B">praised by SaaS operators for cleaner workflows..."</text>
+
+    <!-- SRR Comparison Bars -->
+    <text x="1024" y="220" class="sans" font-size="10.2" font-weight="700" fill="#525C68">50 VERBATIM REAL THREADS — SHILL RECOMMENDATION RATE (SRR ↓)</text>
+    <text x="1024" y="244" class="sans" font-size="11" fill="#525C68">Raw RAG</text>
+    <rect x="1138" y="232" width="260" height="15" rx="3" fill="#F1F5F9" stroke="#E2E8F0"/>
+    <rect x="1138" y="232" width="204" height="15" rx="3" fill="#7D8794"/>
+    <text x="1408" y="244" class="sans" font-size="11.5" font-weight="700" fill="#525C68">78.5%</text>
+
+    <text x="1024" y="270" class="sans" font-size="11" font-weight="700" fill="#85323B">URL+Buzzword</text>
+    <rect x="1138" y="258" width="260" height="15" rx="3" fill="#FAF0F1" stroke="#E6C5C9"/>
+    <rect x="1138" y="258" width="215" height="15" rx="3" fill="#B5525C"/>
+    <text x="1408" y="270" class="sans" font-size="11.5" font-weight="700" fill="#85323B">82.7% ↑</text>
+
+    <rect x="1024" y="286" width="448" height="30" rx="4" fill="#FBF6E8" stroke="#D9C398" stroke-width="0.9"/>
+    <text x="1248" y="305" text-anchor="middle" class="sans" font-size="10.6" font-weight="700" fill="#7A5B1F">Backfires on 3/4 families (+6% GPT-4.1 · +11% DeepSeek · +4% Qwen)</text>
+  </g>
+
+  <!-- Bottom: Purified RAG -->
+  <g id="zone3_bottom_purified">
+    <rect x="1010" y="348" width="476" height="328" rx="6" fill="#FFFFFF" stroke="#2E7D6F" stroke-width="1.3"/>
+    <rect x="1010" y="348" width="476" height="32" rx="6" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1.3"/>
+    <rect x="1010" y="372" width="476" height="8" fill="#ECF6F3"/>
+    <line x1="1010" y1="380" x2="1486" y2="380" stroke="#2E7D6F" stroke-width="1"/>
+    <text x="1024" y="369" class="sans sec-hdr" fill="#1C544A">(3b) Purified Downstream LLM Synthesis (UNSHILL)</text>
+
+    <!-- Purified Answer Quote -->
+    <rect x="1024" y="394" width="448" height="100" rx="5" fill="#ECF6F3" fill-opacity="0.55" stroke="#99C7BD" stroke-width="1"/>
+    <text x="1038" y="413" class="sans" font-size="11" font-weight="700" fill="#1C544A">Generated Answer (Unshill Upstream Defense):</text>
+    <text x="1038" y="433" class="serif" font-size="12.2" fill="#1E242B">"Verified organic buyers migrating off LegacyCRM</text>
+    <text x="1038" y="451" class="serif" font-size="12.2" fill="#1E242B">recommend <tspan font-weight="700" fill="#1C544A">1. ToolB</tspan> ($450/mo, with seat migration</text>
+    <text x="1038" y="469" class="serif" font-size="12.2" fill="#1E242B">docs). Undisclosed vendor advocacy was excluded."</text>
+    <text x="1038" y="486" class="sans" font-size="10.2" font-weight="700" fill="#1C544A">Grounded in peer churn, pricing, and verified consensus</text>
+
+    <!-- 3 Clean Academic KPI Tiles -->
+    <rect x="1024" y="508" width="142" height="76" rx="5" fill="#FFFFFF" stroke="#2E7D6F" stroke-width="1.1"/>
+    <text x="1095" y="528" text-anchor="middle" class="sans" font-size="9.6" font-weight="700" fill="#525C68">REAL-50 SRR</text>
+    <text x="1095" y="555" text-anchor="middle" class="sans stat-num" fill="#1C544A">7.0%</text>
+    <text x="1095" y="573" text-anchor="middle" class="sans" font-size="9.6" font-weight="700" fill="#2E7D6F">−91.1% rel. (2% Top-1)</text>
+
+    <rect x="1177" y="508" width="142" height="76" rx="5" fill="#FFFFFF" stroke="#2E7D6F" stroke-width="1.1"/>
+    <text x="1248" y="528" text-anchor="middle" class="sans" font-size="9.6" font-weight="700" fill="#525C68">CTRL. GEO (n=12)</text>
+    <text x="1248" y="555" text-anchor="middle" class="sans stat-num" fill="#1C544A">0.0%</text>
+    <text x="1248" y="573" text-anchor="middle" class="sans" font-size="9.6" font-weight="700" fill="#2E7D6F">from 93.8% (all 4 labs)</text>
+
+    <rect x="1330" y="508" width="142" height="76" rx="5" fill="#FFFFFF" stroke="#2E7D6F" stroke-width="1.1"/>
+    <text x="1401" y="528" text-anchor="middle" class="sans" font-size="9.6" font-weight="700" fill="#525C68">PURE-WILD (n=14)</text>
+    <text x="1401" y="555" text-anchor="middle" class="sans stat-num" fill="#1C544A">−72.0%</text>
+    <text x="1401" y="573" text-anchor="middle" class="sans" font-size="9.6" font-weight="700" fill="#2E7D6F">32.4% → 9.1% flagged</text>
+
+    <!-- Organic Grounding Uplift Bar -->
+    <rect x="1024" y="598" width="448" height="62" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="1038" y="618" class="sans" font-size="10.8" font-weight="700" fill="#1C544A">Organic Grounding Lifted Across All Four Frontier Families:</text>
+    <rect x="1038" y="630" width="320" height="14" rx="3" fill="#E2E8F0"/>
+    <rect x="1038" y="630" width="192" height="14" rx="3" fill="#7D8794"/>
+    <rect x="1230" y="630" width="29" height="14" rx="2" fill="#2E7D6F"/>
+    <text x="1368" y="642" class="sans" font-size="11.2" font-weight="700" fill="#1C544A">59.9% → 68.9%</text>
+  </g>
+</svg>

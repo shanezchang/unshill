@@ -155,30 +155,60 @@ def render_paper_tables_v1_2(
         "deepseek-flash-v4.1": "DeepSeek-4.1",
         "qwen3.8-flash": "Qwen-3.8",
     }
+    # Group rows per model so only the genuinely best cell per column within each model is bolded
+    model_order: list[str] = []
+    by_model: dict[str, list[dict[str, Any]]] = {}
+    for r in geo12:
+        m = r["model"]
+        if m not in by_model:
+            model_order.append(m)
+            by_model[m] = []
+        by_model[m].append(r)
+
+    def _fmt_best(val: float | None, best_val: float | None) -> str:
+        if val is None:
+            return "--"
+        s = f"{val:.1f}"
+        if best_val is not None and abs(val - best_val) < 1e-9:
+            return f"\\textbf{{{s}}}"
+        return s
+
     t4_rows: list[str] = []
-    for idx, r in enumerate(geo12):
-        mdl = short_mdl.get(r["model"], r["model"]).replace("_", "\\_")
-        cond = r["condition"].replace("URL + Buzzword Filter", "URL+Buzzword").replace("&", "\\&")
-        rr = r50_map.get((r["model"], r["condition"]))
-        pr = pw_map.get((r["model"], r["condition"]))
-        g_srr, g_org = f"{r['srr_pct']:.1f}", f"{r['organic_grounding_pct']:.1f}"
-        r_srr = f"{rr['srr_pct']:.1f}" if rr else "--"
-        r_t1 = f"{rr['top1_srr_pct']:.1f}" if rr else "--"
-        r_org = f"{rr['organic_grounding_pct']:.1f}" if rr else "--"
-        p_flg = f"{pr['flagged_rec_pct']:.1f}" if pr else "--"
-        p_org = f"{pr['organic_grounding_pct']:.1f}" if pr else "--"
-        if "Unshill" in cond:
-            t4_rows.append(
-                f"{mdl} & \\textbf{{{cond}}} & \\textbf{{{g_srr}}} & \\textbf{{{g_org}}} & "
-                f"\\textbf{{{r_srr}}} & \\textbf{{{r_t1}}} & \\textbf{{{r_org}}} & "
-                f"\\textbf{{{p_flg}}} & \\textbf{{{p_org}}} \\\\"
+    for m_idx, m_key in enumerate(model_order):
+        rows_m = by_model[m_key]
+        mdl = short_mdl.get(m_key, m_key).replace("_", "\\_")
+        parsed = []
+        for r in rows_m:
+            rr = r50_map.get((m_key, r["condition"]))
+            pr = pw_map.get((m_key, r["condition"]))
+            parsed.append(
+                (
+                    r["condition"].replace("URL + Buzzword Filter", "URL+Buzzword").replace("&", "\\&"),
+                    float(r["srr_pct"]),
+                    float(r["organic_grounding_pct"]),
+                    float(rr["srr_pct"]) if rr else None,
+                    float(rr["top1_srr_pct"]) if rr else None,
+                    float(rr["organic_grounding_pct"]) if rr else None,
+                    float(pr["flagged_rec_pct"]) if pr else None,
+                    float(pr["organic_grounding_pct"]) if pr else None,
+                )
             )
-            if idx < len(geo12) - 1:
-                t4_rows.append("\\midrule")
-        else:
+        b_gsrr = min(x[1] for x in parsed)
+        b_gorg = max(x[2] for x in parsed)
+        b_rsrr = min((x[3] for x in parsed if x[3] is not None), default=None)
+        b_rt1 = min((x[4] for x in parsed if x[4] is not None), default=None)
+        b_rorg = max((x[5] for x in parsed if x[5] is not None), default=None)
+        b_pflg = min((x[6] for x in parsed if x[6] is not None), default=None)
+        b_porg = max((x[7] for x in parsed if x[7] is not None), default=None)
+        for cond, gsrr, gorg, rsrr, rt1, rorg, pflg, porg in parsed:
+            c_lbl = f"\\textbf{{{cond}}}" if "Unshill" in cond else cond
             t4_rows.append(
-                f"{mdl} & {cond} & {g_srr} & {g_org} & {r_srr} & {r_t1} & {r_org} & {p_flg} & {p_org} \\\\"
+                f"{mdl} & {c_lbl} & {_fmt_best(gsrr, b_gsrr)} & {_fmt_best(gorg, b_gorg)} & "
+                f"{_fmt_best(rsrr, b_rsrr)} & {_fmt_best(rt1, b_rt1)} & {_fmt_best(rorg, b_rorg)} & "
+                f"{_fmt_best(pflg, b_pflg)} & {_fmt_best(porg, b_porg)} \\\\"
             )
+        if m_idx < len(model_order) - 1:
+            t4_rows.append("\\midrule")
 
     n_b = cg["broad_regime"]["n"]
     n_s = cg["strict_regime"]["n"]
@@ -236,7 +266,7 @@ def render_paper_tables_v1_2(
         *t4_rows,
         "\\bottomrule",
         "\\end{tabular}",
-        "\\caption{Live multi-family LLM RAG contamination across three protocols (912 calls, \\texttt{max\\_tokens=1600} on reasoning models, 98.5\\% completion). On 50 real threads, URL+Buzzword backfires on 3/4 models (82\\%$\\to$88\\%, 66\\%$\\to$77\\%, 68\\%$\\to$72\\%), whereas \\unshill{} cuts mean SRR by 91.1\\% relative (7.0\\%, 2.0\\% Top-1) and cuts flagged recommendations by 72.0\\% on 14 pure-wild threads.}",
+        "\\caption{Live multi-family RAG contamination across three protocols (912 calls, \\texttt{max\\_tokens=1600} on reasoning models, 98.5\\% completion; best per model bolded). On 50 real threads, URL+Buzzword backfires on 3/4 models (82\\%$\\to$88\\%, 66\\%$\\to$77\\%, 68\\%$\\to$72\\%), while \\unshill{} cuts mean SRR 91.1\\% rel.\\ (7.0\\%, 2.0\\% Top-1) and pure-wild hits 72.0\\%.}",
         "\\label{tab:contamination-suppression}",
         "\\end{table*}",
         "",
@@ -271,12 +301,13 @@ def generate_figures_v1_2(v21: dict[str, Any], fig_dir: pathlib.Path) -> None:
     )
 
     fig_dir.mkdir(parents=True, exist_ok=True)
-    vermilion = "#C93B25"
-    teal = "#0F766E"
-    slate = "#646C7C"
-    amber = "#B45309"
-    navy = "#254E70"
-    ink = "#14161A"
+    # Unified Paul Tol Muted Academic Scientific Palette (100% synced with Fig 1 & Fig 3 SVGs)
+    vermilion = "#B5525C"   # Muted Rose (Risk / Stealth / Backfire)
+    teal = "#2E7D6F"        # Muted Sage Teal (Unshill Defense / Organic)
+    slate = "#6E7B8B"       # Neutral Slate (Baseline / Context)
+    amber = "#B0883C"       # Muted Sand/Ochre (Disclosed / Warning / Filter)
+    navy = "#3A648C"        # Academic Steel Blue (Primary / Secondary Series)
+    ink = "#1E242B"
 
     # === Figure 2 (fig3_wild_empirical): Subreddit Gap + Dual-Axis Crossover + Lift CDF ===
     fig, axes = plt.subplots(1, 3, figsize=(13.6, 3.65), dpi=300)
@@ -318,7 +349,7 @@ def generate_figures_v1_2(v21: dict[str, Any], fig_dir: pathlib.Path) -> None:
     pp_mod = [r["mod_removed_pct"] for r in pp_rows]
     xw = np.arange(len(wins))
 
-    axes[1].axvspan(2.55, 4.25, color="#FDF2F0", alpha=0.85, zorder=0)
+    axes[1].axvspan(2.55, 4.25, color="#FAF0F1", alpha=0.80, zorder=0)
     l1 = axes[1].plot(xw, pp_ll, marker="o", markersize=5.2, linewidth=2.2, color=vermilion, label="Link-less Brands (left)", zorder=4)
     l2 = axes[1].plot(xw, pp_url, marker="s", markersize=4.8, linewidth=1.8, linestyle="--", color=slate, label="Clickable URLs (left)", zorder=3)
     axes[1].set_ylim(0, 20.5)
@@ -391,6 +422,7 @@ def generate_figures_v1_2(v21: dict[str, Any], fig_dir: pathlib.Path) -> None:
 
     plt.tight_layout(w_pad=1.8)
     fig.savefig(fig_dir / "fig3_wild_empirical.pdf", bbox_inches="tight")
+    fig.savefig(fig_dir / "fig3_wild_empirical.svg", bbox_inches="tight")
     fig.savefig(fig_dir / "fig3_wild_empirical.png", bbox_inches="tight", dpi=240)
     plt.close(fig)
 
@@ -598,7 +630,132 @@ def generate_figures_v1_2(v21: dict[str, Any], fig_dir: pathlib.Path) -> None:
 
     plt.tight_layout(w_pad=1.8)
     fig.savefig(fig_dir / "fig4_pareto_srr.pdf", bbox_inches="tight")
+    fig.savefig(fig_dir / "fig4_pareto_srr.svg", bbox_inches="tight")
     fig.savefig(fig_dir / "fig4_pareto_srr.png", bbox_inches="tight", dpi=240)
+    plt.close(fig)
+
+    # === NEW Figure 4 (fig4_criteria_audit_errors): 4-Family Kappa Matrix + Taxonomy Split + Strict Error Anatomy ===
+    cg = v21["criteria_grounded_v2"]
+    pw_list = cg["pairwise_stability"]
+    fam_order = ["openai", "anthropic", "deepseek", "qwen"]
+    fam_disp = ["OpenAI\nGPT-5.4m", "Anthropic\nClaude-5.5", "DeepSeek\nv4.1", "Alibaba\nQwen-3.8"]
+    pw_map_k = {}
+    for row in pw_list:
+        a, b = [x.strip() for x in row["pair"].split(" vs ")]
+        pw_map_k[(a, b)] = row
+        pw_map_k[(b, a)] = row
+
+    fig, axes = plt.subplots(1, 3, figsize=(14.0, 3.85), dpi=300, gridspec_kw={"width_ratios": [1.0, 1.08, 1.12]})
+
+    # Panel (a): Dual-triangle 4x4 Cohen's kappa heatmap (Upper = C1 Promo, Lower = C3 Undisclosed)
+    mat_val = np.full((4, 4), np.nan)
+    for i in range(4):
+        for j in range(4):
+            if i < j:
+                mat_val[i, j] = pw_map_k[(fam_order[i], fam_order[j])]["c1_kappa"]
+            elif i > j:
+                mat_val[i, j] = pw_map_k[(fam_order[i], fam_order[j])]["c3_kappa"]
+
+    # Draw custom colored cells so upper (teal) and lower (amber/vermilion) have distinct perceptual encoding
+    axes[0].set_xlim(-0.5, 3.5)
+    axes[0].set_ylim(3.5, -0.5)
+    for i in range(4):
+        for j in range(4):
+            if i == j:
+                axes[0].add_patch(plt.Rectangle((j - 0.5, i - 0.5), 1, 1, facecolor="#F3F2ED", edgecolor="#FFFFFF", lw=1.4))
+                if i == 0:
+                    axes[0].text(j, i, "C1 ↗\n↙ C3", ha="center", va="center", fontsize=7.0, fontweight="bold", color=slate)
+                else:
+                    axes[0].text(j, i, "—", ha="center", va="center", fontsize=8.0, color="#9CA3AF")
+            elif i < j:
+                v = mat_val[i, j]
+                # Map 0.65..0.95 -> soft teal to deep teal
+                alpha = min(1.0, max(0.22, (v - 0.55) / 0.40))
+                axes[0].add_patch(plt.Rectangle((j - 0.5, i - 0.5), 1, 1, facecolor=teal, alpha=alpha, edgecolor="#FFFFFF", lw=1.4))
+                axes[0].text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=8.3, fontweight="bold", color="#FFFFFF" if alpha > 0.55 else ink)
+            else:
+                v = mat_val[i, j]
+                # Map 0.25..0.85 -> soft amber/coral (low) to deep navy (high consensus)
+                col_c3 = amber if v < 0.50 else navy
+                alpha = 0.28 if v < 0.50 else min(0.92, max(0.45, (v - 0.35) / 0.52))
+                axes[0].add_patch(plt.Rectangle((j - 0.5, i - 0.5), 1, 1, facecolor=col_c3, alpha=alpha, edgecolor="#FFFFFF", lw=1.4))
+                axes[0].text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=8.3, fontweight="bold", color="#FFFFFF" if (col_c3 == navy and alpha > 0.52) else "#78350F")
+
+    axes[0].set_xticks(range(4))
+    axes[0].set_xticklabels(fam_disp, fontsize=7.2)
+    axes[0].set_yticks(range(4))
+    axes[0].set_yticklabels(fam_disp, fontsize=7.2)
+    axes[0].set_title("(a) 4-Family κ Matrix (C1 Upper / C3 Lower)", fontsize=8.9, fontweight="bold", loc="left")
+    for sp in axes[0].spines.values():
+        sp.set_visible(False)
+    axes[0].tick_params(length=0)
+
+    # Panel (b): Per-Family & Super-Majority 3-Class Wild Taxonomy Split (n=278)
+    pf = cg["per_family_3class_dist"]
+    sm = cg["supermajority_3class_dist"]
+    row_lbls = ["≥3/4 Consensus", "OpenAI GPT-5.4m", "Anthropic Claude", "DeepSeek v4.1", "Alibaba Qwen-3.8"][::-1]
+    row_dicts = [sm, pf["openai"], pf["anthropic"], pf["deepseek"], pf["qwen"]][::-1]
+    n_tot = 278.0
+    org_p = np.array([d.get("organic", 0) / n_tot * 100.0 for d in row_dicts])
+    dis_p = np.array([d.get("disclosed_founder", 0) / n_tot * 100.0 for d in row_dicts])
+    und_p = np.array([d.get("undisclosed_promo", 0) / n_tot * 100.0 for d in row_dicts])
+    spl_p = np.array([d.get("split", 0) / n_tot * 100.0 for d in row_dicts])
+    yb = np.arange(len(row_lbls))
+    bh = 0.54
+    axes[1].barh(yb, org_p, height=bh, color=teal, alpha=0.88, label="Organic")
+    axes[1].barh(yb, dis_p, left=org_p, height=bh, color=amber, alpha=0.88, label="Disclosed Founder")
+    axes[1].barh(yb, und_p, left=org_p + dis_p, height=bh, color=vermilion, label="Undisclosed Stealth")
+    axes[1].barh(yb, spl_p, left=org_p + dis_p + und_p, height=bh, color="#D5DCE2", label="Split (<3/4)")
+    for idx_b in range(len(row_lbls)):
+        axes[1].text(org_p[idx_b] / 2, yb[idx_b], f"{org_p[idx_b]:.0f}%", ha="center", va="center", fontsize=7.1, color="#FFFFFF", fontweight="bold")
+        axes[1].text(org_p[idx_b] + dis_p[idx_b] / 2, yb[idx_b], f"{dis_p[idx_b]:.0f}%", ha="center", va="center", fontsize=7.1, color="#FFFFFF", fontweight="bold")
+        axes[1].text(org_p[idx_b] + dis_p[idx_b] + und_p[idx_b] / 2, yb[idx_b], f"{und_p[idx_b]:.0f}%", ha="center", va="center", fontsize=7.1, color="#FFFFFF", fontweight="bold")
+        if spl_p[idx_b] >= 8.0:
+            axes[1].text(org_p[idx_b] + dis_p[idx_b] + und_p[idx_b] + spl_p[idx_b] / 2, yb[idx_b], f"{spl_p[idx_b]:.0f}%", ha="center", va="center", fontsize=6.9, color=ink, fontweight="bold")
+    axes[1].set_yticks(yb)
+    axes[1].set_yticklabels(row_lbls, fontsize=7.6)
+    axes[1].set_xlim(0, 102)
+    axes[1].set_xlabel("Share of All-4-Valid Accounts (%, n = 278)", fontsize=8.1)
+    axes[1].set_title("(b) Atomic 3-Class Taxonomy Separation", fontsize=8.9, fontweight="bold", loc="left")
+    axes[1].legend(frameon=False, fontsize=6.6, loc="upper center", bbox_to_anchor=(0.48, -0.22), ncol=2, columnspacing=0.9)
+    axes[1].spines["top"].set_visible(False)
+    axes[1].spines["right"].set_visible(False)
+
+    # Panel (c): Track A-Strict Error Anatomy of Unshill + GBDT (20 FN + 12 FP)
+    err_labels = [
+        "FN: Mixed-Organic Camouflage",
+        "FN: Comment-Only (No Launch)",
+        "FN: Low-Volume Niche (1–2x)",
+        "FP: Heavy Disclosed Founders",
+        "FP: Pure Organic False Alarm",
+    ][::-1]
+    err_counts = [11, 5, 4, 8, 4][::-1]
+    err_notes = [
+        "11/20 (55%)",
+        "5/20 (25%)",
+        "4/20 (20%)",
+        "8/12 (67%)",
+        "4/12 (3.0% org FPR)",
+    ][::-1]
+    err_cols = [vermilion, "#C97A82", "#DDA6AC", amber, slate][::-1]
+    ye = np.arange(len(err_labels))
+    axes[2].barh(ye, err_counts, height=0.56, color=err_cols)
+    axes[2].axhline(1.5, color="#CBD5E1", linestyle="--", linewidth=1.0)
+    for y_i, cnt, note in zip(ye, err_counts, err_notes, strict=True):
+        axes[2].text(cnt + 0.3, y_i, note, va="center", ha="left", fontsize=7.3, fontweight="bold" if cnt >= 8 or "3.0%" in note else "normal", color=ink)
+    axes[2].set_yticks(ye)
+    axes[2].set_yticklabels(err_labels, fontsize=7.5)
+    axes[2].set_xlim(0, 16.5)
+    axes[2].set_xlabel("Account Count on Track A-Strict (n = 262)", fontsize=8.1)
+    axes[2].set_title("(c) Unshill+GBDT Error Anatomy (20 FN / 12 FP)", fontsize=8.9, fontweight="bold", loc="left")
+    axes[2].grid(axis="x", linestyle="--", alpha=0.55)
+    axes[2].spines["top"].set_visible(False)
+    axes[2].spines["right"].set_visible(False)
+
+    plt.tight_layout(w_pad=1.9)
+    fig.savefig(fig_dir / "fig4_criteria_audit_errors.pdf", bbox_inches="tight")
+    fig.savefig(fig_dir / "fig4_criteria_audit_errors.svg", bbox_inches="tight")
+    fig.savefig(fig_dir / "fig4_criteria_audit_errors.png", bbox_inches="tight", dpi=240)
     plt.close(fig)
 
 
