@@ -4,28 +4,80 @@
 
 <p align="center">
   <a href="https://github.com/shanezchang/unshill/actions/workflows/ci.yml"><img src="https://github.com/shanezchang/unshill/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="paper/Unshill_Preprint_v3.0.pdf"><img src="https://img.shields.io/badge/preprint-v3.0%20PDF-3A648C?style=flat" alt="Preprint v3.0 PDF" /></a>
   <img src="https://img.shields.io/badge/python-3.13%2B-111315?style=flat" alt="Python 3.13+" />
   <img src="https://img.shields.io/badge/storage-PostgreSQL%2017%20%7C%20SQLite-111315?style=flat" alt="PostgreSQL 17 or SQLite" />
   <img src="https://img.shields.io/badge/managed%20by-uv-111315?style=flat" alt="uv" />
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-E14B32?style=flat" alt="MIT License" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2E7D6F?style=flat" alt="MIT License" /></a>
 </p>
 
 ---
 
-**Unshill** is a zero-GPU, zero-LLM provenance auditing engine and interactive workbench for **detecting undisclosed Reddit astroturfing and extracting verified competitor churn and willingness-to-pay (WTP) signals** before they contaminate search-augmented LLMs or market-research agents.
+**Unshill** is a deterministic, zero-GPU, zero-LLM upstream provenance defense and interactive auditing workbench for **detecting undisclosed Reddit astroturfing and purifying buyer discussions** before they contaminate search-augmented LLMs or autonomous market-research agents.
 
-Because subreddit moderators strip outbound links across commercial communities, modern promotional accounts omit URLs and drop plain-text brand names in fluent LLM-written prose. Unshill shifts defense upstream to **cross-subreddit account graphs**, **link-less commercial entity tracking**, and **nested comment-tree structure**.
+## Paper Overview & Abstract (v3.0)
 
-## System Methodology & Workbench
+**Unshill: Auditing and Defending LLM Market Intelligence Against Undisclosed Astroturfing on Reddit**  
+*Shuai Zhang* — [Preprint PDF (v3.0)](paper/Unshill_Preprint_v3.0.pdf) · [LaTeX Source](paper/main.tex) · [Layered SVG Figures](paper/figures/) · [Experimental Protocol](docs/EXPERIMENTS.md)
+
+> Search-augmented language models and autonomous research agents rely heavily on Reddit discussions to synthesize software recommendations and competitive intelligence. Because subreddit moderation routinely removes external URLs, commercial astroturfing has migrated toward fluent, *link-less* plain-text brand mentions that evade URL blocklists, keyword filters, and surface stylometry detectors. Auditing a multi-year Reddit corpus across five homogeneous archival windows from 2024 to 2026, we show that link-less brand mentions have overtaken clickable URLs in key commercial buyer communities—and that naive URL and keyword filtering actively *backfires* in live retrieval-augmented generation (RAG), worsening shill hijacking by removing link-bearing organic replies while leaving calm link-less shills uncontested. We present **Unshill**, a deterministic, zero-GPU, zero-LLM upstream defense that shifts trust estimation from comment prose to cross-community account provenance, integrating syntactic ownership self-claim binding, subreddit base-rate entity lift, log-lift bipartite peeling, and temporal Jensen–Shannon regime-shift detection into an explainable log-odds gate. Evaluated under four-family *Criteria-Grounded Verification* separating transparent founders from undisclosed astroturfers alongside a zero-LLM moderation archive, surface text, pretrained Transformer, and text-only frontier LLM baselines degrade sharply on stealth astroturfing, whereas Unshill outperforms all six paradigms at sub-millisecond latency (62.8% F1, 3.0% pure-organic false-positive rate) and reduces real-thread RAG shill hijacking by 91.1% relative across four frontier model families.
 
 <p align="center">
-  <img src="assets/dashboard.png" alt="Unshill Reddit Defense Workbench showing the four-stage anti-astroturfing methodology, structural threat contrast, and illustrative thread diagnostics" width="100%" />
+  <img src="paper/figures/fig1_teaser_backfire.png" alt="Figure 1: Link-less astroturfing, the filtering backfire effect, and Unshill upstream provenance defense" width="100%" />
 </p>
 
-- **Dual-Track Reddit Ingestion**: Pluggable live **Reddit API** adapter (multi-sort listings, cohort-scoped keyword search, concurrent nested comment trees) paired with offline `.zst` / `.jsonl` monthly archive streaming into **PostgreSQL 17** or zero-setup **SQLite WAL**.
-- **Link-less Brand & Churn Graph**: Captures plain-text commercial SaaS mentions, indie launch claims (`"I built X"`), and directed competitor migrations (`Brand A -> Brand B` or `Custom / In-House`) even when zero clickable URLs appear.
-- **Zero-LLM Account-Graph Provenance**: Combines cross-thread undisclosed self-claim matching, **Subreddit Base-Rate Entity Lift**, `O(|E| log |V|)` log-lift bipartite graph peeling, cross-thread template shingling, broadcast-burst invariants, and temporal **Jensen–Shannon divergence** regime-shift detection into a smooth log-odds risk model (`0–100`) with hard-negative guards protecting genuine multi-community fans.
-- **Interactive Workbench, Live Diagnostics & Blinded Calibration (`unshill serve`)**: FastAPI UI backed by PostgreSQL 17 / SQLite WAL with `POST /api/diagnose` to audit any pasted Reddit discussion or live thread URL, offline HTML exports (`unshill report --format html`), and a keyboard-driven blinded human calibration workbench at `/annotate` (`1`/`2`/`3` shortcuts + live three-way Cohen's kappa reporting).
+*Figure 1 — Overview of link-less astroturfing, the URL+Buzzword filtering backfire effect (78.5% to 82.7% Shill Recommendation Rate across three of four frontier LLM families), and Unshill upstream provenance quarantine (-91.1% relative SRR).*
+
+### Key Empirical Highlights
+
+| Evaluation Axis | Surface / Neural / LLM Baselines | Unshill (Zero-GPU / Zero-LLM) | Takeaway |
+| :--- | :--- | :--- | :--- |
+| **Track A-Strict Stealth** (4-family Criteria-Grounded, *n* = 262) | TF-IDF 30.3% F1 · MLP 19.4% · BGE-small 45.1% · LLM-Judge 49.1% (2,995 ms) | **62.8% F1 · 0.630 PR-AUC · 3.0% pure-organic FPR** (0.67 ms) | Significant gains over TF-IDF (*p* = 0.0002), MLP (*p* = 0.0001), BGE (*p* = 0.0198); +0.277 PR-AUC over LLM-Judge (*p* = 0.0014) at 4,470x lower latency |
+| **Track B Zero-LLM Archive** (mod-removed vs. surviving, *n* = 357) | TF-IDF 62.6% F1 · Dense MLP 62.2% F1 | **79.8% F1 · 0.827 PR-AUC** (LogReg / GBDT) | +16.4 to +17.6 F1 even when 96.9% of removed post bodies are wiped prior to archival |
+| **Live 4-Family RAG Defense** (912 calls across GPT-4.1, Claude-5.5, DeepSeek-4.1, Qwen-3.8) | Raw RAG 78.5% SRR · URL+Buzzword **82.7% SRR (backfires on 3/4 labs)** | **7.0% SRR (-91.1% rel.) · 2.0% Top-1 · 0.0% Ctrl. GEO** | Reverses keyword-filter backfire while lifting organic grounding across every family (59.9% to 68.9%) |
+| **Adaptive Camouflage Stress** (47 real stealth accounts, *k* in [0, 120] organic posts) | Static ratios dilute under backdated history | Zero-shot holds **81% baseline recall** under aged prepending; GBDT evasion requires ***k* >= 40** interleaved posts | Empirically confirms the linear camouflage-visibility cost floor (Proposition 1) |
+
+## Upstream Provenance Architecture & Detection Frontier
+
+<p align="center">
+  <img src="paper/figures/fig3_architecture.png" alt="Figure 3: Unshill three-stage zero-LLM upstream provenance architecture" width="100%" />
+</p>
+
+*Figure 3 — Three-stage upstream provenance pipeline: link-less entity and syntactic self-claim binding (Stage 1), 11 zero-LLM graph and temporal invariants with hard-negative fan protection (Stage 2), and rooted reply-tree pruning plus structured churn/WTP/dissent extraction for any downstream LLM (Stage 3).*
+
+<p align="center">
+  <img src="paper/figures/fig4_pareto_srr.png" alt="Figure 5: Six-paradigm detection Pareto frontier, adaptive camouflage stress, and live RAG hijacking" width="100%" />
+</p>
+
+*Figure 5 — (a) Six-paradigm stealth detection Pareto frontier with 95% bootstrap CIs; (b) real-data adaptive adversary stress across all 47 stealth accounts; (c) live shill hijacking and URL+Buzzword backfire across 50 verbatim Reddit buyer threads.*
+
+<details>
+<summary><strong>Additional Paper Figures: 2024–2026 Homogeneous Archival Crossover (Fig. 2) &amp; 4-Family Audit / Error Anatomy (Fig. 4)</strong></summary>
+
+<p align="center">
+  <img src="paper/figures/fig3_wild_empirical.png" alt="Figure 2: In-the-wild 2024-2026 homogeneous archival crossover and EntityLift separation" width="100%" />
+</p>
+
+*Figure 2 — (a) Link-less brand mentions outnumber outbound URLs 7.0x in `r/sales`, 4.8x in `r/ecommerce`, and 1.6x in `r/SaaS`; (b) homogeneous 2024–2026 archival crossover (URLs -47.5%, link-less brands +31.9%); (c) empirical CDF separation at the 5x `EntityLift` threshold.*
+
+<p align="center">
+  <img src="paper/figures/fig4_criteria_audit_errors.png" alt="Figure 4: Four-family Criteria-Grounded kappa matrix, 3-class taxonomy separation, and Track A-Strict error anatomy" width="100%" />
+</p>
+
+*Figure 4 — (a) Dual-triangle 4x4 pairwise Cohen's kappa across four verifier families (`C1` upper 0.74–0.90; `C3` lower isolating OpenAI disclosure leniency vs. Anthropic/DeepSeek/Qwen consensus); (b) deterministic 3-class taxonomy separation; (c) complete 20 FN / 12 FP error anatomy on Track A-Strict (only 4/134 = 3.0% pure-organic false alarms).*
+
+</details>
+
+## Interactive Workbench & Capabilities
+
+<p align="center">
+  <img src="assets/dashboard.png" alt="Unshill Reddit Defense Workbench showing the anti-astroturfing methodology, structural threat contrast, and illustrative thread diagnostics" width="100%" />
+</p>
+
+- **Dual-Track Reddit Ingestion**: Pluggable live **Reddit API** adapter (multi-sort listings, cohort-scoped keyword search, concurrent nested comment trees, cross-Reddit user timelines) paired with offline `.zst` / `.jsonl` monthly archive streaming into **PostgreSQL 17** or zero-setup **SQLite WAL**.
+- **Link-less Brand & Churn Graph**: Captures plain-text B2B SaaS mentions, polysemy-guarded names, indie launch claims (`"I built X"`), and directed competitor migrations (`Brand A -> Brand B` or `Custom / In-House`) when zero clickable URLs appear.
+- **Zero-LLM Account-Graph Provenance**: Combines syntactic self-claim binding, **Subreddit Base-Rate Entity Lift**, `O(|E| log |V|)` log-lift bipartite peeling, cross-thread 5-gram shingling, broadcast bursts, and temporal **Jensen–Shannon divergence** regime-shift detection into an inspectable log-odds gate (`0–100`) with hard-negative guards for genuine multi-community fans.
+- **Live Thread Diagnostics & Double-Blind Calibration (`unshill serve`)**: FastAPI workbench backed by PostgreSQL 17 / SQLite WAL featuring `POST /api/diagnose` for instant thread auditing, static HTML exports (`unshill report --format html`), and a keyboard-driven 3-class calibration UI at `/annotate` with live inter-annotator agreement reporting.
 
 ## Quick Start
 
@@ -50,29 +102,41 @@ uv run unshill serve --port 8765
 uv run unshill bench run --out-dir outputs/bench
 ```
 
-Offline `.jsonl` / `.zst` monthly archives are supported via `uv sync --extra archive` and `unshill ingest --provider archive ...` for reproducible longitudinal experiments.
+Offline `.jsonl` / `.zst` monthly archives are supported via `uv sync --extra archive` and `unshill ingest --provider archive ...` for reproducible longitudinal audits.
 
 ## Repository Layout
 
 ```text
 unshill/
-├── assets/         # Vector logo mark, banner, and workbench methodology view
-├── benchmarks/     # Versioned, de-identified UnshillBench JSONL evaluation suites
+├── assets/         # Vector logo mark, banner, and workbench methodology preview
+├── benchmarks/     # Versioned, de-identified UnshillBench & SignalBench JSONL suites
 ├── configs/        # Declarative YAML cohort scan configs
 ├── docs/           # Research proposal, architecture, experiments, and UI design spec
-├── paper/          # Complete Overleaf/ACL/KDD LaTeX manuscript, TikZ & empirical figures, tables
-├── scripts/        # Cohort ingestion and reproducible benchmark runners
+├── paper/          # v3.0 Preprint PDF, modular ACL/EMNLP LaTeX source, layered SVG/PDF figures & tables
+├── scripts/        # Cohort ingestion, benchmark runners, SVG figure generator & editable paper exporter
 ├── src/unshill/    # providers/, storage/, analysis/, bench/, reporting/, api.py, web/, cli.py
-└── tests/          # Provenance, benchmark, API, PostgreSQL, and English-only hygiene tests
+└── tests/          # Provenance, benchmark, API, PostgreSQL, LaTeX integrity, and English-only tests
+```
+
+## Citation
+
+```bibtex
+@misc{zhang2026unshill,
+  title  = {Unshill: Auditing and Defending LLM Market Intelligence Against Undisclosed Astroturfing on Reddit},
+  author = {Shuai Zhang},
+  year   = {2026},
+  url    = {https://github.com/shanezchang/unshill}
+}
 ```
 
 ## Ethics & Documentation
 
-Passive observation and defense only — Unshill never automates posting, voting, or solicitation, and applies salted one-way hashing to usernames and small vendor domains in public exports.
+Passive observation and defensive context purification only — Unshill never automates posting, voting, or outbound marketing, and applies deterministic salted hashing to ordinary usernames and small vendor domains in public exports.
 
+- [Preprint PDF (v3.0)](paper/Unshill_Preprint_v3.0.pdf)
+- [LaTeX Manuscript (`paper/main.tex`)](paper/main.tex)
 - [Research Proposal & Paper Blueprint](docs/RESEARCH_PROPOSAL.md)
-- [UnshillBench Experimental Protocol & Results](docs/EXPERIMENTS.md)
-- [LaTeX Manuscript Draft (`paper/main.tex`)](paper/main.tex)
+- [Experimental Protocol & Results](docs/EXPERIMENTS.md)
 - [System Architecture & Data Pipeline](docs/ARCHITECTURE.md)
 - [Workbench Design Specification](docs/DESIGN.md)
 - [MIT License](LICENSE)
