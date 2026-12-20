@@ -1,0 +1,23 @@
+\section{Introduction}
+\label{sec:intro}
+
+Retrieval-augmented search engines and autonomous research agents increasingly treat community forums---particularly Reddit---as a primary proxy for authentic customer consensus.
+Recent studies show that manipulating even a small fraction of retrieved web or UGC documents can steer generative search recommendations \citep{aggarwal2024geo,zou2025poisonedrag} and poison multi-step deep-research agents \citep{zhang2026warp,bi2026haegoe}.
+In commercial software and e-commerce communities (\texttt{r/SaaS}, \texttt{r/sales}, \texttt{r/ecommerce}, \texttt{r/marketing}), this dynamic creates a direct financial incentive for undisclosed self-promotion and coordinated astroturfing aimed simultaneously at human buyers and downstream LLM crawlers.
+
+Existing defenses struggle along two axes.
+First, text-only AI-generated text (AIGT) detectors and promotional-keyword heuristics are brittle against paraphrasing and persona-aligned prompting \citep{mitchell2023detectgpt,krishna2023paraphrasing}: an LLM can effortlessly imitate casual community shorthand without hype buzzwords.
+Second, classical spam filters focus on outbound URLs or domain repetition \citep{jindal2008opinion}, yet subreddit AutoModerator rules routinely remove external links.
+As a result, contemporary stealth promotion relies on \emph{link-less plain-text brand mentions}, rendering URL-centric filters largely blind.
+Conversely, naive frequency rules that penalize any repeated brand mention misclassify genuine enthusiasts and category-platform operators (e.g., merchants discussing Shopify fees inside \texttt{r/ecommerce}) as spammers.
+
+\input{figures/pipeline}
+
+We argue that while fluent promotional prose is cheap to synthesize, \emph{cross-subreddit behavioral provenance} and \emph{community reply-tree structure} remain expensive to forge.
+We introduce \unshill{} (Figure~\ref{fig:pipeline}), a deterministic, zero-LLM auditing and purification framework that sits upstream of LLM search or market-research synthesis.
+Our work makes three primary contributions:
+\begin{enumerate}
+  \item \textbf{Empirical Field Characterization (RQ1):} We audit eight active commercial subreddits and quantify the \emph{link-less stealth surface} (6.10\% link-less brand comments vs.\ 2.34\% URL-bearing comments) alongside real-world error modes where category base rates cause false positives on genuine merchants.
+  \item \textbf{Account-Graph Provenance \& Tree Purification (RQ3--RQ4):} We formulate an inspectable, zero-LLM provenance scorer integrating cross-thread ownership self-claim matching, \emph{Subreddit Base-Rate Entity Lift}, cross-thread shingle duplication, and hard-negative loyal-fan guards, paired with a nested comment-tree miner for churn migrations, paid willingness-to-pay (WTP), and peer-dissent callouts.
+  \item \textbf{Reproducible Benchmark \& Open Workbench:} We release \bench{} (provenance, signal extraction, and RAG contamination tracks), reproducible baseline/ablation harnesses, and a PostgreSQL~17 / SQLite interactive diagnostic workbench.
+\end{enumerate}

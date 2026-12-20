@@ -1,0 +1,44 @@
+\section{The \unshill{} Framework}
+\label{sec:framework}
+
+\unshill{} consists of three deterministic, zero-LLM upstream modules plus an interactive diagnostic workbench.
+Every risk indicator emits transparent, auditable features rather than opaque black-box probabilities.
+
+\subsection{Link-less Brand and Churn Graph}
+To overcome AutoModerator link stripping, our entity extractor combines three precision-guarded layers compiled into single-pass regular alternations:
+(i) an unambiguous commercial SaaS/e-commerce lexicon ($\sim$120 canonical tools);
+(ii) case- and context-guarded matchers for polysemous product names (e.g., \emph{Clay}, \emph{Linear}, \emph{Slack}, \emph{Cursor}) that reject lowercase ordinary prose (\emph{``linear growth''}, \emph{``mouse cursor''}); and
+(iii) launch-claim extraction (\emph{``I built [Token]''}, \emph{``we launched [Token]''}) capturing novel indie products absent from any static lexicon.
+Switching patterns (\emph{``switched/migrated/replaced $A$ with $B$''}, including build-vs-buy targets such as \texttt{Custom / In-House}) yield directed churn edges $(a \to b)$.
+
+\subsection{Zero-LLM Account-Graph Provenance Scorer}
+For every multi-item author $u \in \users$ with activity count $n_u = |\mathcal{P}_u| + |\mathcal{M}_u| \ge 2$, we compute five interpretable behavioral signals from $\graph$:
+
+\paragraph{1. Undisclosed Self-Claim Cross-Matching.}
+Let $\mathcal{O}_u \subseteq \entities$ be entities co-occurring with first-person ownership claims (\emph{``I built''}, \emph{``my SaaS''}, \emph{``I'm the founder''}) across $u$'s posts or comments.
+Every subsequent comment by $u$ referencing any $e \in \mathcal{O}_u$ (via URL or plain-text brand name) without an explicit disclosure marker increments $h^{\mathrm{undisc}}_u$, incurring penalty $\min(45, 25 + 10(h^{\mathrm{undisc}}_u - 1))$.
+
+\paragraph{2. Subreddit Base-Rate Entity Lift.}
+For $u$'s most-mentioned link-less brand $b^*$ with author share $P(b^* \mid u) = c_{u,b^*} / n_u$, let $\bar{P}(b^* \mid S_u)$ denote the activity-weighted subreddit base rate estimated from the cohort.
+We define:
+\begin{equation}
+\lift(u, b^*) = \frac{P(b^* \mid u)}{\max\!\big(0.02,\; \bar{P}(b^* \mid S_u)\big)}.
+\label{eq:lift}
+\end{equation}
+Single-brand concentration is penalized ($-28$) only when $u$ is isolated in commercial subreddits, $c_{u,b^*} \ge 3$, $P(b^* \mid u) \ge 0.35$, $\lift(u, b^*) \ge 5.0$, and $\bar{P}(b^* \mid S_u) < 0.12$.
+Explicit outbound domain concentration additionally tracks Herfindahl concentration $\hhi(u) = \sum_{d} (c_{u,d}/\sum_{d'} c_{u,d'})^2$.
+
+\paragraph{3. Cross-Thread Template Shingling.}
+For comments of length $\ge 60$ characters across distinct threads, we form 5-gram token shingle sets and compute the fraction $\shingle(u)$ of comments sharing Jaccard similarity $\ge 0.45$ with another thread by the same author.
+Values $\shingle(u) \ge 0.35$ over $\ge 3$ comments trigger a $-25$ penalty.
+
+\paragraph{4. Promo-Subreddit Isolation \& Mod Removals.}
+Accounts with $\ge 85\%$ activity confined to $\promoSubs$ ($n_u \ge 5$, zero non-promo communities) incur $-15$; repeated moderator removals ($r \ge 2$) incur $-\min(20, 8r)$.
+
+\paragraph{5. Hard-Negative Loyal-Fan Guard.}
+To protect passionate genuine enthusiasts, accounts participating in $\ge 3$ non-promo subreddits across a span $\ge 90$ days with $h^{\mathrm{undisc}}_u = 0$ and $\shingle(u) < 0.2$ receive a $+10$ authenticity bonus (and halved domain concentration penalties when non-promo activity is present).
+The final score $\trust(u) \in [0, 100]$ is clamped after aggregating penalties; authors with $\trust(u) \le 75$ are flagged.
+
+\subsection{Comment-Tree Signal Mining \& Purification}
+Over each nested tree $\tree_p$, \unshill{} excludes automated moderator boilerplate (\texttt{AutoModerator}) and extracts three structured evidence classes linked to $\trust(u)$: \emph{peer dissent} (replies exposing self-promotion or disguised ads), \emph{churn intent} (switching motivations and directed brand flows), and \emph{paid WTP} (concrete dollar spend, team seat counts, and plan overages).
+Before downstream LLM synthesis, comments from flagged accounts are quarantined while verified buyer evidence is preserved verbatim.

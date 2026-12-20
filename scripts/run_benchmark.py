@@ -32,6 +32,12 @@ def main() -> int:
         action="store_true",
         help="Regenerate deterministic UnshillBench-Seed v0.1 JSONL files before evaluating.",
     )
+    parser.add_argument(
+        "--sync-paper-tables",
+        type=pathlib.Path,
+        default=None,
+        help="Optional path (e.g. paper/tables/results.tex) to sync LaTeX paper tables.",
+    )
     args = parser.parse_args()
 
     if args.rebuild_seed or not (args.bench_dir / "provenance_seed_v0.1.jsonl").exists():
@@ -43,10 +49,12 @@ def main() -> int:
         res.model_dump_json(indent=2), encoding="utf-8"
     )
     md = render_benchmark_markdown(res)
+    tex = render_benchmark_latex(res)
     (args.out_dir / "unshillbench_results.md").write_text(md, encoding="utf-8")
-    (args.out_dir / "unshillbench_tables.tex").write_text(
-        render_benchmark_latex(res), encoding="utf-8"
-    )
+    (args.out_dir / "unshillbench_tables.tex").write_text(tex, encoding="utf-8")
+    if args.sync_paper_tables is not None:
+        args.sync_paper_tables.parent.mkdir(parents=True, exist_ok=True)
+        args.sync_paper_tables.write_text(tex, encoding="utf-8")
     print(md)
     return 0
 

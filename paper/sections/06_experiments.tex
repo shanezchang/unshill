@@ -1,0 +1,37 @@
+\section{Experiments and Analysis (RQ2--RQ4)}
+\label{sec:experiments}
+
+\subsection{Experimental Setup}
+We evaluate \unshill{} on \bench{}-Seed v0.1, a versioned, de-identified benchmark comprising three tracks:
+(1) \textbf{Provenance} (56 cases: 12 undisclosed founder self-promo [6 URL, 6 link-less], 16 template/niche-brand pushers [10 link-less], 4 adversarial aged-account single-shot stealth cases, 12 hard negatives [6 multi-community loyal fans, 6 category-platform merchants], and 12 organic neutral buyers);
+(2) \textbf{\signalbench{}} (24 comment-tree cases including 8 traps covering \texttt{AutoModerator} rule stickies and ambiguous lowercase English nouns); and
+(3) \textbf{\contbench{}} (12 commercial buyer-intent RAG queries combining verified buyer comments with cross-thread fluent link-less stealth founders).
+
+We compare \unshill{} against four deterministic baselines---a \emph{URL-Only Filter}, a \emph{Text Buzzword Filter}, a \emph{Promo-Subreddit Only} rule, and a \emph{Single-Comment Heuristic} (no cross-thread history)---and report Precision, Recall, F1, PR-AUC, \textbf{Link-less Recall}, and \textbf{Hard-Negative False Positive Rate (HN-FPR)}.
+
+\input{tables/results}
+
+\subsection{Main Provenance Results (RQ3)}
+As shown in Table~\ref{tab:provenance-baselines}, \unshill{} achieves \textbf{93.3\% F1} (0.967 PR-AUC) with \textbf{0.0\% HN-FPR} at 0.32\,ms per case.
+URL-only and single-comment heuristics collapse to \textbf{0.0\% Link-less Recall}, confirming their blindness to AutoMod-stripped plain-text promotion.
+The text-buzzword baseline reaches only 41.7\% F1 while falsely flagging 50.0\% of hard-negative enthusiasts who use enthusiastic phrasing (\emph{``highly recommend''}, \emph{``love using''}).
+The promo-subreddit baseline attains high recall (87.5\%) but incurs a severe 50.0\% HN-FPR by flagging every category-platform merchant.
+
+\subsection{Modular Ablation Study (RQ4)}
+Table~\ref{tab:provenance-ablations} confirms that every module provides an orthogonal contribution:
+\begin{itemize}
+  \item Removing \textbf{Link-less Brands} causes F1 to drop by 26.6 points (93.3\% $\to$ 66.7\%) and Link-less Recall to collapse from 80.0\% to 20.0\%.
+  \item Removing \textbf{Self-Claim Matching} lowers recall by 18.7 points (87.5\% $\to$ 68.8\%), missing fluent stealth founders who avoid repetition.
+  \item Removing \textbf{Base-Rate Entity Lift} drives Category-Expert FPR from \textbf{0.0\% to 100.0\%}, reproducing the exact \texttt{r/ecommerce} Shopify failure mode observed in our live cohort.
+  \item Removing the \textbf{Fan Hard-Negative Guard} increases HN-FPR from \textbf{0.0\% to 50.0\%}.
+  \item Removing \textbf{Template Shingles} lowers recall by 12.5 points by missing generic DM-solicitation copy-paste accounts.
+\end{itemize}
+
+\subsection{Signal Extraction and RAG Purification (RQ2)}
+On \signalbench{}, \unshill{} reaches \textbf{97.7\%} tree-signal F1, \textbf{100.0\%} link-less brand F1, \textbf{94.7\%} directed churn-edge F1, and \textbf{0.0\%} trap FPR across \texttt{AutoModerator} and polysemous English prose.
+In Table~\ref{tab:contamination-suppression}, neither Raw RAG nor a URL+Buzzword filter suppresses fluent link-less shills (0.0\% suppression; 26.7\% stealth brand mention share in the prompt window), whereas \unshill{} achieves \textbf{100.0\% contamination suppression} while retaining \textbf{100.0\%} of organic buyer comments.
+\todo{Run live frontier LLM trials (e.g., Gemini, GPT, Claude via \texttt{run\_live\_llm\_contamination\_eval}) on \contbench{} and archived real threads to measure end-to-end Shill Recommendation Rate (SRR).}
+
+\subsection{Error Analysis: Aged Hijacked Accounts}
+The four false negatives in Table~\ref{tab:provenance-baselines} (87.5\% vs.\ 100\% recall) correspond exclusively to the adversarial \emph{aged/hijacked account} subset: accounts with months of legitimate hobby-subreddit history executing a single fluent, link-less brand drop without prior ownership claims.
+Because static aggregate statistics are diluted by past organic activity, detecting sudden topic-and-intent regime shifts requires longitudinal temporal change-point features over multi-month archives---an important open direction for \bench{} v1.0.

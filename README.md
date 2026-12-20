@@ -60,6 +60,7 @@ unshill/
 ├── benchmarks/     # Versioned, de-identified UnshillBench JSONL evaluation suites
 ├── configs/        # Declarative YAML cohort scan configs
 ├── docs/           # Research proposal, architecture, experiments, and UI design spec
+├── paper/          # Modular LaTeX manuscript skeleton (Overleaf / ACL / KDD ready)
 ├── scripts/        # Cohort ingestion and reproducible benchmark runners
 ├── src/unshill/    # providers/, storage/, analysis/, bench/, reporting/, api.py, web/, cli.py
 └── tests/          # Provenance, benchmark, API, PostgreSQL, and English-only hygiene tests
@@ -71,6 +72,7 @@ Passive observation and defense only — Unshill never automates posting, voting
 
 - [Research Proposal & Paper Blueprint](docs/RESEARCH_PROPOSAL.md)
 - [UnshillBench Experimental Protocol & Results](docs/EXPERIMENTS.md)
+- [LaTeX Manuscript Draft (`paper/main.tex`)](paper/main.tex)
 - [System Architecture & Data Pipeline](docs/ARCHITECTURE.md)
 - [Workbench Design Specification](docs/DESIGN.md)
 - [MIT License](LICENSE)

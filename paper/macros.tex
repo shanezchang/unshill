@@ -1,0 +1,29 @@
+% Shared typography, mathematical notation, and editorial review macros
+\newcommand{\unshill}{\textsc{Unshill}}
+\newcommand{\bench}{\textsc{UnshillBench}}
+\newcommand{\signalbench}{\textsc{SignalBench}}
+\newcommand{\contbench}{\textsc{ContaminationBench}}
+
+% Math operators and symbols
+\newcommand{\graph}{\mathcal{G}}
+\newcommand{\tree}{\mathcal{T}}
+\newcommand{\users}{\mathcal{U}}
+\newcommand{\subs}{\mathcal{S}}
+\newcommand{\entities}{\mathcal{E}}
+\newcommand{\promoSubs}{\mathcal{S}_{\mathrm{promo}}}
+\newcommand{\lift}{\operatorname{EntityLift}}
+\newcommand{\hhi}{\operatorname{HHI}}
+\newcommand{\trust}{\operatorname{Trust}}
+\newcommand{\shingle}{\operatorname{Dup}}
+
+% Accent colors matching the Unshill visual identity
+\definecolor{unshillRisk}{HTML}{C93B25}
+\definecolor{unshillClean}{HTML}{0F766E}
+\definecolor{unshillInk}{HTML}{14161A}
+\definecolor{unshillMuted}{HTML}{505664}
+\definecolor{unshillBg}{HTML}{F5F4F0}
+
+% Structured draft markers for pending scale-up experiments (set to empty for camera-ready)
+\newcommand{\todo}[1]{\textcolor{unshillRisk}{\small\textbf{[TODO: #1]}}}
+\newcommand{\cmark}{\textcolor{unshillClean}{\textbf{\checkmark}}}
+\newcommand{\xmark}{\textcolor{unshillMuted}{\textbf{--}}}

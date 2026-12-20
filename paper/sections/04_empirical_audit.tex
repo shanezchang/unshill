@@ -1,0 +1,23 @@
+\section{In-the-Wild Empirical Audit (RQ1)}
+\label{sec:audit}
+
+\paragraph{Preliminary Live-Cohort Collection.}
+Using our pluggable live Reddit API adapter backed by PostgreSQL~17, we collected a cohort-scoped snapshot across eight active commercial subreddits (\texttt{r/SaaS}, \texttt{r/ecommerce}, \texttt{r/sales}, \texttt{r/SideProject}, \texttt{r/Entrepreneur}, \texttt{r/startups}, \texttt{r/marketing}, and \texttt{r/microsaas}) spanning multi-sort listings (\texttt{top}, \texttt{hot}, \texttt{new}), full nested comment trees, and cohort-filtered switching queries.
+The preliminary live snapshot comprises 603 posts, 4,079 nested comments, and 2,920 unique non-bot authors (519 multi-item authors with activity $\ge 2$).
+\todo{Scale empirical audit to multi-month offline \texttt{.zst} archives (e.g., 2026-08 through 2026-11, $\ge$100K threads) to measure temporal prevalence trends and full Reddit-wide author spans.}
+
+\paragraph{Finding 1: The Link-less Stealth Surface Dominates.}
+Across all human comments in our eight-subreddit cohort, only \textbf{2.34\%} contain a clickable outbound URL, whereas \textbf{6.10\%} contain plain-text link-less commercial brand mentions---a \textbf{2.6$\times$} gap overall.
+The disparity is starkest in tightly moderated buyer communities: \texttt{r/sales} contains \textbf{17} brand-bearing items versus \textbf{0} URL-bearing items, \texttt{r/ecommerce} exhibits \textbf{111} brand items versus \textbf{10} URL items (\textbf{11.1$\times$}), and \texttt{r/SaaS} exhibits \textbf{83} versus \textbf{18} (\textbf{4.6$\times$}).
+For major commercial tools such as Salesforce (16/16), Klaviyo (10/10), and Mailchimp (9/9), 100\% of observed mentions occurred without clickable URLs.
+Consequently, any URL-based astroturfing filter is structurally blind to the majority of commercial advocacy on Reddit.
+
+\paragraph{Finding 2: Category Base-Rate False Positives.}
+When applying an uncalibrated single-brand concentration threshold to the live cohort, two active \texttt{r/ecommerce} merchants were flagged solely because 50--60\% of their comments referenced Shopify (e.g., critiquing third-party transaction fees and comparing WooCommerce).
+Inspection showed Shopify's natural subreddit base rate in \texttt{r/ecommerce} exceeds 14\%, whereas a genuinely suspicious agency consultant mentioning Klaviyo in 5/5 comments exhibited a 50$\times$ lift over Klaviyo's $<2\%$ community prior.
+This empirical finding directly motivated our \emph{Base-Rate Entity Lift} formulation in Section~\ref{sec:framework}.
+
+\paragraph{Real-World Candidate Mining.}
+All usernames and small vendor domains in our audit outputs are deterministically salted and hashed.
+From the live PostgreSQL~17 cohort, \unshill{} identified 4 high-confidence flagged multi-item profiles (2 undisclosed self-promotion cases including a novel indie product not present in our curated lexicon, plus 2 high-lift link-less single-brand pushers), 98 comment-tree buyer signals (14 churn intent, 77 WTP, 7 peer dissent), and a stratified pool of 36 anonymized real candidates exported for double-blind human adjudication.
+\todo{Complete double-blind annotation on 300--500 archived real candidates and report Cohen's $\kappa$.}

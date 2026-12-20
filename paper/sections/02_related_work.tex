@@ -1,0 +1,21 @@
+\section{Related Work}
+\label{sec:related}
+
+Our work sits at the intersection of retrieval/UGC poisoning, machine-generated text detection, and graph-based spam auditing (Table~\ref{tab:positioning}).
+
+\paragraph{Retrieval, GEO, and UGC Poisoning.}
+\citet{aggarwal2024geo} formalized Generative Engine Optimization (GEO), demonstrating that content modifications can substantially boost citation visibility in generative search engines.
+\citet{zou2025poisonedrag} introduced PoisonedRAG, showing that injecting a handful of crafted documents into a retrieval corpus manipulates RAG answers with high success.
+Extending this threat to live web workflows, \citet{zhang2026warp} showed that short adversarial snippets planted on high-overlap UGC platforms can poison deep-research agents, while \citet{bi2026haegoe} analyzed hierarchical web evidence poisoning.
+Whereas these studies evaluate synthetic or controlled adversarial injections, \unshill{} targets \emph{in-the-wild commercial astroturfing} and builds a non-text upstream defense grounded in author histories.
+
+\paragraph{AI-Text Detection and Paraphrase Evasion.}
+Zero-shot probability-curvature detectors such as DetectGPT \citep{mitchell2023detectgpt} struggle once promotional text is rewritten or prompted to match short-form forum style; \citet{krishna2023paraphrasing} demonstrated severe accuracy degradation under neural paraphrasing.
+Rather than competing on surface stylometry, \unshill{} treats comment text primarily as an entity-and-claim carrier and relies on behavioral graph invariants for trust scoring.
+
+\paragraph{Social Bots, Opinion Spam, and Grounded Evaluation.}
+Classic opinion-spam analysis \citep{jindal2008opinion}, camouflage-resistant graph fraud detection such as FRAUDAR \citep{hooi2016fraudar}, and a decade of social bot detection \citep{cresci2020decade} established the value of relational signals, while archival datasets such as Pushshift \citep{baumgartner2020pushshift} enabled longitudinal Reddit studies.
+However, prior spam detectors rarely address link-less SaaS brand promotion, category base-rate false positives, or downstream LLM prompt purification.
+Methodologically, our emphasis on verifiable, evidence-grounded criteria over subjective model grading follows recent benchmark design principles in real-world AI search evaluation \citep{shi2026peoplesearchbench}.
+
+\input{tables/positioning}

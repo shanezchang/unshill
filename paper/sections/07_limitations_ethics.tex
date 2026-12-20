@@ -1,0 +1,13 @@
+\section{Limitations and Ethics Statement}
+\label{sec:limitations}
+
+\paragraph{Limitations.}
+First, our current field audit reflects a live multi-window snapshot of eight English commercial subreddits; longitudinal prevalence curves and multi-year author spans require streaming multi-month offline archives (\texttt{.zst}), which our architecture supports but leaves to full-scale benchmark expansion.
+Second, as quantified in our error analysis, single-shot stealth injections from aged or purchased accounts remain challenging for static provenance aggregation and motivate temporal change-point graph modeling.
+Third, our brand lexicon and switching patterns currently target English B2B/SaaS and e-commerce communities; adapting to non-English UGC platforms requires localized entity vocabularies and community base-rate priors.
+
+\paragraph{Ethics Statement.}
+\unshill{} is designed strictly for \emph{passive observation and defensive auditing}.
+The repository contains no automated posting, commenting, voting, or outbound marketing functionality.
+Because automated behavioral metrics are probabilistic indicators rather than legal proof of paid misconduct, \unshill{} reports inspectable objective risk features rather than making defamatory accusations against named companies or individuals.
+All public benchmark files, audit reports, and real-corpus annotation queues apply deterministic salted one-way hashing to ordinary usernames and anonymize small commercial domains, ensuring privacy preservation and compliance with academic ethical standards.

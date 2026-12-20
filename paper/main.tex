@@ -1,0 +1,49 @@
+% Unshill — Modular LaTeX Manuscript Skeleton (Overleaf & ACL/EMNLP/KDD Ready)
+% Default compiles cleanly on any standard TeX Live / Overleaf setup without external .sty files.
+% For ACL/EMNLP submission, replace \documentclass[10pt,twocolumn]{article} with \documentclass[11pt]{article} + \usepackage[review]{acl}.
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[margin=0.82in,columnsep=0.25in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\input{macros}
+
+\title{\textbf{\unshill: Auditing and Defending LLM Market Intelligence\\Against Undisclosed Astroturfing on Reddit}}
+
+\author{
+  Shuai Zhang\\
+  Independent Research / Open-Source Release\\
+  \texttt{https://github.com/shanezchang/unshill}
+}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\input{sections/00_abstract}
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_problem_formulation}
+\input{sections/04_empirical_audit}
+\input{sections/05_framework}
+\input{sections/06_experiments}
+\input{sections/07_limitations_ethics}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

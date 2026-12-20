@@ -1,0 +1,9 @@
+\begin{abstract}
+Search-augmented large language models (LLMs) and autonomous market-research agents rely heavily on user-generated content (UGC)---especially Reddit---to synthesize product comparisons, buyer recommendations, and competitor churn intelligence.
+Because subreddit moderators routinely strip clickable outbound URLs, modern commercial astroturfing has shifted to fluent, LLM-paraphrased, \emph{link-less} brand mentions that evade both URL blocklists and statistical AI-text detectors.
+In a preliminary field audit of eight commercial subreddits (603 posts and 4,079 nested comments), we find that only 2.34\% of human comments contain clickable URLs whereas 6.10\% carry plain-text commercial brand mentions---reaching 11.1$\times$ the URL rate in \texttt{r/ecommerce} and 17-to-0 in \texttt{r/sales}.
+We present \unshill{}, a zero-GPU, zero-LLM upstream defense that shifts verification from surface prose to cross-subreddit \emph{account-graph provenance}, \emph{subreddit base-rate entity lift}, and \emph{nested comment-tree structure} (peer dissent, paid willingness-to-pay, and competitor switching flows).
+To support reproducible evaluation, we introduce \bench{}, covering provenance detection with loyal-fan and category-merchant hard negatives, tree-level signal extraction, and upstream RAG contamination suppression.
+On \bench{}-Seed v0.1, \unshill{} achieves 93.3\% F1 (0.967 PR-AUC) with 0.0\% hard-negative false positive rate---outperforming URL-only (49.0\% F1) and text-buzzword (41.7\% F1) baselines while eliminating 100\% of fluent link-less shill contamination from downstream RAG contexts at 0.32\,ms per case.
+Code, benchmarks, and an interactive workbench are publicly released under the MIT license.
+\end{abstract}

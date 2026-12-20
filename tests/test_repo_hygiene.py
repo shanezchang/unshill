@@ -1,4 +1,4 @@
-"""Repository hygiene tests enforcing strict English-only policy across tracked files."""
+"""Repository hygiene tests enforcing English-only policy and LaTeX manuscript integrity."""
 
 from __future__ import annotations
 
@@ -7,7 +7,22 @@ import re
 
 _CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3000-\u303f\uff00-\uffef]")
 _SKIP_DIRS = {".git", ".venv", ".pytest_cache", ".ruff_cache", "__pycache__", "data", "outputs"}
-_TEXT_EXTS = {".py", ".md", ".yaml", ".yml", ".toml", ".txt", ".svg", ".json", ".jsonl", ".html", ".css", ".js", ".tex"}
+_TEXT_EXTS = {
+    ".py",
+    ".md",
+    ".yaml",
+    ".yml",
+    ".toml",
+    ".txt",
+    ".svg",
+    ".json",
+    ".jsonl",
+    ".html",
+    ".css",
+    ".js",
+    ".tex",
+    ".bib",
+}
 
 
 def test_repository_is_strictly_english_only() -> None:
@@ -22,3 +37,46 @@ def test_repository_is_strictly_english_only() -> None:
         if _CJK_RE.search(content):
             offenders.append(str(path.relative_to(root)))
     assert offenders == [], f"Non-English CJK characters found in repository files: {offenders}"
+
+
+def test_latex_manuscript_integrity() -> None:
+    root = pathlib.Path(__file__).resolve().parents[1]
+    paper_dir = root / "paper"
+    assert (paper_dir / "main.tex").exists()
+
+    bib_text = (paper_dir / "references.bib").read_text(encoding="utf-8")
+    bib_keys = set(re.findall(r"@\w+\{([^,\s]+)\s*,", bib_text))
+    assert len(bib_keys) >= 10
+
+    tex_files = sorted(paper_dir.rglob("*.tex"))
+    all_labels: set[str] = set()
+    all_refs: set[str] = set()
+    all_cites: set[str] = set()
+
+    for tf in tex_files:
+        text = tf.read_text(encoding="utf-8")
+        # Strip LaTeX comments before checking environments and references.
+        cleaned = re.sub(r"(?<!\\)%.*", "", text)
+
+        for inc in re.findall(r"\\input\{([^}]+)\}", cleaned):
+            target = paper_dir / (inc if inc.endswith(".tex") else f"{inc}.tex")
+            assert target.exists(), f"Missing LaTeX \\input target: {inc} (from {tf.name})"
+
+        all_labels.update(re.findall(r"\\label\{([^}]+)\}", cleaned))
+        all_refs.update(re.findall(r"\\(?:eq)?ref\{([^}]+)\}", cleaned))
+        for raw_cite in re.findall(r"\\cite[pt]?\{([^}]+)\}", cleaned):
+            for key in raw_cite.split(","):
+                k = key.strip()
+                if k:
+                    all_cites.add(k)
+
+        begins = re.findall(r"\\begin\{([^}]+)\}", cleaned)
+        ends = re.findall(r"\\end\{([^}]+)\}", cleaned)
+        assert sorted(begins) == sorted(ends), (
+            f"Unbalanced LaTeX environments in {tf.relative_to(root)}: begins={begins} ends={ends}"
+        )
+
+    missing_cites = sorted(all_cites - bib_keys)
+    assert missing_cites == [], f"Undefined BibTeX citations: {missing_cites}"
+    missing_refs = sorted(all_refs - all_labels)
+    assert missing_refs == [], f"Undefined LaTeX \\ref labels: {missing_refs}"
