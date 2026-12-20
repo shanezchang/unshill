@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/shanezchang/unshill/actions/workflows/ci.yml"><img src="https://github.com/shanezchang/unshill/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://unshill-web.pages.dev"><img src="https://img.shields.io/badge/live%20demo-unshill--web.pages.dev-BC5215?style=flat" alt="Live Demo" /></a>
   <a href="paper/Unshill_Preprint_v3.0.pdf"><img src="https://img.shields.io/badge/preprint-v3.0%20PDF-3A648C?style=flat" alt="Preprint v3.0 PDF" /></a>
   <img src="https://img.shields.io/badge/python-3.13%2B-111315?style=flat" alt="Python 3.13+" />
   <img src="https://img.shields.io/badge/storage-PostgreSQL%2017%20%7C%20SQLite-111315?style=flat" alt="PostgreSQL 17 or SQLite" />
@@ -18,7 +19,7 @@
 ## Paper Overview & Abstract (v3.0)
 
 **Unshill: Auditing and Defending LLM Market Intelligence Against Undisclosed Astroturfing on Reddit**  
-*Shuai Zhang* — [Preprint PDF (v3.0)](paper/Unshill_Preprint_v3.0.pdf) · [LaTeX Source](paper/main.tex) · [Layered SVG Figures](paper/figures/) · [Experimental Protocol](docs/EXPERIMENTS.md)
+*Shuai Zhang* — [Live Demo](https://unshill-web.pages.dev) · [Preprint PDF (v3.0)](paper/Unshill_Preprint_v3.0.pdf) · [LaTeX Source](paper/main.tex) · [Layered SVG Figures](paper/figures/) · [Experimental Protocol](docs/EXPERIMENTS.md)
 
 > Search-augmented language models and autonomous research agents rely heavily on Reddit discussions to synthesize software recommendations and competitive intelligence. Because subreddit moderation routinely removes external URLs, commercial astroturfing has migrated toward fluent, *link-less* plain-text brand mentions that evade URL blocklists, keyword filters, and surface stylometry detectors. Auditing a multi-year Reddit corpus across five homogeneous archival windows from 2024 to 2026, we show that link-less brand mentions have overtaken clickable URLs in key commercial buyer communities—and that naive URL and keyword filtering actively *backfires* in live retrieval-augmented generation (RAG), worsening shill hijacking by removing link-bearing organic replies while leaving calm link-less shills uncontested. We present **Unshill**, a deterministic, zero-GPU, zero-LLM upstream defense that shifts trust estimation from comment prose to cross-community account provenance, integrating syntactic ownership self-claim binding, subreddit base-rate entity lift, log-lift bipartite peeling, and temporal Jensen–Shannon regime-shift detection into an explainable log-odds gate. Evaluated under four-family *Criteria-Grounded Verification* separating transparent founders from undisclosed astroturfers alongside a zero-LLM moderation archive, surface text, pretrained Transformer, and text-only frontier LLM baselines degrade sharply on stealth astroturfing, whereas Unshill outperforms all six paradigms at sub-millisecond latency (62.8% F1, 3.0% pure-organic false-positive rate) and reduces real-thread RAG shill hijacking by 91.1% relative across four frontier model families.
 
@@ -133,6 +134,7 @@ unshill/
 
 Passive observation and defensive context purification only — Unshill never automates posting, voting, or outbound marketing, and applies deterministic salted hashing to ordinary usernames and small vendor domains in public exports.
 
+- [Live Interactive Demo & Remote MCP (`unshill-web.pages.dev`)](https://unshill-web.pages.dev)
 - [Preprint PDF (v3.0)](paper/Unshill_Preprint_v3.0.pdf)
 - [LaTeX Manuscript (`paper/main.tex`)](paper/main.tex)
 - [Research Proposal & Paper Blueprint](docs/RESEARCH_PROPOSAL.md)
