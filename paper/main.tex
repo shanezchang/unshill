@@ -1,9 +1,9 @@
-% Unshill — Modular LaTeX Manuscript Skeleton (Overleaf & ACL/EMNLP/KDD Ready)
-% Default compiles cleanly on any standard TeX Live / Overleaf setup without external .sty files.
-% For ACL/EMNLP submission, replace \documentclass[10pt,twocolumn]{article} with \documentclass[11pt]{article} + \usepackage[review]{acl}.
+% Unshill — Modular LaTeX Manuscript (ACL / EMNLP / USENIX Security Ready)
+% Default compiles cleanly on any standard TeX Live / Overleaf / Tectonic setup without external .sty files.
+% For ACL/EMNLP submission, swap to \documentclass[11pt]{article} + \usepackage[review]{acl}.
 \documentclass[10pt,twocolumn]{article}
 
-\usepackage[margin=0.76in,columnsep=0.24in]{geometry}
+\usepackage[top=0.62in,bottom=0.64in,left=0.64in,right=0.64in,columnsep=0.22in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{microtype}
@@ -13,21 +13,25 @@
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{enumitem}
-\setlist{nosep,leftmargin=1.2em}
-\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
-\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
-\setlength{\floatsep}{7pt plus 2pt minus 2pt}
-\setlength{\dblfloatsep}{7pt plus 2pt minus 2pt}
+\setlist{nosep,leftmargin=1.15em}
+\setlength{\textfloatsep}{6pt plus 1.5pt minus 1.5pt}
+\setlength{\dbltextfloatsep}{6pt plus 1.5pt minus 1.5pt}
+\setlength{\floatsep}{5pt plus 1.5pt minus 1.5pt}
+\setlength{\dblfloatsep}{5pt plus 1.5pt minus 1.5pt}
+\setlength{\abovecaptionskip}{3.5pt}
+\setlength{\belowcaptionskip}{0.5pt}
+\usepackage[small,compact]{titlesec}
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds,calc}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
+\raggedbottom
 
 \input{macros}
 
-\title{\textbf{\unshill: Auditing and Defending LLM Market Intelligence\\Against Undisclosed Astroturfing on Reddit}}
+\title{\vspace{-10pt}\textbf{\unshill: Auditing and Defending LLM Market Intelligence\\Against Undisclosed Astroturfing on Reddit}\vspace{-4pt}}
 
 \author{
   Shuai Zhang\\
@@ -35,7 +39,7 @@
   \texttt{https://github.com/shanezchang/unshill}
 }
 
-\date{}
+\date{\vspace{-12pt}}
 
 \begin{document}
 \maketitle
@@ -47,10 +51,11 @@
 \input{sections/04_empirical_audit}
 \input{sections/05_framework}
 \input{sections/06_experiments}
+\input{sections/07_conclusion}
 \input{sections/07_limitations_ethics}
 
 {\small
-\setlength{\bibsep}{2pt}
+\setlength{\bibsep}{1.5pt}
 \bibliographystyle{plainnat}
 \bibliography{references}
 }

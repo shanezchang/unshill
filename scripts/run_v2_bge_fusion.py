@@ -81,6 +81,8 @@ def _eval_regime(model: SentenceTransformer, block: dict[str, Any]) -> dict[str,
     return {
         "bge": _metrics("Pretrained BGE-small + LogReg (5-fold CV)", y_true, oof_bge.tolist(), [bool(p >= 0.5) for p in oof_bge], bge_ms),
         "fusion": _metrics("Unshill + BGE-small Fusion (5-fold CV)", y_true, oof_fus.tolist(), [bool(p >= 0.5) for p in oof_fus], fus_ms),
+        "oof_bge": [round(float(x), 6) for x in oof_bge],
+        "oof_fusion": [round(float(x), 6) for x in oof_fus],
     }
 
 

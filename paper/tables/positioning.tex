@@ -2,18 +2,19 @@
 \begin{table*}[t]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{4.8pt}
+\setlength{\tabcolsep}{4.6pt}
 \begin{tabular}{lccccc}
 \toprule
-\textbf{Research Thread} & \textbf{In-the-Wild UGC} & \textbf{Link-less Stealth} & \textbf{Account Graph} & \textbf{Hard-Neg Fans} & \textbf{RAG Defense} \\
+\textbf{Research Area} & \textbf{In-the-Wild UGC} & \textbf{Link-less Stealth} & \textbf{Account Graph} & \textbf{Hard-Neg Fans} & \textbf{RAG Defense} \\
 \midrule
-Synthetic RAG / GEO Poisoning \citep{aggarwal2024geo,zou2025poisonedrag,zhang2026warp} & \xmark & \xmark & \xmark & \xmark & \cmark \\
-AI-Text \& Perplexity Detectors \citep{mitchell2023detectgpt,krishna2023paraphrasing} & \cmark & \cmark & \xmark & \xmark & \xmark \\
-Social Bot \& Opinion Spam \citep{jindal2008opinion,hooi2016fraudar,cresci2020decade} & \cmark & \xmark & \cmark & \xmark & \xmark \\
+Retrieval / GEO Poisoning \citep{aggarwal2024geo,zou2025poisonedrag,zhang2026warp} & \xmark & \xmark & \xmark & \xmark & \cmark \\
+Robust \& Astute RAG \citep{xiang2024robustrag,wang2025astuterag} & \xmark & \cmark & \xmark & \xmark & \cmark \\
+AI-Text \& Stylometry Detectors \citep{mitchell2023detectgpt,krishna2023paraphrasing,sadasivan2023reliable} & \cmark & \cmark & \xmark & \xmark & \xmark \\
+Opinion Spam \& Graph Fraud \citep{jindal2008opinion,hooi2016fraudar,dou2020caregnn,cresci2020decade} & \cmark & \xmark & \cmark & \xmark & \xmark \\
 \midrule
 \textbf{\unshill{} (Ours)} & \cmark & \cmark & \cmark & \cmark & \cmark \\
 \bottomrule
 \end{tabular}
-\caption{Positioning of \unshill{} relative to prior work in retrieval poisoning, AI-text detection, and social/opinion spam detection.}
+\caption{Comparison of \unshill{} with related lines of work across empirical scope, evasion model, relational provenance, benign hard-negative preservation, and downstream RAG defense.}
 \label{tab:positioning}
 \end{table*}

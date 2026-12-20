@@ -1,13 +1,15 @@
-\section{Limitations and Ethics Statement}
+\section*{Limitations}
 \label{sec:limitations}
 
-\paragraph{Limitations.}
-First, Track~A evaluation relies on 4-family Criteria-Grounded Fact Verification (OpenAI, Anthropic, DeepSeek, Qwen; Fleiss' $\kappa=0.812$ on $C_1$, $0.838$ on $C_2$, $0.552$ on $C_3$) rather than paid multi-worker crowdsourcing; we complement it with zero-LLM platform-native moderation labels (Track~B, $n=357$) and 912 live RAG trials, and explicitly release a double-blind 3-class \texttt{/annotate} workbench plus a ready-to-deploy Prolific crowdsourcing checklist ($C_1$--$C_4$ with 5 gold attention checks) so independent human spot-checks can verify auto-verifier alignment (as in \citet{shi2026peoplesearchbench}) prior to archival publication.
-Second, our Track~A timeline enrichment pulls full cross-Reddit submissions (\texttt{/reddit/user/posts}) alongside comments inside our 12 core subreddits; full Reddit-wide comment histories will further raise zero-shot recall on link-less pushers who never post launch threads.
-Third, our brand lexicon targets English B2B SaaS, e-commerce, and technical tool communities; non-English forums require localized entity dictionaries and community priors.
-Finally, as formalized in Proposition~\ref{prop:camouflage}, a well-capitalized adversary interleaving continuous organic participation across distinct aged accounts can trade operational cost for stealth; \unshill{} raises the economic floor of astroturfing rather than guaranteeing impossibility.
+First, Track~A evaluation relies on 4-family Criteria-Grounded Verification across OpenAI, Anthropic, DeepSeek, and Qwen (Fleiss' $\kappa=0.812$ on $C_1$, $0.838$ on $C_2$, $0.552$ on $C_3$) rather than paid multi-worker crowdsourcing.
+We mitigate single-family bias by cross-checking against a zero-LLM moderation archive (Track~B, $n=357$) and 912 live RAG trials, and we release a double-blind 3-class \texttt{/annotate} workbench together with a Prolific crowdsourcing checklist ($C_1$--$C_4$ with five gold attention checks) so independent human spot-checks can verify auto-verifier calibration \citep{shi2026peoplesearchbench}.
+Second, our Track~A timeline enrichment retrieves full cross-Reddit submissions (\texttt{/reddit/user/posts}) alongside comments across 12 core subreddits; ingesting Reddit-wide comment timelines would further improve zero-shot recall on link-less promoters who never publish launch posts.
+Third, our entity lexicon targets English B2B SaaS, e-commerce, and developer communities; extending \unshill{} to non-English forums requires localized entity dictionaries and community priors.
+Finally, as established analytically in Proposition~\ref{prop:camouflage} and verified empirically in Figure~\ref{fig:pareto-srr}(b), a well-resourced adversary who removes all URLs, avoids self-claims, and sustains $k \ge 40$ genuine interleaved organic posts per account can evade static provenance ratios; \unshill{} raises the operational cost floor of stealth campaigns and highlights the value of combining zero-shot structural triggers with calibrated models rather than claiming absolute impossibility.
 
-\paragraph{Ethics Statement.}
-\unshill{} is engineered strictly for \emph{passive observation and defensive auditing}, containing no automated posting, voting, or outbound marketing code.
-We strictly avoid misrepresenting model-assisted verification as human annotation: all four Criteria-Grounded LLM verifier families, atomic predicates, Fleiss' $\kappa$, and cross-family calibration gaps (including OpenAI's systematic leniency on $C_3$) are explicitly disclosed.
-Because behavioral provenance scores are probabilistic indicators rather than legal proof of paid misconduct, \unshill{} exposes inspectable structural evidence rather than defamatory attributions against named individuals or vendors, applying deterministic salted hashing to ordinary usernames and small vendor domains in all public exports.
+\section*{Ethics Statement}
+\label{sec:ethics}
+
+\unshill{} is designed strictly for passive observation and defensive context purification; the repository contains no automated posting, voting, or outbound marketing functionality.
+We avoid conflating model-assisted auditing with human annotation: all four verifier families, atomic predicates, Fleiss' $\kappa$ scores, and inter-family calibration gaps (including OpenAI's leniency on $C_3$) are reported transparently.
+Because behavioral provenance scores represent probabilistic structural risk indicators rather than legal proof of undisclosed compensation, \unshill{} surfaces inspectable evidence flags rather than defamatory attributions against named individuals or small vendors, and applies deterministic salted hashing to ordinary usernames and small vendor domains in public exports.

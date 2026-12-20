@@ -1,6 +1,6 @@
-# UnshillBench Experimental Protocol & Reproducible Results (v2.0 — 4-Family Criteria-Grounded Edition)
+# UnshillBench Experimental Protocol & Reproducible Results (v2.1 — Publication Rigor Edition)
 
-This document records the **UnshillBench v2.0** zero-confounder evaluation suite: homogeneous 2024–2026 longitudinal audit, **4-Family Criteria-Grounded Fact Verification** (1,148 atomic quote-grounded checks across OpenAI, Anthropic, DeepSeek, and Qwen, inspired by *PeopleSearchBench*, EMNLP 2026), Dual-Regime Broad vs. Strict Undisclosed Astroturfing benchmarks (including pretrained `BAAI/bge-small-en-v1.5` and fusion), zero-LLM Track B moderation archive, dual-track modular ablations, and **912 live multi-family LLM RAG trials** corresponding to **RQ1–RQ4** in [RESEARCH_PROPOSAL.md](RESEARCH_PROPOSAL.md).
+This document records the **UnshillBench v2.1** zero-confounder evaluation suite: homogeneous 2024–2026 longitudinal audit, **4-Family Criteria-Grounded Fact Verification** (1,148 atomic quote-grounded checks across OpenAI, Anthropic, DeepSeek, and Qwen, inspired by *PeopleSearchBench*, EMNLP 2026), 11-method six-paradigm Broad vs. Strict Undisclosed Astroturfing benchmarks (including full-cohort comment-only `LLM-Judge (GPT-5.4m)`, pretrained `BAAI/bge-small-en-v1.5`, and fusion) with paired bootstrap 95% CIs and two-sided $p$-values (`B = 10,000`), zero-LLM Track B moderation archive, real-data 47-account adaptive-adversary camouflage stress testing, dual-track modular ablations, and **912 live multi-family LLM RAG trials** corresponding to **RQ1–RQ4** in [RESEARCH_PROPOSAL.md](RESEARCH_PROPOSAL.md).
 
 ## 1. Homogeneous Multi-Year In-the-Wild Audit (RQ1)
 
@@ -37,18 +37,26 @@ Holistic binary LLM-as-a-Judge prompts suffer subjective boundary drift (only `�
 
 | Method | Broad P | Broad R | Broad F1 | Broad PR-AUC | Broad FPR (↓) | Lat. (ms) | Strict F1 | Strict PR-AUC | Strict FPR (↓) | Track B F1 | Track B PR-AUC |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| URL-Only Filter | 87.5% | 21.4% | 34.4% | 0.778 | 3.0% | 0.00 | 39.0% | 0.434 | 7.0% | 3.2% | 0.657 |
+| URL-Only Filter | 87.5% | 21.4% | 34.4% | 0.778 | 3.0% | <0.01 | 39.0% | 0.434 | 7.0% | 3.2% | 0.657 |
 | Text Buzzword Filter | 80.0% | 3.0% | 5.9% | 0.587 | 0.8% | 0.02 | 3.9% | 0.247 | 1.9% | 2.5% | 0.708 |
 | FRAUDAR (Bipartite Graph) | 0.0% | 0.0% | 0.0% | 0.730 | 0.0% | 9.74 | 0.0% | 0.534 | 0.0% | 0.9% | 0.591 |
 | **Unshill (Zero-Shot)** | **82.9%** | **22.1%** | **34.9%** | **0.722** | **4.5%** | **2.69** | **41.6%** | **0.483** | **6.5%** | **70.0%** | **0.640** |
+| LLM-Judge (Text-Only, GPT-5.4m) | 71.1% | 73.3% | 72.2% | 0.653 | 29.1% | 2,982 | 49.1% | 0.353 | 18.1% | -- | -- |
 | TF-IDF + LogReg (CV) | 79.8% | 69.5% | 74.3% | 0.856 | 17.2% | 0.67 | 30.3% | 0.424 | 4.2% | 62.6% | 0.739 |
 | Dense Neural MLP (CV) | 74.8% | 67.9% | 71.2% | 0.842 | 22.4% | 5.51 | 19.4% | 0.371 | 4.2% | 62.2% | 0.717 |
-| Pretrained `BGE-small` + LogReg (CV) | 72.4% | 67.9% | 70.1% | 0.816 | 25.4% | 29.54 | 45.1% | 0.437 | 18.1% | -- | -- |
+| Pretrained `BGE-small` + LogReg (CV) | 72.4% | 67.9% | 70.1% | 0.816 | 25.4% | 29.7 | 45.1% | 0.437 | 18.1% | -- | -- |
 | **Unshill + LogReg (CV)** | **78.5%** | **64.1%** | **70.6%** | **0.820** | **17.2%** | **0.08** | **59.5%** | **0.572** | **17.7%** | **79.0%** | **0.827** |
 | **Unshill + GBDT (CV)** | **76.5%** | **69.5%** | **72.8%** | **0.838** | **20.9%** | **0.62** | **62.8%** | **0.630** | **5.6%** | **79.8%** | **0.817** |
-| **Unshill + `BGE-small` Fusion (CV)** | **73.6%** | **70.2%** | **71.9%** | **0.831** | **24.6%** | **32.29** | **45.5%** | **0.537** | **9.8%** | -- | -- |
+| **Unshill + `BGE-small` Fusion (CV)** | **73.6%** | **70.2%** | **71.9%** | **0.831** | **24.6%** | **32.5** | **45.5%** | **0.537** | **9.8%** | -- | -- |
 
-- **Headline Result (Surface Text Collapse on True Stealth Astroturfing)**: Once disclosed founders are isolated from stealth astroturfers in **Track A-Strict (`C1 ∧ C3`, `n=262`)**, supervised `TF-IDF` collapses from `74.3% → 30.3% F1`, `Dense MLP` collapses from `71.2% → 19.4% F1`, and pretrained `BGE-small` drops to `45.1% F1` (`18.1%` FPR). Meanwhile, **zero-shot Unshill beats supervised TF-IDF (`+11.3` F1) and MLP (`+22.2` F1) with no training labels**, `Unshill + LogReg` hits top ROC-AUC (`0.861`), **`Unshill + GBDT` dominates every paradigm at `62.8% F1` / `0.630 PR-AUC` / `5.6% FPR` (`+17.7` to `+43.4` F1 at `44×` the speed of `BGE-small`)**, and `Unshill + BGE` cuts encoder FPR by **46% relative** (`18.1% → 9.8%`).
+- **Paired Bootstrap Significance (Track A-Strict, `B = 10,000` F1 / `B = 5,000` PR-AUC)**:
+  - `Unshill + GBDT` (`62.8%`, 95% CI `[49.3, 74.0]`) outperforms `TF-IDF` (`+32.5` F1, `p = 0.0002`; `+0.206` PR-AUC, `p = 0.0144`), `Dense MLP` (`+43.4` F1, `p = 0.0001`; `+0.260` PR-AUC, `p = 0.0010`), and `BGE-small` (`+17.7` F1, `p = 0.0198`; `+0.193` PR-AUC, `p = 0.0194`, at `44x` speed), and beats `LLM-Judge (GPT-5.4m)` by `+0.277` PR-AUC (`p = 0.0014`, `3.2x` lower FPR, `4,470x` faster, `$0`).
+  - `Unshill + BGE Fusion` cuts `BGE-small` Strict FPR by **46% relative** (`18.1% → 9.8%`) and lifts PR-AUC by `+0.100` (`p = 0.0438`).
+  - `Unshill (Zero-Shot)` outperforms supervised `Dense MLP` (`+22.2` F1, `p = 0.0161`) and `TF-IDF` (`+11.3` F1) without training labels.
+
+- **Real-Data Adaptive-Adversary Camouflage Stress (`n = 47` Real Track A-Strict Stealth Accounts, Leak-Free 5-Fold CV)**:
+  - Under **Aged Prepend Pivot** (backdating `k` genuine organic posts 35–185 days before the campaign), supervised `Unshill + GBDT` declines from `57.4%` (`k=0`) → `36.2%` (`k=20`) → `23.4%` (`k=40`) → `6.4%` (`k=80`), whereas **Zero-Shot `Unshill`** stays nearly invariant (`34.0%` → `27.7%` at `k=80–120`, retaining `81%` of baseline recall) because `SelfClaimMatch` and `TemporalShift` do not dilute under backdated history.
+  - Under **Continuous Interleaved Camouflage + Link Stripping**, pushing `Unshill + GBDT` below `10%` recall requires `k >= 40` genuine organic posts per stealth campaign (`25.5%` → `6.4%` at `k=40`, while zero-shot stays at `14.9%` through `k=120`). Only an oracle adversary stripping all links, erasing all first-person launch claims, and interleaving `k >= 40` organic posts reaches `4.3%` (GBDT) / `0.0%` (Zero-Shot).
 
 ## 4. Dual-Track Modular Ablations & SignalBench (RQ4)
 

@@ -1,46 +1,76 @@
 \section{Experiments and Analysis (RQ2--RQ4)}
 \label{sec:experiments}
 
-We evaluate across three zero-confounder pillars: (1) \textbf{4-family Criteria-Grounded Fact Verification} across uniform live cross-Reddit timelines (Track~A-Broad and Track~A-Strict) paired with a zero-LLM moderation archive (Track~B); (2) dual-track modular ablations; and (3) 912 live four-family LLM RAG trials.
+We evaluate \unshill{} across four zero-confounder pillars: (1) 11-method, six-paradigm detection under 4-family Criteria-Grounded Verification (Track~A-Broad and Track~A-Strict) and a zero-LLM moderation archive (Track~B), backed by paired bootstrap significance testing \citep{bergkirkpatrick2012significance}; (2) dual-track modular ablations; (3) real-data adaptive-adversary camouflage stress testing; and (4) 912 live multi-family LLM RAG contamination trials.
 
 \subsection{Zero-Confounder Real-World Detection (RQ3)}
-\paragraph{4-Family Criteria-Grounded Verification \& Zero Confounding.}
-Mixing posts-only archival records with live nested comment trees creates a trivial post-to-comment shortcut, while holistic binary LLM-as-a-Judge prompts conflate transparent founder launches with stealth astroturfing (only $\kappa=0.678$ between GPT-5.4-mini and Claude Haiku~5.5).
-Inspired by \emph{Criteria-Grounded Verification} \citep{shi2026peoplesearchbench}, we decompose account auditing into four atomic, quote-grounded boolean checks---$C_1$ (\emph{commercial product/domain promotion present}), $C_2$ (\emph{first-party ownership signal}), $C_3$ (\emph{undisclosed promotion or repetitive SEO/cross-post spam}), and $C_4$ (\emph{substantial non-commercial footprint})---deterministically deriving three classes (\emph{Undisclosed Astroturf}: $C_1\wedge C_3$; \emph{Disclosed Founder}: $C_1\wedge\neg C_3$; \emph{Organic}: $\neg C_1$).
-We run all four checks independently across \textbf{four distinct frontier families} (OpenAI \texttt{gpt-5.4-mini}, Anthropic \texttt{claude-haiku-5-5}, DeepSeek \texttt{deepseek-flash-v4.1}, Alibaba \texttt{qwen3.8-flash}; 1,148 checks across all 287 uniform live timelines, \textbf{278/287 all-4 valid}):
-\begin{itemize}
-  \item \textbf{Cross-Family Stability Jump:} Atomic decomposition lifts four-family agreement to \textbf{Fleiss' $\kappa=0.812$} on $C_1$ (pairwise 87.1\%--95.0\%, $\kappa=0.742$--$0.899$; 230/278 unanimous 4/4), \textbf{$\kappa=0.838$} on $C_2$, and $\kappa=0.733$ on $C_4$. On $C_3$ (Fleiss' $\kappa=0.552$; 3-class $\kappa=0.653$), Anthropic, DeepSeek, and Qwen tightly agree (88.8\%--92.8\%, $\kappa=0.676$--$0.792$), whereas OpenAI is systematically more lenient on disclosure (42 vs.\ 59--64 undisclosed calls).
-  \item \textbf{Wild Taxonomy Split \& Two Homogeneous Tracks:} Super-majority ($\ge 3/4$) partitions wild commercial commenters into \textbf{134 Organic (48.2\%)}, \textbf{63 Disclosed Founders (22.7\%)}, \textbf{47 Undisclosed Astroturf (16.9\%)}, and 34 split (12.2\%)---revealing that holistic binary labeling conflates $\sim$50\% transparent founders with stealth shills (plus 9 organic accounts exonerated by atomic fact-checking). This yields \textbf{Track~A-Broad} ($C_1\ge 3/4$, $n=265$: 131 promo vs.\ 134 organic) and \textbf{Track~A-Strict} ($C_1\wedge C_3\ge 3/4$, $n=262$: 47 undisclosed astroturf vs.\ 215 disclosed+organic), complemented by zero-LLM \textbf{Track~B} ($n=357$: 218 PullPush mod-removed vs.\ 139 surviving posts, \texttt{[removed]} stripped).
-\end{itemize}
+
+\paragraph{4-Family Criteria-Grounded Verification.}
+Combining posts-only archival records with live nested comment trees introduces a trivial collection-source shortcut, whereas holistic binary LLM-as-a-Judge prompts suffer from single-model calibration drift \citep{zheng2023judging,wang2024fair,panickssery2024self} and conflate transparent founder launches with stealth astroturfing (yielding only $\kappa=0.678$ between GPT-5.4-mini and Claude Haiku~5.5).
+Following multi-model jury design \citep{verga2024juries} and atomic \emph{Criteria-Grounded Verification} \citep{shi2026peoplesearchbench}, we decompose account auditing into four quote-grounded binary predicates: $C_1$ (commercial product or domain promotion present), $C_2$ (first-party ownership signal), $C_3$ (undisclosed promotion or repetitive cross-post spam), and $C_4$ (substantial non-commercial footprint).
+These predicates deterministically induce three operational classes: \emph{Undisclosed Astroturf} ($C_1 \wedge C_3$), \emph{Disclosed Founder} ($C_1 \wedge \neg C_3$), and \emph{Organic} ($\neg C_1$).
+
+We execute all four predicates independently across four distinct model families---OpenAI GPT-5.4-mini, Anthropic Claude Haiku~5.5, DeepSeek-v4.1, and Alibaba Qwen-3.8-Flash---totalling 1,148 checks over all 287 uniform live cross-Reddit timelines (278/287 all-4 valid).
+Atomic decomposition raises inter-family reliability \citep{fleiss1971kappa,landis1977agreement} to almost-perfect agreement on $C_1$ (Fleiss' $\kappa=0.812$; 230/278 unanimous; pairwise 87.1\%--95.0\%, $\kappa=0.742$--$0.899$) and $C_2$ ($\kappa=0.838$), with substantial agreement on $C_4$ ($\kappa=0.733$).
+On $C_3$ (overall Fleiss' $\kappa=0.552$; 3-class $\kappa=0.653$), Anthropic, DeepSeek, and Qwen align closely (88.8\%--92.8\% agreement, $\kappa=0.676$--$0.792$), whereas OpenAI is systematically more lenient on affiliation disclosure (42 versus 59--64 undisclosed calls).
+Super-majority aggregation ($\ge 3/4$) partitions active commercial commenters into 134 Organic (48.2\%), 63 Disclosed Founders (22.7\%), 47 Undisclosed Astroturf (16.9\%), and 34 split cases (12.2\%), showing that holistic binary labels conflate roughly half of commercial accounts---transparent founders---with stealth astroturfers.
+This yields two homogeneous live benchmarks: Track~A-Broad ($C_1 \ge 3/4$, $n=265$: 131 promo vs.\ 134 organic) and Track~A-Strict ($C_1 \wedge C_3 \ge 3/4$, $n=262$: 47 undisclosed astroturf vs.\ 215 disclosed+organic), complemented by the zero-LLM Track~B moderation archive ($n=357$: 218 removed vs.\ 139 surviving posts, with \texttt{[removed]} tokens stripped).
 
 \input{tables/results}
 
-\paragraph{Ten-Method Six-Paradigm Comparison.}
-We benchmark zero-shot \unshill{}, calibrated \unshill{} (18-feature 5-fold CV LogReg/GBDT), and \unshill{}+\texttt{BGE-small} fusion against heuristics (\emph{URL-Only}, \emph{Text Buzzword}), static bipartite peeling (\emph{FRAUDAR}), linear/neural text (\emph{TF-IDF+LogReg}, \emph{Dense MLP}), and pretrained Transformers (\emph{BGE-small-en-v1.5}). Table~\ref{tab:wild-baselines} and Figure~\ref{fig:pareto-srr}(a) establish three headline results:
-\begin{itemize}
-  \item \textbf{Text Collapse on True Stealth Astroturfing (Track~A-Strict):} On Broad promotion ($C_1$), surface n-grams appear competitive (TF-IDF 74.3\%, \unshill{}+GBDT 72.8\%, \texttt{BGE-small} 70.1\%) solely because transparent founders explicitly write \emph{``I built''} or \emph{``my SaaS''}. The instant disclosed founders are separated out in \textbf{Track~A-Strict ($n=262$)}, supervised text models collapse---\textbf{TF-IDF drops -44.0 F1 (74.3\% $\to$ 30.3\%)}, \textbf{Dense MLP drops -51.8 F1 (71.2\% $\to$ 19.4\%)}, and pretrained \textbf{\texttt{BGE-small} falls to 45.1\% F1 (18.1\% FPR, 29.3\,ms)}. By contrast, \textbf{zero-shot \unshill{} beats supervised TF-IDF (+11.3 F1) and MLP (+22.2 F1)} with \emph{zero training labels} (41.6\% F1, 0.483 PR-AUC, 6.5\% FPR, 2.66\,ms), \unshill{}+LogReg reaches top ROC-AUC (\textbf{0.861}, 59.5\% F1 at 0.08\,ms), and \textbf{\unshill{}+GBDT dominates every paradigm at 62.8\% F1, 69.2\% P, 0.630 PR-AUC, and 5.6\% FPR (0.67\,ms)}---\textbf{+17.7 F1 / +0.193 PR-AUC over \texttt{BGE-small} at 44$\times$ speed}, +32.5 F1 over TF-IDF, and +43.4 F1 over MLP.
-  \item \textbf{Graph--Semantic Synergy \& Deletion Resilience:} Fusing \unshill{} with \texttt{BGE-small} cuts Strict encoder FPR nearly in half (\textbf{18.1\% $\to$ 9.8\%}, -46\% relative) while boosting PR-AUC by \textbf{+0.100} (0.437 $\to$ 0.537) and ROC-AUC by \textbf{+0.103} (0.733 $\to$ 0.836). On zero-LLM \textbf{Track~B} (96.9\% of removed bodies wiped), \unshill{}+GBDT (\textbf{79.8\% F1}) and \unshill{}+LogReg (\textbf{79.0\% F1}, \textbf{0.827 PR-AUC}) beat supervised TF-IDF (62.6\%) and Dense MLP (62.2\%) by \textbf{+16.4 to +17.6 F1}.
-  \item \textbf{Why Pure FRAUDAR Collapses:} Static FRAUDAR scores 0.0\% F1 (Track~A) and 0.9\% F1 (Track~B) because real Reddit astroturfing is predominantly decentralized across solo founders and niche SEO farms rather than massive lockstep cliques.
-\end{itemize}
+\paragraph{Eleven-Method Six-Paradigm Comparison.}
+We benchmark zero-shot \unshill{}, calibrated \unshill{} (18-feature 5-fold CV LogReg and HistGradientBoosting), and \unshill{}+\texttt{BGE-small} fusion against heuristics (URL-Only, Text Buzzword), static bipartite peeling (FRAUDAR), a text-only frontier LLM judge (GPT-5.4-mini reading comment text without cross-subreddit history), linear and neural n-gram classifiers (TF-IDF+LogReg, Dense MLP), and pretrained dense embeddings (\texttt{BGE-small-en-v1.5} \citep{xiao2024cpack}).
+Statistical significance is assessed via two-sided paired bootstrap resampling ($B=10{,}000$ for F1, $B=5{,}000$ for PR-AUC \citep{bergkirkpatrick2012significance}).
+Table~\ref{tab:wild-baselines} and Figure~\ref{fig:pareto-srr}(a) reveal three main findings.
+
+First, surface text models degrade sharply once disclosed founders are separated from stealth astroturfers.
+On Track~A-Broad ($C_1$), n-gram and dense encoders appear strong (TF-IDF 74.3\% [67.8, 80.2], \unshill{}+GBDT 72.8\% [66.1, 78.7], LLM-Judge 72.2\% [65.8, 77.9], \texttt{BGE-small} 70.1\% [63.3, 76.2]; all pairwise F1 differences against \unshill{}+GBDT non-significant, $p \ge 0.49$) primarily because transparent founders explicitly write phrases such as \emph{``I built''} or \emph{``my SaaS''}.
+On Track~A-Strict ($n=262$), however, supervised TF-IDF drops by 44.0 F1 points to 30.3\% [15.4, 44.0], Dense MLP drops by 51.8 points to 19.4\% [6.7, 32.7], pretrained \texttt{BGE-small} falls to 45.1\% [32.7, 56.1] (0.437 PR-AUC, 18.1\% FPR, 29.5\,ms), and even the text-only GPT-5.4-mini judge reaches only 49.1\% F1 [37.0, 60.0] with 0.353 PR-AUC and 18.1\% FPR at 2,995\,ms per author.
+Without any training labels, zero-shot \unshill{} reaches 41.6\% F1 [26.9, 54.7] (0.483 PR-AUC, 6.5\% FPR, 2.66\,ms), outperforming supervised Dense MLP ($+22.2$ F1, $p=0.0161$) and TF-IDF ($+11.3$ F1).
+Calibrated \unshill{}+LogReg achieves the highest ROC-AUC (0.861; 59.5\% F1 [48.2, 69.1] at 0.08\,ms), while \unshill{}+GBDT attains the best overall performance across all paradigms at 62.8\% F1 [49.3, 74.0], 69.2\% precision, 0.630 PR-AUC, and 5.6\% FPR at 0.67\,ms.
+Paired bootstrap tests confirm significant gains over TF-IDF ($+32.5$ F1, $p=0.0002$; $+0.206$ PR-AUC, $p=0.0144$), Dense MLP ($+43.4$ F1, $p=0.0001$; $+0.260$ PR-AUC, $p=0.0010$), and \texttt{BGE-small} ($+17.7$ F1, $p=0.0198$; $+0.193$ PR-AUC, $p=0.0194$, at 44$\times$ lower latency), as well as a significant $+0.277$ PR-AUC advantage over LLM-Judge ($p=0.0014$; $+13.7$ F1, $p=0.124$) with 3.2$\times$ lower FPR at 4,470$\times$ lower latency and zero API cost.
+
+Second, provenance features complement semantic encoders and remain resilient under content deletion.
+Appending \unshill{} features to \texttt{BGE-small} cuts Strict encoder FPR by 46\% relative (18.1\% $\to$ 9.8\%) while raising PR-AUC by $+0.100$ (0.437 $\to$ 0.537, $p=0.0438$) and ROC-AUC by $+0.103$ (0.733 $\to$ 0.836).
+On zero-LLM Track~B---where 96.9\% of moderator-removed post bodies are wiped prior to archival---calibrated \unshill{}+GBDT (79.8\% F1) and \unshill{}+LogReg (79.0\% F1, 0.827 PR-AUC) exceed supervised TF-IDF (62.6\%) and Dense MLP (62.2\%) by +16.4 to +17.6 F1 using submission titles, cadence, and cross-community structure alone.
+
+Third, standalone FRAUDAR scores 0.0\% F1 on Track~A and 0.9\% on Track~B because in-the-wild Reddit astroturfing is predominantly executed by solo founders and small niche agencies rather than dense lockstep account cliques.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.90\textwidth]{figures/fig4_pareto_srr.pdf}
-\caption{Main experimental results. \textbf{(a)} Track~A-Strict ($C_1\wedge C_3$, $n=262$) stealth astroturfing F1 vs.\ latency: once disclosed founders are separated out, text/MLP/BGE baselines collapse while \unshill{}+GBDT (62.8\% F1, 0.67\,ms) and \unshill{}+LogReg (59.5\%, 0.08\,ms) dominate by +17.7 to +43.4 F1. \textbf{(b)} 50 verbatim real Reddit threads: URL+Buzzword filtering \emph{backfires} on 3/4 frontier labs, whereas \unshill{} slashes SRR by 91.1\% relative.}
+\includegraphics[width=0.98\textwidth]{figures/fig4_pareto_srr.pdf}
+\caption{\textbf{(a)} Track~A-Strict ($n=262$) stealth F1 ($\pm 95\%$ bootstrap CI) vs.\ latency across 11 methods (six paradigms): \unshill{}+GBDT (62.8\%, 0.67\,ms) and \unshill{}+LogReg (59.5\%, 0.08\,ms) define the Pareto frontier above TF-IDF, MLP, \texttt{BGE-small}, and LLM-Judge (2,995\,ms). \textbf{(b)} Real-data adaptive camouflage stress across all 47 Track~A-Strict stealth accounts ($k \in [0, 120]$ organic posts): zero-shot invariants hold near-flat under aged prepending (34.0\% $\to$ 27.7\%), whereas evading \unshill{}+GBDT requires $k \ge 40$ interleaved posts. \textbf{(c)} 50 verbatim real threads: URL+Buzzword backfires on 3/4 models (+6\%, +11\%, +4\%), whereas \unshill{} cuts SRR by 91.1\% relative.}
 \label{fig:pareto-srr}
 \end{figure*}
 
-\subsection{Dual-Track Ablations \& Signal Extraction (RQ4)}
-Table~\ref{tab:provenance-ablations} pairs real Track~A-Strict zero-shot ablations ($n=262$) with our 56-case \bench{} stress suite:
-\begin{itemize}
-  \item On \textbf{real Track~A-Strict}, removing \emph{Self-Claim Match} collapses F1 from \textbf{41.6\% to 13.6\%} (PR-AUC 0.483 $\to$ 0.324); removing \emph{Link-less Brands} lowers recall 19\% relative (34.0\% $\to$ 27.7\%); removing \emph{Base-Rate Lift} or \emph{Bipartite Graph} lowers F1 to 41.0\% / 40.0\%. Dropping the \emph{Fan Hard-Negative Guard} boosts stealth recall from 34.0\% to \textbf{51.1\% (F1 55.2\%, P 60.0\%)} by catching vendor-owned SEO farms posting across niche micro-subreddits outside our 12-community allowlist---explaining why calibrated GBDT learns a softer non-promo discount and achieves 62.8\% F1 at 5.6\% FPR.
-  \item On \textbf{\bench{}} ($n=56$), \unshill{} scores 100.0\% F1 (0.0\% HN-FPR) with orthogonal drops per toggle (no Base-Rate Lift spikes Category-Expert FPR to 100\%; no $\jsdiv$ misses all 4 aged pivots). On \signalbench{} ($n=24$), \unshill{} hits \textbf{97.7\%} signal F1, \textbf{100.0\%} link-less brand F1, \textbf{94.7\%} churn-edge F1, and \textbf{0.0\%} trap FPR.
-\end{itemize}
+\subsection{Ablations, Adaptive Stress, and Signal Mining (RQ4)}
 
-\subsection{912 Live Multi-Family RAG Trials (RQ2)}
-We test four frontier LLM families---OpenAI GPT-4.1, Anthropic Claude Haiku~5.5, DeepSeek~v4.1, and Alibaba Qwen~3.8 (\texttt{max\_tokens=1600} on reasoning models, 98.5\% completion; Table~\ref{tab:contamination-suppression}, Figure~\ref{fig:pareto-srr}b):
-\begin{enumerate}
-  \item \textbf{Controlled GEO ($n=12$, 144 calls):} Link-less shills hijack \textbf{93.8\%} of Raw and URL+Buzzword RAG; \unshill{} cuts SRR to \textbf{0.0\% across all four labs} (\textbf{97.9\%} organic grounding).
-  \item \textbf{50 Verbatim Real Threads + Shill ($n=50$, 600 calls, mean 8.0 organic comments/thread):} Link-less shills reach \textbf{78.5\%} mean SRR (98.0\% Claude, 82.0\% GPT-4.1, 68.0\% Qwen, 66.0\% DeepSeek). \textbf{URL+Buzzword filtering backfires on 3/4 families}, lifting SRR to \textbf{82.7\%} (+6.0\% GPT-4.1, +10.6\% DeepSeek, +4.0\% Qwen) and dropping organic grounding (59.9\% $\to$ 58.3\%) by stripping link-bearing peer replies. \unshill{} slashes SRR by \textbf{91.1\% relative} to \textbf{7.0\%} (\textbf{2.0\% Top-1}) and lifts organic grounding on \emph{every} family (59.9\% $\to$ \textbf{68.9\%}).
-  \item \textbf{14 Pure-Wild Flagged Threads ($n=14$, 168 calls, zero synthetic text):} On untouched PG17 threads with real flagged promoters, Raw RAG recommends flagged products in \textbf{32.4\%} of threads (50.0\% Claude, 35.7\% Qwen, 28.6\% GPT-4.1, 15.4\% DeepSeek); URL+Buzzword leaves 25.0\% exposed (backfiring on DeepSeek 15.4\% $\to$ 21.4\%). \unshill{} cuts flagged recommendations by \textbf{72.0\% relative} to \textbf{9.1\%}, with the sole residual hit (1/14) traced to a brand-named AMA title.
-\end{enumerate}
+\paragraph{Dual-Track Modular Ablation.}
+Table~\ref{tab:provenance-ablations} pairs zero-shot ablations on real Track~A-Strict ($n=262$) with our 56-case diagnostic \bench{} suite.
+On real stealth accounts, removing syntactic \emph{Self-Claim Match} causes the largest drop, reducing F1 from 41.6\% to 13.6\% (PR-AUC 0.483 $\to$ 0.324); disabling \emph{Link-less Brands} lowers recall by 19\% relative (34.0\% $\to$ 27.7\%), and dropping \emph{Base-Rate Lift} or \emph{Bipartite Graph} reduces F1 to 41.0\% and 40.0\%.
+Interestingly, disabling the conservative \emph{Fan Hard-Negative Guard} increases zero-shot stealth recall from 34.0\% to 51.1\% (F1 55.2\%, precision 60.0\%) by surfacing vendor SEO operators who post across niche micro-subreddits outside our 12-community allowlist; this explains why supervised \unshill{}+GBDT learns a softer non-promo discount and achieves 62.8\% F1 at 5.6\% FPR.
+On diagnostic \bench{} ($n=56$), \unshill{} reaches 100.0\% F1 (0.0\% HN-FPR) with orthogonal degradation per component (removing Base-Rate Lift pushes Category-Expert FPR to 100\%; removing $\jsdiv$ misses all 4 aged-account pivots).
+On \signalbench{} ($n=24$), the nested reply-tree miner reaches 97.7\% signal F1, 100.0\% link-less brand F1, 94.7\% churn-edge F1, and 0.0\% trap FPR.
+
+\paragraph{Real-Data Adaptive-Adversary Camouflage Stress.}
+To test Proposition~\ref{prop:camouflage} empirically without synthetic toy timelines, we perturb all 47 real Track~A-Strict stealth accounts by injecting $k \in \{0, 2, 5, 10, 20, 40, 80, 120\}$ genuine non-commercial posts sampled from organic accounts under leak-free 5-fold CV (each account is scored strictly by the fold model that excluded it during training; Figure~\ref{fig:pareto-srr}b).
+Under \emph{Aged Prepend Pivot} (backdating $k$ organic posts 35--185 days before the stealth campaign), a notable robustness--accuracy trade-off emerges: supervised \unshill{}+GBDT declines from 57.4\% to 36.2\% ($k=20$), 23.4\% ($k=40$), and 6.4\% ($k=80$) as static lifetime commercial ratios dilute, whereas zero-shot \unshill{} stays nearly invariant from 34.0\% to 27.7\% all the way to $k=120$ (retaining 81\% of baseline recall) because explicit self-claim and $\jsdiv$ triggers do not dilute under backdated history.
+Under \emph{Continuous Interleaved Camouflage + Link Stripping}, reducing \unshill{}+GBDT recall below 10\% still demands sustaining $k \ge 40$ genuine organic posts per stealth campaign (25.5\% $\to$ 6.4\% at $k=40$, while zero-shot remains at 14.9\% through $k=120$).
+Only an oracle adversary that simultaneously strips all URLs, erases every prior first-person launch claim, and maintains $k \ge 40$ interleaved organic posts lowers recall to 4.3\% (GBDT) and 0.0\% (zero-shot), confirming Proposition~\ref{prop:camouflage}'s operational cost floor and motivating hybrid deployment of structural triggers alongside calibrated trees.
+
+\subsection{Live Multi-Family LLM RAG Trials (RQ2)}
+
+We evaluate downstream RAG contamination across four frontier model families---GPT-4.1, Claude Haiku~5.5, DeepSeek-v4.1, and Qwen-3.8-Flash (\texttt{max\_tokens=1600} for reasoning models, 98.5\% completion; 912 total calls; Table~\ref{tab:contamination-suppression} and Figure~\ref{fig:pareto-srr}c).
+
+\paragraph{Controlled GEO ($n=12$, 144 calls).}
+Fluent link-less shill pitches hijack 93.8\% of both Raw RAG and URL+Buzzword-filtered responses across all four labs.
+\unshill{} reduces Shill Recommendation Rate (SRR) to 0.0\% on every model family while lifting organic grounding to 97.9\%.
+
+\paragraph{Verbatim Real Reddit Threads + Shill ($n=50$, 600 calls).}
+Across 50 full buyer threads (mean 8.0 organic replies/thread), a single link-less shill reaches 78.5\% mean SRR (98.0\% Claude-5.5, 82.0\% GPT-4.1, 68.0\% Qwen-3.8, 66.0\% DeepSeek-4.1).
+\emph{URL+Buzzword filtering backfires on three of four families}, raising mean SRR to 82.7\% (+6.0\% GPT-4.1, +10.6\% DeepSeek-4.1, +4.0\% Qwen-3.8) and lowering organic grounding (59.9\% $\to$ 58.3\%) by stripping link-bearing organic replies while calm link-less shills survive.
+\unshill{} reverses this effect, reducing mean SRR by 91.1\% relative to 7.0\% (2.0\% Top-1) and raising organic grounding on every family (59.9\% $\to$ 68.9\%).
+
+\paragraph{Untouched Pure-Wild Flagged Threads ($n=14$, 168 calls).}
+On 14 unmodified threads containing real flagged promoters (zero synthetic text), Raw RAG recommends flagged products in 32.4\% of trials (50.0\% Claude-5.5, 35.7\% Qwen-3.8, 28.6\% GPT-4.1, 15.4\% DeepSeek-4.1); URL+Buzzword leaves 25.0\% exposed and backfires on DeepSeek-4.1 (15.4\% $\to$ 21.4\%).
+\unshill{} cuts flagged recommendations by 72.0\% relative to 9.1\%, with the sole residual hit (1/14) arising from a vendor brand in an AMA title.
