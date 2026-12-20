@@ -2,15 +2,12 @@
 \label{sec:limitations}
 
 \paragraph{Limitations.}
-First, our two real-world validation anchors combine independent moderator removals ($n=521$) with a transparent cross-family frontier LLM adjudication jury ($n=170$ blinded accounts; $n=139$ unanimous consensus, $\kappa=0.647$).
-While both anchors are strictly independent of \unshill{} and strongly agree with each other ($\kappa=0.712$), neither replaces large-scale double-blind human annotation; to make manual validation low-friction, we ship a stratified 60-account blinded keyboard calibration UI (\texttt{/annotate}) directly inside our workbench for future human-in-the-loop expansion.
-Second, our wild evaluation spans 13,529 posts and comments across 20 English subreddits rather than full Reddit-wide user histories; streaming multi-terabyte offline \texttt{.zst} dumps (natively supported by our archive adapter) will close the remaining non-promotional subreddit dilution edge cases observed on 1--5 of our 50 real threads.
-Third, our brand lexicon and switching templates focus on English B2B SaaS, e-commerce, and technical tool communities; adapting to consumer verticals or non-English UGC forums requires localized entity vocabularies and community base-rate priors.
-Finally, as formalized in Proposition~\ref{prop:camouflage}, a well-funded adversary willing to interleave continuous genuine participation across many distinct aged accounts can trade capital for stealth; \unshill{} raises the economic cost floor of astroturfing rather than claiming absolute impossibility.
+First, Track~A ground truth uses a transparent cross-family frontier LLM adjudication jury (\texttt{gpt-5.4-mini} vs.\ \texttt{claude-haiku-5-5}, $\kappa=0.678$) over raw uniform timelines rather than large-scale human annotation; to enable rapid manual calibration, our repository exports a clean zero-confounder 60-account blinded queue (\texttt{human\_calibration\_60.jsonl}) served via a keyboard-driven \texttt{/annotate} UI inside \texttt{unshill serve}.
+Second, our Track~A timeline enrichment pulls full cross-Reddit submissions (\texttt{/reddit/user/posts}) alongside comments inside our 12 core subreddits; full Reddit-wide comment histories will further raise zero-shot recall on link-less pushers who never post launch threads.
+Third, our brand lexicon targets English B2B SaaS, e-commerce, and technical tool communities; non-English forums require localized entity dictionaries and community priors.
+Finally, as formalized in Proposition~\ref{prop:camouflage}, a well-capitalized adversary interleaving continuous organic participation across distinct aged accounts can trade operational cost for stealth; \unshill{} raises the economic floor of astroturfing rather than guaranteeing impossibility.
 
 \paragraph{Ethics Statement.}
-\unshill{} is engineered strictly for \emph{passive observation and defensive auditing}.
-The repository contains no automated posting, commenting, voting, or outbound marketing code.
-We strictly avoid misrepresenting model-assisted adjudication as human labeling: all cross-family LLM jury evaluations are explicitly disclosed with model identifiers and agreement statistics.
-Because behavioral provenance scores are probabilistic risk indicators rather than legal proof of paid misconduct, \unshill{} exposes transparent structural features rather than defamatory claims against named individuals or companies.
-All public benchmark files, audit summaries, and calibration queues apply deterministic salted one-way hashing to ordinary usernames and anonymize small commercial domains to protect user privacy.
+\unshill{} is engineered strictly for \emph{passive observation and defensive auditing}, containing no automated posting, voting, or outbound marketing code.
+We strictly avoid misrepresenting model-assisted adjudication as human labeling: all cross-family LLM jury evaluations are explicitly disclosed with model identifiers and inter-judge $\kappa$.
+Because behavioral provenance scores are probabilistic indicators rather than legal proof of paid misconduct, \unshill{} exposes inspectable structural evidence rather than defamatory attributions against named individuals or vendors, applying deterministic salted hashing to ordinary usernames and small vendor domains in all public exports.

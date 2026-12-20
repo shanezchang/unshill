@@ -65,6 +65,120 @@ _OWNERSHIP_CLAIM_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Direct-object ownership binding: captures the product/domain immediately governed by the claim verb,
+# avoiding false attribution of stack tools preceded by "using/with/on/for/in" (e.g. "I built a store on Shopify").
+_DIRECT_CLAIM_OBJ_RE = re.compile(
+    r"\b(?:i\s+(?:built|created|made|launched|founded)|we\s+(?:built|launched|created)|my\s+(?:own\s+)?(?:saas|tool|app|startup|product)|i['’]?m\s+the\s+(?:founder|creator|maker)\s+of|i\s+work\s+at)\s+(?:a\s+|an\s+|the\s+|this\s+)?(?:free\s+|open[- ]source\s+|small\s+|simple\s+|new\s+)?(?:saas\s+|tool\s+|app\s+|platform\s+)?(?:called\s+|named\s+)?([A-Z][A-Za-z0-9.\-]{2,26}|[a-z0-9][a-z0-9\-]{2,24}\.(?:com|io|ai|app|dev|co|org|net|so))\b"
+)
+
+_INFRA_PLATFORM_BRANDS = frozenset(
+    {
+        "shopify",
+        "obsidian",
+        "notion",
+        "stripe",
+        "cloudflare",
+        "vercel",
+        "supabase",
+        "firebase",
+        "wordpress",
+        "claude code",
+        "chatgpt",
+        "openai",
+        "anthropic",
+        "linear",
+        "slack",
+        "github",
+        "aws",
+        "zapier",
+        "n8n",
+    }
+)
+
+_NON_COMMERCIAL_HUB_DOMAINS = frozenset(
+    {
+        "chatgpt.com",
+        "openai.com",
+        "anthropic.com",
+        "claude.ai",
+        "theguardian.com",
+        "nytimes.com",
+        "bbc.com",
+        "bbc.co.uk",
+        "reuters.com",
+        "techcrunch.com",
+        "theverge.com",
+        "wired.com",
+        "wikipedia.org",
+        "en.wikipedia.org",
+        "github.io",
+        "vuejs.org",
+        "reactjs.org",
+        "python.org",
+        "npmjs.com",
+        "pypi.org",
+        "bilibili.com",
+        "riotgames.com",
+        "communitydragon.org",
+        "zen-browser.app",
+        "suno.com",
+        "linear.app",
+    }
+)
+
+_CLAIM_STOP_OBJECTS = frozenset(
+    {
+        "the",
+        "this",
+        "that",
+        "with",
+        "using",
+        "from",
+        "into",
+        "after",
+        "because",
+        "when",
+        "where",
+        "something",
+        "everything",
+        "myself",
+        "today",
+        "yesterday",
+        "last",
+        "over",
+    }
+)
+
+
+def _extract_claimed_entities(
+    text: str,
+    domains: set[str],
+    brands: set[str],
+) -> set[str]:
+    """Bind ownership claims to directly claimed products/indie domains, rejecting stack tools."""
+    if not _OWNERSHIP_CLAIM_RE.search(text):
+        return set()
+    claimed: set[str] = set()
+    # 1. Non-hub external domains present in the ownership post/comment
+    for dom in domains:
+        d_low = dom.lower()
+        if d_low not in _NON_COMMERCIAL_HUB_DOMAINS:
+            claimed.add(d_low)
+    # 2. Direct-object product names immediately governed by the claim verb
+    for m in _DIRECT_CLAIM_OBJ_RE.finditer(text):
+        tok = m.group(1).strip(".,:;!?()[]").lower()
+        if len(tok) >= 3 and tok not in _CLAIM_STOP_OBJECTS and tok not in _INFRA_PLATFORM_BRANDS:
+            claimed.add(tok)
+    # 3. Non-infrastructure canonical/novel brands when NOT preceded by stack prepositions ("on/using/with/for/in")
+    for br in brands:
+        b_low = br.lower()
+        if b_low in _INFRA_PLATFORM_BRANDS or b_low in _CLAIM_STOP_OBJECTS:
+            continue
+        if re.search(rf"\b(?:on|in|for|with|using|via|from|off|into)\s+{re.escape(br)}\b", text, re.IGNORECASE):
+            continue
+        claimed.add(b_low)
+    return claimed
+
 _DISCLOSURE_RE = re.compile(
     r"\b(?:disclaimer|full\s+disclosure|bias\s+alert|i\s+(?:built|made|work\s+at|founded)|we\s+built|my\s+(?:own\s+)?(?:tool|app|saas|startup|product)|i['’]?m\s+(?:the\s+)?(?:founder|creator|maker|affiliated))\b",
     re.IGNORECASE,
@@ -199,10 +313,14 @@ def compute_author_provenance(
             full_text = f"{p.title}\n{p.body}"
             p_brands = set(extract_brands(full_text)) if cfg.enable_linkless_brands else set()
             p_doms = set(p.domains)
-            ents = {d.lower() for d in p_doms} | {b.lower() for b in p_brands}
+            ents = {d.lower() for d in p_doms if d.lower() not in _NON_COMMERCIAL_HUB_DOMAINS} | {
+                b.lower()
+                for b in p_brands
+                if sub_priors.get((sub_low, b.lower()), 0.015) < cfg.max_brand_base_rate
+            }
             dated_items.append((p.created_utc, sub_low, ents))
-            if cfg.enable_self_claim_match and _OWNERSHIP_CLAIM_RE.search(full_text):
-                claimed_entities.update(ents)
+            if cfg.enable_self_claim_match:
+                claimed_entities.update(_extract_claimed_entities(full_text, p_doms, p_brands))
             for dom in p_doms:
                 domain_counts[dom] += 1
             for br in p_brands:
@@ -219,11 +337,15 @@ def compute_author_provenance(
             thread_bodies.append((c.link_id, c.body))
             c_brands = set(extract_brands(c.body)) if cfg.enable_linkless_brands else set()
             c_doms = set(c.domains)
-            ents = {d.lower() for d in c_doms} | {b.lower() for b in c_brands}
+            ents = {d.lower() for d in c_doms if d.lower() not in _NON_COMMERCIAL_HUB_DOMAINS} | {
+                b.lower()
+                for b in c_brands
+                if sub_priors.get((sub_low, b.lower()), 0.015) < cfg.max_brand_base_rate
+            }
             comment_entities.append((c, ents))
             dated_items.append((c.created_utc, sub_low, ents))
-            if cfg.enable_self_claim_match and _OWNERSHIP_CLAIM_RE.search(c.body):
-                claimed_entities.update(ents)
+            if cfg.enable_self_claim_match:
+                claimed_entities.update(_extract_claimed_entities(c.body, c_doms, c_brands))
             for dom in c_doms:
                 domain_counts[dom] += 1
             for br in c_brands:

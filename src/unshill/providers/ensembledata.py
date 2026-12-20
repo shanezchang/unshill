@@ -264,6 +264,43 @@ class EnsembleDataProvider:
             cursor = str(next_cursor)
         return results
 
+    def fetch_user_posts(
+        self,
+        username: str,
+        *,
+        sort: str = "new",
+        period: str = "all",
+        limit: int = 25,
+    ) -> list[PostRecord]:
+        """Fetch an author's cross-Reddit submission history uniformly across all subreddits."""
+        results: list[PostRecord] = []
+        seen_ids: set[str] = set()
+        cursor = ""
+        while len(results) < limit:
+            payload = self._get(
+                "/reddit/user/posts",
+                {"name": username, "sort": sort, "period": period, "cursor": cursor},
+            )
+            data = payload.get("data") or {}
+            raw_posts = data.get("posts") if isinstance(data, dict) else []
+            if not raw_posts:
+                break
+            parsed = self._parse_posts(raw_posts)
+            added = 0
+            for post in parsed:
+                if post.id in seen_ids:
+                    continue
+                seen_ids.add(post.id)
+                results.append(post.model_copy(update={"source_provider": "user-timeline"}))
+                added += 1
+                if len(results) >= limit:
+                    break
+            next_cursor = data.get("nextCursor") if isinstance(data, dict) else None
+            if not next_cursor or added == 0:
+                break
+            cursor = str(next_cursor)
+        return results
+
     def fetch_post_comments(self, permalink: str) -> list[CommentRecord]:
         payload = self._get("/reddit/post/comments", {"permalink": permalink, "cursor": ""})
         data = payload.get("data") or {}
