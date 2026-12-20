@@ -1,0 +1,43 @@
+# Declarative 8-subreddit commercial cohort configuration for Unshill
+project: commercial-cohort-8subs
+db_path: data/cohort_8subs.db
+
+scan:
+  provider: ensembledata
+  subreddits:
+    - SaaS
+    - Entrepreneur
+    - marketing
+    - sales
+    - ecommerce
+    - microsaas
+    - SideProject
+    - startups
+  sorts:
+    - hot
+    - new
+  period: week
+  posts_per_sort: 30
+  comment_trees_per_subreddit: 14
+  keyword_queries:
+    - "SaaS alternative to"
+    - "CRM switched from"
+  keyword_period: month
+  keyword_limit: 25
+  keyword_comment_trees: 10
+
+watch_brands:
+  - apollo.io
+  - clay.com
+  - wiza.co
+  - modash.io
+  - hypeauditor.com
+  - instantly.ai
+  - smartlead.ai
+
+provenance:
+  min_activity: 2
+  flag_score_threshold: 75
+  domain_share_threshold: 0.35
+  min_domain_mentions: 3
+  cluster_min_authors: 2

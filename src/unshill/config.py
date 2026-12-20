@@ -1,0 +1,42 @@
+"""Typed YAML configuration loader for Unshill cohort scans and audits."""
+
+from __future__ import annotations
+
+import pathlib
+
+import yaml
+from pydantic import BaseModel, Field
+
+
+class ProvenanceConfig(BaseModel):
+    min_activity: int = Field(default=2, ge=1)
+    flag_score_threshold: int = Field(default=75, ge=0, le=100)
+    domain_share_threshold: float = Field(default=0.35, ge=0.0, le=1.0)
+    min_domain_mentions: int = Field(default=3, ge=2)
+    cluster_min_authors: int = Field(default=2, ge=2)
+
+
+class ScanConfig(BaseModel):
+    provider: str = "ensembledata"
+    subreddits: list[str] = Field(default_factory=list)
+    sorts: list[str] = Field(default_factory=lambda: ["hot", "new"])
+    period: str = "week"
+    posts_per_sort: int = Field(default=25, ge=1, le=200)
+    comment_trees_per_subreddit: int = Field(default=15, ge=0, le=100)
+    keyword_queries: list[str] = Field(default_factory=list)
+    keyword_period: str = "month"
+    keyword_limit: int = Field(default=25, ge=1, le=100)
+    keyword_comment_trees: int = Field(default=10, ge=0, le=100)
+
+
+class RadarConfig(BaseModel):
+    project: str = "unshill-cohort"
+    db_path: str = "data/unshill.db"
+    scan: ScanConfig = Field(default_factory=ScanConfig)
+    watch_brands: list[str] = Field(default_factory=list)
+    provenance: ProvenanceConfig = Field(default_factory=ProvenanceConfig)
+
+
+def load_config(path: str | pathlib.Path) -> RadarConfig:
+    raw = yaml.safe_load(pathlib.Path(path).read_text(encoding="utf-8")) or {}
+    return RadarConfig.model_validate(raw)

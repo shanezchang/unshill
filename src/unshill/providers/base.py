@@ -27,6 +27,13 @@ GENERIC_DOMAINS = frozenset(
         "arxiv.org",
         "openai.com",
         "anthropic.com",
+        "discord.gg",
+        "apple.com",
+        "pages.dev",
+        "vercel.app",
+        "netlify.app",
+        "substack.com",
+        "notion.so",
     }
 )
 

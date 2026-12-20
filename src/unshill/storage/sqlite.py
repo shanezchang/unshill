@@ -1,4 +1,4 @@
-"""Local SQLite WAL storage and privacy-preserving anonymization helpers."""
+"""Local SQLite WAL repository with run telemetry and salted anonymization."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import sqlite3
 from collections.abc import Iterable
 from typing import Self
 
-from .models import CommentRecord, PostRecord
+from ..models import CommentRecord, PostRecord
 
 SCHEMA_SQL = """
 PRAGMA journal_mode = WAL;
@@ -47,6 +47,16 @@ CREATE TABLE IF NOT EXISTS comments (
     domains_json TEXT NOT NULL DEFAULT '[]'
 );
 
+CREATE TABLE IF NOT EXISTS ingest_runs (
+    run_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    started_utc REAL NOT NULL,
+    provider TEXT NOT NULL,
+    scope TEXT NOT NULL,
+    posts_ingested INTEGER NOT NULL DEFAULT 0,
+    comments_ingested INTEGER NOT NULL DEFAULT 0,
+    meta_json TEXT NOT NULL DEFAULT '{}'
+);
+
 CREATE INDEX IF NOT EXISTS idx_posts_author ON posts(author);
 CREATE INDEX IF NOT EXISTS idx_posts_sub_ts ON posts(subreddit, created_utc DESC);
 CREATE INDEX IF NOT EXISTS idx_comments_author ON comments(author);
@@ -61,7 +71,13 @@ def hash_author(username: str, salt: str) -> str:
     return f"u_{digest[:12]}"
 
 
-class UnshillStore:
+def anonymize_domain(domain: str, salt: str) -> str:
+    """Deterministic anonymized vendor alias for ethical public reporting."""
+    digest = hashlib.sha256(f"{salt}:dom:{domain.strip().lower()}".encode()).hexdigest()
+    return f"vendor_{digest[:8]}"
+
+
+class SQLiteStore:
     def __init__(self, db_path: str | pathlib.Path):
         self.db_path = pathlib.Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -78,6 +94,32 @@ class UnshillStore:
 
     def __exit__(self, *_: object) -> None:
         self.close()
+
+    def record_run(
+        self,
+        *,
+        started_utc: float,
+        provider: str,
+        scope: str,
+        posts_ingested: int,
+        comments_ingested: int,
+        meta: dict | None = None,
+    ) -> None:
+        self.conn.execute(
+            """
+            INSERT INTO ingest_runs (started_utc, provider, scope, posts_ingested, comments_ingested, meta_json)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (
+                started_utc,
+                provider,
+                scope,
+                posts_ingested,
+                comments_ingested,
+                json.dumps(meta or {}, ensure_ascii=False),
+            ),
+        )
+        self.conn.commit()
 
     def upsert_posts(self, posts: Iterable[PostRecord]) -> int:
         rows = [
@@ -210,6 +252,10 @@ class UnshillStore:
             for r in cur.fetchall()
         ]
 
+    def fetched_post_ids_with_comments(self) -> set[str]:
+        cur = self.conn.execute("SELECT DISTINCT replace(link_id, 't3_', '') FROM comments")
+        return {str(r[0]) for r in cur.fetchall() if r[0]}
+
     def counts(self) -> dict[str, int]:
         p = self.conn.execute("SELECT COUNT(*) FROM posts").fetchone()[0]
         c = self.conn.execute("SELECT COUNT(*) FROM comments").fetchone()[0]
@@ -222,4 +268,7 @@ class UnshillStore:
             ) WHERE author NOT IN ('[deleted]', '[removed]', 'AutoModerator', '')
             """
         ).fetchone()[0]
-        return {"posts": p, "comments": c, "authors": u}
+        s = self.conn.execute(
+            "SELECT COUNT(DISTINCT lower(subreddit)) FROM posts WHERE subreddit != ''"
+        ).fetchone()[0]
+        return {"posts": p, "comments": c, "authors": u, "subreddits": s}

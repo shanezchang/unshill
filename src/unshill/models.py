@@ -1,4 +1,4 @@
-"""Canonical platform-agnostic schemas for threads, comment trees, and provenance audits."""
+"""Canonical platform-agnostic domain models for threads, graphs, and audit reports."""
 
 from __future__ import annotations
 
@@ -42,6 +42,7 @@ class AuthorProvenance(BaseModel):
     total_posts: int
     total_comments: int
     unique_subreddits: int
+    non_promo_subreddits: int = 0
     activity_span_days: float
     promo_sub_ratio: float
     top_domain: str | None = None
@@ -56,6 +57,15 @@ class AuthorProvenance(BaseModel):
     flags: list[str] = Field(default_factory=list)
 
 
+class CoordinatedCluster(BaseModel):
+    domain: str
+    author_count: int
+    total_mentions: int
+    subreddits: list[str] = Field(default_factory=list)
+    authors: list[str] = Field(default_factory=list)
+    flagged_author_ratio: float = 0.0
+
+
 class TreeSignal(BaseModel):
     post_id: str
     comment_id: str
@@ -64,4 +74,36 @@ class TreeSignal(BaseModel):
     signal_type: str  # "churn_intent" | "wtp_signal" | "peer_dissent"
     evidence_quote: str
     permalink: str = ""
+    mentioned_domains: list[str] = Field(default_factory=list)
     author_authenticity_score: int | None = None
+
+
+class SubredditStat(BaseModel):
+    subreddit: str
+    posts: int
+    comments: int
+    unique_authors: int
+    flagged_authors: int
+    flagged_rate_pct: float
+    domain_bearing_items: int
+    churn_signals: int
+    wtp_signals: int
+    peer_dissent_signals: int
+
+
+class CohortAuditSummary(BaseModel):
+    total_posts: int
+    total_comments: int
+    total_unique_authors: int
+    authors_audited: int
+    flagged_authors: int
+    flagged_rate_pct: float
+    undisclosed_self_promo_authors: int
+    single_domain_spam_authors: int
+    template_dup_authors: int
+    coordinated_clusters: list[CoordinatedCluster] = Field(default_factory=list)
+    subreddit_breakdown: list[SubredditStat] = Field(default_factory=list)
+    tree_signal_counts: dict[str, int] = Field(default_factory=dict)
+    top_flagged_authors: list[AuthorProvenance] = Field(default_factory=list)
+    high_trust_signals: list[TreeSignal] = Field(default_factory=list)
+    low_trust_signals: list[TreeSignal] = Field(default_factory=list)

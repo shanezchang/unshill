@@ -1,9 +1,10 @@
-"""Live Reddit provider backed by EnsembleData (zero OAuth setup, full nested comment trees)."""
+"""Live Reddit provider backed by EnsembleData (retryable, redacted, cursor-paginated)."""
 
 from __future__ import annotations
 
 import os
-from typing import Any
+import time
+from typing import Any, Self
 
 import httpx
 
@@ -62,7 +63,7 @@ def _flatten_comment_listing(
 
 
 class EnsembleDataProvider:
-    """Real-time Reddit adapter using EnsembleData's 3 Reddit endpoints.
+    """Real-time Reddit adapter using EnsembleData's Reddit endpoints.
 
     Reads credentials strictly from `ENSEMBLEDATA_API_TOKEN` unless explicitly passed.
     Never logs query URLs containing the API token.
@@ -75,15 +76,34 @@ class EnsembleDataProvider:
         *,
         token: str | None = None,
         base_url: str | None = None,
-        timeout: float = 35.0,
+        timeout: float = 40.0,
+        max_retries: int = 2,
     ):
-        self._token = (token if token is not None else os.environ.get("ENSEMBLEDATA_API_TOKEN", "")).strip()
+        self._token = (
+            token if token is not None else os.environ.get("ENSEMBLEDATA_API_TOKEN", "")
+        ).strip()
         self._base_url = (
             base_url
             if base_url is not None
             else os.environ.get("ENSEMBLEDATA_API_BASE_URL", DEFAULT_BASE_URL)
         ).rstrip("/")
         self._timeout = timeout
+        self._max_retries = max_retries
+        self.requests_made = 0
+        self._client = httpx.Client(
+            timeout=self._timeout,
+            follow_redirects=False,
+            headers={"Accept": "application/json", "User-Agent": "unshill/0.1"},
+        )
+
+    def close(self) -> None:
+        self._client.close()
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.close()
 
     @property
     def configured(self) -> bool:
@@ -93,33 +113,76 @@ class EnsembleDataProvider:
         if not self.configured:
             raise ProviderError("provider_disabled", "ENSEMBLEDATA_API_TOKEN is not set")
         query = {**params, "token": self._token}
-        try:
-            with httpx.Client(timeout=self._timeout, follow_redirects=False) as client:
-                resp = client.get(
-                    f"{self._base_url}{path}",
-                    params=query,
-                    headers={"Accept": "application/json", "User-Agent": "unshill/0.1"},
+        last_err: ProviderError | None = None
+
+        for attempt in range(self._max_retries + 1):
+            try:
+                resp = self._client.get(f"{self._base_url}{path}", params=query)
+                self.requests_made += 1
+            except httpx.HTTPError:
+                last_err = ProviderError("network_error", f"transport failed on {path}")
+                if attempt < self._max_retries:
+                    time.sleep(1.0 * (attempt + 1))
+                    continue
+                raise last_err from None
+
+            code = resp.status_code
+            if code == 429:
+                last_err = ProviderError("rate_limited", path)
+                if attempt < self._max_retries:
+                    time.sleep(2.0 * (attempt + 1))
+                    continue
+                raise last_err
+            if code in (493, 495):
+                raise ProviderError("quota_exhausted", path)
+            if code in (491, 492):
+                raise ProviderError("provider_disabled", path)
+            if code in (500, 502, 503, 504):
+                last_err = ProviderError("upstream_transient", f"{path} returned HTTP {code}")
+                if attempt < self._max_retries:
+                    time.sleep(1.5 * (attempt + 1))
+                    continue
+                raise last_err
+            if code >= 400:
+                raise ProviderError("provider_http_error", f"{path} returned HTTP {code}")
+
+            try:
+                payload = resp.json()
+            except ValueError:
+                raise ProviderError("invalid_json", path) from None
+            if not isinstance(payload, dict) or "data" not in payload:
+                raise ProviderError("invalid_response", path)
+            return payload
+
+        raise last_err or ProviderError("unknown_error", path)
+
+    def _parse_posts(self, raw_posts: list[Any], fallback_sub: str = "") -> list[PostRecord]:
+        out: list[PostRecord] = []
+        for item in raw_posts:
+            d = item.get("data") if isinstance(item, dict) and "data" in item else item
+            if not isinstance(d, dict) or not d.get("id"):
+                continue
+            title = str(d.get("title") or "")
+            body = str(d.get("selftext") or "")
+            url = str(d.get("url") or "")
+            out.append(
+                PostRecord(
+                    id=str(d["id"]),
+                    subreddit=str(d.get("subreddit") or fallback_sub),
+                    author=str(d.get("author") or "[deleted]"),
+                    title=title,
+                    body=body,
+                    score=int(d.get("score") or 0),
+                    num_comments=int(d.get("num_comments") or 0),
+                    created_utc=float(d.get("created_utc") or 0.0),
+                    permalink=str(d.get("permalink") or ""),
+                    url=url,
+                    removed_by_category=d.get("removed_by_category"),
+                    source_provider=self.name,
+                    domains=extract_domains(title, body, url),
                 )
-        except httpx.HTTPError:
-            raise ProviderError("network_error", f"transport failed on {path}") from None
-
-        code = resp.status_code
-        if code == 429:
-            raise ProviderError("rate_limited", path)
-        if code in (493, 495):
-            raise ProviderError("quota_exhausted", path)
-        if code in (491, 492):
-            raise ProviderError("provider_disabled", path)
-        if code >= 400:
-            raise ProviderError("provider_http_error", f"{path} returned HTTP {code}")
-
-        try:
-            payload = resp.json()
-        except ValueError:
-            raise ProviderError("invalid_json", path) from None
-        if not isinstance(payload, dict) or "data" not in payload:
-            raise ProviderError("invalid_response", path)
-        return payload
+            )
+        return out
 
     def fetch_subreddit_posts(
         self,
@@ -130,6 +193,7 @@ class EnsembleDataProvider:
         limit: int = 25,
     ) -> list[PostRecord]:
         results: list[PostRecord] = []
+        seen_ids: set[str] = set()
         cursor = ""
         while len(results) < limit:
             payload = self._get(
@@ -140,34 +204,18 @@ class EnsembleDataProvider:
             raw_posts = data.get("posts") if isinstance(data, dict) else []
             if not raw_posts:
                 break
-            for item in raw_posts:
-                d = item.get("data") if isinstance(item, dict) and "data" in item else item
-                if not isinstance(d, dict) or not d.get("id"):
+            parsed = self._parse_posts(raw_posts, fallback_sub=subreddit)
+            added = 0
+            for post in parsed:
+                if post.id in seen_ids:
                     continue
-                title = str(d.get("title") or "")
-                body = str(d.get("selftext") or "")
-                url = str(d.get("url") or "")
-                results.append(
-                    PostRecord(
-                        id=str(d["id"]),
-                        subreddit=str(d.get("subreddit") or subreddit),
-                        author=str(d.get("author") or "[deleted]"),
-                        title=title,
-                        body=body,
-                        score=int(d.get("score") or 0),
-                        num_comments=int(d.get("num_comments") or 0),
-                        created_utc=float(d.get("created_utc") or 0.0),
-                        permalink=str(d.get("permalink") or ""),
-                        url=url,
-                        removed_by_category=d.get("removed_by_category"),
-                        source_provider=self.name,
-                        domains=extract_domains(title, body, url),
-                    )
-                )
+                seen_ids.add(post.id)
+                results.append(post)
+                added += 1
                 if len(results) >= limit:
                     break
             next_cursor = data.get("nextCursor") if isinstance(data, dict) else None
-            if not next_cursor:
+            if not next_cursor or added == 0:
                 break
             cursor = str(next_cursor)
         return results
@@ -181,6 +229,7 @@ class EnsembleDataProvider:
         limit: int = 25,
     ) -> list[PostRecord]:
         results: list[PostRecord] = []
+        seen_ids: set[str] = set()
         cursor = ""
         while len(results) < limit:
             payload = self._get(
@@ -191,34 +240,18 @@ class EnsembleDataProvider:
             raw_posts = data.get("posts") if isinstance(data, dict) else []
             if not raw_posts:
                 break
-            for item in raw_posts:
-                d = item.get("data") if isinstance(item, dict) and "data" in item else item
-                if not isinstance(d, dict) or not d.get("id"):
+            parsed = self._parse_posts(raw_posts)
+            added = 0
+            for post in parsed:
+                if post.id in seen_ids:
                     continue
-                title = str(d.get("title") or "")
-                body = str(d.get("selftext") or "")
-                url = str(d.get("url") or "")
-                results.append(
-                    PostRecord(
-                        id=str(d["id"]),
-                        subreddit=str(d.get("subreddit") or ""),
-                        author=str(d.get("author") or "[deleted]"),
-                        title=title,
-                        body=body,
-                        score=int(d.get("score") or 0),
-                        num_comments=int(d.get("num_comments") or 0),
-                        created_utc=float(d.get("created_utc") or 0.0),
-                        permalink=str(d.get("permalink") or ""),
-                        url=url,
-                        removed_by_category=d.get("removed_by_category"),
-                        source_provider=self.name,
-                        domains=extract_domains(title, body, url),
-                    )
-                )
+                seen_ids.add(post.id)
+                results.append(post)
+                added += 1
                 if len(results) >= limit:
                     break
             next_cursor = data.get("nextCursor") if isinstance(data, dict) else None
-            if not next_cursor:
+            if not next_cursor or added == 0:
                 break
             cursor = str(next_cursor)
         return results

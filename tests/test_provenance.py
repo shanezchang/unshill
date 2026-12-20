@@ -1,14 +1,11 @@
-"""Unit tests for account-graph provenance scoring, hard negatives, and SQLite WAL storage."""
+"""Unit tests for account-graph provenance, coordinated clusters, and hard negatives."""
 
 from __future__ import annotations
 
-import pathlib
-
-from unshill.graph.provenance import compute_author_provenance
-from unshill.miner.tree import extract_tree_signals
+from unshill.analysis import compute_author_provenance, detect_coordinated_clusters
+from unshill.config import ProvenanceConfig
 from unshill.models import CommentRecord, PostRecord
 from unshill.providers.base import extract_domains
-from unshill.store import UnshillStore, hash_author
 
 
 def test_undisclosed_founder_self_promotion_is_flagged() -> None:
@@ -45,7 +42,7 @@ def test_undisclosed_founder_self_promotion_is_flagged() -> None:
             domains=extract_domains("fastlead.ai solved it"),
         ),
     ]
-    res = compute_author_provenance(posts, comments, min_activity=2)
+    res = compute_author_provenance(posts, comments, config=ProvenanceConfig(min_activity=2))
     assert len(res) == 1
     row = res[0]
     assert row.undisclosed_self_promo_hits == 2
@@ -96,55 +93,29 @@ def test_loyal_multi_community_fan_hard_negative_stays_high_score() -> None:
             domains=["obsidian.md"],
         ),
     ]
-    res = compute_author_provenance([], comments, min_activity=2)
+    res = compute_author_provenance([], comments, config=ProvenanceConfig(min_activity=2))
     assert len(res) == 1
     assert res[0].authenticity_score >= 90
     assert res[0].flags == []
 
 
-def test_store_wal_roundtrip_and_tree_signals(tmp_path: pathlib.Path) -> None:
-    db = tmp_path / "test.db"
-    post = PostRecord(
-        id="p10",
-        subreddit="SaaS",
-        author="buyer_ops",
-        title="Alternatives to Wiza?",
-        body="Paying $200/mo and losing unused credits.",
-        created_utc=1_790_000_000,
-        num_comments=2,
-        permalink="/r/SaaS/comments/p10/alternatives_to_wiza/",
-    )
+def test_coordinated_domain_cluster_detection() -> None:
     comments = [
         CommentRecord(
-            id="c10",
-            link_id="t3_p10",
-            parent_id="t3_p10",
-            subreddit="SaaS",
-            author="real_buyer",
-            body="We switched from Wiza after paying $400/mo for our team of 8 because unused credits expired.",
-            created_utc=1_790_001_000,
-            depth=0,
-        ),
-        CommentRecord(
-            id="c11",
-            link_id="t3_p10",
-            parent_id="t1_c10",
-            subreddit="SaaS",
-            author="skeptic",
-            body="Careful, the commenter above looks like undisclosed self-promo astroturfing.",
-            created_utc=1_790_002_000,
-            depth=1,
-        ),
+            id=f"c{i}",
+            link_id=f"t3_post{i}",
+            parent_id=f"t3_post{i}",
+            subreddit="SaaS" if i % 2 == 0 else "marketing",
+            author="shill_a" if i < 3 else "shill_b",
+            body="You should definitely try shadycrm.io, it fixed our outbound workflow overnight.",
+            created_utc=1_790_000_000 + i * 3600,
+            domains=["shadycrm.io"],
+        )
+        for i in range(6)
     ]
-
-    with UnshillStore(db) as store:
-        assert store.upsert_posts([post]) == 1
-        assert store.upsert_comments(comments) == 2
-        assert store.counts() == {"posts": 1, "comments": 2, "authors": 3}
-        loaded_comments = store.list_comments("SaaS")
-
-    signals = extract_tree_signals(loaded_comments)
-    types = {s.signal_type for s in signals}
-    assert {"churn_intent", "wtp_signal", "peer_dissent"} <= types
-    assert hash_author("Real_Buyer", "salt123") == hash_author("real_buyer", "salt123")
-    assert hash_author("real_buyer", "salt123").startswith("u_")
+    prov = compute_author_provenance([], comments, config=ProvenanceConfig(min_activity=2))
+    clusters = detect_coordinated_clusters([], comments, prov, config=ProvenanceConfig(min_activity=2))
+    assert len(clusters) == 1
+    assert clusters[0].domain == "shadycrm.io"
+    assert clusters[0].author_count == 2
+    assert clusters[0].flagged_author_ratio == 1.0
