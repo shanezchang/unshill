@@ -1,0 +1,1661 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Unshill — Reddit Provenance &amp; Market Intelligence Workbench</title>
+  <!--__UNSHILL_FONTS__-->
+  <style>
+    :root {
+      --bg-canvas: #F5F4F0;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #ECEAE4;
+      --bg-hover: #F9F8F5;
+      --border: #DEDBD2;
+      --border-strong: #C7C3B6;
+      --ink-primary: #14161A;
+      --ink-secondary: #505664;
+      --ink-tertiary: #69707F;
+      --accent: #C93B25;
+      --accent-hover: #AD301D;
+      --accent-soft: rgba(201, 59, 37, 0.09);
+      --verified: #0F766E;
+      --verified-soft: rgba(15, 118, 110, 0.10);
+      --caution: #B45309;
+      --caution-soft: rgba(180, 83, 9, 0.11);
+      --bar-url: #8A91A0;
+      --bar-brand: #C93B25;
+      --bar-funnel-1: #14161A;
+      --bar-funnel-2: #505664;
+      --bar-funnel-3: #0F766E;
+      --shadow-xs: 0 1px 2px rgba(20, 22, 26, 0.04);
+      --radius-md: 8px;
+      --radius-sm: 6px;
+      --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #0F1115;
+      --bg-surface: #15181F;
+      --bg-subtle: #1C2029;
+      --bg-hover: #191D26;
+      --border: #262B36;
+      --border-strong: #373E4E;
+      --ink-primary: #F1F2F6;
+      --ink-secondary: #9CA3B2;
+      --ink-tertiary: #7E8698;
+      --accent: #E14B32;
+      --accent-hover: #F05B42;
+      --accent-soft: rgba(225, 75, 50, 0.15);
+      --verified: #2DD4BF;
+      --verified-soft: rgba(45, 212, 191, 0.14);
+      --caution: #F59E0B;
+      --caution-soft: rgba(245, 158, 11, 0.15);
+      --bar-url: #647087;
+      --bar-brand: #E14B32;
+      --bar-funnel-1: #E5E7EB;
+      --bar-funnel-2: #8B93A6;
+      --bar-funnel-3: #2DD4BF;
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .mono { font-family: var(--font-mono); }
+    .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .muted { color: var(--ink-secondary); }
+    .subtle { color: var(--ink-tertiary); }
+
+    /* Top utility bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink-primary);
+    }
+    .brand-name {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.025em;
+    }
+    .brand-ver {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-tertiary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+    }
+    .topbar-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--verified);
+      flex-shrink: 0;
+    }
+    .pill-dot.risk { background: var(--accent); }
+    .pill-dot.caution { background: var(--caution); }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+    .icon-btn:hover { background: var(--bg-subtle); border-color: var(--border-strong); }
+    .icon-btn:active { transform: scale(0.97); }
+    .icon-btn:focus-visible, .tab-btn:focus-visible, .btn:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Navigation tabs bar */
+    .navwrap {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-inner::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      position: relative;
+      background: transparent;
+      border: none;
+      padding: 12px 14px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 150ms var(--ease-out);
+    }
+    .tab-btn:hover { color: var(--ink-primary); }
+    .tab-btn[aria-selected="true"] {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+    .tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 0;
+      height: 2px;
+      background: var(--accent);
+    }
+    .tab-badge {
+      margin-left: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .tab-btn[aria-selected="true"] .tab-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Main container */
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Page header */
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .page-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+    }
+    .page-sub {
+      margin: 4px 0 0;
+      color: var(--ink-secondary);
+      font-size: 13px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+    .btn:hover { background: var(--bg-subtle); border-color: var(--border-strong); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-xs);
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-tertiary);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--ink-primary);
+    }
+    .kpi-value.accent { color: var(--accent); }
+    .kpi-value.verified { color: var(--verified); }
+    .kpi-foot {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Sheet Cards & Grids */
+    .grid-60-40 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .grid-50-50 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .sheet {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+    }
+    .sheet-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .sheet-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .sheet-desc {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--ink-tertiary);
+    }
+    .sheet-body { padding: 16px 18px; }
+
+    /* Bar chart rows */
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 11px;
+      color: var(--ink-secondary);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+    .swatch.brand { background: var(--bar-brand); }
+    .swatch.url { background: var(--bar-url); }
+
+    .bar-list { display: flex; flex-direction: column; gap: 11px; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 126px minmax(0, 1fr) 118px;
+      align-items: center;
+      gap: 12px;
+    }
+    .bar-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bar-tracks { display: flex; flex-direction: column; gap: 4px; }
+    .track {
+      height: 8px;
+      background: var(--bg-subtle);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 320ms var(--ease-out);
+    }
+    .fill.brand { background: var(--bar-brand); }
+    .fill.url { background: var(--bar-url); }
+    .bar-stat {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    /* Funnel */
+    .funnel { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+    .funnel-step { display: flex; flex-direction: column; gap: 4px; }
+    .funnel-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    .funnel-bar {
+      height: 10px;
+      background: var(--bg-subtle);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .funnel-fill { height: 100%; border-radius: 4px; }
+
+    /* Brand mini-list */
+    .mini-list { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+    .mini-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .mini-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .badge.risk { background: var(--accent-soft); color: var(--accent); }
+    .badge.verified { background: var(--verified-soft); color: var(--verified); }
+    .badge.caution { background: var(--caution-soft); color: var(--caution); }
+    .badge.neutral { background: var(--bg-subtle); color: var(--ink-secondary); border: 1px solid var(--border); }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-tertiary);
+      background: var(--bg-subtle);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      user-select: none;
+    }
+    th.sortable { cursor: pointer; }
+    th.sortable:hover { color: var(--ink-primary); }
+    th.right, td.right { text-align: right; }
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--bg-hover); }
+
+    .flag-list { display: flex; flex-wrap: wrap; gap: 4px; }
+
+    /* Evidence Quotes */
+    .quote-list { display: flex; flex-direction: column; gap: 10px; }
+    .quote-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      background: var(--bg-canvas);
+    }
+    .quote-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .quote-body {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-primary);
+      line-height: 1.5;
+    }
+
+    /* Churn arrow */
+    .flow-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .flow-arrow { color: var(--accent); font-weight: 700; }
+
+    /* Filter input */
+    .input, .textarea, .select {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      padding: 8px 11px;
+      transition: border-color 150ms var(--ease-out);
+    }
+    .input:hover, .textarea:hover, .select:hover { border-color: var(--border-strong); }
+    .textarea {
+      min-height: 150px;
+      resize: vertical;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .filter-input { width: 240px; max-width: 100%; height: 32px; padding: 0 10px; font-size: 12px; }
+
+    /* Diagnostic Workbench */
+    .diag-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .seg-control {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-weight: 600;
+      box-shadow: var(--shadow-xs);
+    }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .field-row { display: flex; gap: 10px; margin-top: 12px; align-items: center; flex-wrap: wrap; }
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-tertiary);
+      margin-bottom: 6px;
+    }
+    .score-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .score-big {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .meter-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-subtle);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .meter-fill { height: 100%; border-radius: 4px; transition: width 260ms var(--ease-out); }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .finding-item {
+      border-left: 3px solid var(--border-strong);
+      background: var(--bg-canvas);
+      padding: 9px 12px;
+      border-radius: 0 5px 5px 0;
+      font-size: 12.5px;
+    }
+    .finding-item.high { border-left-color: var(--accent); }
+    .finding-item.medium { border-left-color: var(--caution); }
+    .finding-item.info { border-left-color: var(--verified); }
+
+    .empty-state {
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--ink-tertiary);
+      font-size: 13px;
+    }
+
+    footer {
+      max-width: 1280px;
+      margin: 8px auto 32px;
+      padding: 0 24px;
+      font-size: 12px;
+      color: var(--ink-tertiary);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-60-40, .grid-50-50, .diag-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .topbar-inner, .nav-inner, main, footer { padding-left: 16px; padding-right: 16px; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .bar-row { grid-template-columns: 96px minmax(0, 1fr) 92px; gap: 8px; }
+      .hide-mobile { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#overview">
+        <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect x="4" y="4" width="56" height="56" rx="14" fill="#14161A"/>
+          <line x1="20" y1="20" x2="32" y2="30" stroke="#4B5563" stroke-width="2" stroke-linecap="round"/>
+          <line x1="44" y1="20" x2="32" y2="30" stroke="#4B5563" stroke-width="2" stroke-linecap="round"/>
+          <line x1="32" y1="30" x2="32" y2="46" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="14" y1="32" x2="50" y2="32" stroke="#E14B32" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round"/>
+          <circle cx="20" cy="20" r="4.5" fill="#E14B32"/>
+          <circle cx="44" cy="20" r="4.5" fill="#E14B32"/>
+          <circle cx="32" cy="18" r="3.2" fill="#6B7280"/>
+          <circle cx="32" cy="46" r="5" fill="#FFFFFF"/>
+        </svg>
+        <span class="brand-name">unshill</span>
+        <span class="brand-ver">v0.2</span>
+      </a>
+      <div class="topbar-meta">
+        <span class="pill" id="meta-backend"><span class="pill-dot"></span><span>Loading...</span></span>
+        <span class="pill hide-mobile" id="meta-time">--</span>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle color theme">
+          <span id="theme-icon" aria-hidden="true"></span>
+          <span id="theme-label">Dark</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="navwrap" aria-label="Workbench sections">
+    <div class="nav-inner" role="tablist">
+      <button class="tab-btn" role="tab" data-tab="overview" aria-selected="true" type="button">Overview</button>
+      <button class="tab-btn" role="tab" data-tab="subreddits" aria-selected="false" type="button">Subreddits<span class="tab-badge" id="cnt-subs">0</span></button>
+      <button class="tab-btn" role="tab" data-tab="brands" aria-selected="false" type="button">Brands &amp; Churn<span class="tab-badge" id="cnt-brands">0</span></button>
+      <button class="tab-btn" role="tab" data-tab="provenance" aria-selected="false" type="button">Provenance<span class="tab-badge" id="cnt-flagged">0</span></button>
+      <button class="tab-btn" role="tab" data-tab="diagnose" aria-selected="false" type="button">Live Diagnostic</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- OVERVIEW TAB -->
+    <section class="panel active" id="panel-overview">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Commercial Cohort Audit</h1>
+          <p class="page-sub" id="overview-subtitle">Deterministic provenance scoring, link-less commercial brand extraction, and verified switching flows.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" type="button" id="jump-diagnose">Run Live Diagnostic</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpi-strip"></div>
+
+      <div class="grid-60-40">
+        <article class="sheet">
+          <div class="sheet-head">
+            <div>
+              <h2 class="sheet-title">URL vs. Link-less Brand Surface by Subreddit</h2>
+              <p class="sheet-desc">AutoModerator strips clickable URLs; plain-text brand mentions expose stealth promotion.</p>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="swatch brand"></span>Brand mentions</span>
+              <span class="legend-item"><span class="swatch url"></span>URL items</span>
+            </div>
+          </div>
+          <div class="sheet-body">
+            <div class="bar-list" id="sub-comparison-bars"></div>
+          </div>
+        </article>
+
+        <article class="sheet">
+          <div class="sheet-head">
+            <div>
+              <h2 class="sheet-title">Purification Funnel &amp; Top Brands</h2>
+              <p class="sheet-desc">Zero-LLM deterministic triage before any LLM synthesis.</p>
+            </div>
+          </div>
+          <div class="sheet-body">
+            <div class="funnel" id="funnel-box"></div>
+            <div class="mini-list" id="top-brands-mini"></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="grid-50-50">
+        <article class="sheet">
+          <div class="sheet-head">
+            <div>
+              <h2 class="sheet-title">Competitor Churn &amp; Switching Flows</h2>
+              <p class="sheet-desc">Directed brand-to-brand migrations extracted from posts and nested comments.</p>
+            </div>
+            <button class="btn btn-sm" type="button" data-jump="brands">All Brands</button>
+          </div>
+          <div class="sheet-body" id="overview-churn"></div>
+        </article>
+
+        <article class="sheet">
+          <div class="sheet-head">
+            <div>
+              <h2 class="sheet-title">Verified High-Trust Buyer Signals</h2>
+              <p class="sheet-desc">Churn intent and willingness-to-pay quotes from non-flagged authors.</p>
+            </div>
+            <button class="btn btn-sm" type="button" data-jump="provenance">Inspect Provenance</button>
+          </div>
+          <div class="sheet-body" id="overview-signals"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SUBREDDITS TAB -->
+    <section class="panel" id="panel-subreddits">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Subreddit Breakdown</h1>
+          <p class="page-sub">Click any numeric column header to sort by volume, flagged rate, or link-less brand density.</p>
+        </div>
+      </div>
+      <article class="sheet">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="subreddit">Subreddit</th>
+                <th class="right sortable" data-sort="posts">Posts</th>
+                <th class="right sortable" data-sort="comments">Comments</th>
+                <th class="right sortable" data-sort="unique_authors">Authors</th>
+                <th class="right sortable" data-sort="flagged_rate_pct">Flagged</th>
+                <th class="right sortable" data-sort="domain_bearing_items">URL Items</th>
+                <th class="right sortable" data-sort="brand_bearing_items">Brand Items</th>
+                <th class="right sortable" data-sort="churn_signals">Churn</th>
+                <th class="right sortable" data-sort="wtp_signals">WTP</th>
+                <th class="right sortable" data-sort="peer_dissent_signals">Dissent</th>
+              </tr>
+            </thead>
+            <tbody id="subreddits-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- BRANDS & CHURN TAB -->
+    <section class="panel" id="panel-brands">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Commercial Brands &amp; Switching Flows</h1>
+          <p class="page-sub">Link-less vs. URL-backed mentions alongside explicit competitor migration edges.</p>
+        </div>
+        <input class="input filter-input" id="brand-filter" type="search" placeholder="Filter brand or subreddit..." aria-label="Filter brands" />
+      </div>
+
+      <article class="sheet" style="margin-bottom:16px;">
+        <div class="sheet-head">
+          <div>
+            <h2 class="sheet-title">Top Mentioned Commercial Brands</h2>
+            <p class="sheet-desc">Share of mentions occurring without clickable URLs and from flagged accounts.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Brand</th>
+                <th class="right">Total</th>
+                <th class="right">Link-less</th>
+                <th class="right">With URL</th>
+                <th class="right">Link-less %</th>
+                <th class="right">Flagged Mentions</th>
+                <th class="right">Authors</th>
+                <th>Subreddits</th>
+              </tr>
+            </thead>
+            <tbody id="brands-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="sheet">
+        <div class="sheet-head">
+          <div>
+            <h2 class="sheet-title">Competitor Churn Flows</h2>
+            <p class="sheet-desc">Verified count excludes authors flagged by account-graph provenance checks.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Migration</th>
+                <th class="right">Verified / Total</th>
+                <th>Subreddits</th>
+                <th>Evidence Excerpt</th>
+              </tr>
+            </thead>
+            <tbody id="churn-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- PROVENANCE TAB -->
+    <section class="panel" id="panel-provenance">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Provenance &amp; Coordinated Clusters</h1>
+          <p class="page-sub">All ordinary usernames and small vendor domains are deterministically salted and anonymized.</p>
+        </div>
+      </div>
+
+      <article class="sheet" style="margin-bottom:16px;">
+        <div class="sheet-head">
+          <div>
+            <h2 class="sheet-title">Flagged Account Profiles (Objective Risk Signals)</h2>
+            <p class="sheet-desc">Multi-item accounts scoring at or below the provenance threshold (75/100).</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Author Hash</th>
+                <th class="right">Score</th>
+                <th class="right">Posts / Comments</th>
+                <th class="right">Subs</th>
+                <th>Top Entity</th>
+                <th>Objective Risk Flags</th>
+              </tr>
+            </thead>
+            <tbody id="flagged-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="sheet" style="margin-bottom:16px;">
+        <div class="sheet-head">
+          <div>
+            <h2 class="sheet-title">Multi-Account Entity Clusters</h2>
+            <p class="sheet-desc">Commercial domains and brands promoted by multiple distinct accounts across the cohort.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Entity</th>
+                <th>Kind</th>
+                <th class="right">Distinct Authors</th>
+                <th class="right">Mentions</th>
+                <th class="right">Flagged Share</th>
+                <th>Subreddits</th>
+              </tr>
+            </thead>
+            <tbody id="clusters-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <div class="grid-50-50">
+        <article class="sheet">
+          <div class="sheet-head">
+            <div>
+              <h2 class="sheet-title">High-Trust Signals</h2>
+              <p class="sheet-desc">Authors above provenance threshold.</p>
+            </div>
+          </div>
+          <div class="sheet-body" id="prov-high-signals"></div>
+        </article>
+        <article class="sheet">
+          <div class="sheet-head">
+            <div>
+              <h2 class="sheet-title">Flagged / Low-Trust Signals</h2>
+              <p class="sheet-desc">Down-weighted before LLM summarization.</p>
+            </div>
+          </div>
+          <div class="sheet-body" id="prov-low-signals"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- LIVE DIAGNOSTIC TAB -->
+    <section class="panel" id="panel-diagnose">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Live Thread &amp; Snippet Diagnostic</h1>
+          <p class="page-sub">Inspect any pasted Reddit discussion or fetch a live thread permalink to audit stealth branding and provenance risk.</p>
+        </div>
+        <div class="seg-control" role="group" aria-label="Diagnostic mode">
+          <button class="seg-btn active" type="button" data-dmode="snippet">Snippet / Transcript</button>
+          <button class="seg-btn" type="button" data-dmode="permalink" id="btn-mode-permalink">Live Reddit URL</button>
+        </div>
+      </div>
+
+      <div class="diag-grid">
+        <article class="sheet">
+          <div class="sheet-head">
+            <div>
+              <h2 class="sheet-title" id="diag-input-title">Input Discussion Transcript</h2>
+              <p class="sheet-desc" id="diag-input-desc">Paste raw text or multi-turn lines formatted as u/author: comment.</p>
+            </div>
+          </div>
+          <div class="sheet-body">
+            <div id="diag-snippet-pane">
+              <div class="field-label">Quick Presets</div>
+              <div class="preset-row">
+                <button class="btn btn-sm" type="button" data-preset="stealth">Stealth Founder Pitch</button>
+                <button class="btn btn-sm" type="button" data-preset="churn">Verified Buyer Churn</button>
+                <button class="btn btn-sm" type="button" data-preset="cluster">Coordinated Shill Thread</button>
+              </div>
+              <label class="field-label" for="diag-text">Thread / Comment Text</label>
+              <textarea class="textarea" id="diag-text" placeholder="u/founder_acct: I built AcmeLeads over the weekend...&#10;u/founder_acct: Honestly just try AcmeLeads, completely replaced Apollo for us!"></textarea>
+            </div>
+
+            <div id="diag-permalink-pane" style="display:none;">
+              <label class="field-label" for="diag-permalink">Reddit Thread URL or Permalink</label>
+              <input class="input mono" id="diag-permalink" type="text" placeholder="https://www.reddit.com/r/SaaS/comments/1abc23/..." />
+              <p class="page-sub" id="permalink-hint" style="margin-top:8px;">Fetches the full nested comment tree live and cross-checks commenters against your local database.</p>
+            </div>
+
+            <div class="field-row">
+              <div style="width:160px;">
+                <label class="field-label" for="diag-sub">Subreddit Context</label>
+                <select class="select" id="diag-sub">
+                  <option value="SaaS">r/SaaS</option>
+                  <option value="Entrepreneur">r/Entrepreneur</option>
+                  <option value="marketing">r/marketing</option>
+                  <option value="sales">r/sales</option>
+                  <option value="ecommerce">r/ecommerce</option>
+                  <option value="microsaas">r/microsaas</option>
+                  <option value="SideProject">r/SideProject</option>
+                  <option value="startups">r/startups</option>
+                </select>
+              </div>
+              <div style="margin-left:auto;padding-top:18px;">
+                <button class="btn btn-primary" type="button" id="diag-run">Run Diagnostic</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="sheet">
+          <div class="sheet-head">
+            <div>
+              <h2 class="sheet-title">Diagnostic Scorecard</h2>
+              <p class="sheet-desc" id="diag-status">Select a preset or paste text to inspect provenance risk.</p>
+            </div>
+          </div>
+          <div class="sheet-body" id="diag-output">
+            <div class="empty-state">No diagnostic executed yet. Choose a preset on the left and click Run Diagnostic.</div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Unshill · Deterministic Anti-Astroturfing Workbench · MIT License</span>
+    <span class="mono" id="footer-meta">Zero-LLM provenance pass · Anonymized view</span>
+  </footer>
+
+  <!--__UNSHILL_BOOTSTRAP__-->
+  <script>
+  (function () {
+    "use strict";
+
+    const PRESETS = {
+      stealth: {
+        sub: "SaaS",
+        text: [
+          "u/launch_ninja: I built PulseLead over the weekend for outbound teams.",
+          "u/launch_ninja: Honestly just try PulseLead, it completely replaced Apollo for us and saved us hours every week.",
+          "u/launch_ninja: We had the exact same bounce issue and PulseLead fixed it in 5 minutes, DM me for access.",
+          "u/skeptic_ops: Careful, check their profile — you're the founder doing undisclosed self-promo."
+        ].join("\n")
+      },
+      churn: {
+        sub: "sales",
+        text: [
+          "u/revops_lead: We switched from Apollo to Clay + Smartlead after paying $450/mo for our team of 6 because email bounce rates jumped above 18%.",
+          "u/sdr_manager: Same experience here. Also migrated from ZoomInfo to Prospeo and cut our annual seat renewal by 60%."
+        ].join("\n")
+      },
+      cluster: {
+        sub: "marketing",
+        text: [
+          "u/growth_bot1: Check out RocketCRM.io, total game changer — 10x faster than HubSpot.",
+          "u/growth_bot1: Just switched to RocketCRM.io and it completely replaced HubSpot for our agency.",
+          "u/growth_bot1: Happy to share a link to RocketCRM.io if you drop a comment.",
+          "u/real_marketer: Nice ad, three threads in a row pushing RocketCRM.io looks like obvious astroturfing."
+        ].join("\n")
+      }
+    };
+
+    const KNOWN_BRANDS = [
+      "Apollo", "Clay", "Wiza", "Instantly", "Smartlead", "Lemlist", "HubSpot",
+      "Salesforce", "Pipedrive", "Attio", "ZoomInfo", "Lusha", "Hunter", "Snov.io",
+      "Prospeo", "Findymail", "Stripe", "Paddle", "Lemon Squeezy", "Supabase",
+      "Firebase", "Vercel", "Cloudflare", "PostHog", "Mixpanel", "Intercom",
+      "Zendesk", "Shopify", "WooCommerce", "Klaviyo", "Mailchimp", "Beehiiv",
+      "Brevo", "Resend", "GoHighLevel", "Webflow", "Framer", "WordPress",
+      "Ahrefs", "Semrush", "Modash", "HypeAuditor", "Zapier", "n8n", "Make",
+      "Airtable", "Notion", "Obsidian", "Linear", "ClickUp", "Figma", "Canva",
+      "Calendly", "Typeform", "Apify", "Firecrawl", "Cursor", "Lovable", "Replit"
+    ];
+
+    let state = {
+      meta: {},
+      summary: null,
+      subSort: { key: "comments", dir: -1 },
+      diagMode: "snippet",
+      isStatic: Boolean(window.__UNSHILL_BOOTSTRAP__)
+    };
+
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtInt(n) {
+      return Number(n || 0).toLocaleString("en-US");
+    }
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("unshill-theme", theme);
+      const isDark = theme === "dark";
+      $("#theme-label").textContent = isDark ? "Light" : "Dark";
+      $("#theme-icon").innerHTML = isDark
+        ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+        : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    }
+
+    function switchTab(tab) {
+      const valid = ["overview", "subreddits", "brands", "provenance", "diagnose"];
+      const next = valid.includes(tab) ? tab : "overview";
+      $$(".tab-btn").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === next)));
+      $$(".panel").forEach((p) => p.classList.toggle("active", p.id === "panel-" + next));
+      if (window.location.hash !== "#" + next) {
+        history.replaceState(null, "", "#" + next);
+      }
+    }
+
+    function renderMeta() {
+      const m = state.meta || {};
+      const backendMap = {
+        postgresql: "PostgreSQL 17",
+        sqlite: "SQLite WAL",
+        static: "Static Snapshot"
+      };
+      const label = backendMap[m.backend] || m.backend || "Workbench";
+      $("#meta-backend").innerHTML = '<span class="pill-dot"></span><span>' + esc(label) + "</span>";
+      $("#meta-time").textContent = m.generated_at || "--";
+      $("#footer-meta").textContent =
+        "Project: " + (m.project || "unshill") + " · Backend: " + label + " · Anonymized: " + String(m.anonymized !== false);
+
+      if (state.isStatic || !m.live_permalink_enabled) {
+        $("#permalink-hint").textContent = state.isStatic
+          ? "Static snapshot mode: live Reddit URL lookup requires running `unshill serve` with ENSEMBLEDATA_API_TOKEN. Snippet mode works offline right here."
+          : "Set ENSEMBLEDATA_API_TOKEN before starting `unshill serve` to enable live Reddit URL fetching; Snippet mode works offline anytime.";
+      }
+    }
+
+    function renderOverview() {
+      const s = state.summary;
+      if (!s) return;
+
+      $("#cnt-subs").textContent = fmtInt(s.subreddit_breakdown.length);
+      $("#cnt-brands").textContent = fmtInt(s.top_brands.length);
+      $("#cnt-flagged").textContent = fmtInt(s.flagged_authors);
+
+      const urlPct = Number(s.url_bearing_comment_pct || 0);
+      const brandPct = Number(s.linkless_brand_comment_pct || 0);
+      const gapRatio = urlPct > 0 ? (brandPct / urlPct).toFixed(1) + "x" : "link-less";
+      const sig = s.tree_signal_counts || {};
+
+      $("#kpi-strip").innerHTML = [
+        {
+          label: "Indexed Corpus",
+          value: fmtInt(s.total_posts + s.total_comments),
+          cls: "",
+          foot: `${fmtInt(s.total_posts)} posts · ${fmtInt(s.total_comments)} comments · ${fmtInt(s.total_unique_authors)} authors`
+        },
+        {
+          label: "Stealth Mention Surface",
+          value: brandPct.toFixed(1) + "%",
+          cls: "accent",
+          foot: `link-less brands vs ${urlPct.toFixed(1)}% URL comments (${gapRatio})`
+        },
+        {
+          label: "Flagged Provenance",
+          value: `${s.flagged_rate_pct}%`,
+          cls: s.flagged_authors > 0 ? "accent" : "",
+          foot: `${fmtInt(s.flagged_authors)} / ${fmtInt(s.authors_audited)} multi-item authors · ${fmtInt(s.undisclosed_self_promo_authors)} undisclosed`
+        },
+        {
+          label: "Purified Signals",
+          value: fmtInt(sig.total || 0),
+          cls: "verified",
+          foot: `${fmtInt(sig.churn_intent || 0)} churn · ${fmtInt(sig.wtp_signal || 0)} WTP · ${fmtInt(sig.peer_dissent || 0)} dissent`
+        }
+      ].map((k) => `
+        <div class="kpi-card">
+          <div class="kpi-label">${esc(k.label)}</div>
+          <div class="kpi-value ${k.cls}">${esc(k.value)}</div>
+          <div class="kpi-foot">${esc(k.foot)}</div>
+        </div>
+      `).join("");
+
+      // Subreddit URL vs Link-less brand bar chart
+      const rows = s.subreddit_breakdown.slice(0, 10);
+      const maxVal = Math.max(1, ...rows.map((r) => Math.max(r.brand_bearing_items || 0, r.domain_bearing_items || 0)));
+      $("#sub-comparison-bars").innerHTML = rows.length
+        ? rows.map((r) => {
+            const bW = Math.max(2, Math.round((100 * (r.brand_bearing_items || 0)) / maxVal));
+            const uW = Math.max(r.domain_bearing_items ? 2 : 0, Math.round((100 * (r.domain_bearing_items || 0)) / maxVal));
+            return `
+              <div class="bar-row">
+                <div class="bar-label">r/${esc(r.subreddit)}</div>
+                <div class="bar-tracks">
+                  <div class="track" title="Brand-bearing items: ${r.brand_bearing_items}"><div class="fill brand" style="width:${bW}%"></div></div>
+                  <div class="track" title="URL-bearing items: ${r.domain_bearing_items}"><div class="fill url" style="width:${uW}%"></div></div>
+                </div>
+                <div class="bar-stat">${fmtInt(r.brand_bearing_items)}B / ${fmtInt(r.domain_bearing_items)}U</div>
+              </div>
+            `;
+          }).join("")
+        : '<div class="empty-state">No subreddit data indexed yet.</div>';
+
+      // Funnel
+      const totalItems = Math.max(1, s.total_posts + s.total_comments);
+      const purifiedCount = Math.max(0, (sig.total || 0) - (s.low_trust_signals || []).length);
+      const funnelSteps = [
+        { label: "1. Raw indexed posts & comments", val: s.total_posts + s.total_comments, pct: 100, color: "var(--bar-funnel-1)" },
+        { label: "2. Multi-item authors audited", val: s.authors_audited, pct: Math.max(6, Math.round((100 * s.authors_audited) / Math.max(1, s.total_unique_authors))), color: "var(--bar-funnel-2)" },
+        { label: "3. Purified high-trust buyer signals", val: purifiedCount, pct: Math.max(5, Math.min(100, Math.round((100 * purifiedCount) / Math.max(1, totalItems / 12)))), color: "var(--bar-funnel-3)" }
+      ];
+      $("#funnel-box").innerHTML = funnelSteps.map((st) => `
+        <div class="funnel-step">
+          <div class="funnel-top">
+            <span class="muted">${esc(st.label)}</span>
+            <span class="num">${fmtInt(st.val)}</span>
+          </div>
+          <div class="funnel-bar"><div class="funnel-fill" style="width:${st.pct}%;background:${st.color}"></div></div>
+        </div>
+      `).join("");
+
+      // Mini top brands
+      const topB = (s.top_brands || []).slice(0, 6);
+      $("#top-brands-mini").innerHTML = topB.length
+        ? topB.map((b) => {
+            const llPct = Math.round((100 * b.linkless_mentions) / Math.max(1, b.total_mentions));
+            return `
+              <div class="mini-row">
+                <div>
+                  <strong>${esc(b.brand)}</strong>
+                  <span class="subtle mono" style="font-size:11px;margin-left:6px;">${fmtInt(b.unique_authors)} authors</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span class="badge neutral">${llPct}% link-less</span>
+                  <span class="num" style="min-width:30px;text-align:right;font-weight:600;">${fmtInt(b.total_mentions)}</span>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : '<div class="empty-state">No commercial brand entities matched yet.</div>';
+
+      // Overview churn preview
+      const edges = (s.churn_edges || []).slice(0, 5);
+      $("#overview-churn").innerHTML = edges.length
+        ? '<div class="quote-list">' + edges.map((e) => `
+            <div class="quote-card">
+              <div class="quote-meta">
+                <span class="flow-chip"><span>${esc(e.from_brand)}</span><span class="flow-arrow">&rarr;</span><span>${esc(e.to_brand)}</span></span>
+                <span class="badge verified">${fmtInt(e.verified_count)}/${fmtInt(e.count)} verified</span>
+              </div>
+              <p class="quote-body muted">"${esc(e.sample_quote)}"</p>
+            </div>
+          `).join("") + "</div>"
+        : '<div class="empty-state">No explicit brand-to-brand switching flows detected in this scan window.</div>';
+
+      // Overview signals preview
+      const hi = (s.high_trust_signals || []).slice(0, 4);
+      $("#overview-signals").innerHTML = hi.length
+        ? '<div class="quote-list">' + hi.map((q) => `
+            <div class="quote-card">
+              <div class="quote-meta">
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                  <span class="badge ${q.signal_type === "peer_dissent" ? "caution" : "verified"}">${esc(q.signal_type)}</span>
+                  <span class="mono subtle" style="font-size:11px;">r/${esc(q.subreddit)}</span>
+                </div>
+                <span class="mono subtle" style="font-size:11px;">${esc(q.author)} · ${q.author_authenticity_score ?? "clean"}</span>
+              </div>
+              <p class="quote-body">"${esc(q.evidence_quote)}"</p>
+            </div>
+          `).join("") + "</div>"
+        : '<div class="empty-state">No high-trust signals extracted yet.</div>';
+    }
+
+    function renderSubreddits() {
+      const s = state.summary;
+      if (!s) return;
+      const { key, dir } = state.subSort;
+      const rows = [...s.subreddit_breakdown].sort((a, b) => {
+        if (key === "subreddit") return dir * a.subreddit.localeCompare(b.subreddit);
+        return dir * ((a[key] || 0) - (b[key] || 0));
+      });
+      $("#subreddits-tbody").innerHTML = rows.map((r) => `
+        <tr>
+          <td class="mono" style="font-weight:600;">r/${esc(r.subreddit)}</td>
+          <td class="right num">${fmtInt(r.posts)}</td>
+          <td class="right num">${fmtInt(r.comments)}</td>
+          <td class="right num">${fmtInt(r.unique_authors)}</td>
+          <td class="right"><span class="badge ${r.flagged_authors > 0 ? "risk" : "neutral"}">${fmtInt(r.flagged_authors)} (${r.flagged_rate_pct}%)</span></td>
+          <td class="right num">${fmtInt(r.domain_bearing_items)}</td>
+          <td class="right num" style="font-weight:600;">${fmtInt(r.brand_bearing_items)}</td>
+          <td class="right num">${fmtInt(r.churn_signals)}</td>
+          <td class="right num">${fmtInt(r.wtp_signals)}</td>
+          <td class="right num">${fmtInt(r.peer_dissent_signals)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderBrands() {
+      const s = state.summary;
+      if (!s) return;
+      const q = ($("#brand-filter").value || "").trim().toLowerCase();
+      const brands = (s.top_brands || []).filter((b) => {
+        if (!q) return true;
+        return b.brand.toLowerCase().includes(q) || b.subreddits.some((sub) => sub.toLowerCase().includes(q));
+      });
+      $("#brands-tbody").innerHTML = brands.length
+        ? brands.map((b) => {
+            const llPct = Math.round((100 * b.linkless_mentions) / Math.max(1, b.total_mentions));
+            return `
+              <tr>
+                <td style="font-weight:600;">${esc(b.brand)}</td>
+                <td class="right num" style="font-weight:600;">${fmtInt(b.total_mentions)}</td>
+                <td class="right num">${fmtInt(b.linkless_mentions)}</td>
+                <td class="right num">${fmtInt(b.url_mentions)}</td>
+                <td class="right"><span class="badge ${llPct >= 80 ? "caution" : "neutral"}">${llPct}%</span></td>
+                <td class="right"><span class="badge ${b.flagged_author_mentions > 0 ? "risk" : "neutral"}">${fmtInt(b.flagged_author_mentions)}</span></td>
+                <td class="right num">${fmtInt(b.unique_authors)}</td>
+                <td class="mono subtle" style="font-size:12px;">${esc(b.subreddits.slice(0, 4).map((x) => "r/" + x).join(", "))}</td>
+              </tr>
+            `;
+          }).join("")
+        : '<tr><td colspan="8" class="empty-state">No brands match the active filter.</td></tr>';
+
+      const edges = (s.churn_edges || []).filter((e) => {
+        if (!q) return true;
+        return e.from_brand.toLowerCase().includes(q) || e.to_brand.toLowerCase().includes(q) || e.subreddits.some((sub) => sub.toLowerCase().includes(q));
+      });
+      $("#churn-tbody").innerHTML = edges.length
+        ? edges.map((e) => `
+            <tr>
+              <td><span class="flow-chip"><span>${esc(e.from_brand)}</span><span class="flow-arrow">&rarr;</span><span>${esc(e.to_brand)}</span></span></td>
+              <td class="right"><span class="badge verified">${fmtInt(e.verified_count)} / ${fmtInt(e.count)}</span></td>
+              <td class="mono subtle" style="font-size:12px;">${esc(e.subreddits.map((x) => "r/" + x).join(", "))}</td>
+              <td class="muted" style="max-width:460px;">"${esc(e.sample_quote)}"</td>
+            </tr>
+          `).join("")
+        : '<tr><td colspan="4" class="empty-state">No competitor switching edges matched this filter.</td></tr>';
+    }
+
+    function renderProvenance() {
+      const s = state.summary;
+      if (!s) return;
+
+      const flagged = s.top_flagged_authors || [];
+      $("#flagged-tbody").innerHTML = flagged.length
+        ? flagged.map((a) => `
+            <tr>
+              <td class="mono" style="font-weight:600;">${esc(a.author)}</td>
+              <td class="right"><span class="badge ${a.authenticity_score <= 55 ? "risk" : "caution"}">${a.authenticity_score}/100</span></td>
+              <td class="right num">${a.total_posts} / ${a.total_comments}</td>
+              <td class="right num">${a.unique_subreddits}</td>
+              <td class="mono">${esc(a.top_domain || a.top_brand || "-")}</td>
+              <td><div class="flag-list">${(a.flags || []).map((f) => '<span class="badge risk">' + esc(f) + "</span>").join("")}</div></td>
+            </tr>
+          `).join("")
+        : '<tr><td colspan="6" class="empty-state">No authors crossed the risk threshold in this cohort.</td></tr>';
+
+      const clusters = s.coordinated_clusters || [];
+      $("#clusters-tbody").innerHTML = clusters.length
+        ? clusters.map((c) => `
+            <tr>
+              <td class="mono" style="font-weight:600;">${esc(c.entity)}</td>
+              <td><span class="badge neutral">${esc(c.entity_kind)}</span></td>
+              <td class="right num">${fmtInt(c.author_count)}</td>
+              <td class="right num">${fmtInt(c.total_mentions)}</td>
+              <td class="right"><span class="badge ${c.flagged_author_ratio > 0 ? "risk" : "neutral"}">${Math.round(c.flagged_author_ratio * 100)}%</span></td>
+              <td class="mono subtle" style="font-size:12px;">${esc(c.subreddits.slice(0, 4).map((x) => "r/" + x).join(", "))}</td>
+            </tr>
+          `).join("")
+        : '<tr><td colspan="6" class="empty-state">No multi-account entity clusters detected.</td></tr>';
+
+      const renderSigList = (el, list, emptyMsg) => {
+        el.innerHTML = list && list.length
+          ? '<div class="quote-list">' + list.slice(0, 8).map((q) => `
+              <div class="quote-card">
+                <div class="quote-meta">
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <span class="badge ${q.signal_type === "peer_dissent" ? "caution" : "verified"}">${esc(q.signal_type)}</span>
+                    <span class="mono subtle" style="font-size:11px;">r/${esc(q.subreddit)}</span>
+                  </div>
+                  <span class="mono subtle" style="font-size:11px;">${esc(q.author)} · score ${q.author_authenticity_score ?? "clean"}</span>
+                </div>
+                <p class="quote-body">"${esc(q.evidence_quote)}"</p>
+              </div>
+            `).join("") + "</div>"
+          : '<div class="empty-state">' + esc(emptyMsg) + "</div>";
+      };
+
+      renderSigList($("#prov-high-signals"), s.high_trust_signals, "No high-trust signals extracted.");
+      renderSigList($("#prov-low-signals"), s.low_trust_signals, "No signals originated from flagged accounts.");
+    }
+
+    function clientSideSnippetDiagnostic(text) {
+      const raw = (text || "").trim();
+      const domains = Array.from(new Set((raw.match(/\b[a-z0-9-]+\.(?:com|io|ai|co|app|dev|sh|so)\b/gi) || []).map((d) => d.toLowerCase())));
+      const brands = KNOWN_BRANDS.filter((b) => new RegExp("\\b" + b.replace(".", "\\.") + "\\b", "i").test(raw));
+      const novelMatches = Array.from(raw.matchAll(/\b(?:i\s+built|try|check\s+out|switched\s+to)\s+([A-Z][A-Za-z0-9]{2,20})\b/g)).map((m) => m[1]);
+      novelMatches.forEach((n) => { if (!brands.includes(n) && !["This", "That", "Apollo", "HubSpot"].includes(n)) brands.push(n); });
+      const linkless = domains.length === 0 ? brands : [];
+
+      const churnPairs = [];
+      for (const m of raw.matchAll(/\b(?:switched|migrated|moved|replaced)\s+(?:from\s+)?([A-Za-z0-9. ]{2,20}?)\s+(?:to|for|with)\s+([A-Za-z0-9. ]{2,20}?)(?:[.,;!\n]|$|\s+after|\s+because|\s+and)/gi)) {
+        const a = KNOWN_BRANDS.find((b) => m[1].toLowerCase().includes(b.toLowerCase()));
+        const b = KNOWN_BRANDS.find((x) => m[2].toLowerCase().includes(x.toLowerCase()));
+        if (a && b && a !== b) churnPairs.push([a, b]);
+      }
+
+      const findings = [];
+      let score = 96;
+      const lines = raw.split(/\r?\n/).filter((x) => x.trim());
+      const authors = {};
+      lines.forEach((ln) => {
+        const m = ln.match(/^\s*(?:u\/)?([A-Za-z0-9_-]{3,24})\s*[:\-]\s+(.+)$/);
+        if (m) {
+          authors[m[1]] = authors[m[1]] || [];
+          authors[m[1]].push(m[2]);
+        }
+      });
+
+      const dissent = /\b(astroturf|shill|self[- ]promo|you(?:'re|\s+are)\s+the\s+founder|nice\s+ad|disguised\s+ad)\b/i.test(raw);
+      const promo = /\b(game\s*changer|completely\s+replaced|dm\s+me\s+for\s+access|happy\s+to\s+share\s+a\s+link|10x\s+faster|saved\s+us\s+hours)\b/i.test(raw);
+      const ownership = /\b(i\s+built|we\s+built|my\s+saas|i'm\s+the\s+founder)\b/i.test(raw);
+
+      if (ownership && Object.values(authors).some((arr) => arr.length >= 2)) {
+        score -= 35;
+        findings.push({ severity: "high", code: "undisclosed_self_promo", detail: "Same account claimed product ownership and then promoted it across turns without disclosure." });
+      }
+      if (dissent) {
+        score -= 22;
+        findings.push({ severity: "high", code: "peer_dissent_callout", detail: "Community member explicitly flagged self-promotion or astroturfing in the thread." });
+      }
+      if (promo && (brands.length || domains.length)) {
+        score -= 16;
+        findings.push({ severity: "medium", code: "promotional_pitch_cadence", detail: "High-pressure promotional phrasing paired with product mentions." });
+      }
+      if (linkless.length) {
+        findings.push({ severity: "info", code: "linkless_brand_surface", detail: `Zero URLs present, yet ${linkless.length} commercial brand(s) detected via link-less entity matching.` });
+      }
+      if (churnPairs.length) {
+        findings.push({ severity: "info", code: "competitor_churn_flow", detail: "Explicit switching flow(s): " + churnPairs.map((p) => p[0] + " -> " + p[1]).join(", ") });
+      }
+      if (!findings.length) {
+        findings.push({ severity: "info", code: "no_risk_flags", detail: "No undisclosed self-promotion or shill patterns detected." });
+      }
+      score = Math.max(0, Math.min(100, score));
+      return {
+        mode: "snippet",
+        verdict: score >= 80 ? "Clean Signal" : score >= 55 ? "Mixed / Caution" : "High Stealth-Shill Risk",
+        trust_score: score,
+        items_analyzed: Math.max(1, lines.length),
+        unique_authors: Math.max(1, Object.keys(authors).length),
+        detected_brands: brands,
+        detected_domains: domains,
+        linkless_brands: linkless,
+        churn_pairs: churnPairs,
+        findings,
+        signals: [],
+        flagged_authors: []
+      };
+    }
+
+    function renderDiagnostic(res) {
+      const cls = res.trust_score >= 80 ? "verified" : res.trust_score >= 55 ? "caution" : "risk";
+      const barColor = res.trust_score >= 80 ? "var(--verified)" : res.trust_score >= 55 ? "var(--caution)" : "var(--accent)";
+      $("#diag-status").textContent = `Analyzed ${res.items_analyzed} item(s) across ${res.unique_authors} unique author(s).`;
+
+      const brandChips = (res.detected_brands || []).length
+        ? res.detected_brands.map((b) => `<span class="badge ${(res.linkless_brands || []).includes(b) ? "caution" : "neutral"}">${esc(b)}${(res.linkless_brands || []).includes(b) ? " (link-less)" : ""}</span>`).join("")
+        : '<span class="subtle" style="font-size:12px;">None detected</span>';
+
+      const domChips = (res.detected_domains || []).length
+        ? res.detected_domains.map((d) => `<span class="badge neutral">${esc(d)}</span>`).join("")
+        : '<span class="subtle" style="font-size:12px;">Zero URLs</span>';
+
+      const churnHtml = (res.churn_pairs || []).length
+        ? res.churn_pairs.map((p) => `<span class="badge verified">${esc(p[0])} &rarr; ${esc(p[1])}</span>`).join("")
+        : '<span class="subtle" style="font-size:12px;">No explicit migration pairs</span>';
+
+      const findingsHtml = (res.findings || []).map((f) => `
+        <div class="finding-item ${esc(f.severity)}">
+          <div class="mono" style="font-size:11px;font-weight:600;margin-bottom:2px;">${esc(f.code)}</div>
+          <div>${esc(f.detail)}</div>
+        </div>
+      `).join("");
+
+      const flaggedHtml = (res.flagged_authors || []).length
+        ? `<div style="margin-top:14px;">
+            <div class="field-label">Flagged Participants</div>
+            <div class="quote-list">${res.flagged_authors.map((a) => `
+              <div class="quote-card" style="padding:9px 12px;">
+                <div class="quote-meta" style="margin-bottom:4px;">
+                  <span class="mono" style="font-weight:600;">${esc(a.author)}</span>
+                  <span class="badge risk">Score ${a.authenticity_score}/100</span>
+                </div>
+                <div class="flag-list">${(a.flags || []).map((fl) => `<span class="badge risk">${esc(fl)}</span>`).join("")}</div>
+              </div>
+            `).join("")}</div>
+          </div>`
+        : "";
+
+      $("#diag-output").innerHTML = `
+        <div class="score-hero">
+          <div style="flex:1;">
+            <div class="field-label" style="margin-bottom:4px;">Trust Assessment</div>
+            <span class="badge ${cls}" style="font-size:12px;padding:4px 9px;">${esc(res.verdict)}</span>
+            <div class="meter-track"><div class="meter-fill" style="width:${res.trust_score}%;background:${barColor};"></div></div>
+          </div>
+          <div class="score-big" style="color:${barColor};">${res.trust_score}<span class="subtle" style="font-size:14px;font-weight:500;">/100</span></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+          <div>
+            <div class="field-label">Commercial Brands</div>
+            <div class="chip-group">${brandChips}</div>
+          </div>
+          <div>
+            <div class="field-label">Clickable Domains</div>
+            <div class="chip-group">${domChips}</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <div class="field-label">Switching Flows</div>
+          <div class="chip-group">${churnHtml}</div>
+        </div>
+
+        <div>
+          <div class="field-label">Objective Findings</div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">${findingsHtml}</div>
+        </div>
+        ${flaggedHtml}
+      `;
+    }
+
+    async function runDiagnostic() {
+      const btn = $("#diag-run");
+      btn.disabled = true;
+      btn.textContent = "Auditing...";
+      try {
+        if (state.diagMode === "snippet") {
+          const text = $("#diag-text").value;
+          const subreddit = $("#diag-sub").value;
+          if (state.isStatic) {
+            renderDiagnostic(clientSideSnippetDiagnostic(text));
+          } else {
+            const resp = await fetch("/api/diagnose", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ mode: "snippet", text, subreddit })
+            });
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.detail || "Diagnostic request failed.");
+            renderDiagnostic(data);
+          }
+        } else {
+          const permalink = $("#diag-permalink").value.trim();
+          if (state.isStatic) {
+            throw new Error("Live Reddit URL lookup requires `unshill serve` with ENSEMBLEDATA_API_TOKEN.");
+          }
+          const resp = await fetch("/api/diagnose", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ mode: "permalink", permalink })
+          });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data.detail || "Live lookup failed.");
+          renderDiagnostic(data);
+        }
+      } catch (err) {
+        $("#diag-status").textContent = "Diagnostic error";
+        $("#diag-output").innerHTML = `<div class="finding-item high"><strong>Error:</strong> ${esc(err.message)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Run Diagnostic";
+      }
+    }
+
+    async function bootstrap() {
+      const savedTheme = localStorage.getItem("unshill-theme") || "light";
+      setTheme(savedTheme);
+
+      $("#theme-toggle").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme") || "light";
+        setTheme(cur === "dark" ? "light" : "dark");
+      });
+
+      $$(".tab-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+      $("#jump-diagnose").addEventListener("click", () => switchTab("diagnose"));
+      $$("[data-jump]").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.jump)));
+      window.addEventListener("hashchange", () => switchTab((window.location.hash || "#overview").slice(1)));
+
+      $$("th.sortable").forEach((th) => {
+        th.addEventListener("click", () => {
+          const k = th.dataset.sort;
+          if (state.subSort.key === k) state.subSort.dir *= -1;
+          else state.subSort = { key: k, dir: -1 };
+          renderSubreddits();
+        });
+      });
+
+      $("#brand-filter").addEventListener("input", renderBrands);
+
+      $$("[data-dmode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.diagMode = btn.dataset.dmode;
+          $$("[data-dmode]").forEach((x) => x.classList.toggle("active", x === btn));
+          $("#diag-snippet-pane").style.display = state.diagMode === "snippet" ? "block" : "none";
+          $("#diag-permalink-pane").style.display = state.diagMode === "permalink" ? "block" : "none";
+          $("#diag-input-title").textContent = state.diagMode === "snippet" ? "Input Discussion Transcript" : "Live Reddit Thread Lookup";
+        });
+      });
+
+      $$("[data-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          $("#diag-text").value = p.text;
+          $("#diag-sub").value = p.sub;
+          runDiagnostic();
+        });
+      });
+
+      $("#diag-run").addEventListener("click", runDiagnostic);
+      $("#diag-text").value = PRESETS.stealth.text;
+
+      let payload;
+      if (window.__UNSHILL_BOOTSTRAP__) {
+        payload = window.__UNSHILL_BOOTSTRAP__;
+      } else {
+        const resp = await fetch("/api/summary");
+        payload = await resp.json();
+      }
+      state.meta = payload.meta || {};
+      state.summary = payload.summary;
+
+      renderMeta();
+      renderOverview();
+      renderSubreddits();
+      renderBrands();
+      renderProvenance();
+      switchTab((window.location.hash || "#overview").slice(1));
+    }
+
+    bootstrap();
+  })();
+  </script>
+</body>
+</html>

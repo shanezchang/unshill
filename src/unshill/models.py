@@ -48,8 +48,11 @@ class AuthorProvenance(BaseModel):
     top_domain: str | None = None
     top_domain_mentions: int = 0
     top_domain_share: float = 0.0
+    top_brand: str | None = None
+    top_brand_mentions: int = 0
+    top_brand_share: float = 0.0
     domain_hhi: float = 0.0
-    claimed_domains: list[str] = Field(default_factory=list)
+    claimed_entities: list[str] = Field(default_factory=list)
     undisclosed_self_promo_hits: int = 0
     template_duplication_ratio: float = 0.0
     mod_removed_count: int = 0
@@ -58,12 +61,32 @@ class AuthorProvenance(BaseModel):
 
 
 class CoordinatedCluster(BaseModel):
-    domain: str
+    entity: str
+    entity_kind: str = "domain"  # "domain" | "brand"
     author_count: int
     total_mentions: int
     subreddits: list[str] = Field(default_factory=list)
     authors: list[str] = Field(default_factory=list)
     flagged_author_ratio: float = 0.0
+
+
+class ChurnEdge(BaseModel):
+    from_brand: str
+    to_brand: str
+    count: int
+    verified_count: int
+    sample_quote: str = ""
+    subreddits: list[str] = Field(default_factory=list)
+
+
+class BrandStat(BaseModel):
+    brand: str
+    total_mentions: int
+    linkless_mentions: int
+    url_mentions: int
+    flagged_author_mentions: int
+    unique_authors: int
+    subreddits: list[str] = Field(default_factory=list)
 
 
 class TreeSignal(BaseModel):
@@ -75,6 +98,7 @@ class TreeSignal(BaseModel):
     evidence_quote: str
     permalink: str = ""
     mentioned_domains: list[str] = Field(default_factory=list)
+    mentioned_brands: list[str] = Field(default_factory=list)
     author_authenticity_score: int | None = None
 
 
@@ -86,6 +110,7 @@ class SubredditStat(BaseModel):
     flagged_authors: int
     flagged_rate_pct: float
     domain_bearing_items: int
+    brand_bearing_items: int = 0
     churn_signals: int
     wtp_signals: int
     peer_dissent_signals: int
@@ -98,9 +123,13 @@ class CohortAuditSummary(BaseModel):
     authors_audited: int
     flagged_authors: int
     flagged_rate_pct: float
+    url_bearing_comment_pct: float = 0.0
+    linkless_brand_comment_pct: float = 0.0
     undisclosed_self_promo_authors: int
-    single_domain_spam_authors: int
+    single_entity_spam_authors: int
     template_dup_authors: int
+    top_brands: list[BrandStat] = Field(default_factory=list)
+    churn_edges: list[ChurnEdge] = Field(default_factory=list)
     coordinated_clusters: list[CoordinatedCluster] = Field(default_factory=list)
     subreddit_breakdown: list[SubredditStat] = Field(default_factory=list)
     tree_signal_counts: dict[str, int] = Field(default_factory=dict)

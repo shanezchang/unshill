@@ -6,14 +6,61 @@ import json
 import os
 import pathlib
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import click
+import uvicorn
 
 from .analysis import run_cohort_audit
+from .api import create_app
 from .config import ProvenanceConfig, load_config
+from .models import CommentRecord, PostRecord
 from .providers import ArcticShiftArchiveProvider, EnsembleDataProvider, ProviderError
-from .reporting import render_markdown_report
-from .storage import SQLiteStore
+from .reporting import render_html_report, render_markdown_report
+from .storage import open_store, resolve_database_target
+
+
+def _fetch_comment_trees_concurrent(
+    posts: list[PostRecord],
+    *,
+    max_workers: int = 4,
+) -> tuple[list[CommentRecord], list[str], int]:
+    """Fetch nested comment trees concurrently using worker-local HTTP clients."""
+    if not posts:
+        return [], [], 0
+
+    all_comments: list[CommentRecord] = []
+    fetched_post_ids: list[str] = []
+    requests_made = 0
+
+    def _worker(post: PostRecord) -> tuple[str, list[CommentRecord], int]:
+        with EnsembleDataProvider() as client:
+            cs = client.fetch_post_comments(post.permalink)
+            return post.id, cs, client.requests_made
+
+    workers = max(1, min(max_workers, len(posts)))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        future_map = {pool.submit(_worker, p): p for p in posts}
+        for fut in as_completed(future_map):
+            post = future_map[fut]
+            try:
+                pid, cs, reqs = fut.result()
+                all_comments.extend(cs)
+                fetched_post_ids.append(pid)
+                requests_made += reqs
+            except ProviderError as exc:
+                click.echo(f"[warn] comments r/{post.subreddit}/{post.id} failed: {exc}", err=True)
+
+    return all_comments, fetched_post_ids, requests_made
+
+
+def _mask_dsn(target: str) -> str:
+    if target.startswith(("postgresql://", "postgres://")) and "@" in target:
+        scheme, rest = target.split("://", 1)
+        creds, host = rest.rsplit("@", 1)
+        user = creds.split(":", 1)[0]
+        return f"{scheme}://{user}:***@{host}"
+    return target
 
 
 @click.group()
@@ -23,7 +70,7 @@ def main() -> None:
 
 @main.command()
 def doctor() -> None:
-    """Check local runtime and configured data providers (never prints secret tokens)."""
+    """Check local runtime, storage backend, and configured data providers (never prints secrets)."""
     ed_ready = bool(os.environ.get("ENSEMBLEDATA_API_TOKEN", "").strip())
     reddit_ready = bool(
         os.environ.get("REDDIT_CLIENT_ID", "").strip()
@@ -36,7 +83,20 @@ def doctor() -> None:
     except ImportError:
         zst_ready = False
 
+    try:
+        import psycopg  # noqa: F401
+
+        pg_ready = True
+    except ImportError:
+        pg_ready = False
+
+    resolved_db = resolve_database_target()
     status = {
+        "storage": {
+            "default_target": _mask_dsn(resolved_db),
+            "postgresql_driver": "ready (psycopg v3)" if pg_ready else "missing",
+            "sqlite_wal": "ready",
+        },
         "providers": {
             "ensembledata_live": "ready" if ed_ready else "missing ENSEMBLEDATA_API_TOKEN",
             "arctic_shift_archive": (
@@ -45,7 +105,7 @@ def doctor() -> None:
                 else "ready (.jsonl only; install --extra archive for .zst)"
             ),
             "reddit_oauth": "ready" if reddit_ready else "optional (not configured)",
-        }
+        },
     }
     click.echo(json.dumps(status, indent=2))
 
@@ -65,6 +125,7 @@ def doctor() -> None:
     show_default=True,
     help="Top N posts (by comment count) to fetch full nested comment trees for.",
 )
+@click.option("--max-workers", type=int, default=4, show_default=True)
 @click.option(
     "--archive-posts",
     type=click.Path(exists=True, path_type=pathlib.Path),
@@ -79,9 +140,9 @@ def doctor() -> None:
 )
 @click.option(
     "--db",
-    type=click.Path(path_type=pathlib.Path),
-    default=pathlib.Path("data/unshill.db"),
-    show_default=True,
+    type=str,
+    default=None,
+    help="PostgreSQL DSN or SQLite file path (defaults to UNSHILL_DATABASE_URL or data/unshill.db).",
 )
 def ingest(
     provider: str,
@@ -90,13 +151,15 @@ def ingest(
     period: str,
     limit: int,
     with_comments: int,
+    max_workers: int,
     archive_posts: pathlib.Path | None,
     archive_comments: pathlib.Path | None,
-    db: pathlib.Path,
+    db: str | None,
 ) -> None:
-    """Ingest a single subreddit's posts and nested comment trees into SQLite WAL storage."""
+    """Ingest a single subreddit's posts and nested comment trees into PostgreSQL or SQLite."""
     started = time.time()
-    with SQLiteStore(db) as store:
+    target = resolve_database_target(db)
+    with open_store(target) as store:
         if provider == "ensembledata":
             with EnsembleDataProvider() as ed:
                 try:
@@ -106,41 +169,38 @@ def ingest(
                 except ProviderError as exc:
                     raise click.ClickException(str(exc)) from exc
                 n_posts = store.upsert_posts(posts)
+                list_reqs = ed.requests_made
 
-                already_fetched = store.fetched_post_ids_with_comments()
-                n_comments = 0
-                rich_posts = sorted(
-                    [
-                        p
-                        for p in posts
-                        if p.permalink and p.num_comments > 0 and p.id not in already_fetched
-                    ],
-                    key=lambda p: -p.num_comments,
-                )[: max(0, with_comments)]
-                for p in rich_posts:
-                    try:
-                        cs = ed.fetch_post_comments(p.permalink)
-                        n_comments += store.upsert_comments(cs)
-                    except ProviderError as exc:
-                        click.echo(f"[warn] skipped comments for {p.id}: {exc}", err=True)
+            already_fetched = store.fetched_post_ids_with_comments()
+            rich_posts = sorted(
+                [
+                    p
+                    for p in posts
+                    if p.permalink and p.num_comments > 0 and p.id not in already_fetched
+                ],
+                key=lambda p: -p.num_comments,
+            )[: max(0, with_comments)]
+            cs, _, tree_reqs = _fetch_comment_trees_concurrent(rich_posts, max_workers=max_workers)
+            n_comments = store.upsert_comments(cs)
 
-                store.record_run(
-                    started_utc=started,
-                    provider=provider,
-                    scope=f"r/{subreddit}:{sort}",
-                    posts_ingested=n_posts,
-                    comments_ingested=n_comments,
-                    meta={"requests_made": ed.requests_made},
-                )
+            store.record_run(
+                started_utc=started,
+                provider=provider,
+                scope=f"r/{subreddit}:{sort}",
+                posts_ingested=n_posts,
+                comments_ingested=n_comments,
+                meta={"requests_made": list_reqs + tree_reqs},
+            )
             click.echo(
                 json.dumps(
                     {
                         "provider": provider,
+                        "backend": store.backend_name,
                         "subreddit": subreddit,
                         "ingested_posts": n_posts,
                         "ingested_comments": n_comments,
                         "totals": store.counts(),
-                        "db": str(db),
+                        "target": _mask_dsn(target),
                     },
                     indent=2,
                 )
@@ -169,11 +229,12 @@ def ingest(
             json.dumps(
                 {
                     "provider": provider,
+                    "backend": store.backend_name,
                     "subreddit": subreddit,
                     "ingested_posts": n_posts,
                     "ingested_comments": n_comments,
                     "totals": store.counts(),
-                    "db": str(db),
+                    "target": _mask_dsn(target),
                 },
                 indent=2,
             )
@@ -188,19 +249,23 @@ def ingest(
     type=click.Path(exists=True, path_type=pathlib.Path),
     help="Path to declarative YAML cohort scan configuration.",
 )
+@click.option("--db", type=str, default=None, help="Override PostgreSQL DSN or SQLite path.")
 @click.option("--skip-existing-comments/--refresh-comments", default=True, show_default=True)
-def scan(config_path: pathlib.Path, skip_existing_comments: bool) -> None:
+def scan(config_path: pathlib.Path, db: str | None, skip_existing_comments: bool) -> None:
     """Execute a multi-subreddit cohort scan defined in a YAML configuration."""
     cfg = load_config(config_path)
+    target = resolve_database_target(db or cfg.database_url or os.environ.get("UNSHILL_DATABASE_URL") or cfg.db_path)
+    cohort_subs = {s.lower() for s in cfg.scan.subreddits}
     started = time.time()
     total_new_posts = 0
     total_new_comments = 0
+    total_requests = 0
 
-    with SQLiteStore(cfg.db_path) as store, EnsembleDataProvider() as ed:
+    with open_store(target) as store, EnsembleDataProvider() as ed:
         fetched_ids = store.fetched_post_ids_with_comments() if skip_existing_comments else set()
 
         for sub in cfg.scan.subreddits:
-            sub_posts = []
+            sub_posts: list[PostRecord] = []
             seen_sub_ids: set[str] = set()
             for sort in cfg.scan.sorts:
                 try:
@@ -218,8 +283,7 @@ def scan(config_path: pathlib.Path, skip_existing_comments: bool) -> None:
                         seen_sub_ids.add(post.id)
                         sub_posts.append(post)
 
-            n_p = store.upsert_posts(sub_posts)
-            total_new_posts += n_p
+            total_new_posts += store.upsert_posts(sub_posts)
 
             candidates = sorted(
                 [
@@ -230,19 +294,16 @@ def scan(config_path: pathlib.Path, skip_existing_comments: bool) -> None:
                 key=lambda p: -p.num_comments,
             )[: cfg.scan.comment_trees_per_subreddit]
 
-            sub_comments = 0
-            for post in candidates:
-                try:
-                    cs = ed.fetch_post_comments(post.permalink)
-                    sub_comments += store.upsert_comments(cs)
-                    fetched_ids.add(post.id)
-                except ProviderError as exc:
-                    click.echo(f"[warn] comments r/{sub}/{post.id} failed: {exc}", err=True)
-
+            cs, done_ids, reqs = _fetch_comment_trees_concurrent(
+                candidates, max_workers=cfg.scan.max_workers
+            )
+            sub_comments = store.upsert_comments(cs)
+            fetched_ids.update(done_ids)
             total_new_comments += sub_comments
+            total_requests += reqs
             click.echo(
                 f"[scan] r/{sub}: {len(sub_posts)} posts, {sub_comments} comments "
-                f"({len(candidates)} trees)"
+                f"({len(done_ids)}/{len(candidates)} trees)"
             )
 
         for kw in cfg.scan.keyword_queries:
@@ -256,6 +317,8 @@ def scan(config_path: pathlib.Path, skip_existing_comments: bool) -> None:
             except ProviderError as exc:
                 click.echo(f"[warn] keyword '{kw}' failed: {exc}", err=True)
                 continue
+            if cfg.scan.filter_keywords_to_cohort and cohort_subs:
+                kw_posts = [p for p in kw_posts if p.subreddit.lower() in cohort_subs]
             total_new_posts += store.upsert_posts(kw_posts)
 
             kw_cands = sorted(
@@ -267,20 +330,19 @@ def scan(config_path: pathlib.Path, skip_existing_comments: bool) -> None:
                 key=lambda p: -p.num_comments,
             )[: cfg.scan.keyword_comment_trees]
 
-            kw_comments = 0
-            for post in kw_cands:
-                try:
-                    cs = ed.fetch_post_comments(post.permalink)
-                    kw_comments += store.upsert_comments(cs)
-                    fetched_ids.add(post.id)
-                except ProviderError as exc:
-                    click.echo(f"[warn] kw comments {post.id} failed: {exc}", err=True)
+            cs, done_ids, reqs = _fetch_comment_trees_concurrent(
+                kw_cands, max_workers=cfg.scan.max_workers
+            )
+            kw_comments = store.upsert_comments(cs)
+            fetched_ids.update(done_ids)
             total_new_comments += kw_comments
+            total_requests += reqs
             click.echo(
-                f"[keyword] '{kw}': {len(kw_posts)} posts, {kw_comments} comments "
-                f"({len(kw_cands)} trees)"
+                f"[keyword] '{kw}': {len(kw_posts)} cohort posts, {kw_comments} comments "
+                f"({len(done_ids)}/{len(kw_cands)} trees)"
             )
 
+        total_requests += ed.requests_made
         store.record_run(
             started_utc=started,
             provider=cfg.scan.provider,
@@ -290,15 +352,16 @@ def scan(config_path: pathlib.Path, skip_existing_comments: bool) -> None:
             meta={
                 "subreddits": cfg.scan.subreddits,
                 "keywords": cfg.scan.keyword_queries,
-                "requests_made": ed.requests_made,
+                "requests_made": total_requests,
             },
         )
         click.echo(
             json.dumps(
                 {
                     "project": cfg.project,
-                    "db": cfg.db_path,
-                    "requests_made": ed.requests_made,
+                    "backend": store.backend_name,
+                    "target": _mask_dsn(target),
+                    "requests_made": total_requests,
                     "totals": store.counts(),
                 },
                 indent=2,
@@ -307,23 +370,18 @@ def scan(config_path: pathlib.Path, skip_existing_comments: bool) -> None:
 
 
 @main.command()
-@click.option(
-    "--db",
-    type=click.Path(exists=True, path_type=pathlib.Path),
-    default=pathlib.Path("data/unshill.db"),
-    show_default=True,
-)
+@click.option("--db", type=str, default=None, help="PostgreSQL DSN or SQLite file path.")
 @click.option("--min-activity", type=int, default=2, show_default=True)
 @click.option("--flag-threshold", type=int, default=75, show_default=True)
 @click.option("--json-out", type=click.Path(path_type=pathlib.Path), default=None)
 def audit(
-    db: pathlib.Path,
+    db: str | None,
     min_activity: int,
     flag_threshold: int,
     json_out: pathlib.Path | None,
 ) -> None:
-    """Run zero-LLM account-graph provenance, cluster, and comment-tree signal audit."""
-    with SQLiteStore(db) as store:
+    """Run zero-LLM account-graph provenance, brand, churn, and signal audit."""
+    with open_store(db) as store:
         posts = store.list_posts()
         comments = store.list_comments()
 
@@ -339,28 +397,57 @@ def audit(
 
 
 @main.command()
+@click.option("--db", type=str, default=None, help="PostgreSQL DSN or SQLite file path.")
 @click.option(
-    "--db",
-    type=click.Path(exists=True, path_type=pathlib.Path),
-    default=pathlib.Path("data/unshill.db"),
+    "--format",
+    "fmt",
+    type=click.Choice(["md", "html"]),
+    default="md",
     show_default=True,
+    help="Output report format (Markdown or standalone interactive HTML).",
 )
 @click.option(
     "--out",
     type=click.Path(path_type=pathlib.Path),
-    default=pathlib.Path("outputs/cohort_audit.md"),
-    show_default=True,
+    default=None,
+    help="Output path (defaults to outputs/cohort_audit.md or .html).",
 )
 @click.option("--anonymize/--raw", default=True, show_default=True)
 @click.option("--min-activity", type=int, default=2, show_default=True)
-def report(db: pathlib.Path, out: pathlib.Path, anonymize: bool, min_activity: int) -> None:
-    """Render an English Markdown audit report from the local SQLite database."""
-    with SQLiteStore(db) as store:
+def report(
+    db: str | None,
+    fmt: str,
+    out: pathlib.Path | None,
+    anonymize: bool,
+    min_activity: int,
+) -> None:
+    """Render an English Markdown or standalone interactive HTML audit report."""
+    with open_store(db) as store:
         posts = store.list_posts()
         comments = store.list_comments()
+        backend = store.backend_name
 
     summary = run_cohort_audit(posts, comments, config=ProvenanceConfig(min_activity=min_activity))
-    md = render_markdown_report(summary, anonymize=anonymize)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(md, encoding="utf-8")
-    click.echo(f"Wrote Markdown report to {out}")
+    out_path = out or pathlib.Path(f"outputs/cohort_audit.{fmt}")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    if fmt == "html":
+        rendered = render_html_report(summary, anonymize=anonymize, backend=backend)
+        out_path.write_text(rendered, encoding="utf-8")
+        click.echo(f"Wrote interactive HTML report to {out_path}")
+    else:
+        rendered = render_markdown_report(summary, anonymize=anonymize)
+        out_path.write_text(rendered, encoding="utf-8")
+        click.echo(f"Wrote Markdown report to {out_path}")
+
+
+@main.command()
+@click.option("--db", type=str, default=None, help="PostgreSQL DSN or SQLite file path.")
+@click.option("--host", type=str, default="127.0.0.1", show_default=True)
+@click.option("--port", type=int, default=8765, show_default=True)
+@click.option("--anonymize/--raw", default=True, show_default=True)
+def serve(db: str | None, host: str, port: int, anonymize: bool) -> None:
+    """Launch the local FastAPI workbench UI and live thread diagnostic server."""
+    target = resolve_database_target(db)
+    click.echo(f"Starting Unshill Workbench on http://{host}:{port} (storage: {_mask_dsn(target)})")
+    app = create_app(db_target=target, anonymize=anonymize)
+    uvicorn.run(app, host=host, port=port, log_level="warning")

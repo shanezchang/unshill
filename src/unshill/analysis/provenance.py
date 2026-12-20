@@ -1,8 +1,7 @@
 """Zero-LLM deterministic Account-Graph Provenance Scorer and Cluster Detector.
 
-Produces transparent, objective behavioral risk features rather than opaque verdicts.
-Specifically engineered to separate undisclosed self-promotion and coordinated promo
-accounts from genuine multi-community enthusiasts (hard negatives).
+Tracks both explicit domains and link-less commercial brand mentions across subreddits,
+separating undisclosed self-promotion and promo-only accounts from genuine multi-community fans.
 """
 
 from __future__ import annotations
@@ -13,6 +12,7 @@ from collections.abc import Iterable
 
 from ..config import ProvenanceConfig
 from ..models import AuthorProvenance, CommentRecord, CoordinatedCluster, PostRecord
+from .entities import extract_brands
 
 IGNORED_AUTHORS = frozenset({"[deleted]", "[removed]", "AutoModerator", ""})
 
@@ -59,7 +59,6 @@ def _shingles(text: str, n: int = 5) -> set[tuple[str, ...]]:
 
 
 def _cross_thread_duplication_ratio(items: list[tuple[str, str]]) -> float:
-    """Estimate fraction of substantive comments repeating copy across distinct threads."""
     if len(items) < 2:
         return 0.0
     shingled = [(tid, _shingles(body)) for tid, body in items if len(body) >= 60]
@@ -109,10 +108,12 @@ def compute_author_provenance(
 
         subs = collections.Counter[str]()
         domain_counts = collections.Counter[str]()
+        brand_counts = collections.Counter[str]()
         timestamps: list[float] = []
-        claimed_domains: set[str] = set()
+        claimed_entities: set[str] = set()
         mod_removed = 0
         thread_bodies: list[tuple[str, str]] = []
+        comment_entities: list[tuple[CommentRecord, set[str]]] = []
 
         for p in ap:
             subs[p.subreddit.lower()] += 1
@@ -121,10 +122,15 @@ def compute_author_provenance(
             if p.removed_by_category:
                 mod_removed += 1
             full_text = f"{p.title}\n{p.body}"
+            p_brands = set(extract_brands(full_text))
+            p_doms = set(p.domains)
             if _OWNERSHIP_CLAIM_RE.search(full_text):
-                claimed_domains.update(p.domains)
-            for dom in set(p.domains):
+                claimed_entities.update(d.lower() for d in p_doms)
+                claimed_entities.update(b.lower() for b in p_brands)
+            for dom in p_doms:
                 domain_counts[dom] += 1
+            for br in p_brands:
+                brand_counts[br] += 1
 
         for c in ac:
             subs[c.subreddit.lower()] += 1
@@ -133,15 +139,28 @@ def compute_author_provenance(
             if c.removed_by_category:
                 mod_removed += 1
             thread_bodies.append((c.link_id, c.body))
+            c_brands = set(extract_brands(c.body))
+            c_doms = set(c.domains)
+            ents = {d.lower() for d in c_doms} | {b.lower() for b in c_brands}
+            comment_entities.append((c, ents))
             if _OWNERSHIP_CLAIM_RE.search(c.body):
-                claimed_domains.update(c.domains)
-            for dom in set(c.domains):
+                claimed_entities.update(ents)
+            for dom in c_doms:
                 domain_counts[dom] += 1
+            for br in c_brands:
+                brand_counts[br] += 1
 
         undisclosed_hits = 0
-        if claimed_domains:
-            for c in ac:
-                if (set(c.domains) & claimed_domains) and not _DISCLOSURE_RE.search(c.body):
+        if claimed_entities:
+            claimed_patterns = [
+                re.compile(rf"(?<![a-z0-9]){re.escape(ent)}(?![a-z0-9])", re.IGNORECASE)
+                for ent in claimed_entities
+                if len(ent) >= 3
+            ]
+            for c, ents in comment_entities:
+                if _DISCLOSURE_RE.search(c.body):
+                    continue
+                if (ents & claimed_entities) or any(pat.search(c.body) for pat in claimed_patterns):
                     undisclosed_hits += 1
 
         promo_items = sum(cnt for s, cnt in subs.items() if s in PROMO_HEAVY_SUBREDDITS)
@@ -161,6 +180,12 @@ def compute_author_provenance(
         else:
             top_dom, top_cnt, top_share, hhi = None, 0, 0.0, 0.0
 
+        if brand_counts:
+            top_brand, top_brand_cnt = brand_counts.most_common(1)[0]
+            top_brand_share = round(top_brand_cnt / total, 3)
+        else:
+            top_brand, top_brand_cnt, top_brand_share = None, 0, 0.0
+
         dup_ratio = _cross_thread_duplication_ratio(thread_bodies)
 
         score = 100
@@ -174,6 +199,14 @@ def compute_author_provenance(
             penalty = 30 if non_promo_subs == 0 else 15
             score -= penalty
             flags.append(f"single_domain_concentration:{top_dom}({top_cnt}/{total})")
+        elif (
+            top_brand
+            and top_brand_cnt >= cfg.min_domain_mentions
+            and top_brand_share >= cfg.domain_share_threshold
+            and non_promo_subs == 0
+        ):
+            score -= 22
+            flags.append(f"single_brand_concentration:{top_brand}({top_brand_cnt}/{total})")
 
         if dup_ratio >= 0.35 and len(ac) >= 3:
             score -= 25
@@ -202,8 +235,11 @@ def compute_author_provenance(
                 top_domain=top_dom,
                 top_domain_mentions=top_cnt,
                 top_domain_share=top_share,
+                top_brand=top_brand,
+                top_brand_mentions=top_brand_cnt,
+                top_brand_share=top_brand_share,
                 domain_hhi=hhi,
-                claimed_domains=sorted(claimed_domains),
+                claimed_entities=sorted(claimed_entities),
                 undisclosed_self_promo_hits=undisclosed_hits,
                 template_duplication_ratio=dup_ratio,
                 mod_removed_count=mod_removed,
@@ -223,32 +259,44 @@ def detect_coordinated_clusters(
     *,
     config: ProvenanceConfig | None = None,
 ) -> list[CoordinatedCluster]:
-    """Identify domains pushed by multiple distinct accounts across commercial threads."""
+    """Identify domains or link-less brands promoted by multiple distinct accounts."""
     cfg = config or ProvenanceConfig()
     score_by_author = {p.author: p.authenticity_score for p in provenance}
 
-    dom_authors: dict[str, set[str]] = collections.defaultdict(set)
-    dom_subs: dict[str, set[str]] = collections.defaultdict(set)
-    dom_mentions: collections.Counter[str] = collections.Counter()
+    ent_authors: dict[tuple[str, str], set[str]] = collections.defaultdict(set)
+    ent_subs: dict[tuple[str, str], set[str]] = collections.defaultdict(set)
+    ent_mentions: collections.Counter[tuple[str, str]] = collections.Counter()
 
     for p in posts:
         if p.author in IGNORED_AUTHORS:
             continue
         for dom in set(p.domains):
-            dom_authors[dom].add(p.author)
-            dom_subs[dom].add(p.subreddit)
-            dom_mentions[dom] += 1
+            k = ("domain", dom)
+            ent_authors[k].add(p.author)
+            ent_subs[k].add(p.subreddit)
+            ent_mentions[k] += 1
+        for br in set(extract_brands(p.title, p.body)):
+            k = ("brand", br)
+            ent_authors[k].add(p.author)
+            ent_subs[k].add(p.subreddit)
+            ent_mentions[k] += 1
 
     for c in comments:
         if c.author in IGNORED_AUTHORS:
             continue
         for dom in set(c.domains):
-            dom_authors[dom].add(c.author)
-            dom_subs[dom].add(c.subreddit)
-            dom_mentions[dom] += 1
+            k = ("domain", dom)
+            ent_authors[k].add(c.author)
+            ent_subs[k].add(c.subreddit)
+            ent_mentions[k] += 1
+        for br in set(extract_brands(c.body)):
+            k = ("brand", br)
+            ent_authors[k].add(c.author)
+            ent_subs[k].add(c.subreddit)
+            ent_mentions[k] += 1
 
     clusters: list[CoordinatedCluster] = []
-    for dom, authors in dom_authors.items():
+    for (kind, entity), authors in ent_authors.items():
         if len(authors) < cfg.cluster_min_authors:
             continue
         flagged_cnt = sum(
@@ -257,10 +305,11 @@ def detect_coordinated_clusters(
         flagged_ratio = round(flagged_cnt / len(authors), 3)
         clusters.append(
             CoordinatedCluster(
-                domain=dom,
+                entity=entity,
+                entity_kind=kind,
                 author_count=len(authors),
-                total_mentions=dom_mentions[dom],
-                subreddits=sorted(dom_subs[dom]),
+                total_mentions=ent_mentions[(kind, entity)],
+                subreddits=sorted(ent_subs[(kind, entity)]),
                 authors=sorted(authors),
                 flagged_author_ratio=flagged_ratio,
             )

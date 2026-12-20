@@ -1,4 +1,5 @@
 # Declarative 8-subreddit commercial cohort configuration for Unshill
+# Override storage backend at runtime with UNSHILL_DATABASE_URL (PostgreSQL DSN or SQLite path).
 project: commercial-cohort-8subs
 db_path: data/cohort_8subs.db
 
@@ -14,17 +15,24 @@ scan:
     - SideProject
     - startups
   sorts:
+    - top
     - hot
     - new
-  period: week
-  posts_per_sort: 30
-  comment_trees_per_subreddit: 14
+  period: month
+  posts_per_sort: 40
+  comment_trees_per_subreddit: 18
   keyword_queries:
+    - "switched from Shopify"
+    - "switched from HubSpot"
+    - "switched from Stripe"
+    - "switched from Mailchimp"
+    - "switched from Salesforce"
     - "SaaS alternative to"
-    - "CRM switched from"
-  keyword_period: month
+  keyword_period: year
   keyword_limit: 25
-  keyword_comment_trees: 10
+  keyword_comment_trees: 8
+  filter_keywords_to_cohort: true
+  max_workers: 4
 
 watch_brands:
   - apollo.io
@@ -34,6 +42,8 @@ watch_brands:
   - hypeauditor.com
   - instantly.ai
   - smartlead.ai
+  - klaviyo.com
+  - hubspot.com
 
 provenance:
   min_activity: 2

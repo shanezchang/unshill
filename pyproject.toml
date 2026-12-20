@@ -1,17 +1,20 @@
 [project]
 name = "unshill"
-version = "0.1.0"
-description = "Auditing and defending LLM market intelligence against undisclosed Reddit astroturfing — account-graph provenance, comment-tree churn/WTP mining, and UnshillBench."
+version = "0.2.0"
+description = "Auditing and defending LLM market intelligence against undisclosed Reddit astroturfing -- account-graph provenance, link-less brand & churn mining, interactive dashboard, and UnshillBench."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.11"
 authors = [{ name = "Shuai Zhang" }]
-keywords = ["reddit", "astroturfing", "llm", "market-intelligence", "provenance", "mcp"]
+keywords = ["reddit", "astroturfing", "llm", "market-intelligence", "provenance", "postgresql"]
 dependencies = [
   "click>=8.1.7",
+  "fastapi>=0.115.0",
   "httpx>=0.28.0",
+  "psycopg[binary]>=3.2.0",
   "pydantic>=2.10.0",
   "pyyaml>=6.0.2",
+  "uvicorn>=0.34.0",
 ]
 
 [project.optional-dependencies]

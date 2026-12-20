@@ -7,7 +7,7 @@ import re
 
 _CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3000-\u303f\uff00-\uffef]")
 _SKIP_DIRS = {".git", ".venv", ".pytest_cache", ".ruff_cache", "__pycache__", "data", "outputs"}
-_TEXT_EXTS = {".py", ".md", ".yaml", ".yml", ".toml", ".txt", ".svg", ".json"}
+_TEXT_EXTS = {".py", ".md", ".yaml", ".yml", ".toml", ".txt", ".svg", ".json", ".html", ".css", ".js"}
 
 
 def test_repository_is_strictly_english_only() -> None:

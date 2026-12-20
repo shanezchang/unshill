@@ -1,17 +1,22 @@
-"""Integration tests for config loading, SQLite WAL persistence, cohort audit, and reporting."""
+"""Integration tests for storage backends, cohort audit, HTML/MD reports, and FastAPI workbench."""
 
 from __future__ import annotations
 
+import os
 import pathlib
 
+import pytest
+from fastapi.testclient import TestClient
+
 from unshill.analysis import run_cohort_audit
+from unshill.api import create_app
 from unshill.config import load_config
 from unshill.models import CommentRecord, PostRecord
-from unshill.reporting import render_markdown_report
-from unshill.storage import SQLiteStore, anonymize_domain, hash_author
+from unshill.reporting import render_html_report, render_markdown_report
+from unshill.storage import anonymize_domain, hash_author, open_store
 
 
-def test_store_cohort_audit_and_anonymized_markdown_report(tmp_path: pathlib.Path) -> None:
+def test_store_cohort_audit_reports_and_workbench_api(tmp_path: pathlib.Path) -> None:
     db = tmp_path / "cohort.db"
     posts = [
         PostRecord(
@@ -21,7 +26,7 @@ def test_store_cohort_audit_and_anonymized_markdown_report(tmp_path: pathlib.Pat
             title="Alternatives to Wiza?",
             body="Paying $200/mo and losing unused credits.",
             created_utc=1_790_000_000,
-            num_comments=2,
+            num_comments=3,
             permalink="/r/SaaS/comments/p10/alternatives_to_wiza/",
         )
     ]
@@ -32,7 +37,7 @@ def test_store_cohort_audit_and_anonymized_markdown_report(tmp_path: pathlib.Pat
             parent_id="t3_p10",
             subreddit="SaaS",
             author="real_buyer",
-            body="We switched from Wiza after paying $400/mo for our team of 8 because unused credits expired.",
+            body="We switched from Wiza to Clay after paying $400/mo for our team of 8 because unused credits expired.",
             created_utc=1_790_001_000,
             depth=0,
         ),
@@ -58,7 +63,8 @@ def test_store_cohort_audit_and_anonymized_markdown_report(tmp_path: pathlib.Pat
         ),
     ]
 
-    with SQLiteStore(db) as store:
+    with open_store(db) as store:
+        assert store.backend_name == "sqlite"
         assert store.upsert_posts(posts) == 1
         assert store.upsert_comments(comments) == 3
         assert store.counts() == {"posts": 1, "comments": 3, "authors": 3, "subreddits": 1}
@@ -69,11 +75,43 @@ def test_store_cohort_audit_and_anonymized_markdown_report(tmp_path: pathlib.Pat
     assert summary.tree_signal_counts["churn_intent"] == 1
     assert summary.tree_signal_counts["wtp_signal"] == 1
     assert summary.tree_signal_counts["peer_dissent"] == 1
+    assert summary.linkless_brand_comment_pct > 0
+    assert any(e.from_brand == "Wiza" and e.to_brand == "Clay" for e in summary.churn_edges)
 
     md = render_markdown_report(summary, anonymize=True, salt="test-salt")
     assert "real_buyer" not in md
     assert hash_author("real_buyer", "test-salt") in md
     assert anonymize_domain("Example.IO", "test-salt").startswith("vendor_")
+
+    html = render_html_report(summary, anonymize=True, salt="test-salt", backend="sqlite")
+    assert "window.__UNSHILL_BOOTSTRAP__" in html
+    assert "real_buyer" not in html
+    assert "Wiza" in html
+
+    # FastAPI workbench endpoints
+    app = create_app(db_target=db, anonymize=True, salt="test-salt")
+    client = TestClient(app)
+    assert client.get("/").status_code == 200
+    assert client.get("/fonts/geist-latin.woff2").status_code == 200
+
+    health = client.get("/api/health").json()
+    assert health["status"] == "ok"
+    assert health["backend"] == "sqlite"
+
+    api_sum = client.get("/api/summary").json()
+    assert api_sum["summary"]["total_posts"] == 1
+    assert "real_buyer" not in str(api_sum)
+
+    diag = client.post(
+        "/api/diagnose",
+        json={
+            "mode": "snippet",
+            "subreddit": "sales",
+            "text": "u/ops: We switched from Apollo to Smartlead after paying $300/mo.",
+        },
+    ).json()
+    assert diag["verdict"] == "Clean Signal"
+    assert ["Apollo", "Smartlead"] in diag["churn_pairs"]
 
 
 def test_commercial_cohort_yaml_config_loads() -> None:
@@ -81,3 +119,14 @@ def test_commercial_cohort_yaml_config_loads() -> None:
     cfg = load_config(root / "configs" / "commercial_cohort.yaml")
     assert len(cfg.scan.subreddits) == 8
     assert cfg.scan.provider == "ensembledata"
+    assert cfg.scan.filter_keywords_to_cohort is True
+
+
+def test_postgres_store_roundtrip_when_dsn_provided() -> None:
+    dsn = os.environ.get("UNSHILL_TEST_PG_DSN", "").strip()
+    if not dsn:
+        pytest.skip("Set UNSHILL_TEST_PG_DSN to run live PostgreSQL integration checks.")
+    with open_store(dsn) as store:
+        assert store.backend_name == "postgresql"
+        counts = store.counts()
+        assert {"posts", "comments", "authors", "subreddits"}.issubset(counts.keys())

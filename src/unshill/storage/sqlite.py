@@ -78,6 +78,8 @@ def anonymize_domain(domain: str, salt: str) -> str:
 
 
 class SQLiteStore:
+    backend_name = "sqlite"
+
     def __init__(self, db_path: str | pathlib.Path):
         self.db_path = pathlib.Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)

@@ -19,19 +19,22 @@ class ProvenanceConfig(BaseModel):
 class ScanConfig(BaseModel):
     provider: str = "ensembledata"
     subreddits: list[str] = Field(default_factory=list)
-    sorts: list[str] = Field(default_factory=lambda: ["hot", "new"])
-    period: str = "week"
-    posts_per_sort: int = Field(default=25, ge=1, le=200)
-    comment_trees_per_subreddit: int = Field(default=15, ge=0, le=100)
+    sorts: list[str] = Field(default_factory=lambda: ["top", "hot", "new"])
+    period: str = "month"
+    posts_per_sort: int = Field(default=35, ge=1, le=200)
+    comment_trees_per_subreddit: int = Field(default=16, ge=0, le=100)
     keyword_queries: list[str] = Field(default_factory=list)
     keyword_period: str = "month"
     keyword_limit: int = Field(default=25, ge=1, le=100)
     keyword_comment_trees: int = Field(default=10, ge=0, le=100)
+    filter_keywords_to_cohort: bool = True
+    max_workers: int = Field(default=4, ge=1, le=12)
 
 
 class RadarConfig(BaseModel):
     project: str = "unshill-cohort"
     db_path: str = "data/unshill.db"
+    database_url: str | None = None
     scan: ScanConfig = Field(default_factory=ScanConfig)
     watch_brands: list[str] = Field(default_factory=list)
     provenance: ProvenanceConfig = Field(default_factory=ProvenanceConfig)

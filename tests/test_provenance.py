@@ -1,8 +1,14 @@
-"""Unit tests for account-graph provenance, coordinated clusters, and hard negatives."""
+"""Unit tests for account-graph provenance, link-less brands, clusters, and hard negatives."""
 
 from __future__ import annotations
 
-from unshill.analysis import compute_author_provenance, detect_coordinated_clusters
+from unshill.analysis import (
+    compute_author_provenance,
+    detect_coordinated_clusters,
+    diagnose_text,
+    extract_brands,
+    extract_churn_pairs,
+)
 from unshill.config import ProvenanceConfig
 from unshill.models import CommentRecord, PostRecord
 from unshill.providers.base import extract_domains
@@ -48,6 +54,18 @@ def test_undisclosed_founder_self_promotion_is_flagged() -> None:
     assert row.undisclosed_self_promo_hits == 2
     assert row.authenticity_score <= 55
     assert any(f.startswith("undisclosed_self_promo:") for f in row.flags)
+
+
+def test_linkless_brand_and_churn_extraction_avoids_common_word_noise() -> None:
+    # Plain prose with lowercase "linear" / "slack" / "cursor" should not produce false brand hits.
+    assert extract_brands("We saw linear growth after cutting him some slack near the mouse cursor.") == []
+
+    # Real link-less commercial brand mentions and switching flows are captured accurately.
+    brands = extract_brands("We switched from Apollo to Clay + Smartlead and kept Klaviyo for lifecycle email.")
+    assert {"Apollo", "Clay", "Smartlead", "Klaviyo"}.issubset(set(brands))
+
+    pairs = extract_churn_pairs("Our team switched from Apollo to Clay after bounce rates spiked.")
+    assert ("Apollo", "Clay") in pairs
 
 
 def test_loyal_multi_community_fan_hard_negative_stays_high_score() -> None:
@@ -115,7 +133,23 @@ def test_coordinated_domain_cluster_detection() -> None:
     ]
     prov = compute_author_provenance([], comments, config=ProvenanceConfig(min_activity=2))
     clusters = detect_coordinated_clusters([], comments, prov, config=ProvenanceConfig(min_activity=2))
-    assert len(clusters) == 1
-    assert clusters[0].domain == "shadycrm.io"
-    assert clusters[0].author_count == 2
-    assert clusters[0].flagged_author_ratio == 1.0
+    domain_clusters = [c for c in clusters if c.entity_kind == "domain"]
+    assert len(domain_clusters) == 1
+    assert domain_clusters[0].entity == "shadycrm.io"
+    assert domain_clusters[0].author_count == 2
+    assert domain_clusters[0].flagged_author_ratio == 1.0
+
+
+def test_live_snippet_diagnostic_flags_stealth_transcript() -> None:
+    transcript = (
+        "u/launch_ninja: I built PulseLead for B2B outreach.\n"
+        "u/launch_ninja: Honestly just try PulseLead, completely replaced Apollo for us and saved us hours every week.\n"
+        "u/launch_ninja: DM me for access to PulseLead.\n"
+        "u/skeptic: Nice ad, you're the founder doing undisclosed self-promo."
+    )
+    diag = diagnose_text(transcript, subreddit="SaaS")
+    assert diag.trust_score < 60
+    assert diag.verdict == "High Stealth-Shill Risk"
+    assert "PulseLead" in diag.detected_brands
+    assert "Apollo" in diag.detected_brands
+    assert diag.detected_domains == []
