@@ -23,6 +23,7 @@ outputs/
 *.zst
 *.parquet
 *.jsonl
+!benchmarks/*.jsonl
 
 # OS & editors
 .DS_Store

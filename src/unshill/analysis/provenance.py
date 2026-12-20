@@ -1,7 +1,9 @@
 """Zero-LLM deterministic Account-Graph Provenance Scorer and Cluster Detector.
 
 Tracks both explicit domains and link-less commercial brand mentions across subreddits,
-separating undisclosed self-promotion and promo-only accounts from genuine multi-community fans.
+calibrating concentration against subreddit base-rate priors (Entity Lift) to separate
+undisclosed self-promotion and stealth brand pushers from genuine multi-community fans
+and category-platform merchants.
 """
 
 from __future__ import annotations
@@ -37,6 +39,17 @@ PROMO_HEAVY_SUBREDDITS = frozenset(
         "dropship",
     }
 )
+
+# Fallback empirical priors for dominant category platforms when evaluating small isolated
+# bundles (auto-estimated directly from corpus whenever a subreddit has >= 25 indexed items).
+DEFAULT_CATEGORY_PRIORS: dict[tuple[str, str], float] = {
+    ("ecommerce", "shopify"): 0.15,
+    ("shopify", "shopify"): 0.45,
+    ("saas", "stripe"): 0.12,
+    ("microsaas", "stripe"): 0.12,
+    ("sales", "salesforce"): 0.12,
+    ("wordpress", "wordpress"): 0.45,
+}
 
 _OWNERSHIP_CLAIM_RE = re.compile(
     r"\b(?:i\s+(?:built|created|made|launched|founded)|we\s+(?:built|launched|created)|my\s+(?:saas|tool|app|startup|product)|i['’]?m\s+the\s+(?:founder|creator|maker))\b",
@@ -79,22 +92,70 @@ def _cross_thread_duplication_ratio(items: list[tuple[str, str]]) -> float:
     return round(dup_count / len(shingled), 3)
 
 
+def _estimate_subreddit_brand_priors(
+    posts: list[PostRecord],
+    comments: list[CommentRecord],
+    *,
+    external_priors: dict[tuple[str, str], float] | None = None,
+) -> dict[tuple[str, str], float]:
+    """Estimate P(brand | subreddit) from corpus when sample size >= 25, merged with defaults."""
+    priors: dict[tuple[str, str], float] = dict(DEFAULT_CATEGORY_PRIORS)
+    if external_priors:
+        for (sub, br), val in external_priors.items():
+            priors[(sub.lower(), br.lower())] = float(val)
+
+    sub_totals: collections.Counter[str] = collections.Counter()
+    sub_brand_hits: collections.Counter[tuple[str, str]] = collections.Counter()
+
+    for p in posts:
+        if p.author in IGNORED_AUTHORS:
+            continue
+        s = p.subreddit.lower()
+        sub_totals[s] += 1
+        for br in set(extract_brands(p.title, p.body)):
+            sub_brand_hits[(s, br.lower())] += 1
+
+    for c in comments:
+        if c.author in IGNORED_AUTHORS:
+            continue
+        s = c.subreddit.lower()
+        sub_totals[s] += 1
+        for br in set(extract_brands(c.body)):
+            sub_brand_hits[(s, br.lower())] += 1
+
+    for (s, br_low), hits in sub_brand_hits.items():
+        if sub_totals[s] >= 25:
+            priors[(s, br_low)] = hits / sub_totals[s]
+
+    return priors
+
+
 def compute_author_provenance(
     posts: Iterable[PostRecord],
     comments: Iterable[CommentRecord],
     *,
     config: ProvenanceConfig | None = None,
+    brand_base_rates: dict[tuple[str, str], float] | None = None,
 ) -> list[AuthorProvenance]:
     cfg = config or ProvenanceConfig()
+    post_list = list(posts)
+    comment_list = list(comments)
+
     by_author_posts: dict[str, list[PostRecord]] = collections.defaultdict(list)
     by_author_comments: dict[str, list[CommentRecord]] = collections.defaultdict(list)
 
-    for p in posts:
+    for p in post_list:
         if p.author not in IGNORED_AUTHORS:
             by_author_posts[p.author].append(p)
-    for c in comments:
+    for c in comment_list:
         if c.author not in IGNORED_AUTHORS:
             by_author_comments[c.author].append(c)
+
+    sub_priors = (
+        _estimate_subreddit_brand_priors(post_list, comment_list, external_priors=brand_base_rates)
+        if cfg.enable_linkless_brands
+        else {}
+    )
 
     all_authors = sorted(set(by_author_posts) | set(by_author_comments))
     results: list[AuthorProvenance] = []
@@ -109,6 +170,7 @@ def compute_author_provenance(
         subs = collections.Counter[str]()
         domain_counts = collections.Counter[str]()
         brand_counts = collections.Counter[str]()
+        brand_subs_used: dict[str, collections.Counter[str]] = collections.defaultdict(collections.Counter)
         timestamps: list[float] = []
         claimed_entities: set[str] = set()
         mod_removed = 0
@@ -116,42 +178,46 @@ def compute_author_provenance(
         comment_entities: list[tuple[CommentRecord, set[str]]] = []
 
         for p in ap:
-            subs[p.subreddit.lower()] += 1
+            sub_low = p.subreddit.lower()
+            subs[sub_low] += 1
             if p.created_utc > 0:
                 timestamps.append(p.created_utc)
             if p.removed_by_category:
                 mod_removed += 1
             full_text = f"{p.title}\n{p.body}"
-            p_brands = set(extract_brands(full_text))
+            p_brands = set(extract_brands(full_text)) if cfg.enable_linkless_brands else set()
             p_doms = set(p.domains)
-            if _OWNERSHIP_CLAIM_RE.search(full_text):
+            if cfg.enable_self_claim_match and _OWNERSHIP_CLAIM_RE.search(full_text):
                 claimed_entities.update(d.lower() for d in p_doms)
                 claimed_entities.update(b.lower() for b in p_brands)
             for dom in p_doms:
                 domain_counts[dom] += 1
             for br in p_brands:
                 brand_counts[br] += 1
+                brand_subs_used[br][sub_low] += 1
 
         for c in ac:
-            subs[c.subreddit.lower()] += 1
+            sub_low = c.subreddit.lower()
+            subs[sub_low] += 1
             if c.created_utc > 0:
                 timestamps.append(c.created_utc)
             if c.removed_by_category:
                 mod_removed += 1
             thread_bodies.append((c.link_id, c.body))
-            c_brands = set(extract_brands(c.body))
+            c_brands = set(extract_brands(c.body)) if cfg.enable_linkless_brands else set()
             c_doms = set(c.domains)
             ents = {d.lower() for d in c_doms} | {b.lower() for b in c_brands}
             comment_entities.append((c, ents))
-            if _OWNERSHIP_CLAIM_RE.search(c.body):
+            if cfg.enable_self_claim_match and _OWNERSHIP_CLAIM_RE.search(c.body):
                 claimed_entities.update(ents)
             for dom in c_doms:
                 domain_counts[dom] += 1
             for br in c_brands:
                 brand_counts[br] += 1
+                brand_subs_used[br][sub_low] += 1
 
         undisclosed_hits = 0
-        if claimed_entities:
+        if cfg.enable_self_claim_match and claimed_entities:
             claimed_patterns = [
                 re.compile(rf"(?<![a-z0-9]){re.escape(ent)}(?![a-z0-9])", re.IGNORECASE)
                 for ent in claimed_entities
@@ -180,13 +246,21 @@ def compute_author_provenance(
         else:
             top_dom, top_cnt, top_share, hhi = None, 0, 0.0, 0.0
 
+        top_brand_lift = 0.0
+        top_brand_base_rate = 0.0
         if brand_counts:
             top_brand, top_brand_cnt = brand_counts.most_common(1)[0]
             top_brand_share = round(top_brand_cnt / total, 3)
+            used_subs = brand_subs_used[top_brand]
+            weighted_prior = sum(
+                sub_priors.get((s, top_brand.lower()), 0.015) * cnt for s, cnt in used_subs.items()
+            ) / max(1, sum(used_subs.values()))
+            top_brand_base_rate = round(weighted_prior, 4)
+            top_brand_lift = round(top_brand_share / max(0.02, weighted_prior), 2)
         else:
             top_brand, top_brand_cnt, top_brand_share = None, 0, 0.0
 
-        dup_ratio = _cross_thread_duplication_ratio(thread_bodies)
+        dup_ratio = _cross_thread_duplication_ratio(thread_bodies) if cfg.enable_template_shingles else 0.0
 
         score = 100
         flags: list[str] = []
@@ -196,17 +270,31 @@ def compute_author_provenance(
             flags.append(f"undisclosed_self_promo:{undisclosed_hits}")
 
         if top_dom and top_cnt >= cfg.min_domain_mentions and top_share >= cfg.domain_share_threshold:
-            penalty = 30 if non_promo_subs == 0 else 15
+            if cfg.enable_fan_hard_neg_guard:
+                penalty = 30 if non_promo_subs == 0 else 15
+            else:
+                penalty = 30
             score -= penalty
             flags.append(f"single_domain_concentration:{top_dom}({top_cnt}/{total})")
         elif (
-            top_brand
+            cfg.enable_linkless_brands
+            and top_brand
             and top_brand_cnt >= cfg.min_domain_mentions
             and top_brand_share >= cfg.domain_share_threshold
-            and non_promo_subs == 0
         ):
-            score -= 22
-            flags.append(f"single_brand_concentration:{top_brand}({top_brand_cnt}/{total})")
+            is_isolated = non_promo_subs == 0 or (not cfg.enable_fan_hard_neg_guard)
+            passes_lift = (
+                (not cfg.enable_base_rate_lift)
+                or (
+                    top_brand_lift >= cfg.min_brand_lift
+                    and top_brand_base_rate < cfg.max_brand_base_rate
+                )
+            )
+            if is_isolated and passes_lift:
+                score -= 28
+                flags.append(
+                    f"single_brand_concentration:{top_brand}({top_brand_cnt}/{total},lift={top_brand_lift}x)"
+                )
 
         if dup_ratio >= 0.35 and len(ac) >= 3:
             score -= 25
@@ -220,7 +308,13 @@ def compute_author_provenance(
             score -= min(20, 8 * mod_removed)
             flags.append(f"mod_removed_history:{mod_removed}")
 
-        if non_promo_subs >= 3 and span_days >= 90 and undisclosed_hits == 0 and dup_ratio < 0.2:
+        if (
+            cfg.enable_fan_hard_neg_guard
+            and non_promo_subs >= 3
+            and span_days >= 90
+            and undisclosed_hits == 0
+            and dup_ratio < 0.2
+        ):
             score = min(100, score + 10)
 
         results.append(
@@ -238,6 +332,7 @@ def compute_author_provenance(
                 top_brand=top_brand,
                 top_brand_mentions=top_brand_cnt,
                 top_brand_share=top_brand_share,
+                top_brand_lift=top_brand_lift,
                 domain_hhi=hhi,
                 claimed_entities=sorted(claimed_entities),
                 undisclosed_self_promo_hits=undisclosed_hits,
@@ -275,11 +370,12 @@ def detect_coordinated_clusters(
             ent_authors[k].add(p.author)
             ent_subs[k].add(p.subreddit)
             ent_mentions[k] += 1
-        for br in set(extract_brands(p.title, p.body)):
-            k = ("brand", br)
-            ent_authors[k].add(p.author)
-            ent_subs[k].add(p.subreddit)
-            ent_mentions[k] += 1
+        if cfg.enable_linkless_brands:
+            for br in set(extract_brands(p.title, p.body)):
+                k = ("brand", br)
+                ent_authors[k].add(p.author)
+                ent_subs[k].add(p.subreddit)
+                ent_mentions[k] += 1
 
     for c in comments:
         if c.author in IGNORED_AUTHORS:
@@ -289,11 +385,12 @@ def detect_coordinated_clusters(
             ent_authors[k].add(c.author)
             ent_subs[k].add(c.subreddit)
             ent_mentions[k] += 1
-        for br in set(extract_brands(c.body)):
-            k = ("brand", br)
-            ent_authors[k].add(c.author)
-            ent_subs[k].add(c.subreddit)
-            ent_mentions[k] += 1
+        if cfg.enable_linkless_brands:
+            for br in set(extract_brands(c.body)):
+                k = ("brand", br)
+                ent_authors[k].add(c.author)
+                ent_subs[k].add(c.subreddit)
+                ent_mentions[k] += 1
 
     clusters: list[CoordinatedCluster] = []
     for (kind, entity), authors in ent_authors.items():

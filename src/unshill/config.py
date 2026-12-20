@@ -13,7 +13,15 @@ class ProvenanceConfig(BaseModel):
     flag_score_threshold: int = Field(default=75, ge=0, le=100)
     domain_share_threshold: float = Field(default=0.35, ge=0.0, le=1.0)
     min_domain_mentions: int = Field(default=3, ge=2)
+    min_brand_lift: float = Field(default=5.0, ge=1.0)
+    max_brand_base_rate: float = Field(default=0.12, ge=0.01, le=1.0)
     cluster_min_authors: int = Field(default=2, ge=2)
+    # Modular ablation toggles (all enabled in full Unshill model)
+    enable_linkless_brands: bool = True
+    enable_self_claim_match: bool = True
+    enable_template_shingles: bool = True
+    enable_fan_hard_neg_guard: bool = True
+    enable_base_rate_lift: bool = True
 
 
 class ScanConfig(BaseModel):

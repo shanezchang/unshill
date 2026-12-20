@@ -13,6 +13,14 @@ import uvicorn
 
 from .analysis import run_cohort_audit
 from .api import create_app
+from .bench import (
+    export_candidates_jsonl,
+    mine_real_annotation_candidates,
+    render_benchmark_latex,
+    render_benchmark_markdown,
+    run_benchmark_suite,
+    write_seed_benchmark_files,
+)
 from .config import ProvenanceConfig, load_config
 from .models import CommentRecord, PostRecord
 from .providers import ArcticShiftArchiveProvider, ProviderError, RedditAPIProvider
@@ -454,3 +462,82 @@ def serve(db: str | None, host: str, port: int, anonymize: bool) -> None:
     click.echo(f"Starting Unshill Workbench on http://{host}:{port} (storage: {_mask_dsn(target)})")
     app = create_app(db_target=target, anonymize=anonymize)
     uvicorn.run(app, host=host, port=port, log_level="warning")
+
+
+@main.group()
+def bench() -> None:
+    """Run UnshillBench baselines, ablations, and real-corpus candidate mining."""
+
+
+@bench.command("build-seed")
+@click.option(
+    "--out-dir",
+    type=click.Path(path_type=pathlib.Path),
+    default=pathlib.Path("benchmarks"),
+    show_default=True,
+)
+def bench_build_seed(out_dir: pathlib.Path) -> None:
+    """Generate deterministic UnshillBench-Seed v0.1 JSONL benchmark files."""
+    counts = write_seed_benchmark_files(out_dir)
+    click.echo(json.dumps({"out_dir": str(out_dir), "counts": counts}, indent=2))
+
+
+@bench.command("run")
+@click.option(
+    "--bench-dir",
+    type=click.Path(exists=True, path_type=pathlib.Path),
+    default=pathlib.Path("benchmarks"),
+    show_default=True,
+)
+@click.option(
+    "--out-dir",
+    type=click.Path(path_type=pathlib.Path),
+    default=pathlib.Path("outputs/bench"),
+    show_default=True,
+)
+def bench_run(bench_dir: pathlib.Path, out_dir: pathlib.Path) -> None:
+    """Execute full baseline, ablation, signal, and RAG contamination benchmark suite."""
+    res = run_benchmark_suite(bench_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    json_path = out_dir / "unshillbench_results.json"
+    md_path = out_dir / "unshillbench_results.md"
+    tex_path = out_dir / "unshillbench_tables.tex"
+
+    json_path.write_text(res.model_dump_json(indent=2), encoding="utf-8")
+    md_path.write_text(render_benchmark_markdown(res), encoding="utf-8")
+    tex_path.write_text(render_benchmark_latex(res), encoding="utf-8")
+
+    click.echo(render_benchmark_markdown(res))
+    click.echo(f"[out] {json_path}")
+    click.echo(f"[out] {md_path}")
+    click.echo(f"[out] {tex_path}")
+
+
+@bench.command("mine")
+@click.option("--db", type=str, default=None, help="PostgreSQL DSN or SQLite file path.")
+@click.option(
+    "--out",
+    type=click.Path(path_type=pathlib.Path),
+    default=pathlib.Path("data/unshillbench/real_candidates.jsonl"),
+    show_default=True,
+)
+@click.option("--max-per-stratum", type=int, default=15, show_default=True)
+def bench_mine(db: str | None, out: pathlib.Path, max_per_stratum: int) -> None:
+    """Mine stratified, salted real-corpus candidates from PostgreSQL/SQLite for human labeling."""
+    with open_store(db) as store:
+        posts = store.list_posts()
+        comments = store.list_comments()
+        backend = store.backend_name
+
+    cands = mine_real_annotation_candidates(posts, comments, max_per_stratum=max_per_stratum)
+    n = export_candidates_jsonl(cands, out)
+    click.echo(
+        json.dumps(
+            {
+                "backend": backend,
+                "exported_candidates": n,
+                "out": str(out),
+            },
+            indent=2,
+        )
+    )

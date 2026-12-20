@@ -51,6 +51,7 @@ class AuthorProvenance(BaseModel):
     top_brand: str | None = None
     top_brand_mentions: int = 0
     top_brand_share: float = 0.0
+    top_brand_lift: float = 0.0
     domain_hhi: float = 0.0
     claimed_entities: list[str] = Field(default_factory=list)
     undisclosed_self_promo_hits: int = 0

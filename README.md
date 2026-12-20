@@ -45,6 +45,9 @@ uv run python scripts/run_cohort_audit.py --config configs/commercial_cohort.yam
 
 # 4. Launch the interactive workbench & live thread diagnostic UI
 uv run unshill serve --port 8765
+
+# 5. Reproduce UnshillBench baselines, ablations, and LaTeX paper tables
+uv run unshill bench run --out-dir outputs/bench
 ```
 
 Offline `.jsonl` / `.zst` monthly archives are supported via `uv sync --extra archive` and `unshill ingest --provider archive ...` for reproducible longitudinal experiments.
@@ -54,11 +57,12 @@ Offline `.jsonl` / `.zst` monthly archives are supported via `uv sync --extra ar
 ```text
 unshill/
 ├── assets/         # Vector logo mark, banner, and workbench methodology view
+├── benchmarks/     # Versioned, de-identified UnshillBench JSONL evaluation suites
 ├── configs/        # Declarative YAML cohort scan configs
-├── docs/           # Research proposal, architecture, and UI design spec
-├── scripts/        # End-to-end cohort ingestion & report runner
-├── src/unshill/    # providers/, storage/ (PG17 + SQLite), analysis/, reporting/, api.py, web/, cli.py
-└── tests/          # Provenance, hard-negative, API, PostgreSQL, and English-only hygiene tests
+├── docs/           # Research proposal, architecture, experiments, and UI design spec
+├── scripts/        # Cohort ingestion and reproducible benchmark runners
+├── src/unshill/    # providers/, storage/, analysis/, bench/, reporting/, api.py, web/, cli.py
+└── tests/          # Provenance, benchmark, API, PostgreSQL, and English-only hygiene tests
 ```
 
 ## Ethics & Documentation
@@ -66,6 +70,7 @@ unshill/
 Passive observation and defense only — Unshill never automates posting, voting, or solicitation, and applies salted one-way hashing to usernames and small vendor domains in public exports.
 
 - [Research Proposal & Paper Blueprint](docs/RESEARCH_PROPOSAL.md)
+- [UnshillBench Experimental Protocol & Results](docs/EXPERIMENTS.md)
 - [System Architecture & Data Pipeline](docs/ARCHITECTURE.md)
 - [Workbench Design Specification](docs/DESIGN.md)
 - [MIT License](LICENSE)
