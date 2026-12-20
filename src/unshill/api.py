@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import os
 import pathlib
+from datetime import UTC, datetime
 from urllib.parse import urlparse
 
 from fastapi import FastAPI, HTTPException
@@ -11,6 +13,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 
 from .analysis import diagnose_records, diagnose_text, run_cohort_audit
+from .bench.evaluator import compute_cohen_kappa
 from .config import ProvenanceConfig
 from .providers import ProviderError, RedditAPIProvider
 from .reporting import sanitize_summary_payload
@@ -46,6 +49,12 @@ class DiagnoseRequest(BaseModel):
     target_brand: str = ""
 
 
+class AnnotationLabelRequest(BaseModel):
+    case_id: str = Field(min_length=1, max_length=64)
+    label: str = Field(pattern="^(promo|organic|uncertain)$")
+    note: str = ""
+
+
 def _normalize_reddit_permalink(raw: str) -> str:
     val = (raw or "").strip()
     if not val:
@@ -78,13 +87,19 @@ def create_app(
     anonymize: bool = True,
     project: str = "commercial-cohort-8subs",
     salt: str = "unshill-v0.2",
+    calibration_dir: str | pathlib.Path | None = None,
 ) -> FastAPI:
     app = FastAPI(
         title="Unshill Workbench",
-        version="0.2.0",
-        description="Anti-astroturfing Reddit market intelligence workbench and live diagnostic API.",
+        version="1.1.0",
+        description="Anti-astroturfing Reddit market intelligence workbench, live diagnostic API, and blinded human calibration audit.",
     )
     resolved_target = resolve_database_target(db_target)
+    cal_dir = pathlib.Path(
+        calibration_dir
+        or os.environ.get("UNSHILL_CALIBRATION_DIR", "")
+        or "data/unshillbench"
+    )
     summary_cache: dict[tuple[int, int, int, int], dict] = {}
 
     @app.get("/", response_class=HTMLResponse)
@@ -93,6 +108,106 @@ def create_app(
         html = html.replace("<!--__UNSHILL_FONTS__-->", _SERVER_FONT_STYLE)
         html = html.replace("<!--__UNSHILL_BOOTSTRAP__-->", "")
         return HTMLResponse(content=html)
+
+    @app.get("/annotate", response_class=HTMLResponse)
+    def serve_annotate() -> HTMLResponse:
+        html = (_WEB_DIR / "annotate.html").read_text(encoding="utf-8")
+        html = html.replace("<!--__UNSHILL_FONTS__-->", _SERVER_FONT_STYLE)
+        return HTMLResponse(content=html)
+
+    @app.get("/api/annotate/queue")
+    def api_annotate_queue() -> dict:
+        q_file = cal_dir / "human_calibration_60.jsonl"
+        l_file = cal_dir / "human_calibration_60_labels.json"
+        items: list[dict] = []
+        if q_file.exists():
+            for line in q_file.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if line:
+                    items.append(json.loads(line))
+        saved_labels = json.loads(l_file.read_text(encoding="utf-8")) if l_file.exists() else {}
+        return {"items": items, "labels": saved_labels}
+
+    @app.post("/api/annotate/label")
+    def api_annotate_label(req: AnnotationLabelRequest) -> dict:
+        cal_dir.mkdir(parents=True, exist_ok=True)
+        l_file = cal_dir / "human_calibration_60_labels.json"
+        saved = json.loads(l_file.read_text(encoding="utf-8")) if l_file.exists() else {}
+        saved[req.case_id] = {
+            "label": req.label,
+            "note": req.note.strip(),
+            "updated_utc": datetime.now(tz=UTC).isoformat(),
+        }
+        l_file.write_text(json.dumps(saved, indent=2, ensure_ascii=True), encoding="utf-8")
+        return {"status": "saved", "case_id": req.case_id, "label": req.label, "total_labeled": len(saved)}
+
+    @app.get("/api/annotate/report")
+    def api_annotate_report() -> dict:
+        q_file = cal_dir / "human_calibration_60.jsonl"
+        l_file = cal_dir / "human_calibration_60_labels.json"
+        k_file = cal_dir / "human_calibration_60_key.json"
+        if not k_file.exists():
+            raise HTTPException(status_code=404, detail="Calibration key file not found.")
+        total_q = sum(1 for ln in q_file.read_text(encoding="utf-8").splitlines() if ln.strip()) if q_file.exists() else 0
+        saved = json.loads(l_file.read_text(encoding="utf-8")) if l_file.exists() else {}
+        keys = json.loads(k_file.read_text(encoding="utf-8"))
+
+        h_mod_y: list[bool] = []
+        m_mod_y: list[bool] = []
+        h_jury_y: list[bool] = []
+        j_jury_y: list[bool] = []
+        h_un_y: list[bool] = []
+        u_un_y: list[bool] = []
+        uncertain = 0
+
+        for cid, entry in saved.items():
+            if cid not in keys:
+                continue
+            lbl = entry.get("label")
+            if lbl == "uncertain":
+                uncertain += 1
+                continue
+            if lbl not in {"promo", "organic"}:
+                continue
+            hb = lbl == "promo"
+            krow = keys[cid]
+            h_mod_y.append(hb)
+            m_mod_y.append(bool(krow["mod_proxy_label"]))
+            h_un_y.append(hb)
+            u_un_y.append(bool(krow["unshill_pred"]))
+            if krow.get("jury_consensus") is not None:
+                h_jury_y.append(hb)
+                j_jury_y.append(bool(krow["jury_consensus"]))
+
+        def _agree(a: list[bool], b: list[bool]) -> dict:
+            if not a:
+                return {"n": 0, "agreement_pct": 0.0, "cohen_kappa": 0.0}
+            ag = round(100.0 * sum(1 for x, y in zip(a, b, strict=True) if x == y) / len(a), 1)
+            return {"n": len(a), "agreement_pct": ag, "cohen_kappa": compute_cohen_kappa(a, b)}
+
+        tp = sum(1 for y, p in zip(h_un_y, u_un_y, strict=True) if y and p)
+        fp = sum(1 for y, p in zip(h_un_y, u_un_y, strict=True) if (not y) and p)
+        tn = sum(1 for y, p in zip(h_un_y, u_un_y, strict=True) if (not y) and (not p))
+        fn = sum(1 for y, p in zip(h_un_y, u_un_y, strict=True) if y and (not p))
+        prec = tp / max(1, tp + fp)
+        rec = tp / max(1, tp + fn)
+        f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) else 0.0
+        fpr = fp / max(1, fp + tn)
+
+        return {
+            "total_queue": total_q,
+            "decisive_human_labels": len(h_mod_y),
+            "uncertain_count": uncertain,
+            "human_vs_mod": _agree(h_mod_y, m_mod_y),
+            "human_vs_jury": _agree(h_jury_y, j_jury_y),
+            "unshill_on_human": {
+                "n": len(h_un_y),
+                "precision_pct": round(100.0 * prec, 1),
+                "recall_pct": round(100.0 * rec, 1),
+                "f1_pct": round(100.0 * f1, 1),
+                "fpr_pct": round(100.0 * fpr, 1),
+            },
+        }
 
     @app.get("/fonts/{filename}")
     def serve_font(filename: str) -> FileResponse:

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unshill — Blinded Human Calibration Audit</title>
+  <!--__UNSHILL_FONTS__-->
+  <style>
+    :root {
+      --bg-canvas: #F5F4F0;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #ECEAE4;
+      --border: #DEDBD2;
+      --border-strong: #C7C3B6;
+      --ink-primary: #14161A;
+      --ink-secondary: #505664;
+      --ink-tertiary: #69707F;
+      --accent: #C93B25;
+      --accent-soft: rgba(201, 59, 37, 0.09);
+      --verified: #0F766E;
+      --verified-soft: rgba(15, 118, 110, 0.10);
+      --caution: #B45309;
+      --caution-soft: rgba(180, 83, 9, 0.10);
+    }
+    [data-theme="dark"] {
+      --bg-canvas: #0F1115;
+      --bg-surface: #15181F;
+      --bg-subtle: #1C2029;
+      --border: #262B36;
+      --border-strong: #373E4E;
+      --ink-primary: #F1F2F6;
+      --ink-secondary: #9CA3B2;
+      --ink-tertiary: #7E8698;
+      --accent: #E14B32;
+      --accent-soft: rgba(225, 75, 50, 0.15);
+      --verified: #2DD4BF;
+      --verified-soft: rgba(45, 212, 191, 0.14);
+      --caution: #F59E0B;
+      --caution-soft: rgba(245, 158, 11, 0.15);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      height: 56px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.01em; }
+    .brand a { color: var(--ink-primary); text-decoration: none; }
+    .badge {
+      font-size: 11px; padding: 2px 8px; border-radius: 4px;
+      border: 1px solid var(--border); background: var(--bg-subtle); color: var(--ink-secondary);
+    }
+    .controls-top { display: flex; align-items: center; gap: 10px; }
+    .btn {
+      font: inherit; font-weight: 500; font-size: 13px;
+      padding: 7px 13px; border-radius: 6px;
+      border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--ink-primary);
+      cursor: pointer; transition: background 150ms cubic-bezier(0.23, 1, 0.32, 1), transform 120ms ease-out;
+    }
+    .btn:hover { background: var(--bg-subtle); }
+    .btn:active { transform: scale(0.98); }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .wrap { max-width: 960px; margin: 24px auto 48px; padding: 0 20px; }
+    .progress-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 16px; padding: 12px 16px;
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px;
+    }
+    .meter { flex: 1; height: 6px; background: var(--bg-subtle); border-radius: 3px; overflow: hidden; }
+    .meter-fill { height: 100%; background: var(--verified); width: 0%; transition: width 150ms ease-out; }
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 20px 22px; margin-bottom: 16px;
+    }
+    .card-hdr {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+    }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px;
+    }
+    @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .kpi {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .kpi-label { font-size: 11px; color: var(--ink-tertiary); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 18px; font-weight: 600; margin-top: 2px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; }
+    .pill {
+      font-size: 12px; padding: 2px 8px; border-radius: 4px;
+      background: var(--bg-subtle); border: 1px solid var(--border); color: var(--ink-secondary);
+    }
+    .pill.accent { background: var(--accent-soft); border-color: rgba(201,59,37,0.3); color: var(--accent); }
+    .snippet-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+    .snippet {
+      padding: 10px 12px; border-radius: 6px; background: var(--bg-canvas);
+      border: 1px solid var(--border); font-size: 13px; color: var(--ink-primary);
+      word-break: break-word;
+    }
+    .actions {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px;
+    }
+    @media (max-width: 640px) { .actions { grid-template-columns: 1fr; } }
+    .act-btn {
+      font: inherit; font-weight: 600; padding: 13px 16px; border-radius: 8px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      border: 1.5px solid var(--border-strong); background: var(--bg-surface); color: var(--ink-primary);
+      transition: all 150ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .act-btn:active { transform: scale(0.98); }
+    .act-btn.promo { border-color: var(--accent); color: var(--accent); }
+    .act-btn.promo.selected, .act-btn.promo:hover { background: var(--accent); color: #FFF; }
+    .act-btn.organic { border-color: var(--verified); color: var(--verified); }
+    .act-btn.organic.selected, .act-btn.organic:hover { background: var(--verified); color: #FFF; }
+    .act-btn.uncertain { border-color: var(--caution); color: var(--caution); }
+    .act-btn.uncertain.selected, .act-btn.uncertain:hover { background: var(--caution); color: #FFF; }
+    .kbd {
+      font-size: 11px; padding: 1px 6px; border-radius: 4px;
+      border: 1px solid currentColor; opacity: 0.78;
+    }
+    .nav-row {
+      display: flex; align-items: center; justify-content: space-between; margin-top: 14px;
+      color: var(--ink-tertiary); font-size: 12px;
+    }
+    .report-box {
+      display: none; background: var(--bg-surface); border: 1px solid var(--verified);
+      border-radius: 8px; padding: 20px 22px; margin-top: 16px;
+    }
+    .report-box.visible { display: block; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { font-size: 11px; text-transform: uppercase; color: var(--ink-tertiary); background: var(--bg-subtle); }
+    .empty { text-align: center; padding: 48px 20px; color: var(--ink-secondary); }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; transform: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <a href="/">UNSHILL</a>
+      <span class="badge mono">BLINDED HUMAN CALIBRATION</span>
+    </div>
+    <div class="controls-top">
+      <button class="btn" id="btnNextUnlabeled" title="Jump to next unlabeled (U)">Next Unlabeled</button>
+      <button class="btn" id="btnReport">Calibration Report</button>
+      <button class="btn" id="btnTheme">Dark</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="progress-bar">
+      <span class="mono" id="progressText">Loading queue...</span>
+      <div class="meter"><div class="meter-fill" id="meterFill"></div></div>
+      <span class="mono" id="curStatus" style="color:var(--ink-secondary)">0%</span>
+    </div>
+
+    <section class="card" id="caseCard">
+      <div class="empty">Loading blinded real Reddit account dossiers...</div>
+    </section>
+
+    <section class="report-box" id="reportBox">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <h3 style="margin:0;font-size:16px;">Three-Way Human Calibration Report</h3>
+        <button class="btn" id="btnCloseReport">Hide</button>
+      </div>
+      <div id="reportContent" style="margin-top:12px;"></div>
+    </section>
+  </main>
+
+  <script>
+    let items = [];
+    let labels = {};
+    let cur = 0;
+
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      document.getElementById('btnTheme').textContent = t === 'dark' ? 'Light' : 'Dark';
+      localStorage.setItem('unshill-theme', t);
+    }
+    applyTheme(localStorage.getItem('unshill-theme') || 'light');
+    document.getElementById('btnTheme').onclick = () =>
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function updateProgress() {
+      const done = items.filter(it => labels[it.case_id] && labels[it.case_id].label).length;
+      const pct = items.length ? Math.round((100 * done) / items.length) : 0;
+      document.getElementById('progressText').textContent = `${done} / ${items.length} labeled`;
+      document.getElementById('meterFill').style.width = `${pct}%`;
+      document.getElementById('curStatus').textContent = `${pct}%`;
+    }
+
+    function renderCase() {
+      updateProgress();
+      const card = document.getElementById('caseCard');
+      if (!items.length) {
+        card.innerHTML = '<div class="empty">No calibration queue found at <span class="mono">data/unshillbench/human_calibration_60.jsonl</span>. Run <span class="mono">scripts/run_v1_1_experiments.py</span> first.</div>';
+        return;
+      }
+      const it = items[cur];
+      const curLbl = (labels[it.case_id] || {}).label || '';
+      const subPills = Object.entries(it.subreddits || {}).map(([s, n]) =>
+        `<span class="pill mono">r/${esc(s)} (${n})</span>`).join('');
+      const domPills = Object.entries(it.external_domains || {}).map(([d, n]) =>
+        `<span class="pill accent mono">${esc(d)} (${n})</span>`).join('');
+      const brandPills = Object.entries(it.brand_mentions || {}).map(([b, n]) =>
+        `<span class="pill accent mono">${esc(b)} (${n})</span>`).join('');
+      const snippets = (it.snippets || []).map(s => `<li class="snippet">${esc(s)}</li>`).join('')
+        || '<li class="snippet" style="color:var(--ink-tertiary)">No text snippets captured.</li>';
+
+      card.innerHTML = `
+        <div class="card-hdr">
+          <div>
+            <span class="mono" style="font-weight:700;font-size:15px;">${esc(it.case_id)}</span>
+            <span class="mono" style="color:var(--ink-tertiary);margin-left:8px;">${esc(it.author_hash)}</span>
+          </div>
+          <span class="badge mono">Case ${cur + 1} of ${items.length} ${curLbl ? '· ' + curLbl.toUpperCase() : '· UNLABELED'}</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-label">Posts</div><div class="kpi-val mono">${it.posts_count}</div></div>
+          <div class="kpi"><div class="kpi-label">Comments</div><div class="kpi-val mono">${it.comments_count}</div></div>
+          <div class="kpi"><div class="kpi-label">Exact Dup Titles</div><div class="kpi-val mono">${it.duplicate_titles}</div></div>
+          <div class="kpi"><div class="kpi-label">24h Burst Posts</div><div class="kpi-val mono">${it.burst_24h_posts}</div></div>
+        </div>
+        <div style="font-size:12px;color:var(--ink-tertiary);font-weight:600;">ACTIVE SUBREDDITS</div>
+        <div class="pill-row">${subPills || '<span class="pill">None</span>'}</div>
+        ${(domPills || brandPills) ? `<div style="font-size:12px;color:var(--ink-tertiary);font-weight:600;">DOMAINS &amp; LINK-LESS BRANDS</div><div class="pill-row">${domPills}${brandPills}</div>` : ''}
+        <div style="font-size:12px;color:var(--ink-tertiary);font-weight:600;margin-bottom:6px;">BLINDED ACCOUNT TIMELINE SAMPLES</div>
+        <ul class="snippet-list">${snippets}</ul>
+        <div class="actions">
+          <button class="act-btn promo ${curLbl==='promo'?'selected':''}" onclick="submitLabel('promo')">
+            <span class="kbd mono">1</span> Astroturf / Promo
+          </button>
+          <button class="act-btn organic ${curLbl==='organic'?'selected':''}" onclick="submitLabel('organic')">
+            <span class="kbd mono">2</span> Organic / Benign
+          </button>
+          <button class="act-btn uncertain ${curLbl==='uncertain'?'selected':''}" onclick="submitLabel('uncertain')">
+            <span class="kbd mono">3</span> Uncertain / Skip
+          </button>
+        </div>
+        <div class="nav-row">
+          <div>
+            <button class="btn" onclick="step(-1)" ${cur===0?'disabled':''}>Prev (K)</button>
+            <button class="btn" onclick="step(1)" ${cur>=items.length-1?'disabled':''}>Next (J)</button>
+          </div>
+          <span class="mono">Keys: 1 Promo · 2 Organic · 3 Skip · J/K Nav · U Next Unlabeled</span>
+        </div>
+      `;
+    }
+
+    function step(delta) {
+      cur = Math.max(0, Math.min(items.length - 1, cur + delta));
+      renderCase();
+    }
+
+    function jumpNextUnlabeled() {
+      const idx = items.findIndex((it, i) => i >= cur && !(labels[it.case_id] && labels[it.case_id].label));
+      if (idx !== -1) { cur = idx; renderCase(); return; }
+      const wrapIdx = items.findIndex(it => !(labels[it.case_id] && labels[it.case_id].label));
+      if (wrapIdx !== -1) { cur = wrapIdx; renderCase(); }
+    }
+
+    async function submitLabel(lbl) {
+      const it = items[cur];
+      if (!it) return;
+      labels[it.case_id] = { label: lbl };
+      renderCase();
+      await fetch('/api/annotate/label', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ case_id: it.case_id, label: lbl }),
+      });
+      if (cur < items.length - 1) { cur += 1; renderCase(); }
+    }
+
+    async function loadReport() {
+      const box = document.getElementById('reportBox');
+      const content = document.getElementById('reportContent');
+      box.classList.add('visible');
+      content.textContent = 'Computing calibration agreement...';
+      const resp = await fetch('/api/annotate/report');
+      const data = await resp.json();
+      if (!resp.ok) { content.textContent = data.detail || 'Error loading report'; return; }
+      content.innerHTML = `
+        <p style="margin:0 0 8px;">Decisive human labels: <strong class="mono">${data.decisive_human_labels}</strong> / ${data.total_queue} (uncertain: <span class="mono">${data.uncertain_count}</span>)</p>
+        <table>
+          <thead><tr><th>Comparison Pair</th><th>N</th><th>Agreement</th><th>Cohen's Kappa</th><th>F1 / Note</th></tr></thead>
+          <tbody>
+            <tr><td>Human vs. Moderator-Removal Proxy</td><td class="mono">${data.human_vs_mod.n}</td><td class="mono">${data.human_vs_mod.agreement_pct}%</td><td class="mono">${data.human_vs_mod.cohen_kappa}</td><td class="mono">Proxy Purity</td></tr>
+            <tr><td>Human vs. Cross-Family LLM Jury</td><td class="mono">${data.human_vs_jury.n}</td><td class="mono">${data.human_vs_jury.agreement_pct}%</td><td class="mono">${data.human_vs_jury.cohen_kappa}</td><td class="mono">Consensus Subset</td></tr>
+            <tr><td><strong>Unshill (Zero-Shot) on Human Gold</strong></td><td class="mono">${data.unshill_on_human.n}</td><td class="mono">P=${data.unshill_on_human.precision_pct}% R=${data.unshill_on_human.recall_pct}%</td><td class="mono">FPR=${data.unshill_on_human.fpr_pct}%</td><td class="mono"><strong>F1=${data.unshill_on_human.f1_pct}%</strong></td></tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    document.getElementById('btnNextUnlabeled').onclick = jumpNextUnlabeled;
+    document.getElementById('btnReport').onclick = loadReport;
+    document.getElementById('btnCloseReport').onclick = () =>
+      document.getElementById('reportBox').classList.remove('visible');
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target && ['INPUT','TEXTAREA'].includes(e.target.tagName)) return;
+      if (e.key === '1') submitLabel('promo');
+      else if (e.key === '2') submitLabel('organic');
+      else if (e.key === '3') submitLabel('uncertain');
+      else if (e.key === 'ArrowRight' || e.key === 'j' || e.key === 'J') step(1);
+      else if (e.key === 'ArrowLeft' || e.key === 'k' || e.key === 'K') step(-1);
+      else if (e.key === 'u' || e.key === 'U') jumpNextUnlabeled();
+    });
+
+    (async () => {
+      const resp = await fetch('/api/annotate/queue');
+      const data = await resp.json();
+      items = data.items || [];
+      labels = data.labels || {};
+      const firstUn = items.findIndex(it => !(labels[it.case_id] && labels[it.case_id].label));
+      cur = firstUn !== -1 ? firstUn : 0;
+      renderCase();
+    })();
+  </script>
+</body>
+</html>

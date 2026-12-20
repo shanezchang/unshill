@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import pathlib
 
@@ -112,6 +113,44 @@ def test_store_cohort_audit_reports_and_workbench_api(tmp_path: pathlib.Path) ->
     ).json()
     assert diag["verdict"] == "Clean Signal"
     assert ["Apollo", "Smartlead"] in diag["churn_pairs"]
+
+
+def test_blinded_human_calibration_workbench_endpoints(tmp_path: pathlib.Path) -> None:
+    db = tmp_path / "cal.db"
+    cal_dir = tmp_path / "cal"
+    cal_dir.mkdir()
+    queue_rows = [
+        {"case_id": "cal_001", "author_hash": "u_aaa", "posts_count": 3, "comments_count": 0, "duplicate_titles": 2, "burst_24h_posts": 2, "subreddits": {"SaaS": 3}, "external_domains": {}, "brand_mentions": {"Klaviyo": 3}, "snippets": ["[POST r/SaaS] Try Klaviyo"]},
+        {"case_id": "cal_002", "author_hash": "u_bbb", "posts_count": 1, "comments_count": 4, "duplicate_titles": 0, "burst_24h_posts": 0, "subreddits": {"webdev": 5}, "external_domains": {}, "brand_mentions": {}, "snippets": ["[COMMENT r/webdev] Normal debugging help."]},
+    ]
+    (cal_dir / "human_calibration_60.jsonl").write_text(
+        "\n".join(json.dumps(r) for r in queue_rows) + "\n", encoding="utf-8"
+    )
+    (cal_dir / "human_calibration_60_key.json").write_text(
+        json.dumps(
+            {
+                "cal_001": {"mod_proxy_label": True, "judge_a_label": True, "judge_b_label": True, "jury_consensus": True, "unshill_pred": True, "unshill_prob": 0.91},
+                "cal_002": {"mod_proxy_label": False, "judge_a_label": False, "judge_b_label": False, "jury_consensus": False, "unshill_pred": False, "unshill_prob": 0.08},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    app = create_app(db_target=db, calibration_dir=cal_dir)
+    client = TestClient(app)
+    assert client.get("/annotate").status_code == 200
+    q = client.get("/api/annotate/queue").json()
+    assert len(q["items"]) == 2
+    assert "unshill_pred" not in str(q)
+
+    assert client.post("/api/annotate/label", json={"case_id": "cal_001", "label": "promo"}).status_code == 200
+    assert client.post("/api/annotate/label", json={"case_id": "cal_002", "label": "organic"}).status_code == 200
+
+    rep = client.get("/api/annotate/report").json()
+    assert rep["decisive_human_labels"] == 2
+    assert rep["human_vs_mod"]["agreement_pct"] == 100.0
+    assert rep["human_vs_jury"]["cohen_kappa"] == 1.0
+    assert rep["unshill_on_human"]["f1_pct"] == 100.0
 
 
 def test_commercial_cohort_yaml_config_loads() -> None:

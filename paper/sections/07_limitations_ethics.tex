@@ -2,14 +2,15 @@
 \label{sec:limitations}
 
 \paragraph{Limitations.}
-First, our independent wild benchmark relies on subreddit moderator and AutoModerator removals as a real-world ground-truth proxy.
-While moderator actions reflect authentic community enforcement independent of \unshill{}, moderators may remove benign posts for formatting rules and miss subtle stealth campaigns; scaling double-blind human adjudication over stratified real candidates (\texttt{unshill bench mine}) remains valuable complementary validation.
-Second, our wild evaluation reflects a 13,529-item multi-year cohort across 20 English subreddits rather than full Reddit-wide user timelines; streaming multi-terabyte offline \texttt{.zst} dumps (supported natively by our archive adapter) will further tighten non-promotional history coverage and cross-account coordination graphs.
-Third, our brand lexicon and switching templates target English B2B SaaS and e-commerce communities; extending to consumer verticals or non-English UGC forums requires localized entity vocabularies and subreddit base-rate priors.
-Finally, as formalized in Proposition~\ref{prop:camouflage}, a well-funded adversary willing to maintain continuously interleaved organic activity across many distinct aged accounts can still trade capital for stealth; \unshill{} raises the economic floor of astroturfing rather than claiming impossibility.
+First, our two real-world validation anchors combine independent moderator removals ($n=521$) with a transparent cross-family frontier LLM adjudication jury ($n=170$ blinded accounts; $n=139$ unanimous consensus, $\kappa=0.647$).
+While both anchors are strictly independent of \unshill{} and strongly agree with each other ($\kappa=0.712$), neither replaces large-scale double-blind human annotation; to make manual validation low-friction, we ship a stratified 60-account blinded keyboard calibration UI (\texttt{/annotate}) directly inside our workbench for future human-in-the-loop expansion.
+Second, our wild evaluation spans 13,529 posts and comments across 20 English subreddits rather than full Reddit-wide user histories; streaming multi-terabyte offline \texttt{.zst} dumps (natively supported by our archive adapter) will close the remaining non-promotional subreddit dilution edge cases observed on 1--5 of our 50 real threads.
+Third, our brand lexicon and switching templates focus on English B2B SaaS, e-commerce, and technical tool communities; adapting to consumer verticals or non-English UGC forums requires localized entity vocabularies and community base-rate priors.
+Finally, as formalized in Proposition~\ref{prop:camouflage}, a well-funded adversary willing to interleave continuous genuine participation across many distinct aged accounts can trade capital for stealth; \unshill{} raises the economic cost floor of astroturfing rather than claiming absolute impossibility.
 
 \paragraph{Ethics Statement.}
 \unshill{} is engineered strictly for \emph{passive observation and defensive auditing}.
-The codebase contains no automated posting, commenting, voting, or outbound solicitation functionality.
-Because automated behavioral scores are probabilistic risk indicators rather than legal proof of paid misconduct, \unshill{} surfaces inspectable structural evidence rather than defamatory attributions against named individuals or vendors.
-All public benchmark artifacts, audit summaries, and candidate annotation queues apply deterministic salted one-way hashing to ordinary usernames and anonymize small commercial domains to protect user privacy and uphold responsible research standards.
+The repository contains no automated posting, commenting, voting, or outbound marketing code.
+We strictly avoid misrepresenting model-assisted adjudication as human labeling: all cross-family LLM jury evaluations are explicitly disclosed with model identifiers and agreement statistics.
+Because behavioral provenance scores are probabilistic risk indicators rather than legal proof of paid misconduct, \unshill{} exposes transparent structural features rather than defamatory claims against named individuals or companies.
+All public benchmark files, audit summaries, and calibration queues apply deterministic salted one-way hashing to ordinary usernames and anonymize small commercial domains to protect user privacy.

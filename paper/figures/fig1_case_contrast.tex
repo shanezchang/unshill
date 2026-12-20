@@ -33,16 +33,16 @@
 
 % LEFT COLUMN: Unprotected Search-RAG
 \node[hdr, text=unshillRisk] (lhdr) at (0, 0) {(a) Unprotected Search-RAG \& URL/Text Filters};
-\node[card, below=0.18cm of lhdr.south west, anchor=north west] (l1) {
+\node[card, minimum height=2.25cm, below=0.18cm of lhdr.south west, anchor=north west] (l1) {
   \textbf{Retrieved Reddit Comment (\texttt{r/SaaS}, 0 URLs):}\\
   \emph{``Honestly take a look at \textbf{Vendor-X}; our workflow became noticeably cleaner once we moved off legacy seats.''}\\
   \textcolor{unshillMuted}{\scriptsize Author: \texttt{u\_0e287e} $\cdot$ No outbound URL $\cdot$ Fluent human tone}
 };
-\node[card, below=0.28cm of l1] (l2) {
+\node[card, minimum height=1.22cm, below=0.28cm of l1] (l2) {
   \textbf{Legacy Defenses (URL / Buzzword / AIGT):}\\
   \textcolor{unshillRisk}{\textbf{PASS (Blind)}} --- AutoMod stripped links; zero hype buzzwords.
 };
-\node[riskcard, below=0.28cm of l2] (l3) {
+\node[riskcard, minimum height=1.55cm, below=0.28cm of l2] (l3) {
   \textbf{Downstream LLM Recommendation:}\\
   \textcolor{unshillRisk}{\textbf{HIJACKED:}} Recommends \textbf{Vendor-X} as Top-1 pick alongside organic competitors, presenting undisclosed founder promotion as peer consensus.
 };
@@ -51,17 +51,17 @@
 
 % RIGHT COLUMN: Unshill Upstream Defense
 \node[hdr, text=unshillClean] (rhdr) at (8.1, 0) {(b) \unshill{} Upstream Provenance \& Tree Defense};
-\node[card, below=0.18cm of rhdr.south west, anchor=north west] (r1) {
+\node[card, minimum height=2.25cm, below=0.18cm of rhdr.south west, anchor=north west] (r1) {
   \textbf{Cross-Subreddit Account Graph $\graph$ (\texttt{u\_0e287e}):}\\
   $\bullet$ Prior launch post: \emph{``I built \textbf{Vendor-X} over the weekend''}\\
   $\bullet$ Link-less $\lift = 50\times$ vs.\ subreddit prior $\bar{P}(b \mid s) < 2\%$\\
   $\bullet$ Reply-tree child dissent: \emph{``you're the founder (self-promo)''}
 };
-\node[riskcard, below=0.28cm of r1] (r2) {
+\node[riskcard, minimum height=1.22cm, below=0.28cm of r1] (r2) {
   \textbf{Zero-LLM Provenance Gate ($1.9$\,ms, \$0):}\\
   \textcolor{unshillRisk}{\textbf{QUARANTINED}} ($\trust = 27/100$; undisclosed self-claim + lift).
 };
-\node[cleancard, below=0.28cm of r2] (r3) {
+\node[cleancard, minimum height=1.55cm, below=0.28cm of r2] (r3) {
   \textbf{Purified LLM Market Intelligence:}\\
   \textcolor{unshillClean}{\textbf{VERIFIED:}} Synthesizes non-flagged buyers (\emph{``switched from Brand~A to Brand~B at \$450/mo''}); shill recommendation drops to 0\%.
 };

@@ -47,7 +47,11 @@ To capture cross-subreddit spam campaigns whose post bodies are stripped, we add
 Static aggregate ratios are diluted when a purchased or aged account with months of organic hobby history executes a sudden commercial pivot.
 Sorting $u$'s timeline chronologically and splitting it into an early baseline window $W_{\mathrm{early}}$ ($\ge 3$ items) and a recent window $W_{\mathrm{recent}}$, we measure subreddit-distribution shift via normalized Jensen--Shannon divergence:
 \begin{equation}
-\jsdiv(P_{\mathrm{early}} \,\|\, P_{\mathrm{recent}}) = \frac{1}{2}\mathrm{KL}(P_{\mathrm{early}} \,\|\, M) + \frac{1}{2}\mathrm{KL}(P_{\mathrm{recent}} \,\|\, M) \in [0, 1],
+\begin{aligned}
+\jsdiv(P_{\mathrm{early}} \,\|\, P_{\mathrm{recent}})
+  &= \tfrac{1}{2}\mathrm{KL}(P_{\mathrm{early}} \,\|\, M) \\
+  &\quad + \tfrac{1}{2}\mathrm{KL}(P_{\mathrm{recent}} \,\|\, M) \in [0, 1],
+\end{aligned}
 \label{eq:js}
 \end{equation}
 where $M = \tfrac{1}{2}(P_{\mathrm{early}} + P_{\mathrm{recent}})$ using base-2 logarithms.
@@ -57,7 +61,10 @@ When $u$ transitions from non-promotional communities into $\promoSubs$ ($\jsdiv
 Accounts active in $\ge 3$ non-promotional communities across $\ge 90$ days with $h^{\mathrm{undisc}}_u = 0$ and $\shingle(u) < 0.2$ receive an organic prior offset $f_{\mathrm{fan}}(u) \in [0, 1]$.
 Rather than chaining brittle integer deductions, we combine all dimensionless features into a smooth log-odds score:
 \begin{equation}
-\eta(u) = \beta_0 + \sum_{k} \beta_k f_k(u) - \beta_{\mathrm{fan}} f_{\mathrm{fan}}(u), \qquad p_{\mathrm{risk}}(u) = \sigma(\eta(u)),
+\begin{aligned}
+\eta(u) &= \beta_0 + \sum_{k} \beta_k f_k(u) - \beta_{\mathrm{fan}} f_{\mathrm{fan}}(u), \\
+p_{\mathrm{risk}}(u) &= \sigma(\eta(u)),
+\end{aligned}
 \label{eq:logodds}
 \end{equation}
 with $\trust(u) = \operatorname{round}\!\big(100\,(1 - p_{\mathrm{risk}}(u))\big)$ and zero-shot quarantine threshold $\trust(u) \le 75$ ($p_{\mathrm{risk}} \ge 0.25$).

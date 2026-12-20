@@ -25,7 +25,7 @@ Because subreddit moderators strip outbound links across commercial communities,
 - **Dual-Track Reddit Ingestion**: Pluggable live **Reddit API** adapter (multi-sort listings, cohort-scoped keyword search, concurrent nested comment trees) paired with offline `.zst` / `.jsonl` monthly archive streaming into **PostgreSQL 17** or zero-setup **SQLite WAL**.
 - **Link-less Brand & Churn Graph**: Captures plain-text commercial SaaS mentions, indie launch claims (`"I built X"`), and directed competitor migrations (`Brand A -> Brand B` or `Custom / In-House`) even when zero clickable URLs appear.
 - **Zero-LLM Account-Graph Provenance**: Combines cross-thread undisclosed self-claim matching, **Subreddit Base-Rate Entity Lift**, `O(|E| log |V|)` log-lift bipartite graph peeling, cross-thread template shingling, broadcast-burst invariants, and temporal **Jensen–Shannon divergence** regime-shift detection into a smooth log-odds risk model (`0–100`) with hard-negative guards protecting genuine multi-community fans.
-- **Interactive Workbench & Live Diagnostic (`unshill serve`)**: FastAPI UI backed by PostgreSQL 17 / SQLite WAL with `POST /api/diagnose` to audit any pasted Reddit discussion or live thread URL, plus offline HTML snapshot exports (`unshill report --format html`).
+- **Interactive Workbench, Live Diagnostics & Blinded Calibration (`unshill serve`)**: FastAPI UI backed by PostgreSQL 17 / SQLite WAL with `POST /api/diagnose` to audit any pasted Reddit discussion or live thread URL, offline HTML exports (`unshill report --format html`), and a keyboard-driven blinded human calibration workbench at `/annotate` (`1`/`2`/`3` shortcuts + live three-way Cohen's kappa reporting).
 
 ## Quick Start
 
