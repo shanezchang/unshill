@@ -153,6 +153,62 @@ def test_blinded_human_calibration_workbench_endpoints(tmp_path: pathlib.Path) -
     assert rep["unshill_on_human"]["f1_pct"] == 100.0
 
 
+def test_3class_multi_annotator_double_blind_iaa_and_import(tmp_path: pathlib.Path) -> None:
+    db = tmp_path / "cal3.db"
+    cal_dir = tmp_path / "cal3"
+    cal_dir.mkdir()
+    rows = [
+        {"case_id": "aud_001", "tier": "iaa_core_60", "author_hash": "u_001", "posts_count": 4, "comments_count": 1, "unique_subreddits": 2, "span_days": 12.0, "duplicate_titles": 2, "burst_24h_posts": 2, "subreddits": {"SaaS": 5}, "external_domains": {"spam.example": 4}, "brand_mentions": {}, "snippets": ["[POST r/SaaS] Stealth drop"]},
+        {"case_id": "aud_002", "tier": "iaa_core_60", "author_hash": "u_002", "posts_count": 3, "comments_count": 1, "unique_subreddits": 3, "span_days": 20.0, "duplicate_titles": 0, "burst_24h_posts": 0, "subreddits": {"SideProject": 3}, "external_domains": {}, "brand_mentions": {}, "snippets": ["[POST r/SideProject] Disclosure: I built this"]},
+        {"case_id": "aud_003", "tier": "iaa_core_60", "author_hash": "u_003", "posts_count": 1, "comments_count": 5, "unique_subreddits": 4, "span_days": 120.0, "duplicate_titles": 0, "burst_24h_posts": 0, "subreddits": {"webdev": 4}, "external_domains": {}, "brand_mentions": {}, "snippets": ["[COMMENT r/webdev] Organic reply"]},
+    ]
+    (cal_dir / "human_audit_150_3class.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+    (cal_dir / "human_audit_150_3class_key.json").write_text(
+        json.dumps(
+            {
+                "aud_001": {"author": "a1", "tier": "iaa_core_60", "judge_a_label": True, "judge_b_label": True, "jury_consensus": True, "unshill_pred": True, "unshill_prob": 0.92},
+                "aud_002": {"author": "a2", "tier": "iaa_core_60", "judge_a_label": True, "judge_b_label": True, "jury_consensus": True, "unshill_pred": False, "unshill_prob": 0.06},
+                "aud_003": {"author": "a3", "tier": "iaa_core_60", "judge_a_label": False, "judge_b_label": False, "jury_consensus": False, "unshill_pred": False, "unshill_prob": 0.02},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    app = create_app(db_target=db, calibration_dir=cal_dir)
+    client = TestClient(app)
+    q1 = client.get("/api/annotate/queue?annotator=ann1").json()
+    assert q1["mode"] == "3class"
+    assert len(q1["items"]) == 3
+    assert "unshill_pred" not in str(q1)
+
+    for cid, lbl in [("aud_001", "undisclosed_promo"), ("aud_002", "disclosed_founder"), ("aud_003", "organic")]:
+        assert client.post("/api/annotate/label", json={"case_id": cid, "label": lbl, "annotator_id": "ann1"}).status_code == 200
+
+    # Peer 2 stays strictly blind to Peer 1's labels
+    q2 = client.get("/api/annotate/queue?annotator=ann2").json()
+    assert q2["labels"] == {}
+
+    # Import Peer 2 + Peer 3 offline JSON exports to verify pairwise Cohen's kappa and 3-way Fleiss' kappa
+    imp2 = client.post(
+        "/api/annotate/import",
+        json={"annotator_id": "ann2", "labels": {"aud_001": {"label": "undisclosed_promo"}, "aud_002": {"label": "disclosed_founder"}, "aud_003": {"label": "organic"}}},
+    )
+    assert imp2.status_code == 200
+    imp3 = client.post(
+        "/api/annotate/import",
+        json={"annotator_id": "ann3", "labels": {"aud_001": {"label": "undisclosed_promo"}, "aud_002": {"label": "disclosed_founder"}, "aud_003": {"label": "organic"}}},
+    )
+    assert imp3.status_code == 200
+
+    rep = client.get("/api/annotate/report?annotator=ann1").json()
+    assert rep["mode"] == "3class"
+    assert len(rep["per_annotator"]) == 3
+    assert rep["pairwise_human_iaa"][0]["kappa_3class"] == 1.0
+    assert rep["fleiss_kappa_3class"] == 1.0
+    assert rep["strict_undisclosed_only"]["unshill_zero_shot"]["f1_pct"] == 100.0
+    assert rep["broad_all_commercial"]["jury_consensus"]["f1_pct"] == 100.0
+
+
 def test_commercial_cohort_yaml_config_loads() -> None:
     root = pathlib.Path(__file__).resolve().parents[1]
     cfg = load_config(root / "configs" / "commercial_cohort.yaml")
