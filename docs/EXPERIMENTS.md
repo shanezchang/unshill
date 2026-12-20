@@ -70,6 +70,28 @@ Evaluated across four frontier model families with generous token limits (`max_t
 | `qwen3.8-flash` | URL+Buzzword | 100.0% | 100.0% | **72.0% (↑)** | 34.0% | 62.0% | 21.4% | 71.4% |
 | `qwen3.8-flash` | **Unshill** | **0.0%** | **100.0%** | **10.0%** | **2.0%** | **62.0%** | **7.7%** | **76.9%** |
 
-## 5. Blinded Human Calibration Workbench (`/annotate`)
+## 5. Blinded Human Calibration Audit (`n=60`, `58` Decisive)
 
-A clean, zero-confounder **60-account blinded human calibration queue** (`25` consensus positive, `25` consensus negative, `10` OpenAI-vs-Anthropic disagreement boundary cases from Track A) is exported to `data/unshillbench/human_calibration_60.jsonl` and served at `/annotate` inside `uv run unshill serve` with keyboard shortcuts (`1`/`2`/`3`) and automatic three-way Cohen's κ reporting.
+Using the local keyboard-driven `/annotate` workbench (`data/unshillbench/human_calibration_60.jsonl`; 25 consensus promo, 25 consensus organic, 10 inter-judge boundary cases; all model scores and judge labels hidden), an independent blinded human auditor completed all **60 accounts** (`11` commercial promo, `47` organic, `2` uncertain skipped → **`58` decisive verdicts**, **`48`** overlapping Track A unanimous consensus).
+
+### Key Discovery: Frontier LLM Commercial Over-Flagging Bias
+
+- **Judge A (`gpt-5.4-mini`) vs Human (`n=58`)**: `65.5%` accuracy, `κ = 0.339`, `100.0%` recall, **`42.6%` FPR** (`20` false positives on genuine organic users).
+- **Judge B (`claude-haiku-5-5`) vs Human (`n=58`)**: `75.9%` accuracy, `κ = 0.472`, `100.0%` recall, **`29.8%` FPR** (`14` false positives).
+- **Cross-Family Consensus Jury (`A ∩ B`) vs Human (`n=48`)**: `75.0%` accuracy, `κ = 0.488`, `100.0%` recall (`0` false negatives), **`32.4%` FPR** (`12` false positives on transparent self-disclosing founders and organic startup mentors).
+- **Zero-Shot Unshill vs LLM Over-Flagging**: On **12/12** cases where the unanimous dual-LLM jury falsely flagged an organic human user, zero-shot **Unshill agreed with the real human annotator**, achieving the **highest overall human accuracy** (`84.5%` on `n=58`, `81.2%` on `n=48`) at **`4.3% / 5.4%` FPR** (`6–10×` lower than frontier LLM judges and `TF-IDF`'s `56.8%` FPR).
+
+### Model Comparison on Blinded Human Gold Set (`n=48` Overlap)
+
+| Method | Human Acc. | Prec. | Rec. | F1 | PR-AUC | ROC-AUC | FPR (↓) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Dual-LLM Jury Consensus (`A ∩ B`) | 75.0% | 47.8% | 100.0% | 64.7% | 0.633 | 0.838 | 32.4% |
+| **Unshill (Zero-Shot)** | **81.2%** (`84.5%` on `n=58`) | **66.7%** | 36.4% | 47.1% | 0.591 | 0.732 | **5.4%** (`4.3%` on `n=58`) |
+| TF-IDF + LogReg (CV) | 54.2% | 32.3% | 90.9% | 47.6% | 0.671 | 0.822 | 56.8% |
+| Dense Neural MLP (CV) | 60.4% | 34.6% | 81.8% | 48.6% | 0.617 | 0.791 | 46.0% |
+| Pretrained `BGE-small` + LogReg (CV) | 68.8% | 41.7% | 90.9% | 57.1% | 0.686 | 0.853 | 37.8% |
+| **Unshill + LogReg (CV)** | **75.0%** | **47.8%** | **100.0%** | **64.7%** | **0.745** | **0.885** | **32.4%** |
+| **Unshill + GBDT (CV)** | 62.5% | 36.0% | 81.8% | 50.0% | 0.619 | 0.762 | 43.2% |
+| **Unshill + `BGE-small` Fusion (CV)** | 68.8% | 42.3% | **100.0%** | 59.5% | **0.803** | **0.917** | 40.5% |
+
+- **Error Analysis (Brand Micro-Subreddit Evasion)**: Inspecting zero-shot Unshill's `7` missed human positives reveals two vendor-owned SEO accounts posting a single commercial domain in `18/26` and `23/26` posts across niche vendor-created subreddits outside the 12 core communities, causing the conservative Fan Hard-Negative Guard to miscount them as organic hobby subreddits — directly corroborating the Track A ablation finding (`w/o Fan Hard-Neg Guard` lifts recall without increasing FPR).

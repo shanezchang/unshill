@@ -30,8 +30,10 @@ def render_paper_tables_v1_2(
     ta = v12["track_a_same_source_live"]
     tb = v12["track_b_homogeneous_pullpush"]
     tb_map = {m["model"]: m for m in tb["models"]}
+    hc = v12.get("human_calibration_60", {})
+    hc_map = {m["model"]: m for m in hc.get("models_on_human_48", [])}
 
-    # Table 2: Unified Zero-Confounder Real-World Benchmark (Track A Full-Timeline + Track B PullPush-Only)
+    # Table 2: Unified Zero-Confounder Real-World Benchmark (Track A + Track B + Blinded Human Audit)
     t2_rows: list[str] = []
     for m in ta["models"]:
         raw_nm = m["model"]
@@ -47,18 +49,31 @@ def render_paper_tables_v1_2(
         bm = tb_map.get(raw_nm)
         b_f1 = f"{_p(bm['f1'])}" if bm else "--"
         b_pr = f"{bm['pr_auc']:.3f}" if bm else "--"
+        hm = hc_map.get(nm)
+        h_f1 = f"{_p(hm['f1'])}" if hm else "--"
+        h_pr = f"{hm['pr_auc']:.3f}" if hm else "--"
+        h_fpr = f"{_p(hm['fpr'])}" if hm else "--"
         is_ours = nm.startswith("Unshill")
         if is_ours:
             t2_rows.append(
                 f"\\textbf{{{nm}}} & \\textbf{{{_p(m['precision'])}}} & \\textbf{{{_p(m['recall'])}}} & "
                 f"\\textbf{{{_p(m['f1'])}}} & \\textbf{{{m['pr_auc']:.3f}}} & \\textbf{{{_p(m['fpr'])}}} & "
-                f"{m['latency_ms_per_case']:.2f} & \\textbf{{{b_f1}}} & \\textbf{{{b_pr}}} \\\\"
+                f"{m['latency_ms_per_case']:.2f} & \\textbf{{{b_f1}}} & \\textbf{{{b_pr}}} & "
+                f"\\textbf{{{h_f1}}} & \\textbf{{{h_pr}}} & \\textbf{{{h_fpr}}} \\\\"
             )
         else:
             t2_rows.append(
                 f"{nm} & {_p(m['precision'])} & {_p(m['recall'])} & {_p(m['f1'])} & "
-                f"{m['pr_auc']:.3f} & {_p(m['fpr'])} & {m['latency_ms_per_case']:.2f} & {b_f1} & {b_pr} \\\\"
+                f"{m['pr_auc']:.3f} & {_p(m['fpr'])} & {m['latency_ms_per_case']:.2f} & {b_f1} & {b_pr} & "
+                f"{h_f1} & {h_pr} & {h_fpr} \\\\"
             )
+    jury_hm = hc_map.get("Cross-Family Jury Consensus")
+    if jury_hm:
+        t2_rows.append("\\midrule")
+        t2_rows.append(
+            f"Dual-LLM Jury (A $\\cap$ B)$^\\dagger$ & -- & -- & -- & -- & -- & -- & -- & -- & "
+            f"{_p(jury_hm['f1'])} & {jury_hm['pr_auc']:.3f} & {_p(jury_hm['fpr'])} \\\\"
+        )
 
     # Table 3: Dual-Track Modular Ablation (Real Same-Source Track A + 56-case Diagnostic Stress Suite)
     wild_abl_map = {m["model"]: m for m in ta.get("wild_ablations", [])}
@@ -135,17 +150,17 @@ def render_paper_tables_v1_2(
         "\\begin{table*}[t]",
         "\\centering",
         "\\scriptsize",
-        "\\setlength{\\tabcolsep}{4.2pt}",
-        "\\begin{tabular}{lcccccc|cc}",
+        "\\setlength{\\tabcolsep}{3.0pt}",
+        "\\begin{tabular}{lcccccc|cc|ccc}",
         "\\toprule",
-        " & \\multicolumn{6}{c|}{\\textbf{Track A: Same-Source Full Timelines ($n=" + str(n_cons) + "$ Consensus)}} & \\multicolumn{2}{c}{\\textbf{Track B: Archive ($n=" + str(n_pp) + "$)}} \\\\",
-        "\\cmidrule(lr){2-7} \\cmidrule(lr){8-9}",
-        "\\textbf{Method} & \\textbf{P (\\%)} & \\textbf{R (\\%)} & \\textbf{F1 (\\%)} & \\textbf{PR-AUC} & \\textbf{FPR$\\downarrow$} & \\textbf{Lat.(ms)} & \\textbf{F1 (\\%)} & \\textbf{PR-AUC} \\\\",
+        " & \\multicolumn{6}{c|}{\\textbf{Track A: Full Timelines ($n=" + str(n_cons) + "$ Consensus)}} & \\multicolumn{2}{c|}{\\textbf{Track B ($n=" + str(n_pp) + "$)}} & \\multicolumn{3}{c}{\\textbf{Human Audit ($n=48$)}} \\\\",
+        "\\cmidrule(lr){2-7} \\cmidrule(lr){8-9} \\cmidrule(lr){10-12}",
+        "\\textbf{Method} & \\textbf{P} & \\textbf{R} & \\textbf{F1} & \\textbf{PR-AUC} & \\textbf{FPR$\\downarrow$} & \\textbf{Lat.(ms)} & \\textbf{F1} & \\textbf{PR-AUC} & \\textbf{F1} & \\textbf{PR-AUC} & \\textbf{FPR$\\downarrow$} \\\\",
         "\\midrule",
         *t2_rows,
         "\\bottomrule",
         "\\end{tabular}",
-        f"\\caption{{Zero-confounder real-world evaluation across two strictly homogeneous tracks. \\textbf{{Track A}}: full cross-Reddit timelines uniformly enriched via \\texttt{{/reddit/user/posts}} ({n_valid}/286 dual-judge dossiers; \\texttt{{gpt-5.4-mini}} vs.\\ \\texttt{{claude-haiku-5-5}}, agreement {agree:.1f}\\%, $\\kappa={kappa:.3f}$; {n_cons} unanimous consensus accounts). \\textbf{{Track B}}: strictly PullPush posts-only archive ({tb['positive_mod_removed']} mod-removed vs.\\ {tb['negative_surviving']} surviving, \\texttt{{[removed]}} stripped). LLM-Judge evaluated on 80 balanced Track A comment-only accounts (\\$0.05/1K).}}",
+        f"\\caption{{Zero-confounder real-world evaluation across three protocols (all P/R/F1/FPR in \\%). \\textbf{{Track A}}: uniform live cross-Reddit timelines ({n_valid}/286 dual-judge dossiers; \\texttt{{gpt-5.4-mini}} vs.\\ \\texttt{{claude-haiku-5-5}}, {agree:.1f}\\% agree, $\\kappa={kappa:.3f}$; {n_cons} unanimous consensus). \\textbf{{Track B}}: PullPush posts-only archive ({tb['positive_mod_removed']} mod-removed vs.\\ {tb['negative_surviving']} surviving, \\texttt{{[removed]}} stripped). \\textbf{{Human Audit}}: 48 Track A accounts overlapping our 60-account blinded human calibration ($n=58$ decisive). $^\\dagger$Dual-LLM jury reference evaluated against the blinded human auditor (75.0\\% acc., $\\kappa=0.488$); zero-shot \\unshill{{}} achieves top overall human accuracy (81.2\\% on $n=48$; 84.5\\% on $n=58$).}}",
         "\\label{tab:wild-baselines}",
         "\\end{table*}",
         "",
@@ -407,6 +422,8 @@ def main() -> int:
     fusion = json.loads((args.out_dir / "track_a_fusion_result.json").read_text(encoding="utf-8"))
     rep50 = json.loads((args.out_dir / "repaired_50_claude_deepseek.json").read_text(encoding="utf-8"))
     pw14 = json.loads((args.out_dir / "pure_wild_natural_rag.json").read_text(encoding="utf-8"))
+    hc_path = args.out_dir / "human_calibration_60_results.json"
+    hc60 = json.loads(hc_path.read_text(encoding="utf-8")) if hc_path.exists() else {}
 
     # Merge Track A models in clean logical paradigm order
     ta_models_raw = zc["track_a_same_source_live"]["models"]
@@ -443,6 +460,7 @@ def main() -> int:
         "rag_controlled_geo12": v11["multi_llm_contamination_geo12"],
         "rag_real_threads_50": ordered_r50,
         "rag_pure_wild_14": pw14,
+        "human_calibration_60": hc60,
     }
     (args.out_dir / "paper_experiments_v1_2.json").write_text(
         json.dumps(v12_payload, indent=2, ensure_ascii=True), encoding="utf-8"

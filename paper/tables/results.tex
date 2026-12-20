@@ -2,27 +2,29 @@
 \begin{table*}[t]
 \centering
 \scriptsize
-\setlength{\tabcolsep}{4.2pt}
-\begin{tabular}{lcccccc|cc}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{lcccccc|cc|ccc}
 \toprule
- & \multicolumn{6}{c|}{\textbf{Track A: Same-Source Full Timelines ($n=238$ Consensus)}} & \multicolumn{2}{c}{\textbf{Track B: Archive ($n=357$)}} \\
-\cmidrule(lr){2-7} \cmidrule(lr){8-9}
-\textbf{Method} & \textbf{P (\%)} & \textbf{R (\%)} & \textbf{F1 (\%)} & \textbf{PR-AUC} & \textbf{FPR$\downarrow$} & \textbf{Lat.(ms)} & \textbf{F1 (\%)} & \textbf{PR-AUC} \\
+ & \multicolumn{6}{c|}{\textbf{Track A: Full Timelines ($n=238$ Consensus)}} & \multicolumn{2}{c|}{\textbf{Track B ($n=357$)}} & \multicolumn{3}{c}{\textbf{Human Audit ($n=48$)}} \\
+\cmidrule(lr){2-7} \cmidrule(lr){8-9} \cmidrule(lr){10-12}
+\textbf{Method} & \textbf{P} & \textbf{R} & \textbf{F1} & \textbf{PR-AUC} & \textbf{FPR$\downarrow$} & \textbf{Lat.(ms)} & \textbf{F1} & \textbf{PR-AUC} & \textbf{F1} & \textbf{PR-AUC} & \textbf{FPR$\downarrow$} \\
 \midrule
-URL-Only Filter & 100.0 & 18.7 & 31.4 & 0.798 & 0.0 & 0.01 & 3.2 & 0.657 \\
-Text Buzzword Filter & 85.7 & 4.5 & 8.5 & 0.636 & 1.0 & 0.24 & 2.5 & 0.708 \\
-FRAUDAR (Bipartite Graph) & 100.0 & 0.8 & 1.5 & 0.779 & 0.0 & 2.62 & 0.9 & 0.591 \\
-\textbf{Unshill (Zero-Shot)} & \textbf{89.7} & \textbf{19.4} & \textbf{31.9} & \textbf{0.769} & \textbf{2.9} & 2.72 & \textbf{70.0} & \textbf{0.640} \\
-TF-IDF + LogReg (CV) & 72.6 & 85.1 & 78.3 & 0.868 & 41.3 & 0.57 & 62.6 & 0.739 \\
-Dense Neural MLP (CV) & 75.7 & 79.1 & 77.4 & 0.863 & 32.7 & 2.54 & 62.2 & 0.717 \\
-BGE-small + LogReg (CV) & 75.0 & 73.9 & 74.4 & 0.852 & 31.7 & 29.62 & -- & -- \\
-LLM-Judge (Text-Only) (GPT-5.4m) & 75.0 & 67.5 & 71.0 & 0.828 & 22.5 & 2846.50 & -- & -- \\
-\textbf{Unshill + LogReg (CV)} & \textbf{85.4} & \textbf{65.7} & \textbf{74.3} & \textbf{0.842} & \textbf{14.4} & 0.05 & \textbf{79.0} & \textbf{0.827} \\
-\textbf{Unshill + GBDT (CV)} & \textbf{79.0} & \textbf{81.3} & \textbf{80.2} & \textbf{0.844} & \textbf{27.9} & 0.71 & \textbf{79.8} & \textbf{0.817} \\
-\textbf{Unshill + BGE Fusion (CV)} & \textbf{82.5} & \textbf{70.2} & \textbf{75.8} & \textbf{0.876} & \textbf{19.2} & 32.34 & \textbf{--} & \textbf{--} \\
+URL-Only Filter & 100.0 & 18.7 & 31.4 & 0.798 & 0.0 & 0.01 & 3.2 & 0.657 & -- & -- & -- \\
+Text Buzzword Filter & 85.7 & 4.5 & 8.5 & 0.636 & 1.0 & 0.24 & 2.5 & 0.708 & -- & -- & -- \\
+FRAUDAR (Bipartite Graph) & 100.0 & 0.8 & 1.5 & 0.779 & 0.0 & 2.62 & 0.9 & 0.591 & -- & -- & -- \\
+\textbf{Unshill (Zero-Shot)} & \textbf{89.7} & \textbf{19.4} & \textbf{31.9} & \textbf{0.769} & \textbf{2.9} & 2.72 & \textbf{70.0} & \textbf{0.640} & \textbf{47.1} & \textbf{0.591} & \textbf{5.4} \\
+TF-IDF + LogReg (CV) & 72.6 & 85.1 & 78.3 & 0.868 & 41.3 & 0.57 & 62.6 & 0.739 & 47.6 & 0.671 & 56.8 \\
+Dense Neural MLP (CV) & 75.7 & 79.1 & 77.4 & 0.863 & 32.7 & 2.54 & 62.2 & 0.717 & 48.6 & 0.617 & 46.0 \\
+BGE-small + LogReg (CV) & 75.0 & 73.9 & 74.4 & 0.852 & 31.7 & 29.62 & -- & -- & 57.1 & 0.686 & 37.8 \\
+LLM-Judge (Text-Only) (GPT-5.4m) & 75.0 & 67.5 & 71.0 & 0.828 & 22.5 & 2846.50 & -- & -- & -- & -- & -- \\
+\textbf{Unshill + LogReg (CV)} & \textbf{85.4} & \textbf{65.7} & \textbf{74.3} & \textbf{0.842} & \textbf{14.4} & 0.05 & \textbf{79.0} & \textbf{0.827} & \textbf{64.7} & \textbf{0.745} & \textbf{32.4} \\
+\textbf{Unshill + GBDT (CV)} & \textbf{79.0} & \textbf{81.3} & \textbf{80.2} & \textbf{0.844} & \textbf{27.9} & 0.71 & \textbf{79.8} & \textbf{0.817} & \textbf{50.0} & \textbf{0.619} & \textbf{43.2} \\
+\textbf{Unshill + BGE Fusion (CV)} & \textbf{82.5} & \textbf{70.2} & \textbf{75.8} & \textbf{0.876} & \textbf{19.2} & 32.34 & \textbf{--} & \textbf{--} & \textbf{59.5} & \textbf{0.803} & \textbf{40.5} \\
+\midrule
+Dual-LLM Jury (A $\cap$ B)$^\dagger$ & -- & -- & -- & -- & -- & -- & -- & -- & 64.7 & 0.633 & 32.4 \\
 \bottomrule
 \end{tabular}
-\caption{Zero-confounder real-world evaluation across two strictly homogeneous tracks. \textbf{Track A}: full cross-Reddit timelines uniformly enriched via \texttt{/reddit/user/posts} (284/286 dual-judge dossiers; \texttt{gpt-5.4-mini} vs.\ \texttt{claude-haiku-5-5}, agreement 83.8\%, $\kappa=0.678$; 238 unanimous consensus accounts). \textbf{Track B}: strictly PullPush posts-only archive (218 mod-removed vs.\ 139 surviving, \texttt{[removed]} stripped). LLM-Judge evaluated on 80 balanced Track A comment-only accounts (\$0.05/1K).}
+\caption{Zero-confounder real-world evaluation across three protocols (all P/R/F1/FPR in \%). \textbf{Track A}: uniform live cross-Reddit timelines (284/286 dual-judge dossiers; \texttt{gpt-5.4-mini} vs.\ \texttt{claude-haiku-5-5}, 83.8\% agree, $\kappa=0.678$; 238 unanimous consensus). \textbf{Track B}: PullPush posts-only archive (218 mod-removed vs.\ 139 surviving, \texttt{[removed]} stripped). \textbf{Human Audit}: 48 Track A accounts overlapping our 60-account blinded human calibration ($n=58$ decisive). $^\dagger$Dual-LLM jury reference evaluated against the blinded human auditor (75.0\% acc., $\kappa=0.488$); zero-shot \unshill{} achieves top overall human accuracy (81.2\% on $n=48$; 84.5\% on $n=58$).}
 \label{tab:wild-baselines}
 \end{table*}
 
