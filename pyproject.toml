@@ -1,0 +1,36 @@
+[project]
+name = "unshill"
+version = "0.1.0"
+description = "Auditing and defending LLM market intelligence against undisclosed Reddit astroturfing — account-graph provenance, comment-tree churn/WTP mining, and UnshillBench."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [{ name = "Shuai Zhang" }]
+keywords = ["reddit", "astroturfing", "llm", "market-intelligence", "provenance", "mcp"]
+dependencies = [
+  "click>=8.1.7",
+  "httpx>=0.28.0",
+  "pydantic>=2.10.0",
+  "pyyaml>=6.0.2",
+]
+
+[project.optional-dependencies]
+archive = ["zstandard>=0.23.0", "duckdb>=1.1.0"]
+dev = ["pytest>=8.3.0", "ruff>=0.8.0"]
+
+[project.scripts]
+unshill = "unshill.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/unshill"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
