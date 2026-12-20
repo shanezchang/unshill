@@ -74,12 +74,15 @@ Evaluated across four frontier model families with generous token limits (`max_t
 
 Using the local keyboard-driven `/annotate` workbench (`data/unshillbench/human_calibration_60.jsonl`; 25 consensus promo, 25 consensus organic, 10 inter-judge boundary cases; all model scores and judge labels hidden), an independent blinded human auditor completed all **60 accounts** (`11` commercial promo, `47` organic, `2` uncertain skipped → **`58` decisive verdicts**, **`48`** overlapping Track A unanimous consensus).
 
-### Key Discovery: Frontier LLM Commercial Over-Flagging Bias
+### Key Discovery: Forensic 3-Way Decomposition of Jury-vs-Human Disagreements
 
-- **Judge A (`gpt-5.4-mini`) vs Human (`n=58`)**: `65.5%` accuracy, `κ = 0.339`, `100.0%` recall, **`42.6%` FPR** (`20` false positives on genuine organic users).
-- **Judge B (`claude-haiku-5-5`) vs Human (`n=58`)**: `75.9%` accuracy, `κ = 0.472`, `100.0%` recall, **`29.8%` FPR** (`14` false positives).
-- **Cross-Family Consensus Jury (`A ∩ B`) vs Human (`n=48`)**: `75.0%` accuracy, `κ = 0.488`, `100.0%` recall (`0` false negatives), **`32.4%` FPR** (`12` false positives on transparent self-disclosing founders and organic startup mentors).
-- **Zero-Shot Unshill vs LLM Over-Flagging**: On **12/12** cases where the unanimous dual-LLM jury falsely flagged an organic human user, zero-shot **Unshill agreed with the real human annotator**, achieving the **highest overall human accuracy** (`84.5%` on `n=58`, `81.2%` on `n=48`) at **`4.3% / 5.4%` FPR** (`6–10×` lower than frontier LLM judges and `TF-IDF`'s `56.8%` FPR).
+- **Judge A (`gpt-5.4-mini`) vs Human (`n=58`)**: `65.5%` accuracy, `κ = 0.339`, `100.0%` recall, `42.6%` FPR (`20` disagreements on human-labeled organic accounts).
+- **Judge B (`claude-haiku-5-5`) vs Human (`n=58`)**: `75.9%` accuracy, `κ = 0.472`, `100.0%` recall, `29.8%` FPR (`14` disagreements).
+- **Cross-Family Consensus Jury (`A ∩ B`) vs Human (`n=48`)**: `75.0%` accuracy, `κ = 0.488`, `100.0%` recall (`11/11` unanimous true shills caught, `0` false negatives), `32.4%` FPR (`12` consensus-positive vs human-organic cases).
+- **Objective Case-by-Case Breakdown of the `12` Consensus-vs-Human Disagreements**:
+  - **`5/12` (`41.7%`) Pure LLM Over-Flagging**: Clearly non-commercial users misclassified by both frontier LLMs (e.g., an explicit *"I will not promote"* startup mentor, hobbyists, and a community member sharing a single deployment link), alongside `6/10` inter-judge boundary cases where GPT-5.4-mini over-flagged benign users (including one account exposing another spammer).
+  - **`7/12` (`58.3%`) Binary-Taxonomy Boundary Ambiguity**: **`5/12` explicitly disclosed indie-founder launches** (`"disclosure: founder"`, `"[Showoff Saturday]"`) plus **`2/12` soft content-marketing / reply-guy funnels**. The broad LLM rubric groups all repeated self-promotion under `label=1`, whereas the human auditor restricts positives to *undisclosed* astroturfing—motivating a **3-class taxonomy** (*Undisclosed Astroturf*, *Disclosed Self-Promotion*, *Organic*) for future benchmarks.
+- **Zero-Shot Unshill Alignment**: On **12/12** consensus-vs-human disagreements, zero-shot **Unshill aligned with the human auditor**, achieving the **highest overall human accuracy** (`84.5%` on `n=58`, `81.2%` on `n=48`) at **`4.3% / 5.4%` FPR** (`6–10×` lower than frontier LLM judges and `TF-IDF`'s `56.8%` FPR).
 
 ### Model Comparison on Blinded Human Gold Set (`n=48` Overlap)
 
@@ -94,4 +97,6 @@ Using the local keyboard-driven `/annotate` workbench (`data/unshillbench/human_
 | **Unshill + GBDT (CV)** | 62.5% | 36.0% | 81.8% | 50.0% | 0.619 | 0.762 | 43.2% |
 | **Unshill + `BGE-small` Fusion (CV)** | 68.8% | 42.3% | **100.0%** | 59.5% | **0.803** | **0.917** | 40.5% |
 
-- **Error Analysis (Brand Micro-Subreddit Evasion)**: Inspecting zero-shot Unshill's `7` missed human positives reveals two vendor-owned SEO accounts posting a single commercial domain in `18/26` and `23/26` posts across niche vendor-created subreddits outside the 12 core communities, causing the conservative Fan Hard-Negative Guard to miscount them as organic hobby subreddits — directly corroborating the Track A ablation finding (`w/o Fan Hard-Neg Guard` lifts recall without increasing FPR).
+- **Bidirectional Error Analysis**:
+  - **7 Zero-Shot False Negatives**: Includes two vendor-owned SEO accounts posting a single commercial domain in `18/26` and `23/26` posts across niche vendor-created micro-subreddits outside the 12 core communities, causing the conservative Fan Hard-Negative Guard to miscount them as organic hobby subreddits—directly corroborating the Track A ablation finding (`w/o Fan Hard-Neg Guard` lifts recall without increasing FPR).
+  - **2 Zero-Shot False Positives**: Both cleared as organic by the human auditor and both LLM judges—one cross-posted student payment inquiry and one 4-word organic tool suggestion triggering small-`N` `EntityLift`.
