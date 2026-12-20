@@ -1,23 +1,35 @@
 \section{In-the-Wild Empirical Audit (RQ1)}
 \label{sec:audit}
 
-\paragraph{Preliminary Live-Cohort Collection.}
-Using our pluggable live Reddit API adapter backed by PostgreSQL~17, we collected a cohort-scoped snapshot across eight active commercial subreddits (\texttt{r/SaaS}, \texttt{r/ecommerce}, \texttt{r/sales}, \texttt{r/SideProject}, \texttt{r/Entrepreneur}, \texttt{r/startups}, \texttt{r/marketing}, and \texttt{r/microsaas}) spanning multi-sort listings (\texttt{top}, \texttt{hot}, \texttt{new}), full nested comment trees, and cohort-filtered switching queries.
-The preliminary live snapshot comprises 603 posts, 4,079 nested comments, and 2,920 unique non-bot authors (519 multi-item authors with activity $\ge 2$).
-\todo{Scale empirical audit to multi-month offline \texttt{.zst} archives (e.g., 2026-08 through 2026-11, $\ge$100K threads) to measure temporal prevalence trends and full Reddit-wide author spans.}
+\paragraph{Multi-Year Cross-Community Corpus.}
+We assembled a multi-year Reddit corpus backed by PostgreSQL~17 combining three sources: (i) historical 2024--2026 submissions with independent moderator removal labels across eight commercial buyer subreddits (\texttt{r/SaaS}, \texttt{r/startups}, \texttt{r/ecommerce}, \texttt{r/SideProject}, \texttt{r/sales}, \texttt{r/Entrepreneur}, \texttt{r/microsaas}, \texttt{r/marketing}) and non-promotional technical controls (\texttt{r/webdev}, \texttt{r/selfhosted}); (ii) live full nested comment trees across both the eight commercial subreddits and four organic control communities (\texttt{r/selfhosted}, \texttt{r/webdev}, \texttt{r/smallbusiness}, \texttt{r/PKMS}); and (iii) public technical engineering posts (\texttt{r/programming}, \texttt{r/aws}, \texttt{r/sre}, \texttt{r/devops}, and adjacent technical communities).
+In total, the indexed corpus contains \textbf{6,094 posts} and \textbf{7,435 nested comments} (\textbf{13,529 items}) authored by \textbf{9,800 unique non-bot accounts} (1,395 multi-item authors) spanning 20 subreddits.
+All ordinary usernames and small vendor domains are deterministically salted and hashed in every exported artifact.
 
-\paragraph{Finding 1: The Link-less Stealth Surface Dominates.}
-Across all human comments in our eight-subreddit cohort, only \textbf{2.34\%} contain a clickable outbound URL, whereas \textbf{6.10\%} contain plain-text link-less commercial brand mentions---a \textbf{2.6$\times$} gap overall.
-The disparity is starkest in tightly moderated buyer communities: \texttt{r/sales} contains \textbf{17} brand-bearing items versus \textbf{0} URL-bearing items, \texttt{r/ecommerce} exhibits \textbf{111} brand items versus \textbf{10} URL items (\textbf{11.1$\times$}), and \texttt{r/SaaS} exhibits \textbf{83} versus \textbf{18} (\textbf{4.6$\times$}).
-For major commercial tools such as Salesforce (16/16), Klaviyo (10/10), and Mailchimp (9/9), 100\% of observed mentions occurred without clickable URLs.
-Consequently, any URL-based astroturfing filter is structurally blind to the majority of commercial advocacy on Reddit.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_wild_empirical.pdf}
+\caption{In-the-wild empirical audit across 13,529 Reddit posts and comments (2024--2026). \textbf{(a)} Link-less brand mentions vastly exceed clickable URLs in tightly moderated buyer communities (\texttt{r/ecommerce}: 4.8$\times$; \texttt{r/sales}: 7.0$\times$; \texttt{r/SaaS}: 1.6$\times$), whereas launch boards (\texttt{r/microsaas}, \texttt{r/SideProject}) still permit links. \textbf{(b)} Longitudinal crossover across 4,500 timestamped commercial posts: outbound URL share fell 53.9\% (15.37\% $\to$ 7.09\%) while link-less brands rose 29.2\% (7.03\% $\to$ 9.08\%), overtaking URLs in 2026 amid a steady $\sim$41--45\% moderator removal rate. \textbf{(c)} Empirical CDF of $\lift$ separating flagged authors from organic contributors.}
+\label{fig:wild-empirical}
+\end{figure*}
 
-\paragraph{Finding 2: Category Base-Rate False Positives.}
-When applying an uncalibrated single-brand concentration threshold to the live cohort, two active \texttt{r/ecommerce} merchants were flagged solely because 50--60\% of their comments referenced Shopify (e.g., critiquing third-party transaction fees and comparing WooCommerce).
-Inspection showed Shopify's natural subreddit base rate in \texttt{r/ecommerce} exceeds 14\%, whereas a genuinely suspicious agency consultant mentioning Klaviyo in 5/5 comments exhibited a 50$\times$ lift over Klaviyo's $<2\%$ community prior.
-This empirical finding directly motivated our \emph{Base-Rate Entity Lift} formulation in Section~\ref{sec:framework}.
+\paragraph{Finding 1: The 2024--2026 Link-less Crossover.}
+Figure~\ref{fig:wild-empirical}(b) tracks 4,500 timestamped commercial submissions across three calendar years.
+While subreddit moderator removals remain persistently high (41.29\% in 2024, 44.70\% in 2025, 40.70\% in 2026), outbound clickable URL prevalence fell monotonically from \textbf{15.37\%} ($n=683$) in 2024 to \textbf{12.11\%} ($n=1,461$) in 2025 and \textbf{7.09\%} ($n=2,356$) in 2026---a \textbf{53.9\% drop}.
+Over the exact same period, plain-text \emph{link-less} commercial brand mentions climbed from \textbf{7.03\%} to \textbf{7.12\%} and \textbf{9.08\%} (\textbf{+29.2\%}), surpassing clickable URLs in 2026.
+Subreddit stratification (Figure~\ref{fig:wild-empirical}a) explains why: launch-friendly showcases such as \texttt{r/microsaas} (15.24\% URL vs.\ 6.60\% link-less) and \texttt{r/SideProject} (12.84\% vs.\ 3.69\%) allow outbound links, whereas strict buyer-intent communities enforce link bans that force commercial promotion into link-less prose---\texttt{r/ecommerce} exhibits \textbf{16.34\%} link-less brand share versus \textbf{3.42\%} URLs (\textbf{4.8$\times$}), \texttt{r/sales} exhibits \textbf{2.16\%} versus \textbf{0.31\%} (\textbf{7.0$\times$}), and \texttt{r/SaaS} exhibits \textbf{9.77\%} versus \textbf{6.09\%} (\textbf{1.6$\times$}).
+Any URL-centric spam filter therefore loses visibility precisely where commercial purchase intent is highest.
 
-\paragraph{Real-World Candidate Mining.}
-All usernames and small vendor domains in our audit outputs are deterministically salted and hashed.
-From the live PostgreSQL~17 cohort, \unshill{} identified 4 high-confidence flagged multi-item profiles (2 undisclosed self-promotion cases including a novel indie product not present in our curated lexicon, plus 2 high-lift link-less single-brand pushers), 98 comment-tree buyer signals (14 churn intent, 77 WTP, 7 peer dissent), and a stratified pool of 36 anonymized real candidates exported for double-blind human adjudication.
-\todo{Complete double-blind annotation on 300--500 archived real candidates and report Cohen's $\kappa$.}
+\paragraph{Finding 2: Behavioral Invariants Survive Post-Body Deletion.}
+A striking practical challenge in auditing real Reddit moderation logs is that 96.9\% of moderator-removed submissions have their post body overwritten with \texttt{[removed]} before archival capture, starving pure-text classifiers of content.
+Comparing real commercial authors with $\ge 2$ moderator-removed posts against surviving multi-item authors reveals three structural invariants that survive deletion intact:
+(i) \emph{broadcast-only participation}, where removed accounts average a post-to-total ratio of 0.995 versus 0.901 for surviving peers;
+(ii) \emph{exact cross-subreddit title duplication}, occurring in 24.2\% of removed authors versus 9.6\% of surviving peers (2.5$\times$); and
+(iii) \emph{24-hour multi-post bursts}, occurring in 89.4\% of removed authors versus 40.9\% of surviving peers (2.2$\times$).
+These non-textual behavioral invariants remain observable even when comment prose is fluent, paraphrased, or deleted.
+
+\paragraph{Finding 3: Category Base-Rate False Positives.}
+Applying an uncalibrated single-brand concentration rule to \texttt{r/ecommerce} immediately misclassifies active store operators who discuss Shopify across 50--60\% of their comments (e.g., comparing gateway transaction fees with WooCommerce).
+Because Shopify's natural subreddit base rate in \texttt{r/ecommerce} exceeds 14\%, high personal mention share reflects domain participation rather than promotion.
+In contrast, flagged niche promoters exhibit extreme elevation over low community priors ($\bar{P}(b \mid s) < 2\%$), producing the right-shifted empirical CDF separation in Figure~\ref{fig:wild-empirical}(c).
+This finding motivates the base-rate lift normalization formalized next.

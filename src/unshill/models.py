@@ -56,8 +56,15 @@ class AuthorProvenance(BaseModel):
     claimed_entities: list[str] = Field(default_factory=list)
     undisclosed_self_promo_hits: int = 0
     template_duplication_ratio: float = 0.0
+    title_duplication_ratio: float = 0.0
+    broadcast_ratio: float = 0.0
+    burst_24h: bool = False
+    temporal_shift_js: float = 0.0
+    bipartite_suspicion: float = 0.0
     mod_removed_count: int = 0
+    risk_probability: float = 0.0
     authenticity_score: int = Field(ge=0, le=100)
+    feature_vector: dict[str, float] = Field(default_factory=dict)
     flags: list[str] = Field(default_factory=list)
 
 

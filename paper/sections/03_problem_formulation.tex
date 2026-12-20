@@ -1,21 +1,24 @@
 \section{Problem Formulation and Threat Model}
 \label{sec:problem}
 
-\paragraph{Data Representation.}
-Let $\mathcal{C} = (\mathcal{P}, \mathcal{M})$ denote an indexed Reddit corpus of posts $\mathcal{P}$ and comments $\mathcal{M}$ authored by users $\users$ across subreddits $\subs$.
-Each post $p \in \mathcal{P}$ induces a rooted nested comment tree $\tree_p = (V_p, A_p)$, where each node $v \in V_p$ carries author $u(v) \in \users$, timestamp $t(v)$, text body $x(v)$, explicit outbound domains $D(v)$, and moderator removal status $r(v)$.
-From $\mathcal{C}$, we extract a set of commercial entities $\entities = \entities_{\mathrm{dom}} \cup \entities_{\mathrm{brand}}$ combining normalized external domains and link-less plain-text product names, inducing a heterogeneous behavioral graph $\graph = (\users, \subs, \entities, E)$ where edges record user activity in subreddits and mentions of entities across distinct threads.
+\paragraph{Corpus and Heterogeneous Behavioral Graph.}
+Let $\mathcal{C} = (\mathcal{P}, \mathcal{M})$ denote an indexed Reddit corpus of posts $\mathcal{P}$ and nested comments $\mathcal{M}$ authored by users $\users$ across subreddits $\subs$.
+Each post $p \in \mathcal{P}$ induces a rooted reply tree $\tree_p = (V_p, A_p)$, where each node $v \in V_p$ carries author $u(v) \in \users$, timestamp $t(v)$, text $x(v)$, explicit outbound domains $D(v)$, and moderator removal status $r(v)$.
+Extracting normalized external domains $\entities_{\mathrm{dom}}$ and link-less commercial brand mentions $\entities_{\mathrm{brand}}$ yields $\entities = \entities_{\mathrm{dom}} \cup \entities_{\mathrm{brand}}$ and induces a heterogeneous behavioral graph $\graph = (\users, \subs, \entities, E)$ recording account participation across subreddits and cross-thread entity advocacy.
+We partition $\subs$ into commercial buyer communities $\promoSubs$ (e.g., \texttt{r/SaaS}, \texttt{r/ecommerce}, \texttt{r/sales}) and non-promotional control or hobby communities $\subs \setminus \promoSubs$.
 
-\paragraph{Objective Risk Taxonomy.}
-To avoid subjective or defamatory labels, we operationalize astroturfing risk through verifiable behavioral anchors:
+\paragraph{Adversarial Capabilities and Risk Taxonomy.}
+We assume an economically motivated promoter can (i) generate arbitrarily fluent, buzzword-free prose via frontier LLMs, (ii) omit outbound URLs to bypass AutoModerator link rules, (iii) coordinate multiple accounts or purchase an aged account with organic hobby history, and (iv) include GEO-style quantitative claims to maximize downstream LLM citation weight \citep{aggarwal2024geo}.
+To avoid subjective or defamatory labels, we operationalize commercial astroturfing risk through four observable behavioral anchors:
 \begin{enumerate}
-  \item \textbf{Undisclosed Self-Promotion:} An account $u$ explicitly claims creation or ownership of entity $e \in \entities$ in one thread (e.g., \emph{``I built $e$''}) and subsequently recommends $e$ in third-party threads without conflict-of-interest disclosure.
-  \item \textbf{Concentrated Niche Promotion \& Templates:} An account isolated within commercial subreddits ($\promoSubs \subset \subs$) repeatedly promotes a single domain or low-base-rate niche brand, or pastes near-duplicate promotional templates across distinct threads.
-  \item \textbf{Coordinated Multi-Account Clusters:} Distinct accounts promoting the same niche domain or brand across overlapping threads with high flagged-author share.
+  \item \textbf{Undisclosed Self-Promotion:} Account $u$ explicitly claims creation or ownership of $e \in \entities$ in one thread (\emph{``I built $e$''}) and subsequently recommends $e$ in third-party threads without disclosure.
+  \item \textbf{Concentrated Niche Advocacy \& Copy-Paste Templates:} Account $u$ operates predominantly within $\promoSubs$, promotes a single domain or low-base-rate niche brand at anomalous lift, or repeats near-duplicate pitches across distinct threads.
+  \item \textbf{Broadcast Bursting:} Account $u$ cross-posts identical or near-identical commercial pitches across multiple promotional subreddits within tight 24-hour bursts while avoiding organic reply participation.
+  \item \textbf{Aged-Account Regime Shift:} An account with historical activity in unrelated hobby subreddits ($\subs \setminus \promoSubs$) abruptly pivots its recent posting distribution into $\promoSubs$ while introducing a previously unmentioned commercial brand.
 \end{enumerate}
 
 \paragraph{Hard-Negative Boundary.}
-A practical market-intelligence defense must distinguish the above behaviors from two legitimate populations: (a) \emph{loyal multi-community enthusiasts} who recommend favorite tools while maintaining long-horizon organic activity in unrelated hobby subreddits ($\subs \setminus \promoSubs$), and (b) \emph{category-platform merchants} who frequently reference dominant category infrastructure (e.g., Shopify in \texttt{r/ecommerce}) during normal operational discussion.
+Any usable market-intelligence filter must preserve two benign high-signal populations: (a) \emph{loyal multi-community enthusiasts} who recommend a favorite tool while maintaining long-horizon organic activity in $\subs \setminus \promoSubs$, and (b) \emph{category-platform merchants} who routinely discuss dominant category infrastructure (e.g., Shopify in \texttt{r/ecommerce}) with critical or comparative intent.
 
-\paragraph{Defense Objective.}
-Given a retrieved thread $\tree_p$ for a commercial buyer query $q$, \unshill{} assigns each participating author $u$ an explainable provenance score $\trust(u) \in [0, 100]$, quarantines low-trust comments ($\trust(u) \le \tau$), and extracts verified buyer signals (competitor churn edges, paid WTP, and peer dissent) before passing purified context to any downstream LLM.
+\paragraph{Upstream Defense Objective.}
+Given a retrieved thread $\tree_p$ for buyer query $q$, \unshill{} assigns each author $u$ an explainable provenance score $\trust(u) \in [0, 100]$ (equivalently calibrated risk probability $p_{\mathrm{risk}}(u) \in [0, 1]$), quarantines flagged comments ($\trust(u) \le \tau$), and passes purified buyer evidence---directed competitor churn edges, concrete paid WTP, and peer dissent---to any downstream LLM synthesizer.

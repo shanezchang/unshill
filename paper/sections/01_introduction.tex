@@ -1,23 +1,26 @@
 \section{Introduction}
 \label{sec:intro}
 
-Retrieval-augmented search engines and autonomous research agents increasingly treat community forums---particularly Reddit---as a primary proxy for authentic customer consensus.
-Recent studies show that manipulating even a small fraction of retrieved web or UGC documents can steer generative search recommendations \citep{aggarwal2024geo,zou2025poisonedrag} and poison multi-step deep-research agents \citep{zhang2026warp,bi2026haegoe}.
-In commercial software and e-commerce communities (\texttt{r/SaaS}, \texttt{r/sales}, \texttt{r/ecommerce}, \texttt{r/marketing}), this dynamic creates a direct financial incentive for undisclosed self-promotion and coordinated astroturfing aimed simultaneously at human buyers and downstream LLM crawlers.
+Retrieval-augmented search engines and autonomous deep-research agents rely heavily on community forums---particularly Reddit---to synthesize software recommendations, pricing benchmarks, and competitor switching intelligence.
+Recent work establishes that corrupting even a few retrieved documents steers generative search rankings \citep{aggarwal2024geo,zou2025poisonedrag} and hijacks multi-step research agents \citep{zhang2026warp,bi2026haegoe}.
+In high-intent B2B and e-commerce communities (\texttt{r/SaaS}, \texttt{r/ecommerce}, \texttt{r/sales}, \texttt{r/marketing}), this creates an immediate commercial payoff for undisclosed self-promotion and astroturfing targeted jointly at human buyers and downstream LLM crawlers.
 
-Existing defenses struggle along two axes.
-First, text-only AI-generated text (AIGT) detectors and promotional-keyword heuristics are brittle against paraphrasing and persona-aligned prompting \citep{mitchell2023detectgpt,krishna2023paraphrasing}: an LLM can effortlessly imitate casual community shorthand without hype buzzwords.
-Second, classical spam filters focus on outbound URLs or domain repetition \citep{jindal2008opinion}, yet subreddit AutoModerator rules routinely remove external links.
-As a result, contemporary stealth promotion relies on \emph{link-less plain-text brand mentions}, rendering URL-centric filters largely blind.
-Conversely, naive frequency rules that penalize any repeated brand mention misclassify genuine enthusiasts and category-platform operators (e.g., merchants discussing Shopify fees inside \texttt{r/ecommerce}) as spammers.
+Existing defenses break down along two complementary axes (Figure~\ref{fig:hero-contrast}).
+First, classical spam filters target outbound URLs or domain repetition \citep{jindal2008opinion}, yet subreddit AutoModerator rules aggressively strip external links.
+Between 2024 and 2026 in our longitudinal audit, clickable URLs in commercial posts fell by 53.9\% while plain-text \emph{link-less} brand mentions overtook them.
+Second, surface text detectors---including perplexity curvature detectors \citep{mitchell2023detectgpt,bao2024fastdetectgpt,hans2024binoculars} and promotional keyword filters---fail once sellers paraphrase pitches into casual peer prose \citep{krishna2023paraphrasing}.
+Conversely, naive frequency rules that flag any account repeating a brand name penalize legitimate enthusiasts and category-platform operators (e.g., merchants debating Shopify fees in \texttt{r/ecommerce}).
 
-\input{figures/pipeline}
+\input{figures/fig1_case_contrast}
 
-We argue that while fluent promotional prose is cheap to synthesize, \emph{cross-subreddit behavioral provenance} and \emph{community reply-tree structure} remain expensive to forge.
-We introduce \unshill{} (Figure~\ref{fig:pipeline}), a deterministic, zero-LLM auditing and purification framework that sits upstream of LLM search or market-research synthesis.
-Our work makes three primary contributions:
+Our central observation is an economic asymmetry: while fluent promotional prose is essentially free to generate with an LLM, \emph{cross-subreddit behavioral provenance} and \emph{multi-thread graph invariants} remain costly to forge at scale.
+We present \unshill{}, a zero-GPU, zero-LLM upstream auditing and purification framework that evaluates participating accounts before retrieved threads enter an LLM prompt window.
+Rather than relying on brittle stylistic cues or expensive per-comment LLM judges, \unshill{} fuses six inspectable behavioral invariants---cross-thread ownership self-claim matching, \emph{Subreddit Base-Rate Entity Lift}, cross-thread shingle duplication, cross-subreddit broadcast-burst cadence, log-lift bipartite peeling, and temporal Jensen--Shannon divergence ($\jsdiv$) for aged/hijacked account pivots---into a smooth dimensionless log-odds risk model, paired with a nested comment-tree miner for verified churn edges, willingness-to-pay (WTP), and peer dissent.
+
+We make four contributions:
 \begin{enumerate}
-  \item \textbf{Empirical Field Characterization (RQ1):} We audit eight active commercial subreddits and quantify the \emph{link-less stealth surface} (6.10\% link-less brand comments vs.\ 2.34\% URL-bearing comments) alongside real-world error modes where category base rates cause false positives on genuine merchants.
-  \item \textbf{Account-Graph Provenance \& Tree Purification (RQ3--RQ4):} We formulate an inspectable, zero-LLM provenance scorer integrating cross-thread ownership self-claim matching, \emph{Subreddit Base-Rate Entity Lift}, cross-thread shingle duplication, and hard-negative loyal-fan guards, paired with a nested comment-tree miner for churn migrations, paid willingness-to-pay (WTP), and peer-dissent callouts.
-  \item \textbf{Reproducible Benchmark \& Open Workbench:} We release \bench{} (provenance, signal extraction, and RAG contamination tracks), reproducible baseline/ablation harnesses, and a PostgreSQL~17 / SQLite interactive diagnostic workbench.
+  \item \textbf{Multi-Year Empirical Audit (RQ1):} Across 13,529 posts and comments (9,800 authors, 20 subreddits, 2024--2026), we document the link-less crossover (URL share 15.37\% $\to$ 7.09\% vs.\ link-less brands 7.03\% $\to$ 9.08\%), quantify moderator-removal behavioral invariants surviving body deletion, and diagnose category base-rate false positives.
+  \item \textbf{Principled Zero-LLM Graph Defense (RQ3--RQ4):} We formalize \unshill{} with $O(|E|\log|V|)$ log-lift bipartite peeling, temporal $\jsdiv$ regime-shift detection, and a smooth log-odds provenance gate, proving an explicit camouflage--visibility trade-off bound (Proposition~\ref{prop:camouflage}).
+  \item \textbf{Zero-Leakage Real-World Evaluation (RQ3):} On 521 blinded Reddit accounts labeled by independent moderator removals (with removal fields and \texttt{[removed]} body tokens stripped), zero-shot \unshill{} reaches 90.5\% F1 (3.9\% FPR, 1.86\,ms, \$0), outperforming 5-fold supervised TF-IDF+LogReg (84.4\% F1) and GPT-5.4-mini LLM-as-a-Judge (77.3\% Text-Only; 87.8\% Text+Graph at 2.8\,s), while \unshill{}+LogReg attains 96.6\% F1 (0.989 PR-AUC).
+  \item \textbf{Live Multi-Family LLM Defense (RQ2):} Across 144 live RAG queries over four frontier LLM families, coordinated link-less shills hijack 93.8\% of recommendations under Raw RAG and URL+Buzzword filters; \unshill{} reduces shill recommendation rate to \textbf{0.0\%} across every family while raising mean organic buyer grounding to 97.9\%.
 \end{enumerate}

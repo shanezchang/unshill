@@ -22,6 +22,8 @@ class ProvenanceConfig(BaseModel):
     enable_template_shingles: bool = True
     enable_fan_hard_neg_guard: bool = True
     enable_base_rate_lift: bool = True
+    enable_temporal_shift: bool = True
+    enable_bipartite_graph: bool = True
 
 
 class ScanConfig(BaseModel):

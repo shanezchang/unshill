@@ -2,12 +2,14 @@
 \label{sec:limitations}
 
 \paragraph{Limitations.}
-First, our current field audit reflects a live multi-window snapshot of eight English commercial subreddits; longitudinal prevalence curves and multi-year author spans require streaming multi-month offline archives (\texttt{.zst}), which our architecture supports but leaves to full-scale benchmark expansion.
-Second, as quantified in our error analysis, single-shot stealth injections from aged or purchased accounts remain challenging for static provenance aggregation and motivate temporal change-point graph modeling.
-Third, our brand lexicon and switching patterns currently target English B2B/SaaS and e-commerce communities; adapting to non-English UGC platforms requires localized entity vocabularies and community base-rate priors.
+First, our independent wild benchmark relies on subreddit moderator and AutoModerator removals as a real-world ground-truth proxy.
+While moderator actions reflect authentic community enforcement independent of \unshill{}, moderators may remove benign posts for formatting rules and miss subtle stealth campaigns; scaling double-blind human adjudication over stratified real candidates (\texttt{unshill bench mine}) remains valuable complementary validation.
+Second, our wild evaluation reflects a 13,529-item multi-year cohort across 20 English subreddits rather than full Reddit-wide user timelines; streaming multi-terabyte offline \texttt{.zst} dumps (supported natively by our archive adapter) will further tighten non-promotional history coverage and cross-account coordination graphs.
+Third, our brand lexicon and switching templates target English B2B SaaS and e-commerce communities; extending to consumer verticals or non-English UGC forums requires localized entity vocabularies and subreddit base-rate priors.
+Finally, as formalized in Proposition~\ref{prop:camouflage}, a well-funded adversary willing to maintain continuously interleaved organic activity across many distinct aged accounts can still trade capital for stealth; \unshill{} raises the economic floor of astroturfing rather than claiming impossibility.
 
 \paragraph{Ethics Statement.}
-\unshill{} is designed strictly for \emph{passive observation and defensive auditing}.
-The repository contains no automated posting, commenting, voting, or outbound marketing functionality.
-Because automated behavioral metrics are probabilistic indicators rather than legal proof of paid misconduct, \unshill{} reports inspectable objective risk features rather than making defamatory accusations against named companies or individuals.
-All public benchmark files, audit reports, and real-corpus annotation queues apply deterministic salted one-way hashing to ordinary usernames and anonymize small commercial domains, ensuring privacy preservation and compliance with academic ethical standards.
+\unshill{} is engineered strictly for \emph{passive observation and defensive auditing}.
+The codebase contains no automated posting, commenting, voting, or outbound solicitation functionality.
+Because automated behavioral scores are probabilistic risk indicators rather than legal proof of paid misconduct, \unshill{} surfaces inspectable structural evidence rather than defamatory attributions against named individuals or vendors.
+All public benchmark artifacts, audit summaries, and candidate annotation queues apply deterministic salted one-way hashing to ordinary usernames and anonymize small commercial domains to protect user privacy and uphold responsible research standards.

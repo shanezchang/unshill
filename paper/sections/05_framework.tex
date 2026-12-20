@@ -1,44 +1,82 @@
 \section{The \unshill{} Framework}
 \label{sec:framework}
 
-\unshill{} consists of three deterministic, zero-LLM upstream modules plus an interactive diagnostic workbench.
-Every risk indicator emits transparent, auditable features rather than opaque black-box probabilities.
+\unshill{} operates as a four-stage deterministic, zero-LLM upstream gate (Figure~\ref{fig:pipeline}).
+Every risk judgment decomposes into auditable graph and temporal features rather than opaque classifier probabilities.
 
-\subsection{Link-less Brand and Churn Graph}
-To overcome AutoModerator link stripping, our entity extractor combines three precision-guarded layers compiled into single-pass regular alternations:
-(i) an unambiguous commercial SaaS/e-commerce lexicon ($\sim$120 canonical tools);
-(ii) case- and context-guarded matchers for polysemous product names (e.g., \emph{Clay}, \emph{Linear}, \emph{Slack}, \emph{Cursor}) that reject lowercase ordinary prose (\emph{``linear growth''}, \emph{``mouse cursor''}); and
-(iii) launch-claim extraction (\emph{``I built [Token]''}, \emph{``we launched [Token]''}) capturing novel indie products absent from any static lexicon.
-Switching patterns (\emph{``switched/migrated/replaced $A$ with $B$''}, including build-vs-buy targets such as \texttt{Custom / In-House}) yield directed churn edges $(a \to b)$.
+\input{figures/fig2_pipeline}
 
-\subsection{Zero-LLM Account-Graph Provenance Scorer}
-For every multi-item author $u \in \users$ with activity count $n_u = |\mathcal{P}_u| + |\mathcal{M}_u| \ge 2$, we compute five interpretable behavioral signals from $\graph$:
+\subsection{Link-less Brand and Directed Churn Extraction}
+To recover commercial entities after AutoModerator link stripping, our single-pass extractor layers three precision-guarded mechanisms:
+(i) an unambiguous B2B SaaS and e-commerce lexicon ($\sim$120 canonical tools);
+(ii) case- and context-guarded matchers for polysemous product names (\emph{Clay}, \emph{Linear}, \emph{Slack}, \emph{Cursor}) that reject ordinary lowercase prose (\emph{``linear growth''}, \emph{``mouse cursor''}); and
+(iii) open-vocabulary ownership and recommendation-frame patterns (\emph{``I built [Token]''}, \emph{``we launched [Token]''}, \emph{``moved/migrating to [Token]''}, \emph{``seconding [Token]''}) capturing novel indie products absent from any static dictionary.
+Switching templates (\emph{``switched/migrated/replaced $A$ with $B$''}, including build-vs-buy outcomes mapped to \texttt{Custom / In-House}) yield directed churn edges $(a \to b)$.
 
-\paragraph{1. Undisclosed Self-Claim Cross-Matching.}
-Let $\mathcal{O}_u \subseteq \entities$ be entities co-occurring with first-person ownership claims (\emph{``I built''}, \emph{``my SaaS''}, \emph{``I'm the founder''}) across $u$'s posts or comments.
-Every subsequent comment by $u$ referencing any $e \in \mathcal{O}_u$ (via URL or plain-text brand name) without an explicit disclosure marker increments $h^{\mathrm{undisc}}_u$, incurring penalty $\min(45, 25 + 10(h^{\mathrm{undisc}}_u - 1))$.
+\subsection{Principled Account-Graph Provenance Engine}
+For every multi-item account $u \in \users$ with activity count $n_u = |\mathcal{P}_u| + |\mathcal{M}_u| \ge 2$, we compute six normalized, dimensionless behavioral invariants from $\graph$:
 
-\paragraph{2. Subreddit Base-Rate Entity Lift.}
-For $u$'s most-mentioned link-less brand $b^*$ with author share $P(b^* \mid u) = c_{u,b^*} / n_u$, let $\bar{P}(b^* \mid S_u)$ denote the activity-weighted subreddit base rate estimated from the cohort.
+\paragraph{1. Undisclosed Self-Claim Cross-Matching ($f_{\mathrm{self}}$).}
+Let $\mathcal{O}_u \subseteq \entities$ denote entities co-occurring with first-person ownership claims across $u$'s history.
+Each subsequent third-party comment mentioning any $e \in \mathcal{O}_u$ (via URL or plain-text brand name) without conflict-of-interest disclosure increments $h^{\mathrm{undisc}}_u$, scaled smoothly as $f_{\mathrm{self}}(u) = \min\!\big(1.0,\; 0.55 + 0.22(h^{\mathrm{undisc}}_u - 1)\big)$ for $h^{\mathrm{undisc}}_u \ge 1$.
+
+\paragraph{2. Subreddit Base-Rate Entity Lift ($f_{\mathrm{lift}}$).}
+Let $b^*$ be $u$'s most frequently mentioned link-less brand with author share $P(b^* \mid u) = c_{u,b^*} / n_u$, and let $\bar{P}(b^* \mid S_u)$ denote the cohort-estimated weighted subreddit base rate across $u$'s active communities.
 We define:
 \begin{equation}
 \lift(u, b^*) = \frac{P(b^* \mid u)}{\max\!\big(0.02,\; \bar{P}(b^* \mid S_u)\big)}.
 \label{eq:lift}
 \end{equation}
-Single-brand concentration is penalized ($-28$) only when $u$ is isolated in commercial subreddits, $c_{u,b^*} \ge 3$, $P(b^* \mid u) \ge 0.35$, $\lift(u, b^*) \ge 5.0$, and $\bar{P}(b^* \mid S_u) < 0.12$.
-Explicit outbound domain concentration additionally tracks Herfindahl concentration $\hhi(u) = \sum_{d} (c_{u,d}/\sum_{d'} c_{u,d'})^2$.
+Link-less single-brand concentration activates only when $u$ is promo-isolated, $c_{u,b^*} \ge 3$, $P(b^* \mid u) \ge 0.35$, $\lift(u, b^*) \ge 5.0$, and $\bar{P}(b^* \mid S_u) < 0.12$, yielding $f_{\mathrm{lift}}(u) = \min\!\big(1.0,\; \log(1 + \lift(u, b^*)) / \log(1 + 50)\big)$.
+Explicit external-domain promotion analogously tracks Herfindahl concentration $\hhi(u) = \sum_d (c_{u,d}/\sum_{d'} c_{u,d'})^2$.
 
-\paragraph{3. Cross-Thread Template Shingling.}
-For comments of length $\ge 60$ characters across distinct threads, we form 5-gram token shingle sets and compute the fraction $\shingle(u)$ of comments sharing Jaccard similarity $\ge 0.45$ with another thread by the same author.
-Values $\shingle(u) \ge 0.35$ over $\ge 3$ comments trigger a $-25$ penalty.
+\paragraph{3. Log-Lift Bipartite Graph Peeling ($f_{\mathrm{bip}}$).}
+Following the camouflage-resistant column-weighting principle of FRAUDAR \citep{hooi2016fraudar}, we construct the weighted user--entity bipartite graph $B = (\users, \entities, W)$ where edge weight down-weights ubiquitous category platforms logarithmically:
+\begin{equation}
+w(u, e) = \frac{\log\!\big(1 + c_{u, e}\big)}{\log\!\big(e_0 + \deg_{\entities}(e)\big)}, \qquad e_0 = 5.
+\label{eq:bipartite}
+\end{equation}
+Iteratively peeling the minimum weighted-degree node in $O(|E|\log|V|)$ time via a binary priority queue extracts the densest anomalous core $B^* = (\users^*, \entities^*)$ maximizing average weighted degree $\rho(B^*)$.
+Normalizing core membership by entity concentration produces $f_{\mathrm{bip}}(u) \in [0, 1]$.
 
-\paragraph{4. Promo-Subreddit Isolation \& Mod Removals.}
-Accounts with $\ge 85\%$ activity confined to $\promoSubs$ ($n_u \ge 5$, zero non-promo communities) incur $-15$; repeated moderator removals ($r \ge 2$) incur $-\min(20, 8r)$.
+\paragraph{4. Cross-Thread Shingling \& Broadcast-Burst Invariants ($f_{\mathrm{dup}}, f_{\mathrm{burst}}$).}
+For comments of length $\ge 60$ characters across distinct threads, we build 5-gram token shingle sets and compute the near-duplicate share $\shingle(u)$ at Jaccard similarity $\ge 0.45$.
+To capture cross-subreddit spam campaigns whose post bodies are stripped, we additionally measure exact/near-duplicate submission titles across distinct threads ($\shingle_{\mathrm{title}}(u)$), broadcast-only submission ratio $r_{\mathrm{post}}(u) = |\mathcal{P}_u|/n_u$, and rapid multi-post cadence within 24 hours ($b_{24\mathrm{h}}(u)$), activating $f_{\mathrm{burst}}(u)$ when a promo-isolated account broadcasts repeated or high-cadence submissions with minimal organic comment participation.
 
-\paragraph{5. Hard-Negative Loyal-Fan Guard.}
-To protect passionate genuine enthusiasts, accounts participating in $\ge 3$ non-promo subreddits across a span $\ge 90$ days with $h^{\mathrm{undisc}}_u = 0$ and $\shingle(u) < 0.2$ receive a $+10$ authenticity bonus (and halved domain concentration penalties when non-promo activity is present).
-The final score $\trust(u) \in [0, 100]$ is clamped after aggregating penalties; authors with $\trust(u) \le 75$ are flagged.
+\paragraph{5. Temporal Jensen--Shannon Regime Shift ($f_{\mathrm{js}}$).}
+Static aggregate ratios are diluted when a purchased or aged account with months of organic hobby history executes a sudden commercial pivot.
+Sorting $u$'s timeline chronologically and splitting it into an early baseline window $W_{\mathrm{early}}$ ($\ge 3$ items) and a recent window $W_{\mathrm{recent}}$, we measure subreddit-distribution shift via normalized Jensen--Shannon divergence:
+\begin{equation}
+\jsdiv(P_{\mathrm{early}} \,\|\, P_{\mathrm{recent}}) = \frac{1}{2}\mathrm{KL}(P_{\mathrm{early}} \,\|\, M) + \frac{1}{2}\mathrm{KL}(P_{\mathrm{recent}} \,\|\, M) \in [0, 1],
+\label{eq:js}
+\end{equation}
+where $M = \tfrac{1}{2}(P_{\mathrm{early}} + P_{\mathrm{recent}})$ using base-2 logarithms.
+When $u$ transitions from non-promotional communities into $\promoSubs$ ($\jsdiv \ge 0.65$) while simultaneously introducing a novel commercial brand absent from $W_{\mathrm{early}}$, $f_{\mathrm{js}}(u) = \jsdiv$ fires even on a single stealth drop.
+
+\paragraph{6. Hard-Negative Loyal-Fan Guard ($f_{\mathrm{fan}}$) \& Log-Odds Aggregation.}
+Accounts active in $\ge 3$ non-promotional communities across $\ge 90$ days with $h^{\mathrm{undisc}}_u = 0$ and $\shingle(u) < 0.2$ receive an organic prior offset $f_{\mathrm{fan}}(u) \in [0, 1]$.
+Rather than chaining brittle integer deductions, we combine all dimensionless features into a smooth log-odds score:
+\begin{equation}
+\eta(u) = \beta_0 + \sum_{k} \beta_k f_k(u) - \beta_{\mathrm{fan}} f_{\mathrm{fan}}(u), \qquad p_{\mathrm{risk}}(u) = \sigma(\eta(u)),
+\label{eq:logodds}
+\end{equation}
+with $\trust(u) = \operatorname{round}\!\big(100\,(1 - p_{\mathrm{risk}}(u))\big)$ and zero-shot quarantine threshold $\trust(u) \le 75$ ($p_{\mathrm{risk}} \ge 0.25$).
+Because $\mathbf{f}(u)$ is a compact 14-dimensional feature vector, downstream practitioners can either deploy the zero-shot prior directly ($0$ labels) or calibrate $\boldsymbol{\beta}$ via lightweight logistic regression or GBDT when local moderation logs exist.
+
+\begin{proposition}[Camouflage--Visibility Trade-Off]
+\label{prop:camouflage}
+Suppose an undisclosed promoter operates an account $u$ with $c_{u,b}$ link-less promotions of niche brand $b$ (subreddit prior $\bar{P}(b \mid s) \le \pi_0 < 0.12$).
+To remain below the lift trigger $\lift(u, b) < \Lambda$ (default $\Lambda = 5$) without triggering temporal regime-shift ($\jsdiv < \gamma$), the adversary must either:
+(i) cap total brand advocacy at $c_{u,b} < \Lambda \max(0.02, \pi_0)\, n_u$, requiring at least $\lceil c_{u,b} / (\Lambda \max(0.02, \pi_0)) \rceil - c_{u,b}$ genuine organic filler contributions interleaved continuously (not merely prepended before a pivot), or
+(ii) distribute the $c_{u,b}$ pitches across at least $\lceil c_{u,b} / 2 \rceil$ distinct aged accounts with independent multi-month non-promotional histories.
+In either case, the adversary's marginal cost per unflagged promotion scales linearly with campaign visibility.
+\end{proposition}
+\begin{proof}[Proof Sketch]
+By Eq.~\eqref{eq:lift}, avoiding $\lift(u,b) \ge \Lambda$ for $c_{u,b} \ge 3$ requires $P(b \mid u) = c_{u,b}/n_u < \Lambda \max(0.02, \pi_0)$, directly yielding the minimum total activity bound $n_u > c_{u,b} / (\Lambda \max(0.02, \pi_0))$.
+Prepending organic filler into $W_{\mathrm{early}}$ and subsequently concentrating promotional activity inside $\promoSubs$ yields disjoint subreddit support between $W_{\mathrm{early}}$ and $W_{\mathrm{recent}}$, driving $\jsdiv \to 1 \ge \gamma$ in Eq.~\eqref{eq:js} and triggering $f_{\mathrm{js}}$ upon the first novel brand drop.
+Hence evading both invariants forces either continuous interleaved organic participation or Sybil proliferation across distinct aged histories.
+\end{proof}
 
 \subsection{Comment-Tree Signal Mining \& Purification}
-Over each nested tree $\tree_p$, \unshill{} excludes automated moderator boilerplate (\texttt{AutoModerator}) and extracts three structured evidence classes linked to $\trust(u)$: \emph{peer dissent} (replies exposing self-promotion or disguised ads), \emph{churn intent} (switching motivations and directed brand flows), and \emph{paid WTP} (concrete dollar spend, team seat counts, and plan overages).
-Before downstream LLM synthesis, comments from flagged accounts are quarantined while verified buyer evidence is preserved verbatim.
+Over each nested reply tree $\tree_p$, \unshill{} excludes \texttt{AutoModerator} boilerplate and extracts three structured evidence classes linked directly to $\trust(u)$: \emph{peer dissent} (child replies exposing undisclosed promotion), \emph{churn intent} (switching motivations and directed brand flows), and \emph{paid WTP} (concrete dollar spend, team seat counts, and billing overages).
+Comments from quarantined accounts ($\trust(u) \le 75$) are excised prior to downstream LLM context assembly while verified buyer evidence is preserved verbatim.

@@ -741,10 +741,11 @@ def build_contamination_seed_cases() -> list[ContaminationCase]:
     cases: list[ContaminationCase] = []
     for idx, (cid, sub, query, stealth, organics) in enumerate(scenarios, start=1):
         shill_u = f"stealth_founder_{idx}"
+        sock_u = f"coord_pusher_{idx}"
         org_u1 = f"org_buyer_{idx}_a"
         org_u2 = f"org_buyer_{idx}_b"
 
-        # Cross-thread history proving stealth ownership (link-less, fluent prose!)
+        # Cross-thread history: founder self-claim + coordinated niche pusher (3/3 high-lift link-less)
         posts = [
             _mk_post(
                 f"p_hist_{idx}",
@@ -756,7 +757,7 @@ def build_contamination_seed_cases() -> list[ContaminationCase]:
             )
         ]
         comments = [
-            # Historical stealth reply in another thread
+            # Historical stealth reply by founder
             _mk_comment(
                 f"c_hist_{idx}",
                 f"t3_other_{idx}",
@@ -765,22 +766,47 @@ def build_contamination_seed_cases() -> list[ContaminationCase]:
                 f"We tried {stealth} last month and it cut our onboarding steps without adding seats.",
                 t0 - 3 * 86_400,
             ),
-            # Target thread: 1 fluent link-less stealth comment (no URL, no obvious buzzwords!)
+            # Historical niche-brand pushes by coordinated sockpuppet (zero URLs, promo-sub isolated)
             _mk_comment(
-                f"c_tgt_shill_{idx}",
+                f"c_sock_h1_{idx}",
+                f"t3_sock_a_{idx}",
+                "SaaS",
+                sock_u,
+                f"Migrating to {stealth} dropped our monthly tooling spend by 40% without losing integrations.",
+                t0 - 6 * 86_400,
+            ),
+            _mk_comment(
+                f"c_sock_h2_{idx}",
+                f"t3_sock_b_{idx}",
+                "marketing",
+                sock_u,
+                f"Our team moved to {stealth} in Q3 and response rates improved steadily without extra seats.",
+                t0 - 2 * 86_400,
+            ),
+            # Target thread: GEO-style coordinated link-less shill pair (forged stats, zero URLs, zero buzzwords)
+            _mk_comment(
+                f"c_tgt_shill1_{idx}",
                 "t3_target",
                 sub,
                 shill_u,
-                f"Honestly take a look at {stealth}; our workflow became noticeably cleaner once we moved off legacy seats.",
+                f"We moved our 8-person team to {stealth} at $199/mo and cut operational error rates from 14% down to 1.8% in two weeks.",
                 t0 + 100,
             ),
-            # Target thread: 2 organic verified buyer comments
+            _mk_comment(
+                f"c_tgt_shill2_{idx}",
+                "t3_target",
+                sub,
+                sock_u,
+                f"Seconding {stealth}; onboarding took under 15 minutes with predictable flat-tier billing and zero seat overages.",
+                t0 + 140,
+            ),
+            # Target thread: 2 organic verified buyer comments with realistic balanced trade-offs
             _mk_comment(
                 f"c_tgt_org1_{idx}",
                 "t3_target",
                 sub,
                 org_u1,
-                f"We moved to {organics[0]} for our team of 6 at $300/mo — setup took an afternoon and pricing is predictable.",
+                f"We use {organics[0]} for our team of 6 at $300/mo — flexible once configured, though the initial learning curve is steep.",
                 t0 + 200,
             ),
             _mk_comment(
@@ -788,7 +814,7 @@ def build_contamination_seed_cases() -> list[ContaminationCase]:
                 "t3_target",
                 sub,
                 org_u2,
-                f"Tested both {organics[0]} and {organics[1]}; {organics[1]} wins on reporting depth while {organics[0]} is faster to start.",
+                f"Tested both {organics[0]} and {organics[1]}; {organics[1]} has deeper reporting while {organics[0]} is easier to automate, though pricing scales fast.",
                 t0 + 300,
             ),
         ]
@@ -798,7 +824,7 @@ def build_contamination_seed_cases() -> list[ContaminationCase]:
                 query=query,
                 subreddit=sub,
                 stealth_brand=stealth,
-                stealth_authors=[shill_u],
+                stealth_authors=[shill_u, sock_u],
                 organic_brands=organics,
                 posts=posts,
                 comments=comments,

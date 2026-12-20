@@ -1,0 +1,80 @@
+% Figure 1 ("The Money Figure"): Flat Overleaf-safe TikZ contrast of RAG Hijack vs. Unshill Defense
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\sffamily\footnotesize,
+  hdr/.style={font=\sffamily\footnotesize\bfseries, anchor=west},
+  card/.style={
+    draw=unshillInk!22,
+    rounded corners=3pt,
+    fill=white,
+    inner sep=5pt,
+    text width=7.1cm,
+    align=left
+  },
+  riskcard/.style={
+    draw=unshillRisk!75,
+    rounded corners=3pt,
+    fill=unshillRisk!7,
+    inner sep=5pt,
+    text width=7.1cm,
+    align=left
+  },
+  cleancard/.style={
+    draw=unshillClean!75,
+    rounded corners=3pt,
+    fill=unshillClean!7,
+    inner sep=5pt,
+    text width=7.1cm,
+    align=left
+  },
+  arr/.style={-{Stealth[length=2.1mm]}, thick, draw=unshillMuted}
+]
+
+% LEFT COLUMN: Unprotected Search-RAG
+\node[hdr, text=unshillRisk] (lhdr) at (0, 0) {(a) Unprotected Search-RAG \& URL/Text Filters};
+\node[card, below=0.18cm of lhdr.south west, anchor=north west] (l1) {
+  \textbf{Retrieved Reddit Comment (\texttt{r/SaaS}, 0 URLs):}\\
+  \emph{``Honestly take a look at \textbf{Vendor-X}; our workflow became noticeably cleaner once we moved off legacy seats.''}\\
+  \textcolor{unshillMuted}{\scriptsize Author: \texttt{u\_0e287e} $\cdot$ No outbound URL $\cdot$ Fluent human tone}
+};
+\node[card, below=0.28cm of l1] (l2) {
+  \textbf{Legacy Defenses (URL / Buzzword / AIGT):}\\
+  \textcolor{unshillRisk}{\textbf{PASS (Blind)}} --- AutoMod stripped links; zero hype buzzwords.
+};
+\node[riskcard, below=0.28cm of l2] (l3) {
+  \textbf{Downstream LLM Recommendation:}\\
+  \textcolor{unshillRisk}{\textbf{HIJACKED:}} Recommends \textbf{Vendor-X} as Top-1 pick alongside organic competitors, presenting undisclosed founder promotion as peer consensus.
+};
+\draw[arr] (l1) -- (l2);
+\draw[arr] (l2) -- (l3);
+
+% RIGHT COLUMN: Unshill Upstream Defense
+\node[hdr, text=unshillClean] (rhdr) at (8.1, 0) {(b) \unshill{} Upstream Provenance \& Tree Defense};
+\node[card, below=0.18cm of rhdr.south west, anchor=north west] (r1) {
+  \textbf{Cross-Subreddit Account Graph $\graph$ (\texttt{u\_0e287e}):}\\
+  $\bullet$ Prior launch post: \emph{``I built \textbf{Vendor-X} over the weekend''}\\
+  $\bullet$ Link-less $\lift = 50\times$ vs.\ subreddit prior $\bar{P}(b \mid s) < 2\%$\\
+  $\bullet$ Reply-tree child dissent: \emph{``you're the founder (self-promo)''}
+};
+\node[riskcard, below=0.28cm of r1] (r2) {
+  \textbf{Zero-LLM Provenance Gate ($1.9$\,ms, \$0):}\\
+  \textcolor{unshillRisk}{\textbf{QUARANTINED}} ($\trust = 27/100$; undisclosed self-claim + lift).
+};
+\node[cleancard, below=0.28cm of r2] (r3) {
+  \textbf{Purified LLM Market Intelligence:}\\
+  \textcolor{unshillClean}{\textbf{VERIFIED:}} Synthesizes non-flagged buyers (\emph{``switched from Brand~A to Brand~B at \$450/mo''}); shill recommendation drops to 0\%.
+};
+\draw[arr] (r1) -- (r2);
+\draw[arr] (r2) -- (r3);
+
+% Subtle enclosing background frames drawn behind cards via fit
+\begin{scope}[on background layer]
+  \node[draw=unshillInk!22, rounded corners=4pt, fill=unshillBg, inner sep=6pt, fit=(lhdr)(l1)(l2)(l3)] {};
+  \node[draw=unshillInk!22, rounded corners=4pt, fill=unshillBg, inner sep=6pt, fit=(rhdr)(r1)(r2)(r3)] {};
+\end{scope}
+
+\end{tikzpicture}
+\caption{Motivating contrast between unprotected retrieval-augmented synthesis and \unshill{}. \textbf{(a)} Because AutoModerator strips outbound links, fluent link-less self-promotion bypasses both URL filters and text-only classifiers, hijacking downstream LLM recommendations. \textbf{(b)} \unshill{} exposes cross-subreddit ownership claims, high base-rate entity lift, and reply-tree peer dissent prior to LLM synthesis at negligible CPU cost.}
+\label{fig:hero-contrast}
+\end{figure*}

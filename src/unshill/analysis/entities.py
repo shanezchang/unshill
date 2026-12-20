@@ -182,10 +182,10 @@ _CONTEXTUAL_UNION_RE = re.compile(
     + r")(?![A-Za-z0-9])"
 )
 
-# Context-driven novel product extraction for indie tools not in the curated lexicon.
-# Inline (?i:...) matches trigger verbs case-insensitively while requiring a Capitalized product token.
+# Context-driven open-vocabulary product extraction for indie startups outside the curated lexicon.
+# Inline (?i:...) matches launch/recommendation frames while requiring a Capitalized brand token.
 _NOVEL_CLAIM_RE = re.compile(
-    r"\b(?i:i\s+(?:built|created|launched|made)|we\s+(?:built|launched)|check\s+out|switched\s+to|try)\s+([A-Z][A-Za-z0-9]{2,22}(?:\.(?:ai|io|com|co|app|dev|so))?)\b"
+    r"\b(?i:i\s+(?:built|created|launched|made)|we\s+(?:built|launched)|check\s+out|switched\s+to|moved\s+to|moving\s+to|migrated\s+to|migrating\s+to|seconding|recommend|try|tried)\s+([A-Z][A-Za-z0-9]{2,22}(?:\.(?:ai|io|com|co|app|dev|so))?)\b"
 )
 
 _NOVEL_STOPWORDS = frozenset(

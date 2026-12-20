@@ -1,0 +1,63 @@
+% Figure 2: Formal Four-Stage System Architecture (Section 5)
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\sffamily\footnotesize,
+  box/.style={
+    draw=unshillInk!30,
+    rounded corners=3pt,
+    fill=unshillBg,
+    text width=3.35cm,
+    align=left,
+    inner sep=6pt,
+    minimum height=2.15cm
+  },
+  riskbox/.style={
+    draw=unshillRisk!70,
+    rounded corners=3pt,
+    fill=unshillRisk!6,
+    text width=3.35cm,
+    align=left,
+    inner sep=6pt,
+    minimum height=2.15cm
+  },
+  cleanbox/.style={
+    draw=unshillClean!70,
+    rounded corners=3pt,
+    fill=unshillClean!7,
+    text width=3.35cm,
+    align=left,
+    inner sep=6pt,
+    minimum height=2.15cm
+  },
+  arr/.style={-{Stealth[length=2.2mm]}, thick, draw=unshillMuted}
+]
+
+\node[box] (s1) {
+  \textcolor{unshillRisk}{\textbf{1. Dual-Track Ingestion}}\\[2pt]
+  Live Reddit API \& multi-year archives $\rightarrow$ PostgreSQL~17 / SQLite WAL (posts, reply trees $\tree_p$, removal flags).
+};
+
+\node[box, right=0.45cm of s1] (s2) {
+  \textcolor{unshillRisk}{\textbf{2. Link-less Entity Graph}}\\[2pt]
+  Word-guarded brand lexicon, open-vocab launch claims, and directed $a \to b$ competitor switching edges.
+};
+
+\node[riskbox, right=0.45cm of s2] (s3) {
+  \textcolor{unshillRisk}{\textbf{3. Graph Provenance}}\\[2pt]
+  Log-lift bipartite peeling ($B$), self-claim match, shingles, temporal $D_{\mathrm{JS}}$ shift $\rightarrow$ log-odds $\trust(u)$.
+};
+
+\node[cleanbox, right=0.45cm of s3] (s4) {
+  \textcolor{unshillClean}{\textbf{4. Tree Purification}}\\[2pt]
+  Quarantine $\trust(u)\le\tau$; deliver verified churn, paid WTP, and peer dissent to downstream LLMs.
+};
+
+\draw[arr] (s1) -- (s2);
+\draw[arr] (s2) -- (s3);
+\draw[arr] (s3) -- (s4);
+
+\end{tikzpicture}
+\caption{Architecture of the \unshill{} upstream defense pipeline, mapping ingested Reddit threads into a log-lift weighted heterogeneous graph $\graph$ and purified comment-tree evidence in $O(|E|\log|V|)$ CPU time.}
+\label{fig:pipeline}
+\end{figure*}

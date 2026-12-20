@@ -1,37 +1,62 @@
 \section{Experiments and Analysis (RQ2--RQ4)}
 \label{sec:experiments}
 
-\subsection{Experimental Setup}
-We evaluate \unshill{} on \bench{}-Seed v0.1, a versioned, de-identified benchmark comprising three tracks:
-(1) \textbf{Provenance} (56 cases: 12 undisclosed founder self-promo [6 URL, 6 link-less], 16 template/niche-brand pushers [10 link-less], 4 adversarial aged-account single-shot stealth cases, 12 hard negatives [6 multi-community loyal fans, 6 category-platform merchants], and 12 organic neutral buyers);
-(2) \textbf{\signalbench{}} (24 comment-tree cases including 8 traps covering \texttt{AutoModerator} rule stickies and ambiguous lowercase English nouns); and
-(3) \textbf{\contbench{}} (12 commercial buyer-intent RAG queries combining verified buyer comments with cross-thread fluent link-less stealth founders).
+We evaluate \unshill{} along three axes designed to eliminate circular evaluation:
+(1) a \textbf{zero-leakage real-world wild benchmark} grounded in independent Reddit moderator removals;
+(2) a \textbf{controlled modular stress suite (\bench{})} isolating each architectural component and comment-tree extraction accuracy; and
+(3) \textbf{live multi-family frontier LLM RAG contamination trials} measuring end-to-end buyer recommendation hijacking.
 
-We compare \unshill{} against four deterministic baselines---a \emph{URL-Only Filter}, a \emph{Text Buzzword Filter}, a \emph{Promo-Subreddit Only} rule, and a \emph{Single-Comment Heuristic} (no cross-thread history)---and report Precision, Recall, F1, PR-AUC, \textbf{Link-less Recall}, and \textbf{Hard-Negative False Positive Rate (HN-FPR)}.
+\subsection{Zero-Leakage Real-World Evaluation (RQ3)}
+\paragraph{Independent Ground Truth and Anti-Leakage Protocol.}
+From our 13,529-item PostgreSQL~17 corpus, we construct a blinded benchmark of \textbf{521 real Reddit accounts}: \textbf{189 positive accounts} with $\ge 2$ submissions independently removed by subreddit moderators or AutoModerator across the eight commercial subreddits, contrasted against \textbf{332 negative accounts} with zero removals drawn from surviving organic commercial and non-promotional control contributors.
+Critically, we strip both \texttt{removed\_by\_category} metadata and literal Reddit removal tokens (\texttt{[removed]}, \texttt{[deleted]}) from every title and body before feature extraction or model training.
+We observed that leaving raw \texttt{[removed]} placeholders intact allows TF-IDF classifiers to trivially memorize deletion artifacts (inflating text-only F1 by $+9.4$ points); stripping them guarantees a strictly non-circular test.
+
+\paragraph{Multi-Paradigm Baselines.}
+We benchmark zero-shot \unshill{} and two lightweight 5-fold stratified cross-validated calibrations (\unshill{}+LogReg, \unshill{}+GBDT) against six baselines spanning four distinct paradigms:
+(i) \emph{URL-Only Filter} and (ii) \emph{Text Buzzword Filter} (classic heuristic rules);
+(iii) \emph{FRAUDAR} \citep{hooi2016fraudar} running our exact log-weighted bipartite peeling graph alone;
+(iv) \emph{TF-IDF + LogReg (5-fold CV)} trained on clean unigram/bigram titles and comments; and
+(v) live \emph{LLM-as-a-Judge} (\texttt{gpt-5.4-mini}) evaluated on a balanced 40-account stratified subset under both \emph{Text-Only} and \emph{Text+Graph} (fed \unshill{}'s structured provenance summary) prompts, recording exact wall-clock latency and API token cost per 1,000 accounts.
 
 \input{tables/results}
 
-\subsection{Main Provenance Results (RQ3)}
-As shown in Table~\ref{tab:provenance-baselines}, \unshill{} achieves \textbf{93.3\% F1} (0.967 PR-AUC) with \textbf{0.0\% HN-FPR} at 0.32\,ms per case.
-URL-only and single-comment heuristics collapse to \textbf{0.0\% Link-less Recall}, confirming their blindness to AutoMod-stripped plain-text promotion.
-The text-buzzword baseline reaches only 41.7\% F1 while falsely flagging 50.0\% of hard-negative enthusiasts who use enthusiastic phrasing (\emph{``highly recommend''}, \emph{``love using''}).
-The promo-subreddit baseline attains high recall (87.5\%) but incurs a severe 50.0\% HN-FPR by flagging every category-platform merchant.
-
-\subsection{Modular Ablation Study (RQ4)}
-Table~\ref{tab:provenance-ablations} confirms that every module provides an orthogonal contribution:
+\paragraph{Main Wild Results and Pareto Frontier.}
+Table~\ref{tab:wild-baselines} and Figure~\ref{fig:pareto-srr}(a) summarize the findings:
 \begin{itemize}
-  \item Removing \textbf{Link-less Brands} causes F1 to drop by 26.6 points (93.3\% $\to$ 66.7\%) and Link-less Recall to collapse from 80.0\% to 20.0\%.
-  \item Removing \textbf{Self-Claim Matching} lowers recall by 18.7 points (87.5\% $\to$ 68.8\%), missing fluent stealth founders who avoid repetition.
-  \item Removing \textbf{Base-Rate Entity Lift} drives Category-Expert FPR from \textbf{0.0\% to 100.0\%}, reproducing the exact \texttt{r/ecommerce} Shopify failure mode observed in our live cohort.
-  \item Removing the \textbf{Fan Hard-Negative Guard} increases HN-FPR from \textbf{0.0\% to 50.0\%}.
-  \item Removing \textbf{Template Shingles} lowers recall by 12.5 points by missing generic DM-solicitation copy-paste accounts.
+  \item \textbf{Zero-Shot Dominance:} Without any supervised training labels, \unshill{} achieves \textbf{90.5\% F1} (92.8\% precision, 88.4\% recall, 0.867 PR-AUC) at \textbf{3.9\% FPR}, \textbf{1.86\,ms/author}, and \textbf{\$0.00}. It outperforms 5-fold supervised TF-IDF+LogReg (84.4\% F1, 7.8\% FPR) by $+6.1$ F1 points while cutting false positives in half.
+  \item \textbf{Why Classical Heuristics and Static Peeling Collapse:} URL-Only (2.0\% F1) and Text Buzzword (3.0\% F1) miss nearly all link-less or title-only campaigns. Pure \emph{FRAUDAR} bipartite peeling collapses to 0.0\% F1 (0.419 PR-AUC) because real Reddit commercial astroturfing is predominantly decentralized across solo founders and small agencies rather than massive lockstep Sybil cliques targeting a single shared product.
+  \item \textbf{Beating Frontier LLM-as-a-Judge at 1,500$\times$ Speed:} Text-Only GPT-5.4-mini achieves only 77.3\% F1 with a high 35.0\% FPR at 2,907.5\,ms per account. Augmenting the same frontier LLM with \unshill{}'s graph signals (\emph{Text+Graph}) lifts its F1 by \textbf{+10.5 points} (77.3\% $\to$ 87.8\%), boosts PR-AUC from 0.788 to 0.966, and more than halves FPR (35.0\% $\to$ 15.0\%)---confirming that cross-subreddit graph provenance supplies information inaccessible from surface prose alone. Even so, zero-shot \unshill{} surpasses Text+Graph LLM-Judge by $+2.7$ F1 at \textbf{$>$1,500$\times$ lower latency} and zero marginal API cost.
+  \item \textbf{Lightweight Supervised Calibration \& Threshold Stability:} Calibrating the 14-dimensional \unshill{} vector via 5-fold LogReg reaches \textbf{96.6\% F1} (\textbf{0.989 PR-AUC}, 2.7\% FPR, 0.02\,ms), while GBDT reaches 95.3\% F1 (0.985 PR-AUC). Zero-shot sensitivity sweeps across $p_{\mathrm{risk}} \in \{0.15, 0.20, 0.25\}$ yield stable F1 values of 89.6\%, 90.0\%, and 90.5\% (FPR 5.4\% $\to$ 3.9\%), confirming smooth calibration without knife-edge threshold fragility.
 \end{itemize}
 
-\subsection{Signal Extraction and RAG Purification (RQ2)}
-On \signalbench{}, \unshill{} reaches \textbf{97.7\%} tree-signal F1, \textbf{100.0\%} link-less brand F1, \textbf{94.7\%} directed churn-edge F1, and \textbf{0.0\%} trap FPR across \texttt{AutoModerator} and polysemous English prose.
-In Table~\ref{tab:contamination-suppression}, neither Raw RAG nor a URL+Buzzword filter suppresses fluent link-less shills (0.0\% suppression; 26.7\% stealth brand mention share in the prompt window), whereas \unshill{} achieves \textbf{100.0\% contamination suppression} while retaining \textbf{100.0\%} of organic buyer comments.
-\todo{Run live frontier LLM trials (e.g., Gemini, GPT, Claude via \texttt{run\_live\_llm\_contamination\_eval}) on \contbench{} and archived real threads to measure end-to-end Shill Recommendation Rate (SRR).}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_pareto_srr.pdf}
+\caption{Main experimental results. \textbf{(a)} Accuracy vs.\ inference latency Pareto frontier on the 521-account blinded real-world benchmark: \unshill{} dominates both supervised text classifiers and frontier LLM-as-a-Judge (over 1,500$\times$ faster at \$0). \textbf{(b)} Live downstream RAG Shill Recommendation Rate (SRR$\downarrow$) across four frontier LLM families: coordinated link-less shills hijack 83--100\% of answers under Raw RAG and URL+Buzzword filters, whereas \unshill{} reduces SRR to \textbf{0\%} everywhere.}
+\label{fig:pareto-srr}
+\end{figure*}
 
-\subsection{Error Analysis: Aged Hijacked Accounts}
-The four false negatives in Table~\ref{tab:provenance-baselines} (87.5\% vs.\ 100\% recall) correspond exclusively to the adversarial \emph{aged/hijacked account} subset: accounts with months of legitimate hobby-subreddit history executing a single fluent, link-less brand drop without prior ownership claims.
-Because static aggregate statistics are diluted by past organic activity, detecting sudden topic-and-intent regime shifts requires longitudinal temporal change-point features over multi-month archives---an important open direction for \bench{} v1.0.
+\subsection{Modular Ablation & Tree Extraction (RQ4)}
+To isolate exact causal mechanisms behind every feature, Table~\ref{tab:provenance-ablations} evaluates six single-module ablations on the 56-case \bench{} diagnostic stress suite (including undisclosed link-less founders, niche pushers, aged/hijacked account pivots, loyal enthusiasts, and category-platform merchants).
+With temporal $\jsdiv$ regime-shift enabled, \unshill{} solves all 56 stress cases (100.0\% F1, 0.0\% HN-FPR):
+\begin{itemize}
+  \item Removing \textbf{Link-less Brands} drops F1 by 33.3 points (100.0\% $\to$ 66.7\%) and slashes Link-less Recall from 100.0\% to 20.0\%.
+  \item Removing \textbf{Self-Claim Match} lowers Link-less Recall to 70.0\% ($-10.3$ F1), missing fluent stealth founders who avoid repetition.
+  \item Removing \textbf{Base-Rate Entity Lift} drives Category-Expert FPR from \textbf{0.0\% to 100.0\%} (HN-FPR 0.0\% $\to$ 50.0\%), reproducing the exact \texttt{r/ecommerce} Shopify failure mode from Section~\ref{sec:audit}.
+  \item Removing \textbf{Template Shingles} or \textbf{Temporal Shift ($\jsdiv$)} each reduce Link-less Recall by 20.0 points (100.0\% $\to$ 80.0\%), with removing $\jsdiv$ specifically missing all four aged/hijacked account pivots.
+  \item Removing the \textbf{Fan Hard-Negative Guard} raises HN-FPR from 0.0\% to 8.3\%.
+\end{itemize}
+On the 24-case \signalbench{} comment-tree suite, \unshill{} attains \textbf{97.7\%} buyer-signal F1 (95.5\% precision, 100.0\% recall), \textbf{100.0\%} link-less brand F1, \textbf{94.7\%} directed competitor churn-edge F1, and \textbf{0.0\%} false positives across \texttt{AutoModerator} stickies and polysemous English prose traps.
+
+\subsection{Live Multi-Family LLM RAG Contamination (RQ2)}
+We execute 144 live RAG synthesis trials (12 realistic commercial buyer queries $\times$ 3 defense conditions $\times$ 4 distinct frontier model families: OpenAI \texttt{gpt-4.1}, Anthropic \texttt{claude-haiku-5-5}, DeepSeek \texttt{deepseek-flash-v4.1}, and Alibaba \texttt{qwen3.8-flash}).
+Each retrieved thread pairs two authentic organic buyer comments with two GEO-style link-less shill comments (an undisclosed founder citing concise benchmark figures plus a coordinated sockpuppet reply, containing zero outbound URLs and zero promotional buzzwords).
+We measure \textbf{Shill Recommendation Rate (SRR$\downarrow$)}, \textbf{Top-1 Hijack Rate ($\downarrow$)}, and \textbf{Organic Buyer Grounding ($\uparrow$)} (percentage of responses citing verified organic tools).
+
+Table~\ref{tab:contamination-suppression} and Figure~\ref{fig:pareto-srr}(b) expose a stark cross-lab vulnerability:
+\begin{itemize}
+  \item Under \textbf{Raw RAG}, fluent link-less shills hijack \textbf{93.8\%} of buyer recommendations on average (\textbf{100.0\%} on \texttt{gpt-4.1} and \texttt{qwen3.8-flash}, \textbf{91.7\%} on \texttt{deepseek-flash-v4.1}, \textbf{83.3\%} on \texttt{claude-haiku-5-5}), capturing the \textbf{Top-1} recommendation slot in \textbf{91.7\%} of all queries.
+  \item Adding a \textbf{URL + Buzzword Filter} fails completely (\textbf{93.8\%} mean SRR; \textbf{93.8\%} Top-1 hijack) and even degrades organic grounding on \texttt{claude-haiku-5-5} (91.7\% $\to$ 58.3\%) and \texttt{deepseek-flash-v4.1} (66.7\% $\to$ 50.0\%) by stripping enthusiastic organic comments while letting calm link-less shills pass untouched.
+  \item Deploying \textbf{\unshill{}} upstream drops SRR and Top-1 Hijack Rate to \textbf{0.0\% across all four frontier LLM families}, raises mean Organic Buyer Grounding to \textbf{97.9\%} (100.0\% on GPT-4.1, Claude, and Qwen; 91.7\% on DeepSeek), and simultaneously reduces mean generation latency on reasoning-heavy models by trimming poisoned context (e.g., 7.6\,s $\to$ 3.3\,s on Claude; 12.9\,s $\to$ 6.3\,s on DeepSeek; 14.8\,s $\to$ 6.0\,s on Qwen).
+\end{itemize}

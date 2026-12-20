@@ -1,20 +1,29 @@
-"""Zero-LLM deterministic Account-Graph Provenance Scorer and Cluster Detector.
+"""Zero-LLM principled Account-Graph Provenance Scorer and Cluster Detector.
 
-Tracks both explicit domains and link-less commercial brand mentions across subreddits,
-calibrating concentration against subreddit base-rate priors (Entity Lift) to separate
-undisclosed self-promotion and stealth brand pushers from genuine multi-community fans
-and category-platform merchants.
+Combines:
+- Explicit domains & link-less commercial brand entities (with open-vocabulary discovery),
+- Subreddit Base-Rate Entity Lift (FRAUDAR-aligned inverse community prior weighting),
+- Cross-thread ownership self-claim matching & 5-gram shingle duplication,
+- Temporal Jensen-Shannon regime-shift detection for aged/hijacked accounts,
+- FRAUDAR column-weighted greedy bipartite peeling over Author x Entity graphs, and
+- Smooth dimensionless log-odds risk aggregation (zero arbitrary integer steps).
 """
 
 from __future__ import annotations
 
 import collections
+import math
 import re
 from collections.abc import Iterable
 
 from ..config import ProvenanceConfig
 from ..models import AuthorProvenance, CommentRecord, CoordinatedCluster, PostRecord
 from .entities import extract_brands
+from .graph_scorer import (
+    compute_log_odds_trust,
+    compute_temporal_regime_shift,
+    fraudar_bipartite_peeling,
+)
 
 IGNORED_AUTHORS = frozenset({"[deleted]", "[removed]", "AutoModerator", ""})
 
@@ -40,7 +49,7 @@ PROMO_HEAVY_SUBREDDITS = frozenset(
     }
 )
 
-# Fallback empirical priors for dominant category platforms when evaluating small isolated
+# Fallback empirical priors for dominant category platforms when evaluating isolated
 # bundles (auto-estimated directly from corpus whenever a subreddit has >= 25 indexed items).
 DEFAULT_CATEGORY_PRIORS: dict[tuple[str, str], float] = {
     ("ecommerce", "shopify"): 0.15,
@@ -157,8 +166,10 @@ def compute_author_provenance(
         else {}
     )
 
+    # First pass: collect per-author aggregates + log-lift bipartite edge weights
     all_authors = sorted(set(by_author_posts) | set(by_author_comments))
-    results: list[AuthorProvenance] = []
+    per_author_raw: list[dict] = []
+    bipartite_weights: dict[str, dict[str, float]] = {}
 
     for author in all_authors:
         ap = by_author_posts.get(author, [])
@@ -176,6 +187,7 @@ def compute_author_provenance(
         mod_removed = 0
         thread_bodies: list[tuple[str, str]] = []
         comment_entities: list[tuple[CommentRecord, set[str]]] = []
+        dated_items: list[tuple[float, str, set[str]]] = []
 
         for p in ap:
             sub_low = p.subreddit.lower()
@@ -187,9 +199,10 @@ def compute_author_provenance(
             full_text = f"{p.title}\n{p.body}"
             p_brands = set(extract_brands(full_text)) if cfg.enable_linkless_brands else set()
             p_doms = set(p.domains)
+            ents = {d.lower() for d in p_doms} | {b.lower() for b in p_brands}
+            dated_items.append((p.created_utc, sub_low, ents))
             if cfg.enable_self_claim_match and _OWNERSHIP_CLAIM_RE.search(full_text):
-                claimed_entities.update(d.lower() for d in p_doms)
-                claimed_entities.update(b.lower() for b in p_brands)
+                claimed_entities.update(ents)
             for dom in p_doms:
                 domain_counts[dom] += 1
             for br in p_brands:
@@ -208,6 +221,7 @@ def compute_author_provenance(
             c_doms = set(c.domains)
             ents = {d.lower() for d in c_doms} | {b.lower() for b in c_brands}
             comment_entities.append((c, ents))
+            dated_items.append((c.created_utc, sub_low, ents))
             if cfg.enable_self_claim_match and _OWNERSHIP_CLAIM_RE.search(c.body):
                 claimed_entities.update(ents)
             for dom in c_doms:
@@ -215,6 +229,65 @@ def compute_author_provenance(
             for br in c_brands:
                 brand_counts[br] += 1
                 brand_subs_used[br][sub_low] += 1
+
+        # Build log-lift weighted Author x Entity bipartite edges (category hubs damped to 0)
+        u_edges: dict[str, float] = {}
+        for dom, cnt in domain_counts.items():
+            share = cnt / total
+            u_edges[f"dom:{dom}"] = math.log1p(share / 0.01)
+        for br, cnt in brand_counts.items():
+            used_subs = brand_subs_used[br]
+            prior = sum(
+                sub_priors.get((s, br.lower()), 0.015) * scnt for s, scnt in used_subs.items()
+            ) / max(1, sum(used_subs.values()))
+            if (not cfg.enable_base_rate_lift) or prior < cfg.max_brand_base_rate:
+                lift = (cnt / total) / max(0.02, prior)
+                if lift >= 2.0:
+                    u_edges[f"brand:{br.lower()}"] = math.log1p(lift)
+        if u_edges:
+            bipartite_weights[author] = u_edges
+
+        per_author_raw.append(
+            {
+                "author": author,
+                "ap": ap,
+                "ac": ac,
+                "total": total,
+                "subs": subs,
+                "domain_counts": domain_counts,
+                "brand_counts": brand_counts,
+                "brand_subs_used": brand_subs_used,
+                "timestamps": timestamps,
+                "claimed_entities": claimed_entities,
+                "mod_removed": mod_removed,
+                "thread_bodies": thread_bodies,
+                "comment_entities": comment_entities,
+                "dated_items": dated_items,
+            }
+        )
+
+    # Corpus-level FRAUDAR column-weighted bipartite peeling (when >= 3 authors share entities)
+    if cfg.enable_bipartite_graph and len(bipartite_weights) >= 3:
+        _, _, bip_scores = fraudar_bipartite_peeling(bipartite_weights)
+    else:
+        bip_scores = {}
+
+    results: list[AuthorProvenance] = []
+    for row in per_author_raw:
+        author = row["author"]
+        ap = row["ap"]
+        ac = row["ac"]
+        total = row["total"]
+        subs = row["subs"]
+        domain_counts = row["domain_counts"]
+        brand_counts = row["brand_counts"]
+        brand_subs_used = row["brand_subs_used"]
+        timestamps = row["timestamps"]
+        claimed_entities = row["claimed_entities"]
+        mod_removed = row["mod_removed"]
+        thread_bodies = row["thread_bodies"]
+        comment_entities = row["comment_entities"]
+        dated_items = row["dated_items"]
 
         undisclosed_hits = 0
         if cfg.enable_self_claim_match and claimed_entities:
@@ -261,26 +334,44 @@ def compute_author_provenance(
             top_brand, top_brand_cnt, top_brand_share = None, 0, 0.0
 
         dup_ratio = _cross_thread_duplication_ratio(thread_bodies) if cfg.enable_template_shingles else 0.0
+        shift_js, is_hijack_pivot = (
+            compute_temporal_regime_shift(dated_items, PROMO_HEAVY_SUBREDDITS)
+            if cfg.enable_temporal_shift
+            else (0.0, False)
+        )
+        bip_susp = bip_scores.get(author, 0.0) if cfg.enable_bipartite_graph else 0.0
 
-        score = 100
+        # Post-only broadcast burst & cross-subreddit title duplication (robust even if post body is removed)
+        broadcast_ratio = round(len(ap) / max(1, total), 3)
+        post_ts = sorted(p.created_utc for p in ap if p.created_utc > 0)
+        burst_24h = len(post_ts) >= 2 and (post_ts[-1] - post_ts[0]) <= 86_400.0
+        norm_titles = [re.sub(r"[^a-z0-9]+", " ", p.title.lower()).strip() for p in ap if p.title.strip()]
+        title_dup_ratio = (
+            round(1.0 - len(set(norm_titles)) / len(norm_titles), 3) if len(norm_titles) >= 2 else 0.0
+        )
+
+        # Build dimensionless normalized structural feature vector z(u) in [0, 1]
+        z_self_claim = round(1.0 - math.exp(-undisclosed_hits), 4) if undisclosed_hits > 0 else 0.0
+
+        z_domain_conc = 0.0
         flags: list[str] = []
-
         if undisclosed_hits > 0:
-            score -= min(45, 25 + 10 * (undisclosed_hits - 1))
             flags.append(f"undisclosed_self_promo:{undisclosed_hits}")
 
         if top_dom and top_cnt >= cfg.min_domain_mentions and top_share >= cfg.domain_share_threshold:
-            if cfg.enable_fan_hard_neg_guard:
-                penalty = 30 if non_promo_subs == 0 else 15
-            else:
-                penalty = 30
-            score -= penalty
+            raw_dom_z = min(1.0, top_share * (1.0 if top_cnt >= 3 else 0.7))
+            z_domain_conc = (
+                round(raw_dom_z if (non_promo_subs == 0 or not cfg.enable_fan_hard_neg_guard) else raw_dom_z * 0.45, 4)
+            )
             flags.append(f"single_domain_concentration:{top_dom}({top_cnt}/{total})")
-        elif (
+
+        z_brand_lift = 0.0
+        if (
             cfg.enable_linkless_brands
             and top_brand
             and top_brand_cnt >= cfg.min_domain_mentions
             and top_brand_share >= cfg.domain_share_threshold
+            and z_domain_conc == 0.0
         ):
             is_isolated = non_promo_subs == 0 or (not cfg.enable_fan_hard_neg_guard)
             passes_lift = (
@@ -291,31 +382,69 @@ def compute_author_provenance(
                 )
             )
             if is_isolated and passes_lift:
-                score -= 28
+                z_brand_lift = round(
+                    min(1.0, math.log1p(max(top_brand_lift, 10.0 if not cfg.enable_base_rate_lift else 0.0)) / math.log1p(45.0)),
+                    4,
+                )
                 flags.append(
                     f"single_brand_concentration:{top_brand}({top_brand_cnt}/{total},lift={top_brand_lift}x)"
                 )
 
+        z_template_dup = 0.0
         if dup_ratio >= 0.35 and len(ac) >= 3:
-            score -= 25
+            z_template_dup = round(min(1.0, dup_ratio), 4)
             flags.append(f"cross_thread_template_dup:{int(dup_ratio * 100)}%")
 
+        z_temporal_shift = 0.0
+        if is_hijack_pivot:
+            z_temporal_shift = round(shift_js, 4)
+            flags.append(f"temporal_regime_shift:JS={shift_js:.2f}")
+
+        z_promo_iso = 0.0
         if promo_ratio >= 0.85 and total >= 5 and non_promo_subs == 0:
-            score -= 15
+            z_promo_iso = round(promo_ratio, 4)
             flags.append(f"promo_subreddit_only:{int(promo_ratio * 100)}%")
 
+        z_broadcast_burst = 0.0
+        if len(ap) >= 2 and broadcast_ratio >= 0.90 and burst_24h and promo_ratio >= 0.80 and non_promo_subs == 0:
+            z_broadcast_burst = 1.0
+            flags.append(f"promo_broadcast_burst:{len(ap)}p/<24h")
+
+        z_title_dup = 0.0
+        if title_dup_ratio >= 0.35 and len(ap) >= 2:
+            z_title_dup = round(min(1.0, title_dup_ratio * 1.5), 4)
+            flags.append(f"cross_sub_title_dup:{int(title_dup_ratio * 100)}%")
+
+        z_mod_removed = 0.0
         if mod_removed >= 2:
-            score -= min(20, 8 * mod_removed)
+            z_mod_removed = round(min(1.0, mod_removed / 3.0), 4)
             flags.append(f"mod_removed_history:{mod_removed}")
 
+        z_fan_guard = 0.0
         if (
             cfg.enable_fan_hard_neg_guard
             and non_promo_subs >= 3
             and span_days >= 90
             and undisclosed_hits == 0
             and dup_ratio < 0.2
+            and not is_hijack_pivot
         ):
-            score = min(100, score + 10)
+            z_fan_guard = 1.0
+
+        features = {
+            "z_self_claim": z_self_claim,
+            "z_domain_conc": z_domain_conc,
+            "z_brand_lift": z_brand_lift,
+            "z_template_dup": z_template_dup,
+            "z_temporal_shift": z_temporal_shift,
+            "z_broadcast_burst": z_broadcast_burst,
+            "z_title_dup": z_title_dup,
+            "z_mod_removed": z_mod_removed,
+            "z_promo_iso": z_promo_iso,
+            "z_bipartite": round(bip_susp, 4),
+            "z_fan_guard": z_fan_guard,
+        }
+        score, p_risk = compute_log_odds_trust(features)
 
         results.append(
             AuthorProvenance(
@@ -337,8 +466,15 @@ def compute_author_provenance(
                 claimed_entities=sorted(claimed_entities),
                 undisclosed_self_promo_hits=undisclosed_hits,
                 template_duplication_ratio=dup_ratio,
+                title_duplication_ratio=title_dup_ratio,
+                broadcast_ratio=broadcast_ratio,
+                burst_24h=burst_24h,
+                temporal_shift_js=shift_js,
+                bipartite_suspicion=round(bip_susp, 4),
                 mod_removed_count=mod_removed,
-                authenticity_score=max(0, min(100, score)),
+                risk_probability=p_risk,
+                authenticity_score=score,
+                feature_vector=features,
                 flags=flags,
             )
         )

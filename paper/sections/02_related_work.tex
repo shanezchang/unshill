@@ -1,21 +1,22 @@
 \section{Related Work}
 \label{sec:related}
 
-Our work sits at the intersection of retrieval/UGC poisoning, machine-generated text detection, and graph-based spam auditing (Table~\ref{tab:positioning}).
+\unshill{} bridges retrieval and UGC poisoning, machine-generated text detection, and graph-based social spam auditing (Table~\ref{tab:positioning}).
 
 \paragraph{Retrieval, GEO, and UGC Poisoning.}
-\citet{aggarwal2024geo} formalized Generative Engine Optimization (GEO), demonstrating that content modifications can substantially boost citation visibility in generative search engines.
-\citet{zou2025poisonedrag} introduced PoisonedRAG, showing that injecting a handful of crafted documents into a retrieval corpus manipulates RAG answers with high success.
-Extending this threat to live web workflows, \citet{zhang2026warp} showed that short adversarial snippets planted on high-overlap UGC platforms can poison deep-research agents, while \citet{bi2026haegoe} analyzed hierarchical web evidence poisoning.
-Whereas these studies evaluate synthetic or controlled adversarial injections, \unshill{} targets \emph{in-the-wild commercial astroturfing} and builds a non-text upstream defense grounded in author histories.
+\citet{aggarwal2024geo} formalized Generative Engine Optimization (GEO), showing that adding concise statistics and authoritative phrasing boosts citation visibility in generative engines.
+\citet{zou2025poisonedrag} demonstrated with PoisonedRAG that injecting a small set of targeted texts into a knowledge corpus steers RAG answers at high attack success rates, while graph-augmented retrieval frameworks such as LightRAG \citep{guo2025lightrag} further amplify entity-centric passages during synthesis.
+Extending poisoning to live web agents, \citet{zhang2026warp} showed that adversarial UGC snippets compromise deep-research agents, and \citet{bi2026haegoe} analyzed hierarchical web evidence poisoning.
+Whereas those works evaluate synthetic or controlled adversarial injections, \unshill{} characterizes \emph{in-the-wild commercial astroturfing} over multi-year Reddit data and provides a fast, non-text upstream purification layer.
 
 \paragraph{AI-Text Detection and Paraphrase Evasion.}
-Zero-shot probability-curvature detectors such as DetectGPT \citep{mitchell2023detectgpt} struggle once promotional text is rewritten or prompted to match short-form forum style; \citet{krishna2023paraphrasing} demonstrated severe accuracy degradation under neural paraphrasing.
-Rather than competing on surface stylometry, \unshill{} treats comment text primarily as an entity-and-claim carrier and relies on behavioral graph invariants for trust scoring.
+Zero-shot probability-curvature and cross-model detectors---including DetectGPT \citep{mitchell2023detectgpt}, Fast-DetectGPT \citep{bao2024fastdetectgpt}, and Binoculars \citep{hans2024binoculars}---capture statistical artifacts of machine-generated prose, yet \citet{krishna2023paraphrasing} showed steep accuracy collapse under paraphrasing.
+In commercial Reddit threads, promotional comments are frequently short, human-edited, or persona-prompted, rendering surface stylometry unreliable.
+\unshill{} instead uses comment text strictly as an entity-and-claim carrier and derives trust decisions from cross-thread behavioral graph structure.
 
 \paragraph{Social Bots, Opinion Spam, and Grounded Evaluation.}
-Classic opinion-spam analysis \citep{jindal2008opinion}, camouflage-resistant graph fraud detection such as FRAUDAR \citep{hooi2016fraudar}, and a decade of social bot detection \citep{cresci2020decade} established the value of relational signals, while archival datasets such as Pushshift \citep{baumgartner2020pushshift} enabled longitudinal Reddit studies.
-However, prior spam detectors rarely address link-less SaaS brand promotion, category base-rate false positives, or downstream LLM prompt purification.
-Methodologically, our emphasis on verifiable, evidence-grounded criteria over subjective model grading follows recent benchmark design principles in real-world AI search evaluation \citep{shi2026peoplesearchbench}.
+Classic opinion-spam detection \citep{jindal2008opinion}, camouflage-resistant bipartite graph peeling such as FRAUDAR \citep{hooi2016fraudar}, graph-based social bot benchmarks such as TwiBot-22 \citep{feng2022twibot22}, and longitudinal social-bot surveys \citep{cresci2020decade} established relational signals on platforms archived by datasets like Pushshift \citep{baumgartner2020pushshift}.
+Yet as our experiments demonstrate (Section~\ref{sec:experiments}), dense-subgraph peeling alone misses decentralized solo founders and small-team shills who do not form large lockstep cliques, while naive brand-frequency rules misclassify category merchants.
+Our evaluation follows evidence-grounded benchmark design principles from real-world AI search auditing \citep{shi2026peoplesearchbench}, separating independent real-world ground truth from controlled modular stress tests.
 
 \input{tables/positioning}
