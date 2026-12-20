@@ -232,7 +232,7 @@ def render_paper_tables_v1_2(
         *t2_rows,
         "\\bottomrule",
         "\\end{tabular}",
-        f"\\caption{{Zero-confounder evaluation across 11 methods (six paradigms) on three homogeneous benchmarks (P/R/F1/FPR in \\%; best cell per column bolded). Track~A-Broad ($n={n_b}$; 131 promo vs.\\ 134 organic) and Track~A-Strict ($n={n_s}$; 47 stealth vs.\\ 215 disclosed+organic) derive from 4-family Criteria-Grounded Verification ({n_all4}/287 valid; Fleiss' $\\kappa={fk_c1:.3f}$ on $C_1$, ${fk_c2:.3f}$ on $C_2$); Track~B is a zero-LLM moderation archive (218 removed vs.\\ 139 surviving). On Track~A-Strict, \\unshill{{}}+GBDT beats TF-IDF ($p=0.0002$), MLP ($p=0.0001$), and \\texttt{{BGE-small}} ($p=0.0198$) in F1 and LLM-Judge in PR-AUC ($+0.277$, $p=0.0014$; paired bootstrap $B=10\\,000$).}}",
+        f"\\caption{{Zero-confounder evaluation across 11 methods (six paradigms) on three homogeneous benchmarks (P/R/F1/FPR in \\%; best cell per column bolded). Track~A-Broad ($n={n_b}$; 131 promo vs.\\ 134 organic) and Track~A-Strict ($n={n_s}$; 47 stealth vs.\\ 215 disclosed+organic) derive from 4-family Criteria-Grounded Verification ({n_all4}/287 valid; Fleiss' $\\kappa={fk_c1:.3f}$ on $C_1$, ${fk_c2:.3f}$ on $C_2$); Track~B is a zero-LLM moderation archive (218 removed vs.\\ 139 surviving). On Track~A-Strict, \\unshill{{}}+GBDT beats TF-IDF ($p=0.0002$), MLP ($p=0.0001$), and \\texttt{{BGE-small}} ($p=0.0198$) in F1 and LLM-Judge in PR-AUC ($+0.277$, $p=0.0014$; paired bootstrap $B=10\\,000$; 5.6\\% total / 3.0\\% pure-organic FPR).}}",
         "\\label{tab:wild-baselines}",
         "\\end{table*}",
         "",
