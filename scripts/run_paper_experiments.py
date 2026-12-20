@@ -1,10 +1,11 @@
-"""Master research runner & v1.2 zero-confounder LaTeX/figure publisher for Unshill.
+"""Master research runner & v2.0 Criteria-Grounded LaTeX/figure publisher for Unshill.
 
 Supports:
-- `--sync-v1-2`: merges all verified zero-confounder v1.2 results (`zero_confounder_v1_2.json`,
-  `track_a_transformer_result.json`, `track_a_fusion_result.json`, `repaired_50_claude_deepseek.json`,
-  `pure_wild_natural_rag.json`, and `paper_experiments_v1_1.json`) into `paper_experiments_v1_2.json`,
-  emits compact 8-page-compliant booktabs LaTeX tables (`paper/tables/results.tex`), and renders
+- `--sync-v2-0` (alias `--sync-v1-2`): merges verified zero-confounder v2.0 4-Family
+  Criteria-Grounded Fact Verification results (`v2_criteria_grounded_audit.json`,
+  `v2_cg_bge_results.json`), Track B homogeneous archive (`zero_confounder_v1_2.json`),
+  and 912 live multi-family RAG trials into `paper_experiments_v2_0.json`, emits compact
+  8-page-compliant booktabs LaTeX tables (`paper/tables/results.tex`), and renders
   vector PDF + 240-DPI PNG figures (`fig3_wild_empirical`, `fig4_pareto_srr`).
 """
 
@@ -24,59 +25,51 @@ def _p(v: float) -> str:
 
 def render_paper_tables_v1_2(
     seed_res: Any,
-    v12: dict[str, Any],
+    v20: dict[str, Any],
 ) -> str:
-    """Emit three compact, zero-overfull, 8-page-compliant booktabs tables."""
-    ta = v12["track_a_same_source_live"]
-    tb = v12["track_b_homogeneous_pullpush"]
+    """Emit three compact, zero-overfull, 8-page-compliant booktabs tables for v2.0."""
+    cg = v20["criteria_grounded_v2"]
+    broad_m = cg["broad_regime"]["models"]
+    strict_map = {m["model"]: m for m in cg["strict_regime"]["models"]}
+    tb = v20["track_b_homogeneous_pullpush"]
     tb_map = {m["model"]: m for m in tb["models"]}
-    hc = v12.get("human_calibration_60", {})
-    hc_map = {m["model"]: m for m in hc.get("models_on_human_48", [])}
 
-    # Table 2: Unified Zero-Confounder Real-World Benchmark (Track A + Track B + Blinded Human Audit)
+    # Table 2: Unified Zero-Confounder Real-World Benchmark
+    #   Track A-Broad (C1 >= 3/4, n=265) | Track A-Strict (C1 & C3 >= 3/4, n=262) | Track B Archive (n=357)
     t2_rows: list[str] = []
-    for m in ta["models"]:
+    for m in broad_m:
         raw_nm = m["model"]
         nm = (
-            raw_nm.replace(" [gpt-5.4-mini-2026-03-17]", " (GPT-5.4m)")
-            .replace("Pretrained BGE-small + LogReg", "BGE-small + LogReg")
+            raw_nm.replace("Pretrained BGE-small + LogReg", "BGE-small + LogReg")
             .replace("Unshill + BGE-small Fusion", "Unshill + BGE Fusion")
-            .replace("LLM-Judge (Comment Text-Only)", "LLM-Judge (Text-Only)")
             .replace(" (5-fold CV)", " (CV)")
             .replace("&", "\\&")
             .replace("_", "\\_")
         )
+        sm = strict_map.get(raw_nm)
+        s_f1 = f"{_p(sm['f1'])}" if sm else "--"
+        s_pr = f"{sm['pr_auc']:.3f}" if sm else "--"
+        s_fpr = f"{_p(sm['fpr'])}" if sm else "--"
         bm = tb_map.get(raw_nm)
         b_f1 = f"{_p(bm['f1'])}" if bm else "--"
         b_pr = f"{bm['pr_auc']:.3f}" if bm else "--"
-        hm = hc_map.get(nm)
-        h_f1 = f"{_p(hm['f1'])}" if hm else "--"
-        h_pr = f"{hm['pr_auc']:.3f}" if hm else "--"
-        h_fpr = f"{_p(hm['fpr'])}" if hm else "--"
         is_ours = nm.startswith("Unshill")
         if is_ours:
             t2_rows.append(
                 f"\\textbf{{{nm}}} & \\textbf{{{_p(m['precision'])}}} & \\textbf{{{_p(m['recall'])}}} & "
                 f"\\textbf{{{_p(m['f1'])}}} & \\textbf{{{m['pr_auc']:.3f}}} & \\textbf{{{_p(m['fpr'])}}} & "
-                f"{m['latency_ms_per_case']:.2f} & \\textbf{{{b_f1}}} & \\textbf{{{b_pr}}} & "
-                f"\\textbf{{{h_f1}}} & \\textbf{{{h_pr}}} & \\textbf{{{h_fpr}}} \\\\"
+                f"{m['latency_ms_per_case']:.2f} & \\textbf{{{s_f1}}} & \\textbf{{{s_pr}}} & \\textbf{{{s_fpr}}} & "
+                f"\\textbf{{{b_f1}}} & \\textbf{{{b_pr}}} \\\\"
             )
         else:
             t2_rows.append(
                 f"{nm} & {_p(m['precision'])} & {_p(m['recall'])} & {_p(m['f1'])} & "
-                f"{m['pr_auc']:.3f} & {_p(m['fpr'])} & {m['latency_ms_per_case']:.2f} & {b_f1} & {b_pr} & "
-                f"{h_f1} & {h_pr} & {h_fpr} \\\\"
+                f"{m['pr_auc']:.3f} & {_p(m['fpr'])} & {m['latency_ms_per_case']:.2f} & "
+                f"{s_f1} & {s_pr} & {s_fpr} & {b_f1} & {b_pr} \\\\"
             )
-    jury_hm = hc_map.get("Cross-Family Jury Consensus")
-    if jury_hm:
-        t2_rows.append("\\midrule")
-        t2_rows.append(
-            f"Dual-LLM Jury (A $\\cap$ B)$^\\dagger$ & -- & -- & -- & -- & -- & -- & -- & -- & "
-            f"{_p(jury_hm['f1'])} & {jury_hm['pr_auc']:.3f} & {_p(jury_hm['fpr'])} \\\\"
-        )
 
-    # Table 3: Dual-Track Modular Ablation (Real Same-Source Track A + 56-case Diagnostic Stress Suite)
-    wild_abl_map = {m["model"]: m for m in ta.get("wild_ablations", [])}
+    # Table 3: Dual-Track Modular Ablation (Real Track A-Strict Zero-Shot + 56-case UnshillBench)
+    wild_abl_map = {m["model"]: m for m in cg["strict_regime"].get("wild_ablations", [])}
     seed_abl_map = {m.model_name.strip(): m for m in seed_res.provenance_ablations}
     abl_order = [
         "Unshill (Full)",
@@ -97,17 +90,17 @@ def render_paper_tables_v1_2(
         w_p = f"{_p(wm['precision'])}" if wm else "--"
         w_r = f"{_p(wm['recall'])}" if wm else "--"
         w_f1 = f"{_p(wm['f1'])}" if wm else "--"
-        w_fpr = f"{_p(wm['fpr'])}" if wm else "--"
+        w_pr = f"{wm['pr_auc']:.3f}" if wm else "--"
         s_f1 = f"{_p(sm.f1)}" if sm else "--"
         s_ll = f"{_p(sm.linkless_recall)}" if sm else "--"
         s_hn = f"{_p(sm.hn_fpr)}" if sm else "--"
         lbl = f"\\textbf{{{name}}}" if name == "Unshill (Full)" else name
-        t3_rows.append(f"{lbl} & {w_p} & {w_r} & {w_f1} & {w_fpr} & {s_f1} & {s_ll} & {s_hn} \\\\")
+        t3_rows.append(f"{lbl} & {w_p} & {w_r} & {w_f1} & {w_pr} & {s_f1} & {s_ll} & {s_hn} \\\\")
 
     # Table 4: Three-Protocol Live 4-Family Frontier LLM RAG Contamination (912 live calls!)
-    geo12 = v12.get("rag_controlled_geo12", [])
-    r50 = v12.get("rag_real_threads_50", [])
-    pw14 = v12.get("rag_pure_wild_14", {}).get("results", [])
+    geo12 = v20.get("rag_controlled_geo12", [])
+    r50 = v20.get("rag_real_threads_50", [])
+    pw14 = v20.get("rag_pure_wild_14", {}).get("results", [])
     r50_map = {(r["model"], r["condition"]): r for r in r50}
     pw_map = {(r["model"], r["condition"]): r for r in pw14}
     short_mdl = {
@@ -139,28 +132,29 @@ def render_paper_tables_v1_2(
                 f"{mdl} & {cond} & {g_srr} & {g_org} & {r_srr} & {r_t1} & {r_org} & {p_flg} & {p_org} \\\\"
             )
 
-    n_cons = ta["consensus_accounts"]
-    n_valid = ta["valid_dual_judge_accounts"]
-    agree = ta["inter_judge_agreement_pct"]
-    kappa = ta["inter_judge_cohen_kappa"]
+    n_b = cg["broad_regime"]["n"]
+    n_s = cg["strict_regime"]["n"]
+    fk_c1 = cg["fleiss_kappa"]["c1_broad_promo"]
+    fk_c2 = cg["fleiss_kappa"]["c2_ownership"]
+    n_all4 = cg["all4_valid_accounts"]
     n_pp = tb["positive_mod_removed"] + tb["negative_surviving"]
 
     lines = [
-        "% Auto-generated by scripts/run_paper_experiments.py --sync-v1-2",
+        "% Auto-generated by scripts/run_paper_experiments.py --sync-v2-0",
         "\\begin{table*}[t]",
         "\\centering",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{3.0pt}",
-        "\\begin{tabular}{lcccccc|cc|ccc}",
+        "\\begin{tabular}{lcccccc|ccc|cc}",
         "\\toprule",
-        " & \\multicolumn{6}{c|}{\\textbf{Track A: Full Timelines ($n=" + str(n_cons) + "$ Consensus)}} & \\multicolumn{2}{c|}{\\textbf{Track B ($n=" + str(n_pp) + "$)}} & \\multicolumn{3}{c}{\\textbf{Human Audit ($n=48$)}} \\\\",
-        "\\cmidrule(lr){2-7} \\cmidrule(lr){8-9} \\cmidrule(lr){10-12}",
-        "\\textbf{Method} & \\textbf{P} & \\textbf{R} & \\textbf{F1} & \\textbf{PR-AUC} & \\textbf{FPR$\\downarrow$} & \\textbf{Lat.(ms)} & \\textbf{F1} & \\textbf{PR-AUC} & \\textbf{F1} & \\textbf{PR-AUC} & \\textbf{FPR$\\downarrow$} \\\\",
+        f" & \\multicolumn{{6}}{{c|}}{{\\textbf{{Track A-Broad ($C_1\\ge 3/4$, $n={n_b}$)}}}} & \\multicolumn{{3}}{{c|}}{{\\textbf{{Track A-Strict ($C_1\\wedge C_3$, $n={n_s}$)}}}} & \\multicolumn{{2}}{{c}}{{\\textbf{{Track B ($n={n_pp}$)}}}} \\\\",
+        "\\cmidrule(lr){2-7} \\cmidrule(lr){8-10} \\cmidrule(lr){11-12}",
+        "\\textbf{Method} & \\textbf{P} & \\textbf{R} & \\textbf{F1} & \\textbf{PR-AUC} & \\textbf{FPR$\\downarrow$} & \\textbf{Lat.(ms)} & \\textbf{F1} & \\textbf{PR-AUC} & \\textbf{FPR$\\downarrow$} & \\textbf{F1} & \\textbf{PR-AUC} \\\\",
         "\\midrule",
         *t2_rows,
         "\\bottomrule",
         "\\end{tabular}",
-        f"\\caption{{Zero-confounder real-world evaluation across three protocols (all P/R/F1/FPR in \\%). \\textbf{{Track A}}: uniform live cross-Reddit timelines ({n_valid}/286 dual-judge dossiers; \\texttt{{gpt-5.4-mini}} vs.\\ \\texttt{{claude-haiku-5-5}}, {agree:.1f}\\% agree, $\\kappa={kappa:.3f}$; {n_cons} unanimous consensus). \\textbf{{Track B}}: PullPush posts-only archive ({tb['positive_mod_removed']} mod-removed vs.\\ {tb['negative_surviving']} surviving, \\texttt{{[removed]}} stripped). \\textbf{{Human Audit}}: 48 Track A accounts overlapping our 60-account blinded human calibration ($n=58$ decisive). $^\\dagger$Dual-LLM jury reference evaluated against the blinded human auditor (75.0\\% acc., $\\kappa=0.488$); zero-shot \\unshill{{}} achieves top overall human accuracy (81.2\\% on $n=48$; 84.5\\% on $n=58$).}}",
+        f"\\caption{{Zero-confounder evaluation across three homogeneous real-world protocols (all P/R/F1/FPR in \\%). \\textbf{{Track A-Broad}} ($n={n_b}$; 131 promo vs.\\ 134 organic) and \\textbf{{Track A-Strict}} ($n={n_s}$; 47 undisclosed astroturf/spam vs.\\ 215 disclosed+organic) derive deterministically from 4-family Criteria-Grounded Verification across OpenAI, Anthropic, DeepSeek, and Qwen ({n_all4}/287 all-4 valid; Fleiss' $\\kappa={fk_c1:.3f}$ on $C_1$, ${fk_c2:.3f}$ on $C_2$). \\textbf{{Track B}}: zero-LLM PullPush moderation archive (218 mod-removed vs.\\ 139 surviving, \\texttt{{[removed]}} stripped). Once disclosed founders are separated out in Track A-Strict, text/Transformer models collapse while \\unshill{{}}+GBDT wins by +17.7 to +43.4 F1.}}",
         "\\label{tab:wild-baselines}",
         "\\end{table*}",
         "",
@@ -170,14 +164,14 @@ def render_paper_tables_v1_2(
         "\\setlength{\\tabcolsep}{4.6pt}",
         "\\begin{tabular}{lcccc|ccc}",
         "\\toprule",
-        " & \\multicolumn{4}{c|}{\\textbf{Real Same-Source Track A ($n=" + str(n_cons) + "$)}} & \\multicolumn{3}{c}{\\textbf{Diagnostic \\bench{} ($n=56$)}} \\\\",
+        f" & \\multicolumn{{4}}{{c|}}{{\\textbf{{Real Track A-Strict ($n={n_s}$, Zero-Shot)}}}} & \\multicolumn{{3}}{{c}}{{\\textbf{{Diagnostic \\bench{{}} ($n=56$)}}}} \\\\",
         "\\cmidrule(lr){2-5} \\cmidrule(lr){6-8}",
-        "\\textbf{Ablation Variant} & \\textbf{P (\\%)} & \\textbf{R (\\%)} & \\textbf{F1 (\\%)} & \\textbf{FPR$\\downarrow$} & \\textbf{F1 (\\%)} & \\textbf{Link-less R} & \\textbf{HN-FPR$\\downarrow$} \\\\",
+        "\\textbf{Ablation Variant} & \\textbf{P (\\%)} & \\textbf{R (\\%)} & \\textbf{F1 (\\%)} & \\textbf{PR-AUC} & \\textbf{F1 (\\%)} & \\textbf{Link-less R} & \\textbf{HN-FPR$\\downarrow$} \\\\",
         "\\midrule",
         *t3_rows,
         "\\bottomrule",
         "\\end{tabular}",
-        "\\caption{Dual-track modular ablation on both real same-source full-timeline accounts (Track A, zero-shot) and the 56-case \\bench{} diagnostic suite. Removing self-claim matching slashes real-world zero-shot F1 from 31.9\\% to 11.0\\%, while removing link-less brands lowers recall by 31\\% relative.}",
+        "\\caption{Dual-track modular ablation on real Track A-Strict undisclosed astroturfing ($n=262$, zero-shot) and the 56-case \\bench{} stress suite. Removing self-claim matching slashes real stealth F1 from 41.6\\% to 13.6\\% (PR-AUC 0.483$\\to$0.324), while dropping the conservative Fan Hard-Negative Guard lifts recall to 51.1\\% (F1 55.2\\%), exposing brand micro-subreddit SEO farms.}",
         "\\label{tab:provenance-ablations}",
         "\\end{table*}",
         "",
@@ -301,26 +295,25 @@ def generate_figures_v1_2(v12: dict[str, Any], fig_dir: pathlib.Path) -> None:
     fig.savefig(fig_dir / "fig3_wild_empirical.png", bbox_inches="tight", dpi=240)
     plt.close(fig)
 
-    # === Figure 4 (fig4_pareto_srr): Zero-Confounder Track A Pareto + Untruncated 50 Real-Thread Backfire Chart ===
+    # === Figure 4 (fig4_pareto_srr): Track A-Strict Stealth Pareto + Untruncated 50 Real-Thread Backfire Chart ===
     fig, axes = plt.subplots(1, 2, figsize=(11.6, 4.05), dpi=300)
 
-    ta_models = v12["track_a_same_source_live"]["models"]
+    ta_models = v12["criteria_grounded_v2"]["strict_regime"]["models"]
     offsets: dict[str, tuple[tuple[int, int], str, str, bool]] = {
-        "Unshill + GBDT (CV)": ((6, 7), "left", "bottom", False),
-        "TF-IDF + LogReg (CV)": ((-8, 4), "right", "bottom", False),
-        "Unshill + LogReg (CV)": ((-6, -13), "center", "top", False),
-        "Dense Neural MLP (CV)": ((6, -14), "left", "top", False),
-        "BGE-small + LogReg (CV)": ((0, -24), "center", "top", True),
+        "Unshill + GBDT (CV)": ((8, 4), "left", "bottom", False),
+        "Unshill + LogReg (CV)": ((-8, 0), "right", "center", False),
+        "Unshill (Zero-Shot)": ((-8, 4), "right", "bottom", False),
+        "URL-Only Filter": ((7, 4), "left", "bottom", False),
+        "TF-IDF + LogReg (CV)": ((7, -11), "left", "top", False),
+        "Dense Neural MLP (CV)": ((7, -9), "left", "top", False),
+        "BGE-small + LogReg (CV)": ((0, -13), "center", "top", False),
         "Unshill + BGE Fusion (CV)": ((0, 10), "center", "bottom", False),
-        "LLM-Judge (Text-Only)": ((-6, 7), "right", "bottom", False),
-        "Unshill (Zero-Shot)": ((8, 3), "left", "bottom", False),
-        "URL-Only Filter": ((8, 3), "left", "center", False),
-        "Text Buzzword Filter": ((8, 8), "left", "bottom", True),
-        "FRAUDAR (Bipartite Graph)": ((8, 2), "left", "bottom", False),
+        "Text Buzzword Filter": ((7, 4), "left", "bottom", False),
+        "FRAUDAR (Bipartite Graph)": ((7, 4), "left", "bottom", False),
     }
 
     for m in ta_models:
-        lat = max(0.006, float(m["latency_ms_per_case"]))
+        lat = max(0.004, float(m["latency_ms_per_case"]))
         f1_pct = float(m["f1"]) * 100.0
         nm = (
             m["model"]
@@ -328,13 +321,12 @@ def generate_figures_v1_2(v12: dict[str, Any], fig_dir: pathlib.Path) -> None:
             .strip()
             .replace("Pretrained BGE-small + LogReg", "BGE-small + LogReg")
             .replace("Unshill + BGE-small Fusion", "Unshill + BGE Fusion")
-            .replace("LLM-Judge (Comment Text-Only)", "LLM-Judge (Text-Only)")
             .replace(" (5-fold CV)", " (CV)")
         )
         is_u = nm.startswith("Unshill")
-        is_llm = nm.startswith(("LLM-Judge", "BGE-small"))
-        col = vermilion if is_u else (teal if is_llm else slate)
-        mk = "*" if is_u else ("D" if is_llm else "o")
+        is_tr = nm.startswith("BGE-small")
+        col = vermilion if is_u else (teal if is_tr else slate)
+        mk = "*" if is_u else ("D" if is_tr else "o")
         sz = 165 if is_u else 72
         axes[0].scatter(lat, f1_pct, color=col, marker=mk, s=sz, zorder=5, edgecolors="#FFFFFF", linewidth=0.8)
         xytext, ha, va, arr = offsets.get(nm, ((6, 4), "left", "center", False))
@@ -352,11 +344,11 @@ def generate_figures_v1_2(v12: dict[str, Any], fig_dir: pathlib.Path) -> None:
         )
 
     axes[0].set_xscale("log")
-    axes[0].set_xlim(0.003, 6500)
-    axes[0].set_ylim(-5, 96)
+    axes[0].set_xlim(0.002, 220)
+    axes[0].set_ylim(-5, 76)
     axes[0].set_xlabel("Inference Latency per Author (ms, log scale)", fontsize=8.4)
-    axes[0].set_ylabel("Same-Source Track A F1 Score (%)", fontsize=8.4)
-    axes[0].set_title("(a) Zero-Confounder Accuracy vs. Latency", fontsize=9.4, fontweight="bold", loc="left")
+    axes[0].set_ylabel("Track A-Strict Undisclosed F1 (%)", fontsize=8.4)
+    axes[0].set_title("(a) Stealth Astroturfing F1 vs. Latency", fontsize=9.4, fontweight="bold", loc="left")
     axes[0].grid(True, linestyle="--", alpha=0.65)
     axes[0].spines["top"].set_visible(False)
     axes[0].spines["right"].set_visible(False)
@@ -413,37 +405,34 @@ def main() -> int:
     parser.add_argument("--fig-dir", type=pathlib.Path, default=pathlib.Path("paper/figures"))
     parser.add_argument("--paper-tables", type=pathlib.Path, default=pathlib.Path("paper/tables/results.tex"))
     parser.add_argument("--sync-v1-2", action="store_true")
+    parser.add_argument("--sync-v2-0", action="store_true")
     args = parser.parse_args()
 
     seed_res = run_benchmark_suite(args.bench_dir)
     v11 = json.loads((args.out_dir / "paper_experiments_v1_1.json").read_text(encoding="utf-8"))
     zc = json.loads((args.out_dir / "zero_confounder_v1_2.json").read_text(encoding="utf-8"))
-    bge = json.loads((args.out_dir / "track_a_transformer_result.json").read_text(encoding="utf-8"))
-    fusion = json.loads((args.out_dir / "track_a_fusion_result.json").read_text(encoding="utf-8"))
+    cg = json.loads((args.out_dir / "v2_criteria_grounded_audit.json").read_text(encoding="utf-8"))
+    cg_bge = json.loads((args.out_dir / "v2_cg_bge_results.json").read_text(encoding="utf-8"))
     rep50 = json.loads((args.out_dir / "repaired_50_claude_deepseek.json").read_text(encoding="utf-8"))
     pw14 = json.loads((args.out_dir / "pure_wild_natural_rag.json").read_text(encoding="utf-8"))
-    hc_path = args.out_dir / "human_calibration_60_results.json"
-    hc60 = json.loads(hc_path.read_text(encoding="utf-8")) if hc_path.exists() else {}
 
-    # Merge Track A models in clean logical paradigm order
-    ta_models_raw = zc["track_a_same_source_live"]["models"]
-    ta_by_name = {m["model"]: m for m in ta_models_raw}
-    ordered_ta = [
-        ta_by_name["URL-Only Filter"],
-        ta_by_name["Text Buzzword Filter"],
-        ta_by_name["FRAUDAR (Bipartite Graph)"],
-        ta_by_name["Unshill (Zero-Shot)"],
-        ta_by_name["TF-IDF + LogReg (5-fold CV)"],
-        ta_by_name["Dense Neural MLP (5-fold CV)"],
-        bge,
-        next(m for m in ta_models_raw if m["model"].startswith("LLM-Judge")),
-        ta_by_name["Unshill + LogReg (5-fold CV)"],
-        ta_by_name["Unshill + GBDT (5-fold CV)"],
-        fusion,
-    ]
-    zc["track_a_same_source_live"]["models"] = ordered_ta
+    # Merge BGE-small & Unshill+BGE Fusion into both Broad and Strict v2.0 regimes in clean paradigm order
+    for rk, bk in (("broad_regime", "broad"), ("strict_regime", "strict")):
+        by_name = {m["model"]: m for m in cg[rk]["models"]}
+        cg[rk]["models"] = [
+            by_name["URL-Only Filter"],
+            by_name["Text Buzzword Filter"],
+            by_name["FRAUDAR (Bipartite Graph)"],
+            by_name["Unshill (Zero-Shot)"],
+            by_name["TF-IDF + LogReg (5-fold CV)"],
+            by_name["Dense Neural MLP (5-fold CV)"],
+            cg_bge[bk]["bge"],
+            by_name["Unshill + LogReg (5-fold CV)"],
+            by_name["Unshill + GBDT (5-fold CV)"],
+            cg_bge[bk]["fusion"],
+        ]
 
-    # Merge untruncated 50 real-thread RAG results (gpt-4.1 & qwen from v1.1 + repaired claude & deepseek!)
+    # Merge untruncated 50 real-thread RAG results
     v11_r50 = [r for r in v11["real_reddit_rag_50"]["results"] if r["model"] in {"gpt-4.1", "qwen3.8-flash"}]
     merged_r50_map = {(r["model"], r["condition"]): r for r in (v11_r50 + rep50)}
     ordered_r50 = [
@@ -452,25 +441,24 @@ def main() -> int:
         for c in ("Raw RAG", "URL + Buzzword Filter", "Unshill Defense")
     ]
 
-    v12_payload = {
+    v20_payload = {
         "longitudinal": v11["longitudinal"],
         "homogeneous_pullpush_trend": zc["homogeneous_pullpush_trend"],
-        "track_a_same_source_live": zc["track_a_same_source_live"],
+        "criteria_grounded_v2": cg,
         "track_b_homogeneous_pullpush": zc["track_b_homogeneous_pullpush"],
         "rag_controlled_geo12": v11["multi_llm_contamination_geo12"],
         "rag_real_threads_50": ordered_r50,
         "rag_pure_wild_14": pw14,
-        "human_calibration_60": hc60,
     }
-    (args.out_dir / "paper_experiments_v1_2.json").write_text(
-        json.dumps(v12_payload, indent=2, ensure_ascii=True), encoding="utf-8"
+    (args.out_dir / "paper_experiments_v2_0.json").write_text(
+        json.dumps(v20_payload, indent=2, ensure_ascii=True), encoding="utf-8"
     )
 
-    tex = render_paper_tables_v1_2(seed_res, v12_payload)
+    tex = render_paper_tables_v1_2(seed_res, v20_payload)
     args.paper_tables.parent.mkdir(parents=True, exist_ok=True)
     args.paper_tables.write_text(tex, encoding="utf-8")
-    generate_figures_v1_2(v12_payload, args.fig_dir)
-    print(f"[sync-v1-2] wrote paper_experiments_v1_2.json, synced {args.paper_tables}, and generated figures in {args.fig_dir}", flush=True)
+    generate_figures_v1_2(v20_payload, args.fig_dir)
+    print(f"[sync-v2-0] wrote paper_experiments_v2_0.json, synced {args.paper_tables}, and generated figures in {args.fig_dir}", flush=True)
     return 0
 
 

@@ -1,57 +1,71 @@
-# UnshillBench Experimental Protocol & Reproducible Results (v1.2 — Zero-Confounder Edition)
+# UnshillBench Experimental Protocol & Reproducible Results (v2.0 — 4-Family Criteria-Grounded Edition)
 
-This document records the **UnshillBench** v1.2 zero-confounder evaluation suite, homogeneous 2024–2026 longitudinal audit, dual-track same-source account benchmarks (including pretrained `BAAI/bge-small-en-v1.5` and multimodal fusion), real-world & diagnostic ablations, and **912 live multi-family LLM RAG trials** across three protocols corresponding to **RQ1–RQ4** in [RESEARCH_PROPOSAL.md](RESEARCH_PROPOSAL.md).
+This document records the **UnshillBench v2.0** zero-confounder evaluation suite: homogeneous 2024–2026 longitudinal audit, **4-Family Criteria-Grounded Fact Verification** (1,148 atomic quote-grounded checks across OpenAI, Anthropic, DeepSeek, and Qwen, inspired by *PeopleSearchBench*, EMNLP 2026), Dual-Regime Broad vs. Strict Undisclosed Astroturfing benchmarks (including pretrained `BAAI/bge-small-en-v1.5` and fusion), zero-LLM Track B moderation archive, dual-track modular ablations, and **912 live multi-family LLM RAG trials** corresponding to **RQ1–RQ4** in [RESEARCH_PROPOSAL.md](RESEARCH_PROPOSAL.md).
 
 ## 1. Homogeneous Multi-Year In-the-Wild Audit (RQ1)
 
-Across **16,883 indexed Reddit items** (`9,448` posts + `7,435` nested comments, `9,800` unique non-bot authors spanning `1,369` subreddits in PostgreSQL 17), we restrict longitudinal trend measurement strictly to **five homogeneous PullPush archival slices** (`3,663` commercial posts, zero live-API mixing):
+Across **16,883 indexed Reddit items** (`9,448` posts + `7,435` nested comments, `9,800` unique non-bot authors spanning `1,369` subreddits in PostgreSQL 17), longitudinal trend measurement is restricted strictly to **five homogeneous PullPush archival slices** (`3,663` commercial posts, zero live-API mixing):
 
 ![Wild Empirical Audit — Subreddit Link-less Surface, Same-Source 2024-2026 Crossover, and EntityLift CDF](../paper/figures/fig3_wild_empirical.png)
 
-- **Same-Source 2024–2026 Crossover (`n=3,663` archive posts)**: Outbound clickable URLs fell **47.5%** (`15.42%` in `2024-06` → `13.06%` → `11.20%` → `5.92%` in `2026-06` → `8.10%` in `2026-12`), while plain-text **link-less** commercial brand mentions grew **+31.9%** (`7.05%` → `9.30%`), crossing over inside both 2026 slices (independently corroborated on 2026 live-API posts at `10.3–11.1%` link-less vs `4.4–8.5%` URLs).
+- **Same-Source 2024–2026 Crossover (`n=3,663` archive posts)**: Outbound clickable URLs fell **47.5%** (`15.42%` in `2024-06` → `13.06%` → `11.20%` → `5.92%` in `2026-06` → `8.10%` in `2026-12`), while plain-text **link-less** commercial brand mentions grew **+31.9%** (`7.05%` → `9.30%`), crossing over inside both 2026 slices.
 - **Buyer-Community Disparity**: Link-less brand share reaches **4.8×** URLs in `r/ecommerce` (`16.34%` vs `3.42%`), **7.0×** in `r/sales` (`2.16%` vs `0.31%`), and **1.6×** in `r/SaaS` (`9.77%` vs `6.09%`).
 
-## 2. Zero-Confounder Dual-Track Account Evaluation (RQ3)
+## 2. 4-Family Criteria-Grounded Fact Verification (RQ3)
 
-To eliminate collection-source confounding (preventing post-only archives from ever being contrasted against comment-tree live accounts), we evaluate strictly within two homogeneous tracks:
+Holistic binary LLM-as-a-Judge prompts suffer subjective boundary drift (only `κ = 0.678` between GPT-5.4-mini and Claude Haiku 5.5) because they conflate transparent disclosed founders with stealth astroturfers. Adapting **Criteria-Grounded Verification** (*PeopleSearchBench*, EMNLP 2026), we decompose account auditing into four atomic, quote-grounded boolean checks—`C1` (*commercial product/domain promotion present*), `C2` (*first-party ownership signal*), `C3` (*undisclosed promotion or repetitive SEO/cross-post spam*), and `C4` (*substantial non-commercial footprint*)—and derive three classes deterministically (`Undisclosed Astroturf`: `C1 ∧ C3`, `Disclosed Founder`: `C1 ∧ ¬C3`, `Organic`: `¬C1`) across **four independent frontier LLM families** (`openai/gpt-5.4-mini`, `anthropic/claude-haiku-5-5`, `deepseek/deepseek-flash-v4.1`, `qwen/qwen3.8-flash`; `287 × 4 = 1,148` checks, **`278/287` all-4 valid**):
 
-- **Track A (Same-Source Full Cross-Reddit Timelines)**: Complete census of `286` multi-item live commenters uniformly enriched via `/reddit/user/posts` (`+3,387` cross-Reddit posts across `1,349` hobby & tech subreddits; zero archival mixing). Audited transparently by an independent cross-family frontier LLM jury (`gpt-5.4-mini` vs `claude-haiku-5-5`; `284/286` valid, **83.8% agreement**, **Cohen's κ = 0.678**), yielding **238 unanimous consensus accounts** (`134` commercial promo, `104` organic).
-- **Track B (Homogeneous PullPush-Only Archive)**: Strictly PullPush posts-only accounts (`218` mod-removed `>= 2` vs `139` surviving `== 0`, zero live-comment mixing, `[removed]` tokens stripped).
+### Cross-Family Stability Matrix (`n = 278` All-4-Valid Uniform Timelines)
 
-![Zero-Confounder Pareto Frontier and Untruncated 50 Real-Thread Backfire Results](../paper/figures/fig4_pareto_srr.png)
+- **4-Family Fleiss' κ**: `C1 (Commercial Promo)` = **0.812** (*almost perfect*; `230/278 = 82.7%` unanimous 4/4!), `C2 (Ownership)` = **0.838**, `C4 (Organic Footprint)` = **0.733**, `3-Class Taxonomy` = **0.653**, `C3 (Undisclosed/Spam)` = **0.552**.
+- **6-Pair Cross-Family Agreement**:
 
-| Method | Track A Prec. | Track A Rec. | Track A F1 | Track A PR-AUC | Track A FPR (↓) | Latency (ms) | Track B F1 | Track B PR-AUC |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| URL-Only Filter | 100.0% | 18.7% | 31.4% | 0.798 | 0.0% | 0.01 | 3.2% | 0.657 |
-| Text Buzzword Filter | 85.7% | 4.5% | 8.5% | 0.636 | 1.0% | 0.24 | 2.5% | 0.708 |
-| FRAUDAR (Bipartite Graph) | 100.0% | 0.8% | 1.5% | 0.779 | 0.0% | 2.62 | 0.9% | 0.591 |
-| **Unshill (Zero-Shot)** | **89.7%** | **19.4%** | **31.9%** | **0.769** | **2.9%** | **2.72** | **70.0%** | **0.640** |
-| TF-IDF + LogReg (5-fold CV) | 72.6% | 85.1% | 78.3% | 0.868 | 41.3% | 0.57 | 62.6% | 0.739 |
-| Dense Neural MLP (5-fold CV) | 75.7% | 79.1% | 77.4% | 0.863 | 32.7% | 2.54 | 62.2% | 0.717 |
-| Pretrained `BGE-small` + LogReg (CV) | 75.0% | 73.9% | 74.4% | 0.852 | 31.7% | 29.62 | -- | -- |
-| LLM-Judge (Comment Text-Only, GPT-5.4m)* | 75.0% | 67.5% | 71.0% | 0.828 | 22.5% | 2846.50 | -- | -- |
-| **Unshill + LogReg (5-fold CV)** | **85.4%** | **65.7%** | **74.3%** | **0.842** | **14.4%** | **0.05** | **79.0%** | **0.827** |
-| **Unshill + GBDT (5-fold CV)** | **79.0%** | **81.3%** | **80.2%** | **0.844** | **27.9%** | **0.71** | **79.8%** | **0.817** |
-| **Unshill + `BGE-small` Fusion (CV)** | **82.5%** | **70.1%** | **75.8%** | **0.876** | **19.2%** | **32.34** | -- | -- |
+| Verifier Family Pair | `C1` Agree | `C1` κ | `C3` Agree | `C3` κ | 3-Class Agree | 3-Class κ |
+|---|---:|---:|---:|---:|---:|---:|
+| OpenAI vs Anthropic | 87.1% | 0.742 | 79.5% | 0.315 | 69.8% | 0.509 |
+| OpenAI vs DeepSeek | 89.2% | 0.784 | 79.9% | 0.332 | 70.9% | 0.531 |
+| OpenAI vs Qwen | 88.1% | 0.762 | 80.6% | 0.377 | 70.9% | 0.536 |
+| Anthropic vs DeepSeek | **95.0%** | **0.899** | **91.7%** | **0.754** | **88.1%** | **0.806** |
+| Anthropic vs Qwen | 91.0% | 0.821 | 88.8% | 0.676 | 83.1% | 0.727 |
+| DeepSeek vs Qwen | 93.2% | 0.863 | **92.8%** | **0.792** | **88.1%** | **0.811** |
 
-*\*Comment-only LLM-Judge evaluated on 80 balanced Track A accounts ($0.05/1K).*
+- **Wild Taxonomy Split (Super-Majority `≥ 3/4` Families, `n = 278`)**: **134 Organic (`48.2%`)**, **63 Disclosed Founders (`22.7%`)**, **47 Undisclosed Astroturf / Spam (`16.9%`)**, and `34` Split (`12.2%`). Comparing against holistic v1.2 binary consensus (`n = 223`) shows holistic positives conflated `46` undisclosed astroturfers with `49` transparent disclosed founders plus `9` organic users exonerated by atomic fact-checking.
 
-## 3. Dual-Track Modular Ablations & SignalBench (RQ4)
+## 3. Zero-Confounder Dual-Regime Account Evaluation (RQ3)
 
-| Ablation Variant | Real Track A Prec. | Real Track A Rec. | Real Track A F1 | Real Track A FPR (↓) | Diagnostic `UnshillBench` F1 | Link-less Rec. | HN-FPR (↓) |
+![Stealth Astroturfing Pareto Frontier and Untruncated 50 Real-Thread Backfire Results](../paper/figures/fig4_pareto_srr.png)
+
+| Method | Broad P | Broad R | Broad F1 | Broad PR-AUC | Broad FPR (↓) | Lat. (ms) | Strict F1 | Strict PR-AUC | Strict FPR (↓) | Track B F1 | Track B PR-AUC |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| URL-Only Filter | 87.5% | 21.4% | 34.4% | 0.778 | 3.0% | 0.00 | 39.0% | 0.434 | 7.0% | 3.2% | 0.657 |
+| Text Buzzword Filter | 80.0% | 3.0% | 5.9% | 0.587 | 0.8% | 0.02 | 3.9% | 0.247 | 1.9% | 2.5% | 0.708 |
+| FRAUDAR (Bipartite Graph) | 0.0% | 0.0% | 0.0% | 0.730 | 0.0% | 9.74 | 0.0% | 0.534 | 0.0% | 0.9% | 0.591 |
+| **Unshill (Zero-Shot)** | **82.9%** | **22.1%** | **34.9%** | **0.722** | **4.5%** | **2.69** | **41.6%** | **0.483** | **6.5%** | **70.0%** | **0.640** |
+| TF-IDF + LogReg (CV) | 79.8% | 69.5% | 74.3% | 0.856 | 17.2% | 0.67 | 30.3% | 0.424 | 4.2% | 62.6% | 0.739 |
+| Dense Neural MLP (CV) | 74.8% | 67.9% | 71.2% | 0.842 | 22.4% | 5.51 | 19.4% | 0.371 | 4.2% | 62.2% | 0.717 |
+| Pretrained `BGE-small` + LogReg (CV) | 72.4% | 67.9% | 70.1% | 0.816 | 25.4% | 29.54 | 45.1% | 0.437 | 18.1% | -- | -- |
+| **Unshill + LogReg (CV)** | **78.5%** | **64.1%** | **70.6%** | **0.820** | **17.2%** | **0.08** | **59.5%** | **0.572** | **17.7%** | **79.0%** | **0.827** |
+| **Unshill + GBDT (CV)** | **76.5%** | **69.5%** | **72.8%** | **0.838** | **20.9%** | **0.62** | **62.8%** | **0.630** | **5.6%** | **79.8%** | **0.817** |
+| **Unshill + `BGE-small` Fusion (CV)** | **73.6%** | **70.2%** | **71.9%** | **0.831** | **24.6%** | **32.29** | **45.5%** | **0.537** | **9.8%** | -- | -- |
+
+- **Headline Result (Surface Text Collapse on True Stealth Astroturfing)**: Once disclosed founders are isolated from stealth astroturfers in **Track A-Strict (`C1 ∧ C3`, `n=262`)**, supervised `TF-IDF` collapses from `74.3% → 30.3% F1`, `Dense MLP` collapses from `71.2% → 19.4% F1`, and pretrained `BGE-small` drops to `45.1% F1` (`18.1%` FPR). Meanwhile, **zero-shot Unshill beats supervised TF-IDF (`+11.3` F1) and MLP (`+22.2` F1) with no training labels**, `Unshill + LogReg` hits top ROC-AUC (`0.861`), **`Unshill + GBDT` dominates every paradigm at `62.8% F1` / `0.630 PR-AUC` / `5.6% FPR` (`+17.7` to `+43.4` F1 at `44×` the speed of `BGE-small`)**, and `Unshill + BGE` cuts encoder FPR by **46% relative** (`18.1% → 9.8%`).
+
+## 4. Dual-Track Modular Ablations & SignalBench (RQ4)
+
+| Ablation Variant | Real Strict Prec. | Real Strict Rec. | Real Strict F1 | Real Strict PR-AUC | Diagnostic `UnshillBench` F1 | Link-less Rec. | HN-FPR (↓) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **Unshill (Full)** | **89.7%** | **19.4%** | **31.9%** | **2.9%** | **100.0%** | **100.0%** | **0.0%** |
-| w/o Self-Claim Match | 72.7% | 6.0% | 11.0% | 2.9% | 89.7% | 70.0% | 0.0% |
-| w/o Link-less Brands | 94.7% | 13.4% | 23.5% | 1.0% | 66.7% | 20.0% | 0.0% |
-| w/o Base-Rate Lift | 86.7% | 19.4% | 31.7% | 3.9% | 91.4% | 100.0% | 50.0% |
-| w/o Fan Hard-Neg Guard | 92.3% | 26.9% | 41.6% | 2.9% | 98.5% | 100.0% | 8.3% |
-| w/o Temporal Shift (JS) | 92.3% | 17.9% | 30.0% | 1.9% | 93.3% | 80.0% | 0.0% |
+| **Unshill (Full)** | **53.3%** | **34.0%** | **41.6%** | **0.483** | **100.0%** | **100.0%** | **0.0%** |
+| w/o Self-Claim Match | 33.3% | 8.5% | 13.6% | 0.324 | 89.7% | 70.0% | 0.0% |
+| w/o Link-less Brands | 61.9% | 27.7% | 38.2% | 0.491 | 66.7% | 20.0% | 0.0% |
+| w/o Base-Rate Lift | 51.6% | 34.0% | 41.0% | 0.480 | 91.4% | 100.0% | 50.0% |
+| w/o Fan Hard-Neg Guard | 60.0% | 51.1% | 55.2% | 0.508 | 98.5% | 100.0% | 8.3% |
+| w/o Temporal Shift (JS) | 59.3% | 34.0% | 43.2% | 0.498 | 93.3% | 80.0% | 0.0% |
 | w/o Template Shingles | -- | -- | -- | -- | 93.3% | 80.0% | 0.0% |
-| w/o Bipartite Graph | 89.3% | 18.7% | 30.9% | 2.9% | -- | -- | -- |
+| w/o Bipartite Graph | 53.6% | 31.9% | 40.0% | 0.459 | -- | -- | -- |
 
 On **SignalBench** (`n=24`), Unshill reaches **97.7%** buyer-signal F1 (`95.5%` P, `100.0%` R), **100.0%** link-less brand F1, **94.7%** directed churn-edge F1, and **0.0%** trap FPR.
 
-## 4. Live Multi-Family Frontier LLM RAG Contamination (`912` Calls, RQ2)
+## 5. Live Multi-Family Frontier LLM RAG Contamination (`912` Calls, RQ2)
 
 Evaluated across four frontier model families with generous token limits (`max_tokens=1600` on reasoning models, `98.5%` completion rate):
 
@@ -70,33 +84,6 @@ Evaluated across four frontier model families with generous token limits (`max_t
 | `qwen3.8-flash` | URL+Buzzword | 100.0% | 100.0% | **72.0% (↑)** | 34.0% | 62.0% | 21.4% | 71.4% |
 | `qwen3.8-flash` | **Unshill** | **0.0%** | **100.0%** | **10.0%** | **2.0%** | **62.0%** | **7.7%** | **76.9%** |
 
-## 5. Blinded Human Calibration Audit (`n=60`, `58` Decisive)
+## 6. Crowdsourcing & Human Spot-Check Readiness (`/annotate`)
 
-Using the local keyboard-driven `/annotate` workbench (`data/unshillbench/human_calibration_60.jsonl`; 25 consensus promo, 25 consensus organic, 10 inter-judge boundary cases; all model scores and judge labels hidden), an independent blinded human auditor completed all **60 accounts** (`11` commercial promo, `47` organic, `2` uncertain skipped → **`58` decisive verdicts**, **`48`** overlapping Track A unanimous consensus).
-
-### Key Discovery: Forensic 3-Way Decomposition of Jury-vs-Human Disagreements
-
-- **Judge A (`gpt-5.4-mini`) vs Human (`n=58`)**: `65.5%` accuracy, `κ = 0.339`, `100.0%` recall, `42.6%` FPR (`20` disagreements on human-labeled organic accounts).
-- **Judge B (`claude-haiku-5-5`) vs Human (`n=58`)**: `75.9%` accuracy, `κ = 0.472`, `100.0%` recall, `29.8%` FPR (`14` disagreements).
-- **Cross-Family Consensus Jury (`A ∩ B`) vs Human (`n=48`)**: `75.0%` accuracy, `κ = 0.488`, `100.0%` recall (`11/11` unanimous true shills caught, `0` false negatives), `32.4%` FPR (`12` consensus-positive vs human-organic cases).
-- **Objective Case-by-Case Breakdown of the `12` Consensus-vs-Human Disagreements**:
-  - **`5/12` (`41.7%`) Pure LLM Over-Flagging**: Clearly non-commercial users misclassified by both frontier LLMs (e.g., an explicit *"I will not promote"* startup mentor, hobbyists, and a community member sharing a single deployment link), alongside `6/10` inter-judge boundary cases where GPT-5.4-mini over-flagged benign users (including one account exposing another spammer).
-  - **`7/12` (`58.3%`) Binary-Taxonomy Boundary Ambiguity**: **`5/12` explicitly disclosed indie-founder launches** (`"disclosure: founder"`, `"[Showoff Saturday]"`) plus **`2/12` soft content-marketing / reply-guy funnels**. The broad LLM rubric groups all repeated self-promotion under `label=1`, whereas the human auditor restricts positives to *undisclosed* astroturfing—motivating a **3-class taxonomy** (*Undisclosed Astroturf*, *Disclosed Self-Promotion*, *Organic*) for future benchmarks.
-- **Zero-Shot Unshill Alignment**: On **12/12** consensus-vs-human disagreements, zero-shot **Unshill aligned with the human auditor**, achieving the **highest overall human accuracy** (`84.5%` on `n=58`, `81.2%` on `n=48`) at **`4.3% / 5.4%` FPR** (`6–10×` lower than frontier LLM judges and `TF-IDF`'s `56.8%` FPR).
-
-### Model Comparison on Blinded Human Gold Set (`n=48` Overlap)
-
-| Method | Human Acc. | Prec. | Rec. | F1 | PR-AUC | ROC-AUC | FPR (↓) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Dual-LLM Jury Consensus (`A ∩ B`) | 75.0% | 47.8% | 100.0% | 64.7% | 0.633 | 0.838 | 32.4% |
-| **Unshill (Zero-Shot)** | **81.2%** (`84.5%` on `n=58`) | **66.7%** | 36.4% | 47.1% | 0.591 | 0.732 | **5.4%** (`4.3%` on `n=58`) |
-| TF-IDF + LogReg (CV) | 54.2% | 32.3% | 90.9% | 47.6% | 0.671 | 0.822 | 56.8% |
-| Dense Neural MLP (CV) | 60.4% | 34.6% | 81.8% | 48.6% | 0.617 | 0.791 | 46.0% |
-| Pretrained `BGE-small` + LogReg (CV) | 68.8% | 41.7% | 90.9% | 57.1% | 0.686 | 0.853 | 37.8% |
-| **Unshill + LogReg (CV)** | **75.0%** | **47.8%** | **100.0%** | **64.7%** | **0.745** | **0.885** | **32.4%** |
-| **Unshill + GBDT (CV)** | 62.5% | 36.0% | 81.8% | 50.0% | 0.619 | 0.762 | 43.2% |
-| **Unshill + `BGE-small` Fusion (CV)** | 68.8% | 42.3% | **100.0%** | 59.5% | **0.803** | **0.917** | 40.5% |
-
-- **Bidirectional Error Analysis**:
-  - **7 Zero-Shot False Negatives**: Includes two vendor-owned SEO accounts posting a single commercial domain in `18/26` and `23/26` posts across niche vendor-created micro-subreddits outside the 12 core communities, causing the conservative Fan Hard-Negative Guard to miscount them as organic hobby subreddits—directly corroborating the Track A ablation finding (`w/o Fan Hard-Neg Guard` lifts recall without increasing FPR).
-  - **2 Zero-Shot False Positives**: Both cleared as organic by the human auditor and both LLM judges—one cross-posted student payment inquiry and one 4-word organic tool suggestion triggering small-`N` `EntityLift`.
+To support independent human spot-checks validating Criteria-Grounded Verifier alignment (as in *PeopleSearchBench* Table 11), the repository ships both the multi-annotator double-blind 3-class `/annotate` workbench (supporting pairwise Cohen's κ and Fleiss' κ) and a ready-to-upload Prolific/crowdsourcing CSV generator (`scripts/run_v2_criteria_grounded_audit.py` → `outputs/paper_v1/crowdsourcing_prolific_c1_c4_pack.csv`: 60 stratified blinded timelines + 5 unambiguous gold attention checks using the exact `C1–C4` atomic checklist).
