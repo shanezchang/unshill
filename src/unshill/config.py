@@ -17,7 +17,7 @@ class ProvenanceConfig(BaseModel):
 
 
 class ScanConfig(BaseModel):
-    provider: str = "ensembledata"
+    provider: str = "reddit-api"
     subreddits: list[str] = Field(default_factory=list)
     sorts: list[str] = Field(default_factory=lambda: ["top", "hot", "new"])
     period: str = "month"

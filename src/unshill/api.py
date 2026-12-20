@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 
 from .analysis import diagnose_records, diagnose_text, run_cohort_audit
 from .config import ProvenanceConfig
-from .providers import EnsembleDataProvider, ProviderError
+from .providers import ProviderError, RedditAPIProvider
 from .reporting import sanitize_summary_payload
 from .storage import open_store, resolve_database_target
 from .storage.sqlite import anonymize_domain, hash_author
@@ -65,6 +65,13 @@ def _normalize_reddit_permalink(raw: str) -> str:
     return val
 
 
+def _live_api_configured() -> bool:
+    return bool(
+        os.environ.get("REDDIT_API_TOKEN", "").strip()
+        or os.environ.get("ENSEMBLEDATA_API_TOKEN", "").strip()
+    )
+
+
 def create_app(
     *,
     db_target: str | pathlib.Path | None = None,
@@ -103,7 +110,7 @@ def create_app(
                 "status": "ok",
                 "backend": store.backend_name,
                 "counts": store.counts(),
-                "live_permalink_enabled": bool(os.environ.get("ENSEMBLEDATA_API_TOKEN", "").strip()),
+                "live_permalink_enabled": _live_api_configured(),
             }
 
     @app.get("/api/summary")
@@ -124,7 +131,7 @@ def create_app(
             salt=salt,
             backend=backend,
             project=project,
-            live_permalink_enabled=bool(os.environ.get("ENSEMBLEDATA_API_TOKEN", "").strip()),
+            live_permalink_enabled=_live_api_configured(),
         )
         summary_cache.clear()
         summary_cache[cache_key] = payload
@@ -149,13 +156,13 @@ def create_app(
             return payload
 
         permalink = _normalize_reddit_permalink(req.permalink)
-        if not os.environ.get("ENSEMBLEDATA_API_TOKEN", "").strip():
+        if not _live_api_configured():
             raise HTTPException(
                 status_code=503,
-                detail="ENSEMBLEDATA_API_TOKEN is not configured; switch to Snippet mode for offline diagnostics.",
+                detail="REDDIT_API_TOKEN is not configured; switch to Snippet mode for offline diagnostics.",
             )
         try:
-            with EnsembleDataProvider() as ed:
+            with RedditAPIProvider() as ed:
                 live_comments = ed.fetch_post_comments(permalink)
         except ProviderError as exc:
             raise HTTPException(status_code=502, detail=str(exc)) from exc

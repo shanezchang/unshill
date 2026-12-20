@@ -104,6 +104,24 @@
       text-decoration: none;
       color: var(--ink-primary);
     }
+    .brand-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--border-strong);
+      margin: 0 2px;
+    }
+    .reddit-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      padding: 3px 9px 3px 5px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
     .brand-name {
       font-weight: 700;
       font-size: 16px;
@@ -654,6 +672,136 @@
       font-size: 13px;
     }
 
+    /* Architecture & Methodology view */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stage-card {
+      position: relative;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .stage-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .stage-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    .stage-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+    }
+    .stage-copy {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+    .stage-tags {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .stage-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .contrast-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .contrast-row {
+      display: grid;
+      grid-template-columns: 148px minmax(0, 1fr);
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .contrast-row:first-child { padding-top: 0; }
+    .contrast-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .contrast-key {
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.4;
+    }
+    .contrast-fail {
+      color: var(--ink-tertiary);
+      text-decoration: line-through;
+      margin-bottom: 3px;
+    }
+    .contrast-win {
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+    .case-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .case-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+      background: var(--bg-canvas);
+    }
+    .case-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .case-score {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .case-bar {
+      height: 6px;
+      background: var(--bg-subtle);
+      border-radius: 3px;
+      overflow: hidden;
+      margin: 8px 0 9px;
+    }
+    .case-bar > div { height: 100%; border-radius: 3px; }
+    .case-desc {
+      margin: 0 0 8px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
     footer {
       max-width: 1280px;
       margin: 8px auto 32px;
@@ -667,12 +815,13 @@
     }
 
     @media (max-width: 1024px) {
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-grid, .pipeline-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-60-40, .grid-50-50, .diag-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
       .topbar-inner, .nav-inner, main, footer { padding-left: 16px; padding-right: 16px; }
-      .kpi-grid { grid-template-columns: 1fr; }
+      .kpi-grid, .pipeline-grid { grid-template-columns: 1fr; }
+      .contrast-row { grid-template-columns: 1fr; gap: 4px; }
       .bar-row { grid-template-columns: 96px minmax(0, 1fr) 92px; gap: 8px; }
       .hide-mobile { display: none; }
     }
@@ -684,24 +833,41 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#overview">
-        <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <rect x="4" y="4" width="56" height="56" rx="14" fill="#14161A"/>
-          <line x1="20" y1="20" x2="32" y2="30" stroke="#4B5563" stroke-width="2" stroke-linecap="round"/>
-          <line x1="44" y1="20" x2="32" y2="30" stroke="#4B5563" stroke-width="2" stroke-linecap="round"/>
-          <line x1="32" y1="30" x2="32" y2="46" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
-          <line x1="14" y1="32" x2="50" y2="32" stroke="#E14B32" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round"/>
-          <circle cx="20" cy="20" r="4.5" fill="#E14B32"/>
-          <circle cx="44" cy="20" r="4.5" fill="#E14B32"/>
-          <circle cx="32" cy="18" r="3.2" fill="#6B7280"/>
-          <circle cx="32" cy="46" r="5" fill="#FFFFFF"/>
-        </svg>
-        <span class="brand-name">unshill</span>
-        <span class="brand-ver">v0.2</span>
-      </a>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <a class="brand" href="#architecture">
+          <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect x="4" y="4" width="56" height="56" rx="14" fill="#14161A"/>
+            <line x1="20" y1="20" x2="32" y2="30" stroke="#4B5563" stroke-width="2" stroke-linecap="round"/>
+            <line x1="44" y1="20" x2="32" y2="30" stroke="#4B5563" stroke-width="2" stroke-linecap="round"/>
+            <line x1="32" y1="30" x2="32" y2="46" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="14" y1="32" x2="50" y2="32" stroke="#E14B32" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round"/>
+            <circle cx="20" cy="20" r="4.5" fill="#E14B32"/>
+            <circle cx="44" cy="20" r="4.5" fill="#E14B32"/>
+            <circle cx="32" cy="18" r="3.2" fill="#6B7280"/>
+            <circle cx="32" cy="46" r="5" fill="#FFFFFF"/>
+          </svg>
+          <span class="brand-name">unshill</span>
+          <span class="brand-ver">v0.2</span>
+        </a>
+        <span class="brand-sep hide-mobile"></span>
+        <span class="reddit-chip hide-mobile">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="11" fill="#FF4500"/>
+            <circle cx="17.2" cy="6.6" r="1.45" fill="#FFFFFF"/>
+            <path d="M12.2 9.4L13.4 5.9L16 6.4" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="7.4" cy="12.2" r="1.5" fill="#FFFFFF"/>
+            <circle cx="16.6" cy="12.2" r="1.5" fill="#FFFFFF"/>
+            <ellipse cx="12" cy="13.5" rx="5.5" ry="4.1" fill="#FFFFFF"/>
+            <circle cx="9.9" cy="13" r="0.95" fill="#FF4500"/>
+            <circle cx="14.1" cy="13" r="0.95" fill="#FF4500"/>
+            <path d="M9.7 15.4C10.4 16.1 11.2 16.3 12 16.3C12.8 16.3 13.6 16.1 14.3 15.4" stroke="#FF4500" stroke-width="1.15" stroke-linecap="round"/>
+          </svg>
+          <span>Reddit Defense Workbench</span>
+        </span>
+      </div>
       <div class="topbar-meta">
         <span class="pill" id="meta-backend"><span class="pill-dot"></span><span>Loading...</span></span>
-        <span class="pill hide-mobile" id="meta-time">--</span>
+        <span class="pill hide-mobile">Zero-LLM Provenance</span>
         <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle color theme">
           <span id="theme-icon" aria-hidden="true"></span>
           <span id="theme-label">Dark</span>
@@ -712,17 +878,190 @@
 
   <nav class="navwrap" aria-label="Workbench sections">
     <div class="nav-inner" role="tablist">
-      <button class="tab-btn" role="tab" data-tab="overview" aria-selected="true" type="button">Overview</button>
-      <button class="tab-btn" role="tab" data-tab="subreddits" aria-selected="false" type="button">Subreddits<span class="tab-badge" id="cnt-subs">0</span></button>
-      <button class="tab-btn" role="tab" data-tab="brands" aria-selected="false" type="button">Brands &amp; Churn<span class="tab-badge" id="cnt-brands">0</span></button>
-      <button class="tab-btn" role="tab" data-tab="provenance" aria-selected="false" type="button">Provenance<span class="tab-badge" id="cnt-flagged">0</span></button>
+      <button class="tab-btn" role="tab" data-tab="architecture" aria-selected="true" type="button">Architecture</button>
+      <button class="tab-btn" role="tab" data-tab="overview" aria-selected="false" type="button">Cohort Audit</button>
+      <button class="tab-btn" role="tab" data-tab="subreddits" aria-selected="false" type="button">Subreddits</button>
+      <button class="tab-btn" role="tab" data-tab="brands" aria-selected="false" type="button">Brands &amp; Churn</button>
+      <button class="tab-btn" role="tab" data-tab="provenance" aria-selected="false" type="button">Provenance</button>
       <button class="tab-btn" role="tab" data-tab="diagnose" aria-selected="false" type="button">Live Diagnostic</button>
     </div>
   </nav>
 
   <main>
+    <!-- ARCHITECTURE & METHODOLOGY TAB -->
+    <section class="panel active" id="panel-architecture">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Upstream Defense for Reddit Market Intelligence</h1>
+          <p class="page-sub">A deterministic, zero-GPU provenance architecture that strips undisclosed Reddit astroturfing before LLM search or RAG synthesis.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" type="button" data-jump="overview">Inspect Live Cohort</button>
+          <button class="btn btn-primary" type="button" data-jump="diagnose">Open Live Diagnostic</button>
+        </div>
+      </div>
+
+      <div class="pipeline-grid">
+        <article class="stage-card">
+          <div class="stage-top">
+            <span class="stage-num">STAGE 01</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="11" fill="#FF4500"/>
+              <circle cx="17.2" cy="6.6" r="1.45" fill="#FFFFFF"/>
+              <path d="M12.2 9.4L13.4 5.9L16 6.4" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="7.4" cy="12.2" r="1.5" fill="#FFFFFF"/>
+              <circle cx="16.6" cy="12.2" r="1.5" fill="#FFFFFF"/>
+              <ellipse cx="12" cy="13.5" rx="5.5" ry="4.1" fill="#FFFFFF"/>
+              <circle cx="9.9" cy="13" r="0.95" fill="#FF4500"/>
+              <circle cx="14.1" cy="13" r="0.95" fill="#FF4500"/>
+              <path d="M9.7 15.4C10.4 16.1 11.2 16.3 12 16.3C12.8 16.3 13.6 16.1 14.3 15.4" stroke="#FF4500" stroke-width="1.15" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h2 class="stage-title">Dual-Track Reddit Ingestion</h2>
+          <p class="stage-copy">Combines live Reddit Data API listings &amp; nested comment trees with offline monthly <span class="mono">.zst</span> archives to recover mod-removed spam and multi-year author histories.</p>
+          <div class="stage-tags">
+            <span class="stage-tag">Reddit API</span>
+            <span class="stage-tag">Archive .zst</span>
+            <span class="stage-tag">PostgreSQL 17</span>
+          </div>
+        </article>
+
+        <article class="stage-card">
+          <div class="stage-top">
+            <span class="stage-num">STAGE 02</span>
+            <span class="badge neutral">Entity Layer</span>
+          </div>
+          <h2 class="stage-title">Link-less Brand &amp; Churn Graph</h2>
+          <p class="stage-copy">AutoModerator strips URLs across commercial subreddits. Unshill extracts plain-text SaaS entities, novel launch claims, and directed competitor switching flows.</p>
+          <div class="stage-tags">
+            <span class="stage-tag">Link-less NER</span>
+            <span class="stage-tag">A &rarr; B Churn</span>
+            <span class="stage-tag">Word Guards</span>
+          </div>
+        </article>
+
+        <article class="stage-card">
+          <div class="stage-top">
+            <span class="stage-num">STAGE 03</span>
+            <span class="badge risk">0-100 Score</span>
+          </div>
+          <h2 class="stage-title">Account-Graph Provenance</h2>
+          <p class="stage-copy">Scores non-text behavioral graphs across subreddits: undisclosed founder self-claims, single-entity HHI, cross-thread shingles, and hard-negative loyal-fan guards.</p>
+          <div class="stage-tags">
+            <span class="stage-tag">Self-Claim Match</span>
+            <span class="stage-tag">Entity HHI</span>
+            <span class="stage-tag">Fan Guard</span>
+          </div>
+        </article>
+
+        <article class="stage-card">
+          <div class="stage-top">
+            <span class="stage-num">STAGE 04</span>
+            <span class="badge verified">Purified</span>
+          </div>
+          <h2 class="stage-title">Tree Triage &amp; Live Diagnostics</h2>
+          <p class="stage-copy">Extracts verified buyer churn, paid WTP, and community peer-dissent callouts while quarantining coordinated clusters ahead of LLM synthesis or thread auditing.</p>
+          <div class="stage-tags">
+            <span class="stage-tag">Peer Dissent</span>
+            <span class="stage-tag">Paid WTP</span>
+            <span class="stage-tag">/api/diagnose</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="grid-50-50">
+        <article class="sheet">
+          <div class="sheet-head">
+            <div>
+              <h2 class="sheet-title">Why Text-Only &amp; URL Filters Fail</h2>
+              <p class="sheet-desc">Structural threat model separating fluent LLM shilling from genuine buyer consensus.</p>
+            </div>
+          </div>
+          <div class="sheet-body">
+            <div class="contrast-list">
+              <div class="contrast-row">
+                <div class="contrast-key">Link-less Brand Drops</div>
+                <div>
+                  <div class="contrast-fail">URL blocklists miss comments where AutoMod strips outbound links</div>
+                  <div class="contrast-win">Canonical + contextual plain-text brand extraction &amp; launch-claim tracking</div>
+                </div>
+              </div>
+              <div class="contrast-row">
+                <div class="contrast-key">LLM-Written Shills</div>
+                <div>
+                  <div class="contrast-fail">Perplexity &amp; AI-text classifiers fail on casual community slang</div>
+                  <div class="contrast-win">Non-text cross-subreddit author graphs cannot be forged by prompt phrasing</div>
+                </div>
+              </div>
+              <div class="contrast-row">
+                <div class="contrast-key">Stealth Self-Promotion</div>
+                <div>
+                  <div class="contrast-fail">Single-post judges treat isolated recommendations as organic praise</div>
+                  <div class="contrast-win">Cross-thread linking of "I built X" ownership claims to undisclosed replies</div>
+                </div>
+              </div>
+              <div class="contrast-row">
+                <div class="contrast-key">Genuine Loyal Fans</div>
+                <div>
+                  <div class="contrast-fail">Naive repeat-mention rules flag real enthusiasts as spammers</div>
+                  <div class="contrast-win">Hard-negative bonus for multi-month, non-promo hobby community activity</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="sheet">
+          <div class="sheet-head">
+            <div>
+              <h2 class="sheet-title">Thread Diagnostic Contrasts (Illustrative)</h2>
+              <p class="sheet-desc">Deterministic provenance scoring emitted by the workbench diagnostic engine.</p>
+            </div>
+            <button class="btn btn-sm" type="button" data-jump="diagnose">Run Live</button>
+          </div>
+          <div class="sheet-body">
+            <div class="case-stack">
+              <div class="case-card">
+                <div class="case-head">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span class="badge risk">High Stealth-Shill Risk</span>
+                    <span class="mono subtle" style="font-size:11px;">r/SaaS · Zero URLs</span>
+                  </div>
+                  <span class="case-score" style="color:var(--accent);">33<span class="subtle" style="font-size:12px;">/100</span></span>
+                </div>
+                <div class="case-bar"><div style="width:33%;background:var(--accent);"></div></div>
+                <p class="case-desc">Account claimed product ownership in an earlier launch thread, then dropped link-less recommendations across advice replies without disclosure; peer reply flagged self-promo.</p>
+                <div class="flag-list">
+                  <span class="badge risk">undisclosed_self_promo</span>
+                  <span class="badge risk">peer_dissent_callout</span>
+                  <span class="badge caution">linkless_brand_surface</span>
+                </div>
+              </div>
+
+              <div class="case-card">
+                <div class="case-head">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span class="badge verified">Clean Signal</span>
+                    <span class="mono subtle" style="font-size:11px;">r/sales · Multi-Community History</span>
+                  </div>
+                  <span class="case-score" style="color:var(--verified);">96<span class="subtle" style="font-size:12px;">/100</span></span>
+                </div>
+                <div class="case-bar"><div style="width:96%;background:var(--verified);"></div></div>
+                <p class="case-desc">Established non-promo participant detailing paid team seat spend, concrete bounce-rate failure mode, and explicit competitor migration path with balanced trade-offs.</p>
+                <div class="flag-list">
+                  <span class="badge verified">Brand A &rarr; Brand B</span>
+                  <span class="badge verified">paid_wtp_evidence</span>
+                  <span class="badge neutral">no_risk_flags</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <!-- OVERVIEW TAB -->
-    <section class="panel active" id="panel-overview">
+    <section class="panel" id="panel-overview">
       <div class="page-head">
         <div>
           <h1 class="page-title">Commercial Cohort Audit</h1>
@@ -1119,8 +1458,8 @@
     }
 
     function switchTab(tab) {
-      const valid = ["overview", "subreddits", "brands", "provenance", "diagnose"];
-      const next = valid.includes(tab) ? tab : "overview";
+      const valid = ["architecture", "overview", "subreddits", "brands", "provenance", "diagnose"];
+      const next = valid.includes(tab) ? tab : "architecture";
       $$(".tab-btn").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === next)));
       $$(".panel").forEach((p) => p.classList.toggle("active", p.id === "panel-" + next));
       if (window.location.hash !== "#" + next) {
@@ -1137,24 +1476,19 @@
       };
       const label = backendMap[m.backend] || m.backend || "Workbench";
       $("#meta-backend").innerHTML = '<span class="pill-dot"></span><span>' + esc(label) + "</span>";
-      $("#meta-time").textContent = m.generated_at || "--";
       $("#footer-meta").textContent =
         "Project: " + (m.project || "unshill") + " · Backend: " + label + " · Anonymized: " + String(m.anonymized !== false);
 
       if (state.isStatic || !m.live_permalink_enabled) {
         $("#permalink-hint").textContent = state.isStatic
-          ? "Static snapshot mode: live Reddit URL lookup requires running `unshill serve` with ENSEMBLEDATA_API_TOKEN. Snippet mode works offline right here."
-          : "Set ENSEMBLEDATA_API_TOKEN before starting `unshill serve` to enable live Reddit URL fetching; Snippet mode works offline anytime.";
+          ? "Static snapshot mode: live Reddit URL lookup requires running `unshill serve` with REDDIT_API_TOKEN. Snippet mode works offline right here."
+          : "Set REDDIT_API_TOKEN before starting `unshill serve` to enable live Reddit URL fetching; Snippet mode works offline anytime.";
       }
     }
 
     function renderOverview() {
       const s = state.summary;
       if (!s) return;
-
-      $("#cnt-subs").textContent = fmtInt(s.subreddit_breakdown.length);
-      $("#cnt-brands").textContent = fmtInt(s.top_brands.length);
-      $("#cnt-flagged").textContent = fmtInt(s.flagged_authors);
 
       const urlPct = Number(s.url_bearing_comment_pct || 0);
       const brandPct = Number(s.linkless_brand_comment_pct || 0);
@@ -1568,7 +1902,7 @@
         } else {
           const permalink = $("#diag-permalink").value.trim();
           if (state.isStatic) {
-            throw new Error("Live Reddit URL lookup requires `unshill serve` with ENSEMBLEDATA_API_TOKEN.");
+            throw new Error("Live Reddit URL lookup requires `unshill serve` with REDDIT_API_TOKEN.");
           }
           const resp = await fetch("/api/diagnose", {
             method: "POST",
@@ -1600,7 +1934,7 @@
       $$(".tab-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
       $("#jump-diagnose").addEventListener("click", () => switchTab("diagnose"));
       $$("[data-jump]").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.jump)));
-      window.addEventListener("hashchange", () => switchTab((window.location.hash || "#overview").slice(1)));
+      window.addEventListener("hashchange", () => switchTab((window.location.hash || "#architecture").slice(1)));
 
       $$("th.sortable").forEach((th) => {
         th.addEventListener("click", () => {
@@ -1651,7 +1985,7 @@
       renderSubreddits();
       renderBrands();
       renderProvenance();
-      switchTab((window.location.hash || "#overview").slice(1));
+      switchTab((window.location.hash || "#architecture").slice(1));
     }
 
     bootstrap();

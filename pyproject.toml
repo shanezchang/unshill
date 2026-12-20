@@ -4,7 +4,7 @@ version = "0.2.0"
 description = "Auditing and defending LLM market intelligence against undisclosed Reddit astroturfing -- account-graph provenance, link-less brand & churn mining, interactive dashboard, and UnshillBench."
 readme = "README.md"
 license = { file = "LICENSE" }
-requires-python = ">=3.11"
+requires-python = ">=3.13"
 authors = [{ name = "Shuai Zhang" }]
 keywords = ["reddit", "astroturfing", "llm", "market-intelligence", "provenance", "postgresql"]
 dependencies = [
@@ -36,4 +36,4 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py311"
+target-version = "py313"

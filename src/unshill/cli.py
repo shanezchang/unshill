@@ -15,7 +15,7 @@ from .analysis import run_cohort_audit
 from .api import create_app
 from .config import ProvenanceConfig, load_config
 from .models import CommentRecord, PostRecord
-from .providers import ArcticShiftArchiveProvider, EnsembleDataProvider, ProviderError
+from .providers import ArcticShiftArchiveProvider, ProviderError, RedditAPIProvider
 from .reporting import render_html_report, render_markdown_report
 from .storage import open_store, resolve_database_target
 
@@ -34,7 +34,7 @@ def _fetch_comment_trees_concurrent(
     requests_made = 0
 
     def _worker(post: PostRecord) -> tuple[str, list[CommentRecord], int]:
-        with EnsembleDataProvider() as client:
+        with RedditAPIProvider() as client:
             cs = client.fetch_post_comments(post.permalink)
             return post.id, cs, client.requests_made
 
@@ -71,8 +71,11 @@ def main() -> None:
 @main.command()
 def doctor() -> None:
     """Check local runtime, storage backend, and configured data providers (never prints secrets)."""
-    ed_ready = bool(os.environ.get("ENSEMBLEDATA_API_TOKEN", "").strip())
-    reddit_ready = bool(
+    live_ready = bool(
+        os.environ.get("REDDIT_API_TOKEN", "").strip()
+        or os.environ.get("ENSEMBLEDATA_API_TOKEN", "").strip()
+    )
+    reddit_oauth_ready = bool(
         os.environ.get("REDDIT_CLIENT_ID", "").strip()
         and os.environ.get("REDDIT_CLIENT_SECRET", "").strip()
     )
@@ -98,20 +101,20 @@ def doctor() -> None:
             "sqlite_wal": "ready",
         },
         "providers": {
-            "ensembledata_live": "ready" if ed_ready else "missing ENSEMBLEDATA_API_TOKEN",
-            "arctic_shift_archive": (
+            "reddit_api_live": "ready" if live_ready else "missing REDDIT_API_TOKEN",
+            "offline_archive": (
                 "ready (.jsonl + .zst)"
                 if zst_ready
                 else "ready (.jsonl only; install --extra archive for .zst)"
             ),
-            "reddit_oauth": "ready" if reddit_ready else "optional (not configured)",
+            "reddit_oauth": "ready" if reddit_oauth_ready else "optional (not configured)",
         },
     }
     click.echo(json.dumps(status, indent=2))
 
 
 @main.command()
-@click.option("--provider", type=click.Choice(["ensembledata", "archive"]), default="ensembledata")
+@click.option("--provider", type=click.Choice(["reddit-api", "archive"]), default="reddit-api")
 @click.option("--subreddit", required=True, help="Target subreddit name (without r/).")
 @click.option("--sort", type=click.Choice(["new", "hot", "top", "rising"]), default="new")
 @click.option(
@@ -160,8 +163,8 @@ def ingest(
     started = time.time()
     target = resolve_database_target(db)
     with open_store(target) as store:
-        if provider == "ensembledata":
-            with EnsembleDataProvider() as ed:
+        if provider == "reddit-api":
+            with RedditAPIProvider() as ed:
                 try:
                     posts = ed.fetch_subreddit_posts(
                         subreddit, sort=sort, period=period, limit=limit
@@ -261,7 +264,7 @@ def scan(config_path: pathlib.Path, db: str | None, skip_existing_comments: bool
     total_new_comments = 0
     total_requests = 0
 
-    with open_store(target) as store, EnsembleDataProvider() as ed:
+    with open_store(target) as store, RedditAPIProvider() as ed:
         fetched_ids = store.fetched_post_ids_with_comments() if skip_existing_comments else set()
 
         for sub in cfg.scan.subreddits:

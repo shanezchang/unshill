@@ -3,8 +3,8 @@
 ## Layered Architecture (`src/unshill/`)
 
 1. **Pluggable Ingestion Layer (`unshill.providers`)**
-   - `EnsembleDataProvider`: Live Reddit collection via `/reddit/subreddit/posts`, `/reddit/post/comments`, and `/reddit/keyword/search` with concurrent comment-tree workers, token redaction, and explicit HTTP error mapping.
-   - `ArcticShiftArchiveProvider`: Offline streaming reader for `.jsonl` and `.zst` monthly archive dumps (posts + comments), enabling longitudinal cross-subreddit author graphs and mod-removed post recovery.
+   - `RedditAPIProvider`: Live Reddit Data API adapter covering subreddit listings, keyword search, and complete nested comment trees with concurrent worker pools, retry/backoff, and strict credential redaction.
+   - `ArcticShiftArchiveProvider`: Offline streaming reader for `.jsonl` and `.zst` monthly community archives (posts + comments), enabling longitudinal cross-subreddit author graphs and mod-removed post recovery.
 
 2. **Dual-Backend Storage Layer (`unshill.storage`)**
    - `PostgresStore` (`psycopg` v3, JSONB columns, indexed cohort tables): Recommended for multi-window cohort ingestion and interactive workbench queries (`UNSHILL_DATABASE_URL=postgresql://...`).

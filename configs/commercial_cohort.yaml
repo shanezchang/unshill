@@ -4,7 +4,7 @@ project: commercial-cohort-8subs
 db_path: data/cohort_8subs.db
 
 scan:
-  provider: ensembledata
+  provider: reddit-api
   subreddits:
     - SaaS
     - Entrepreneur

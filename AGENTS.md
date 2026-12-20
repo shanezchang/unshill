@@ -6,4 +6,4 @@
 4. **Storage backends**: Supports both PostgreSQL 17+ (`UNSHILL_DATABASE_URL=postgresql://...`, default local dev DB `postgresql://unshill:unshill@localhost:5432/unshill`) and zero-setup SQLite WAL (`data/unshill.db`). Keep both backends parity-tested via `unshill.storage.open_store`.
 5. **Passive defense only**: Never add automated posting, commenting, voting, or spam/marketing features to this repository.
 6. **Scientific rigor over hype**: Every heuristic or provenance score must emit transparent, reproducible feature values and be validated against hard negatives (genuine passionate fans of popular tools) as well as high-precision positive anchors.
-7. **Toolchain**: Python >= 3.11 managed via `uv`; run `uv run ruff check .` and `uv run pytest -v` before committing.
+7. **Toolchain**: Python >= 3.13 managed via `uv`; run `uv run ruff check .` and `uv run pytest -v` before committing.

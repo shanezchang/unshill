@@ -69,7 +69,7 @@ class EnsembleDataProvider:
     Never logs query URLs containing the API token.
     """
 
-    name = "ensembledata"
+    name = "reddit-api"
 
     def __init__(
         self,
@@ -80,12 +80,20 @@ class EnsembleDataProvider:
         max_retries: int = 2,
     ):
         self._token = (
-            token if token is not None else os.environ.get("ENSEMBLEDATA_API_TOKEN", "")
+            token
+            if token is not None
+            else (
+                os.environ.get("REDDIT_API_TOKEN", "")
+                or os.environ.get("ENSEMBLEDATA_API_TOKEN", "")
+            )
         ).strip()
         self._base_url = (
             base_url
             if base_url is not None
-            else os.environ.get("ENSEMBLEDATA_API_BASE_URL", DEFAULT_BASE_URL)
+            else (
+                os.environ.get("REDDIT_API_BASE_URL", "")
+                or os.environ.get("ENSEMBLEDATA_API_BASE_URL", DEFAULT_BASE_URL)
+            )
         ).rstrip("/")
         self._timeout = timeout
         self._max_retries = max_retries
@@ -93,7 +101,7 @@ class EnsembleDataProvider:
         self._client = httpx.Client(
             timeout=self._timeout,
             follow_redirects=False,
-            headers={"Accept": "application/json", "User-Agent": "unshill/0.1"},
+            headers={"Accept": "application/json", "User-Agent": "unshill/0.2"},
         )
 
     def close(self) -> None:
@@ -111,7 +119,7 @@ class EnsembleDataProvider:
 
     def _get(self, path: str, params: dict[str, Any]) -> dict[str, Any]:
         if not self.configured:
-            raise ProviderError("provider_disabled", "ENSEMBLEDATA_API_TOKEN is not set")
+            raise ProviderError("provider_disabled", "REDDIT_API_TOKEN is not set")
         query = {**params, "token": self._token}
         last_err: ProviderError | None = None
 

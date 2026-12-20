@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from unshill.analysis import run_cohort_audit
 from unshill.config import load_config
 from unshill.models import CommentRecord, PostRecord
-from unshill.providers import EnsembleDataProvider, ProviderError
+from unshill.providers import ProviderError, RedditAPIProvider
 from unshill.reporting import render_html_report, render_markdown_report
 from unshill.storage import open_store, resolve_database_target
 
@@ -25,7 +25,7 @@ def _fetch_trees(posts: list[PostRecord], max_workers: int) -> tuple[list[Commen
     reqs = 0
 
     def _job(post: PostRecord) -> tuple[str, list[CommentRecord], int]:
-        with EnsembleDataProvider() as ed:
+        with RedditAPIProvider() as ed:
             return post.id, ed.fetch_post_comments(post.permalink), ed.requests_made
 
     with ThreadPoolExecutor(max_workers=max(1, min(max_workers, len(posts)))) as pool:
@@ -87,7 +87,7 @@ def main() -> int:
             total_comments_in = 0
             total_reqs = 0
 
-            with EnsembleDataProvider() as ed:
+            with RedditAPIProvider() as ed:
                 for sub in ([] if args.keywords_only else cfg.scan.subreddits):
                     posts: list[PostRecord] = []
                     seen: set[str] = set()

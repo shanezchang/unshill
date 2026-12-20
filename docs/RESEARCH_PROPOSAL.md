@@ -42,7 +42,7 @@ To avoid circular or subjective "shill" accusations, UnshillBench builds ground 
 ## 4. Dual-Track Data Strategy
 
 - **Reproducible Offline Academic Track**: Official `Arctic Shift` monthly archives (`2026_08`–`2026_11`+) streamed locally via `zstandard` into DuckDB/SQLite WAL. Guarantees zero rate-limit drift, access to deleted/mod-removed posts, and full cross-subreddit author histories (including non-commercial hobby subreddits needed to distinguish genuine fans).
-- **Live Open-Source Radar Track**: Pluggable provider interface supporting real-time `EnsembleData` Reddit endpoints (posts, keyword search, nested comment trees) and BYO official Reddit OAuth, building a rolling multi-subreddit local author graph automatically.
+- **Live Open-Source Radar Track**: Pluggable Reddit Data API interface (subreddits, keyword search, nested comment trees) alongside optional official Reddit OAuth, building a rolling multi-subreddit local author graph automatically.
 
 ---
 
