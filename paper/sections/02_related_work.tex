@@ -1,30 +1,34 @@
 \section{Related Work}
 \label{sec:related}
 
-\unshill{} connects four literatures: retrieval poisoning and robust RAG, machine-generated text detection, relational spam and disclosure auditing, and multi-family LLM evaluation (Table~\ref{tab:positioning}).
+\unshill{} sits at the intersection of four research threads: retrieval poisoning and robust RAG, machine-generated text detection, relational spam auditing, and multi-model evaluation (Table~\ref{tab:positioning}).
 
 \paragraph{Retrieval Poisoning, GEO, and Robust RAG.}
-Retrieval-augmented generation \citep{lewis2020rag} grounds parametric language models in external corpora, but exposes synthesis pipelines to untrusted web content \citep{greshake2023indirect}.
-\citet{aggarwal2024geo} formalized Generative Engine Optimization (GEO), demonstrating that concise statistics and authoritative phrasing reliably raise citation visibility in generative search.
-\citet{zou2025poisonedrag} showed with PoisonedRAG that injecting a small set of crafted passages into a knowledge base steers RAG outputs at high success rates, while entity-centric graph retrieval such as LightRAG \citep{guo2025lightrag} further amplifies recurring product entities during synthesis.
-More recently, \citet{zhang2026warp} and \citet{bi2026haegoe} demonstrated that adversarial user-generated snippets compromise autonomous deep-research agents.
-On the defense side, RobustRAG \citep{xiang2024robustrag} aggregates isolated passage responses via certify-then-aggregate voting and Astute RAG \citep{wang2025astuterag} reconciles internal knowledge with noisy retrieved passages.
-Because those defenses inspect passages \emph{after} retrieval without author provenance, they cannot distinguish a coordinated shill consensus from organic buyer agreement; \unshill{} complements them as a lightweight upstream account-provenance filter grounded in multi-year real-world Reddit data.
+Retrieval-augmented generation \citep{lewis2020rag} grounds language models in external text, but exposes synthesis pipelines to untrusted web passages \citep{greshake2023indirect}.
+\citet{aggarwal2024geo} formalized Generative Engine Optimization (GEO), showing that concise statistics and authoritative phrasing raise citation rates in generative search.
+\citet{zou2025poisonedrag} demonstrated with PoisonedRAG that injecting a small number of crafted passages into a knowledge base reliably steers RAG answers.
+Entity-centric graph retrieval such as LightRAG \citep{guo2025lightrag} can amplify recurring product entities even further during synthesis.
+More recently, \citet{zhang2026warp} and \citet{bi2026haegoe} showed that adversarial user-generated snippets compromise deep-research agents.
+Defensive approaches such as RobustRAG \citep{xiang2024robustrag} aggregate isolated passage outputs via certify-then-aggregate voting, while Astute RAG \citep{wang2025astuterag} reconciles internal knowledge with noisy retrieved passages.
+Because these defenses operate after retrieval without account metadata, their effectiveness when multiple replies come from undisclosed promoters remains limited.
+\unshill{} complements them as an upstream provenance filter grounded in real Reddit account histories.
 
 \paragraph{AI-Text Detection and Evasion Limits.}
-Zero-shot probability-curvature and cross-model detectors---including DetectGPT \citep{mitchell2023detectgpt}, Fast-DetectGPT \citep{bao2024fastdetectgpt}, and Binoculars \citep{hans2024binoculars}---identify statistical artifacts of synthetic prose, yet \citet{krishna2023paraphrasing} documented sharp accuracy degradation under paraphrasing and \citet{sadasivan2023reliable} established information-theoretic limits when synthetic distributions approach human text.
-In commercial Reddit threads, promotional comments are routinely short, human-edited, or written natively by founders, making surface stylometry unreliable.
-\unshill{} therefore treats comment prose solely as an entity-and-claim carrier and bases trust scoring on cross-thread behavioral provenance.
+Zero-shot probability-curvature and cross-model detectors such as DetectGPT \citep{mitchell2023detectgpt}, Fast-DetectGPT \citep{bao2024fastdetectgpt}, and Binoculars \citep{hans2024binoculars} spot statistical artifacts of synthetic prose.
+However, \citet{krishna2023paraphrasing} documented sharp accuracy drops under paraphrasing, and \citet{sadasivan2023reliable} established theoretical limits as generated distributions approach human writing.
+Commercial Reddit comments are also short, lightly edited, or authored directly by founders, which narrows the signal available to surface stylometry.
+\unshill{} therefore uses comment text only to extract entities and claims, anchoring trust estimation in cross-thread account provenance.
 
-\paragraph{Opinion Spam, Undisclosed Endorsements, and Graph Fraud.}
-Foundational opinion-spam studies \citep{jindal2008opinion,mukherjee2013yelp} and collective network methods \citep{rayana2015collective} established that behavioral signals outperform pure n-gram features on review platforms.
-Subgraph-peeling methods such as FRAUDAR \citep{hooi2016fraudar}, camouflage-aware GNNs such as CARE-GNN \citep{dou2020caregnn}, sockpuppet analyses \citep{kumar2017army}, and social-bot benchmarks including TwiBot-22 \citep{feng2022twibot22,cresci2020decade} capture coordinated relational structure.
-In parallel, empirical platform audits examined affiliate disclosure evasion on YouTube and Pinterest \citep{mathur2018endorsements}, human--AutoModerator collaboration on Reddit \citep{jhaver2019automoderator}, and archival Reddit dynamics enabled by Pushshift \citep{baumgartner2020pushshift}.
-Our audit shows why classic dense-subgraph detectors alone break down on modern commercial Reddit: most stealth promotion comes from decentralized solo founders or small SEO operations rather than dense lockstep cliques, while naive frequency rules misclassify benign category merchants.
+\paragraph{Opinion Spam, Disclosure Evasion, and Graph Fraud.}
+Early opinion-spam studies \citep{jindal2008opinion,mukherjee2013yelp} and collective network models \citep{rayana2015collective} showed that behavioral cues outperform pure n-grams on review platforms.
+Subgraph peeling in FRAUDAR \citep{hooi2016fraudar}, camouflage-aware graph neural networks in CARE-GNN \citep{dou2020caregnn}, sockpuppet analyses \citep{kumar2017army}, and social-bot benchmarks such as TwiBot-22 \citep{feng2022twibot22,cresci2020decade} capture coordinated relational structure.
+In parallel, platform audits studied affiliate disclosure evasion on YouTube and Pinterest \citep{mathur2018endorsements}, human--AutoModerator workflows on Reddit \citep{jhaver2019automoderator}, and archival Reddit dynamics via Pushshift \citep{baumgartner2020pushshift}.
+Although dense-subgraph peeling excels on coordinated review farms, our audit shows that modern Reddit astroturfing is mostly decentralized across solo founders and small agencies.
+At the same time, raw entity-frequency thresholds misclassify benign category merchants unless calibrated against community priors.
 
 \paragraph{LLM Evaluators and Criteria-Grounded Auditing.}
-LLM-as-a-Judge \citep{zheng2023judging} scales qualitative auditing, yet single-model judges suffer from position and verbosity biases \citep{wang2024fair} as well as self-preference \citep{panickssery2024self}.
-Multi-model panels mitigate single-family idiosyncrasies \citep{verga2024juries}, and atomic \emph{Criteria-Grounded Verification} \citep{shi2026peoplesearchbench} replaces holistic scoring with inspectable, quote-grounded binary predicates.
-We adopt this paradigm across four distinct frontier families, quantify inter-family reliability with Fleiss' $\kappa$ \citep{fleiss1971kappa,landis1977agreement}, and pair it with a zero-LLM moderation archive so no evaluation claim rests on a single model or source.
+LLM-as-a-Judge \citep{zheng2023judging} scales qualitative labeling, though single-model judges exhibit position bias, verbosity bias \citep{wang2024fair}, and self-preference \citep{panickssery2024self}.
+Multi-model juries reduce single-family drift \citep{verga2024juries}, and atomic Criteria-Grounded Verification \citep{shi2026peoplesearchbench} replaces global scores with inspectable, quote-backed boolean checks.
+We apply this verification protocol across four distinct model families, measure agreement with Fleiss' $\kappa$ \citep{fleiss1971kappa,landis1977agreement}, and pair it with a zero-LLM moderation archive so no evaluation finding rests on a single judge or data stream.
 
 \input{tables/positioning}

@@ -25,7 +25,7 @@ Unshill + GBDT (CV) & 76.5 & 69.5 & 72.8 & 0.838 & 20.9 & 0.62 & \textbf{62.8} &
 Unshill + BGE Fusion (CV) & 73.6 & 70.2 & 71.9 & 0.831 & 24.6 & 32.5 & 45.5 & 0.537 & 9.8 & -- & -- \\
 \bottomrule
 \end{tabular}
-\caption{Zero-confounder evaluation across 11 methods (six paradigms) on three homogeneous benchmarks (P/R/F1/FPR in \%; best cell per column bolded). Track~A-Broad ($n=265$; 131 promo vs.\ 134 organic) and Track~A-Strict ($n=262$; 47 stealth vs.\ 215 disclosed+organic) derive from 4-family Criteria-Grounded Verification (278/287 valid; Fleiss' $\kappa=0.812$ on $C_1$, $0.838$ on $C_2$); Track~B is a zero-LLM moderation archive (218 removed vs.\ 139 surviving). On Track~A-Strict, \unshill{}+GBDT beats TF-IDF ($p=0.0002$), MLP ($p=0.0001$), and \texttt{BGE-small} ($p=0.0198$) in F1 and LLM-Judge in PR-AUC ($+0.277$, $p=0.0014$; paired bootstrap $B=10\,000$; 5.6\% total / 3.0\% pure-organic FPR).}
+\caption{Zero-confounder evaluation across 11 methods (six model families) on three homogeneous benchmarks (P/R/F1/FPR in \%; best cell per column bolded). Track~A-Broad ($n=265$; 131 promo vs.\ 134 organic) and Track~A-Strict ($n=262$; 47 stealth vs.\ 215 disclosed+organic) derive from 4-family Criteria-Grounded Verification (278/287 valid; Fleiss' $\kappa=0.812$ on $C_1$, $0.838$ on $C_2$); Track~B is a zero-LLM moderation archive (218 removed vs.\ 139 surviving). On Track~A-Strict, \unshill{}+GBDT beats TF-IDF ($p=0.0002$), MLP ($p=0.0001$), and \texttt{BGE-small} ($p=0.0198$) in F1 and LLM-Judge in PR-AUC ($+0.277$, $p=0.0014$; paired bootstrap $B=10\,000$; 5.6\% total / 3.0\% pure-organic FPR).}
 \label{tab:wild-baselines}
 \end{table*}
 

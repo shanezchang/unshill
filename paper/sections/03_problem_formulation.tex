@@ -1,24 +1,29 @@
 \section{Problem Formulation and Threat Model}
 \label{sec:problem}
 
-\paragraph{Corpus and Heterogeneous Behavioral Graph.}
-Let $\mathcal{C} = (\mathcal{P}, \mathcal{M})$ denote an indexed Reddit corpus of posts $\mathcal{P}$ and nested comments $\mathcal{M}$ authored by accounts $\users$ across subreddits $\subs$.
-Each post $p \in \mathcal{P}$ induces a rooted reply tree $\tree_p = (V_p, A_p)$, where node $v \in V_p$ carries author $u(v) \in \users$, timestamp $t(v)$, text $x(v)$, explicit outbound domains $D(v)$, and platform moderation status $r(v)$.
-Extracting normalized external domains $\entities_{\mathrm{dom}}$ and link-less commercial brand mentions $\entities_{\mathrm{brand}}$ yields the entity set $\entities = \entities_{\mathrm{dom}} \cup \entities_{\mathrm{brand}}$ and a heterogeneous behavioral graph $\graph = (\users, \subs, \entities, E)$ recording account participation across communities and cross-thread entity advocacy.
+\paragraph{Corpus and Behavioral Graph.}
+Let $\mathcal{C} = (\mathcal{P}, \mathcal{M})$ denote an indexed Reddit corpus of posts $\mathcal{P}$ and nested comments $\mathcal{M}$ written by accounts $\users$ across subreddits $\subs$.
+Each post $p \in \mathcal{P}$ induces a rooted reply tree $\tree_p = (V_p, A_p)$.
+Every node $v \in V_p$ carries an author $u(v) \in \users$, timestamp $t(v)$, text $x(v)$, explicit outbound domains $D(v)$, and moderation flag $r(v)$.
+Extracting normalized external domains $\entities_{\mathrm{dom}}$ and link-less commercial brand mentions $\entities_{\mathrm{brand}}$ forms the entity set $\entities = \entities_{\mathrm{dom}} \cup \entities_{\mathrm{brand}}$ and a heterogeneous behavioral graph $\graph = (\users, \subs, \entities, E)$.
 We partition $\subs$ into commercial buyer communities $\promoSubs$ (such as \texttt{r/SaaS}, \texttt{r/ecommerce}, and \texttt{r/sales}) and non-promotional hobby or technical communities $\subs \setminus \promoSubs$.
 
 \paragraph{Threat Model and Observable Risk Anchors.}
-We assume an economically motivated promoter can (i) author arbitrarily fluent, buzzword-free prose with or without an LLM, (ii) omit external URLs to bypass AutoModerator link rules \citep{jhaver2019automoderator}, (iii) operate solo or coordinate multiple accounts, including aged accounts acquired with prior hobby history, and (iv) embed quantitative claims aligned with GEO strategies \citep{aggarwal2024geo} to increase downstream LLM citation probability.
-Rather than inferring latent intent or assigning defamatory labels, we operationalize commercial astroturfing risk through four observable structural anchors:
+We assume an economically motivated promoter can: (i) write fluent, buzzword-free prose with or without an LLM; (ii) omit outbound URLs to avoid AutoModerator link rules \citep{jhaver2019automoderator}; (iii) operate solo or across multiple accounts, including aged accounts with prior hobby posts; and (iv) include concise statistics matching GEO tactics \citep{aggarwal2024geo} to boost downstream citation odds.
+We do not infer latent commercial intent or assign legal blame.
+Instead, we define astroturfing risk through four observable structural anchors:
 \begin{enumerate}
-  \item \textbf{Undisclosed self-promotion.} Account $u$ explicitly claims creation or ownership of $e \in \entities$ in one thread (\emph{``I built $e$''}) and subsequently recommends $e$ in third-party buyer threads without affiliation disclosure.
-  \item \textbf{Concentrated niche advocacy and template reuse.} Account $u$ concentrates activity within $\promoSubs$, advocates a single domain or low-base-rate brand at anomalous community lift, or repeats near-duplicate pitches across distinct threads.
-  \item \textbf{Broadcast bursting.} Account $u$ cross-posts identical or near-identical promotional submissions across multiple commercial subreddits within 24-hour bursts while abstaining from organic comment discussion.
-  \item \textbf{Aged-account regime shift.} An account with multi-month history in unrelated communities ($\subs \setminus \promoSubs$) abruptly shifts its recent posting distribution into $\promoSubs$ while introducing a previously unmentioned brand.
+  \item \textbf{Undisclosed self-promotion.} Account $u$ claims ownership of $e \in \entities$ in one thread (``I built $e$'') and later recommends $e$ in third-party buyer threads without affiliation disclosure.
+  \item \textbf{Concentrated niche advocacy and template reuse.} Account $u$ focuses its activity inside $\promoSubs$, promotes one domain or low-base-rate brand at anomalous community lift, or repeats near-duplicate comments across distinct threads.
+  \item \textbf{Broadcast bursting.} Account $u$ cross-posts identical or near-identical promotional submissions across multiple commercial subreddits within 24-hour windows while skipping organic comment participation.
+  \item \textbf{Aged-account regime shift.} An account with multi-month history in $\subs \setminus \promoSubs$ abruptly shifts its recent activity into $\promoSubs$ while introducing a brand absent from its earlier history.
 \end{enumerate}
 
 \paragraph{Benign Hard-Negative Boundary.}
-A practical market-intelligence filter must preserve two benign high-signal groups: \emph{loyal multi-community enthusiasts} who recommend a preferred tool while sustaining long-horizon organic participation in $\subs \setminus \promoSubs$, and \emph{category-platform merchants} who routinely discuss ubiquitous category infrastructure (for instance, Shopify in \texttt{r/ecommerce}) with analytical or critical intent.
+Any usable buyer-intelligence filter must protect two authentic high-signal groups.
+The first group consists of \emph{loyal multi-community enthusiasts} who recommend a favored product while maintaining long-horizon activity in $\subs \setminus \promoSubs$.
+The second consists of \emph{category-platform merchants} who frequently discuss ubiquitous infrastructure (such as Shopify in \texttt{r/ecommerce}) with analytical or critical intent.
 
 \paragraph{Upstream Defense Objective.}
-Given a retrieved thread $\tree_p$ for buyer query $q$, \unshill{} assigns each participating author $u$ an inspectable trust score $\trust(u) \in [0, 100]$ (equivalently a calibrated risk probability $p_{\mathrm{risk}}(u) \in [0, 1]$), quarantines comments from flagged accounts ($\trust(u) \le \tau$), and passes purified buyer evidence---directed competitor churn edges, concrete paid willingness-to-pay (WTP), and peer dissent---to any downstream RAG synthesizer.
+Given a retrieved thread $\tree_p$ for buyer query $q$, \unshill{} assigns each author $u$ an inspectable trust score $\trust(u) \in [0, 100]$ (equivalently a risk probability $p_{\mathrm{risk}}(u) \in [0, 1]$).
+Comments from flagged accounts ($\trust(u) \le \tau$) are quarantined before synthesis, while verified buyer signals (directed competitor churn, paid WTP, and peer dissent) pass cleanly to the downstream RAG model.

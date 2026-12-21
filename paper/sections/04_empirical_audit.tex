@@ -2,29 +2,32 @@
 \label{sec:audit}
 
 \paragraph{Multi-Year Cross-Reddit Corpus.}
-We constructed a 16,883-item PostgreSQL~17 corpus comprising 9,448 posts and 7,435 nested comments from 9,800 unique non-bot accounts across 1,369 subreddits.
-Every record carries explicit provenance metadata separating three collection streams:
-(i) five homogeneous archival slices spanning 2024--2026 (\texttt{2024-06}, \texttt{2025-01}, \texttt{2025-09}, \texttt{2026-06}, and \texttt{2026-12}; $n=3,663$ commercial posts with platform moderator removal flags, following Pushshift-style archival auditing \citep{baumgartner2020pushshift}) across eight commercial buyer subreddits (\texttt{r/SaaS}, \texttt{r/startups}, \texttt{r/ecommerce}, \texttt{r/SideProject}, \texttt{r/sales}, \texttt{r/Entrepreneur}, \texttt{r/microsaas}, \texttt{r/marketing}) plus technical controls (\texttt{r/webdev}, \texttt{r/selfhosted});
-(ii) live nested comment trees across those eight commercial subreddits and four organic control communities (\texttt{r/selfhosted}, \texttt{r/webdev}, \texttt{r/smallbusiness}, \texttt{r/PKMS}); and
-(iii) uniform cross-Reddit submission timelines (\texttt{/reddit/user/posts}, adding 3,387 historical posts across 1,349 additional hobby and technical subreddits) fetched identically for 400 active commercial and control commenters to eliminate collection-source asymmetry.
-Ordinary usernames and small vendor domains are deterministically salted and hashed in public exports.
+We assembled a 16,883-item PostgreSQL~17 corpus containing 9,448 posts and 7,435 nested comments from 9,800 unique non-bot accounts across 1,369 subreddits.
+Every record preserves provenance metadata across three separate collection streams.
+First, five homogeneous archival slices from 2024 to 2026 (\texttt{2024-06}, \texttt{2025-01}, \texttt{2025-09}, \texttt{2026-06}, and \texttt{2026-12}; $n=3,663$ commercial posts with moderator removal flags, following Pushshift archival auditing \citep{baumgartner2020pushshift}) cover eight commercial buyer subreddits (\texttt{r/SaaS}, \texttt{r/startups}, \texttt{r/ecommerce}, \texttt{r/SideProject}, \texttt{r/sales}, \texttt{r/Entrepreneur}, \texttt{r/microsaas}, \texttt{r/marketing}) plus technical controls (\texttt{r/webdev}, \texttt{r/selfhosted}).
+Second, live nested comment trees span those eight commercial subreddits and four organic controls (\texttt{r/selfhosted}, \texttt{r/webdev}, \texttt{r/smallbusiness}, \texttt{r/PKMS}).
+Third, uniform cross-Reddit submission histories (\texttt{/reddit/user/posts}, adding 3,387 historical posts across 1,349 additional communities) were collected identically for 400 active commercial and control commenters to eliminate collection-source asymmetry.
+Ordinary usernames and small vendor domains receive deterministic salted hashes in public exports.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig3_wild_empirical.pdf}
-\caption{In-the-wild empirical audit across 16,883 indexed Reddit items. \textbf{(a)} Link-less brand mentions outnumber clickable URLs across strictly moderated buyer communities (\texttt{r/sales}: 7.0$\times$; \texttt{r/ecommerce}: 4.8$\times$; \texttt{r/SaaS}: 1.6$\times$), whereas founder launch boards (\texttt{r/microsaas}, \texttt{r/SideProject}) still permit outbound links. \textbf{(b)} Homogeneous archival trend across five uniform slices ($n=3,663$ commercial posts, zero live-API mixing): outbound URLs declined 47.5\% (15.4\% $\to$ 8.1\%) while link-less brand mentions rose 31.9\% (7.1\% $\to$ 9.3\%), crossing over in 2026 amid persistently high moderator removal rates (right axis, 41.4\%--70.1\%). \textbf{(c)} Empirical CDF of $\lift$, showing clear distributional separation between flagged promoters and organic authors at the $5\times$ lift threshold.}
+\caption{Empirical audit across 16,883 indexed Reddit items. \textbf{(a)} Link-less brand mentions outnumber clickable URLs in strictly moderated buyer communities (\texttt{r/sales}: 7.0$\times$; \texttt{r/ecommerce}: 4.8$\times$; \texttt{r/SaaS}: 1.6$\times$), whereas founder launch boards (\texttt{r/microsaas}, \texttt{r/SideProject}) still allow outbound links. \textbf{(b)} Homogeneous archival trend across five uniform slices ($n=3,663$ commercial posts, zero live-API mixing): outbound URLs fell 47.5\% (15.4\% $\to$ 8.1\%) while link-less brand mentions rose 31.9\% (7.1\% $\to$ 9.3\%), crossing over in 2026 alongside high moderator removal rates (right axis, 41.4\%--70.1\%). \textbf{(c)} Empirical CDF of $\lift$ separating flagged promoters from organic authors at the $5\times$ threshold.}
 \label{fig:wild-empirical}
 \end{figure*}
 
 \paragraph{Finding 1: The 2024--2026 Link-less Crossover.}
-To prevent archival-versus-live sampling drift from confounding longitudinal trends, Figure~\ref{fig:wild-empirical}(b) restricts temporal measurement strictly to homogeneous archival snapshots ($n=3,663$ commercial posts).
-Across these five windows, moderator removals remain persistently high (41.4\%--70.1\%, right axis), reflecting aggressive automated link moderation \citep{jhaver2019automoderator}.
-Concurrently, the share of commercial posts containing clickable external URLs declined by 47.5\%, falling from 15.42\% in \texttt{2024-06} through 13.06\% (\texttt{2025-01}), 11.20\% (\texttt{2025-09}), and 5.92\% (\texttt{2026-06}) to 8.10\% in \texttt{2026-12}.
-Over the same period, plain-text link-less brand mentions rose by 31.9\%, from 7.05\% to 9.30\%, surpassing outbound URLs in both 2026 windows.
-Independent 2026 live-API slices corroborate this ordering (10.3\%--11.1\% link-less brands versus 4.4\%--8.5\% URLs).
-Subreddit-level stratification (Figure~\ref{fig:wild-empirical}a) further confirms moderation policy as the underlying mechanism: buyer communities with strict anti-link rules show 7.0$\times$ (\texttt{r/sales}: 2.16\% vs.\ 0.31\%), 4.8$\times$ (\texttt{r/ecommerce}: 16.34\% vs.\ 3.42\%), and 1.6$\times$ (\texttt{r/SaaS}: 9.77\% vs.\ 6.09\%) more link-less brand mentions than clickable URLs.
+To prevent archival-versus-live sampling drift from confounding temporal trends, Figure~\ref{fig:wild-empirical}(b) restricts longitudinal measurement strictly to homogeneous archival snapshots ($n=3,663$ commercial posts).
+Moderator removal rates stayed high across all five windows (41.4\%--70.1\%, right axis), consistent with strict automated link policing \citep{jhaver2019automoderator}.
+Over the same period, the share of commercial posts carrying clickable external URLs dropped by 47.5\%, moving from 15.42\% in \texttt{2024-06} through 13.06\% (\texttt{2025-01}), 11.20\% (\texttt{2025-09}), and 5.92\% (\texttt{2026-06}) to 8.10\% in \texttt{2026-12}.
+Plain-text link-less brand mentions moved in the opposite direction, rising 31.9\% from 7.05\% to 9.30\% and surpassing outbound URLs in both 2026 slices.
+Independent 2026 live-API slices show the same ordering (10.3\%--11.1\% link-less brands versus 4.4\%--8.5\% URLs).
+Subreddit stratification (Figure~\ref{fig:wild-empirical}a) links this shift directly to moderation rules: buyer subreddits with strict anti-link policies contain 7.0$\times$ (\texttt{r/sales}: 2.16\% vs.\ 0.31\%), 4.8$\times$ (\texttt{r/ecommerce}: 16.34\% vs.\ 3.42\%), and 1.6$\times$ (\texttt{r/SaaS}: 9.77\% vs.\ 6.09\%) more link-less mentions than clickable URLs.
 
-\paragraph{Finding 2: Cross-Subreddit Undisclosed Founders and Base-Rate Traps.}
-Joining live buyer comments with uniform cross-Reddit timelines reveals 20 real undisclosed self-promoters who introduced their own products in launch boards (\emph{``I built $X$''}) before recommending them without disclosure in third-party buyer threads, along with 5 aged-account temporal pivots ($\jsdiv \ge 0.85$) and 112 multi-community loyal enthusiasts active across three or more non-promotional subreddits over at least 90 days.
-At the same time, auditing false positives exposes two systematic traps for naive entity counters: first, \texttt{r/ecommerce} store owners routinely discuss Shopify (community base rate $>14\%$), generating false alarms unless brand advocacy is calibrated against community priors (Figure~\ref{fig:wild-empirical}c); second, developers writing \emph{``I built an app on Shopify/Obsidian''} trigger spurious ownership flags unless claim matching binds strictly to direct syntactic objects.
-Both empirical observations directly motivate the design of \unshill{} in Section~\ref{sec:framework}.
+\paragraph{Finding 2: Undisclosed Founders and Base-Rate Traps.}
+Joining live buyer comments with uniform cross-Reddit timelines surfaced 20 real undisclosed self-promoters who had launched their products on founder boards (``I built $X$'') before recommending them without disclosure in third-party buyer threads.
+The same join identified 5 aged-account temporal pivots ($\jsdiv \ge 0.85$) and 112 loyal multi-community enthusiasts active across three or more non-promotional subreddits for at least 90 days.
+Inspecting false positives also exposed two recurring failure modes for naive entity counters.
+First, \texttt{r/ecommerce} merchants routinely mention Shopify (community base rate $>14\%$), which triggers false alarms unless advocacy is normalized against community priors (Figure~\ref{fig:wild-empirical}c).
+Second, phrases such as ``I built an app on Shopify/Obsidian'' produce spurious ownership flags unless claim extraction binds strictly to direct syntactic objects.
+Both findings directly shape the invariants in Section~\ref{sec:framework}.

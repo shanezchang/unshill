@@ -80,3 +80,34 @@ def test_latex_manuscript_integrity() -> None:
     assert missing_cites == [], f"Undefined BibTeX citations: {missing_cites}"
     missing_refs = sorted(all_refs - all_labels)
     assert missing_refs == [], f"Undefined LaTeX \\ref labels: {missing_refs}"
+
+
+def test_paper_prose_anti_ai_hygiene() -> None:
+    """Enforce concise academic register and ban common AI-slop prose tells."""
+    root = pathlib.Path(__file__).resolve().parents[1]
+    paper_dir = root / "paper"
+    prose_files = sorted((paper_dir / "sections").glob("*.tex")) + sorted(
+        (paper_dir / "tables").glob("*.tex")
+    )
+    banned_re = re.compile(
+        r"\b(delve|delves|delving|holistic|synergy|synergistic|tapestry|pivotal|"
+        r"revolutionary|groundbreaking|seamlessly|crucially|notably|paradigm|"
+        r"paradigms|concurrently)\b",
+        re.IGNORECASE,
+    )
+    em_dash_total = 0
+    hits: list[str] = []
+
+    for tf in prose_files:
+        text = re.sub(r"(?<!\\)%.*", "", tf.read_text(encoding="utf-8"))
+        if tf.parent.name == "sections":
+            em_dash_total += len(re.findall(r"(?<!-)---(?!-)", text))
+        for m in banned_re.finditer(text):
+            hits.append(f"{tf.relative_to(paper_dir)}:{m.group(0)}")
+        assert "Consider an engineering lead" not in text, (
+            f"Cliché vignette opener found in {tf.name}"
+        )
+
+    assert hits == [], f"Banned AI-slop buzzwords in manuscript: {hits}"
+    assert em_dash_total <= 6, f"Excessive em-dashes in manuscript prose: {em_dash_total} > 6"
+
