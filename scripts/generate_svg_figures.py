@@ -238,8 +238,8 @@ def build_fig1_teaser_svg() -> str:
     <!-- Calibrated Accuracy Footer -->
     <rect x="582" y="600" width="360" height="60" rx="4" fill="#F8FAFC" stroke="#D5DCE2" stroke-width="1"/>
     <text x="594" y="619" class="sans" font-size="10.8" font-weight="700" fill="#1C544A">Unshill + GBDT (Track A-Strict, n=262):</text>
-    <text x="594" y="636" class="sans" font-size="10.8" fill="#262E38">61.0% F1 · 0.616 PR-AUC · 4.7% FPR (1.5% organic)</text>
-    <text x="594" y="652" class="sans" font-size="9.8" fill="#525C68">5.89 ms E2E CPU (0.63 ms clf) · $0 API · 508× faster than LLM</text>
+    <text x="594" y="636" class="sans" font-size="10.5" fill="#262E38">58.8% F1 (63.7% +BGE) · 0.639 PR-AUC · 1.5% org FPR</text>
+    <text x="594" y="652" class="sans" font-size="9.8" fill="#525C68">5.96 ms E2E CPU (0.63 ms clf) · $0 API · 502× faster than LLM</text>
   </g>
 
   <!-- Connectors Zone 2 -> Zone 3 -->

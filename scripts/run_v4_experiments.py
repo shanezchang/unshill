@@ -786,6 +786,7 @@ def run_part1_unified_track_a(
     t0 = time.perf_counter()
     # Compute full corpus provenance (includes global subreddit priors + bipartite peeling)
     all_profs = compute_author_provenance(live_posts, live_comments, config=ProvenanceConfig(min_activity=2))
+    assert all(p.feature_vector.get("z_mod_removed", 0.0) == 0.0 for p in all_profs), "Track A must enforce z_mod_removed == 0!"
     full_corpus_ms = (time.perf_counter() - t0) * 1000.0
     pmap = {p.author: p for p in all_profs}
     # Per-author feature extraction time on the audited cohort itself (matches zero-shot evaluation scope)
@@ -1204,8 +1205,8 @@ def run_part2_expanded_track_b(all_posts: list[PostRecord], api_key: str) -> dic
 
     # Stratified n=200 Timeline-LLM-Judge on Track B with STRICTLY symmetric title+url+metadata (body=""!)
     tb_llm_res: dict[str, Any] = {}
-    if api_key:
-        cache_path = OUT_DIR / "track_b_v41_title_only_llm_cache.json"
+    cache_path = OUT_DIR / "track_b_v41_title_only_llm_cache.json"
+    if cache_path.exists() or api_key:
         cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
         rng = random.Random(42)
         pos_a = [a for a, y in zip(authors, y_true, strict=True) if y]
@@ -1215,7 +1216,7 @@ def run_part2_expanded_track_b(all_posts: list[PostRecord], api_key: str) -> dic
         sub_authors = pos_a[:100] + neg_a[:100]
         sub_y = [True] * len(pos_a[:100]) + [False] * len(neg_a[:100])
         todo = [a for a in sub_authors if a not in cache]
-        if todo:
+        if todo and api_key:
             print(f"  Running SYMMETRIC title-only Track B Timeline-LLM (GPT-5.4-mini) on {len(todo)}/200 accounts...", flush=True)
 
             def _judge_tb(a: str) -> tuple[str, dict[str, Any]]:
@@ -1545,13 +1546,13 @@ def run_part3_hn_cross_platform(hn_data: dict[str, Any], api_key: str) -> tuple[
     full_hn_gbdt.fit(x_un, y_arr)
 
     # 9 & 10. FAIR, ZERO-ORACLE Comment-Only LLM & Full-Timeline LLM on ALL ~543 HN accounts
-    if api_key:
+    hn_llm_cache_p = OUT_DIR / "hn_v41_llm_judges_cache.json"
+    if hn_llm_cache_p.exists() or api_key:
         acc_by_a = {a["author"]: a for a in accounts}
-        hn_llm_cache_p = OUT_DIR / "hn_v41_llm_judges_cache.json"
         hn_llm_cache = json.loads(hn_llm_cache_p.read_text(encoding="utf-8")) if hn_llm_cache_p.exists() else {"comment_only": {}, "timeline": {}}
 
         todo_co = [a for a in authors if a not in hn_llm_cache["comment_only"]]
-        if todo_co:
+        if todo_co and api_key:
             print(f"  Running FAIR zero-oracle HN Comment-Only LLM (GPT-5.4-mini) on {len(todo_co)} accounts...", flush=True)
 
             def _judge_hn_co(a: str) -> tuple[str, dict[str, Any]]:
@@ -1586,7 +1587,7 @@ def run_part3_hn_cross_platform(hn_data: dict[str, Any], api_key: str) -> tuple[
                         print(f"      Comment-Only LLM progress: {i}/{len(todo_co)}", flush=True)
 
         todo_tl = [a for a in authors if a not in hn_llm_cache["timeline"]]
-        if todo_tl:
+        if todo_tl and api_key:
             print(f"  Running FAIR non-truncated HN Full-Timeline LLM (GPT-5.4-mini) on {len(todo_tl)} accounts...", flush=True)
 
             def _judge_hn_tl(a: str) -> tuple[str, dict[str, Any]]:
@@ -1750,6 +1751,53 @@ def run_part3_hn_cross_platform(hn_data: dict[str, Any], api_key: str) -> tuple[
         sig["founders_gbdt_vs_tfidf_f1"] = _paired_bootstrap_f1(f_y_arr, f_preds_map["Unshill + GBDT (CV)"], f_preds_map["TF-IDF + LogReg (CV)"])
         sig["founders_zeroshot_vs_timeline_llm_prauc"] = _paired_bootstrap_prauc(f_y_arr, f_scores_map["Unshill (Zero-Shot Transfer)"], f_scores_map["Timeline-LLM (GPT-5.4m)"])
 
+    # Reproducibility check: z_self-only PR-AUC + calibrated GBDT with z_self COMPLETELY ablated (col 0 dropped)
+    z_self_arr = x_un[:, 0]
+    f_z_self_arr = f_x_un[:, 0]
+    z_self_full_pr = round(float(average_precision_score(y_arr, z_self_arr)), 4)
+    z_self_fnd_pr = round(float(average_precision_score(f_y_arr, f_z_self_arr)), 4)
+
+    non_self_keys = (
+        "z_domain_conc",
+        "z_brand_lift",
+        "z_template_dup",
+        "z_temporal_shift",
+        "z_broadcast_burst",
+        "z_title_dup",
+        "z_mod_removed",
+        "z_promo_iso",
+        "z_bipartite",
+        "z_fan_guard",
+    )
+    active_non_self = {
+        k: sum(1 for a in authors if pmap.get(a) and pmap[a].feature_vector.get(k, 0.0) > 0.0)
+        for k in non_self_keys
+    }
+
+    x_no_self = x_un[:, 1:]
+    oof_gb_noself = np.zeros(len(authors))
+    for tr, te in skf.split(x_no_self, y_arr):
+        gb_ns = HistGradientBoostingClassifier(max_depth=3, max_iter=80, learning_rate=0.06, min_samples_leaf=8, random_state=42)
+        gb_ns.fit(x_no_self[tr], y_arr[tr])
+        oof_gb_noself[te] = gb_ns.predict_proba(x_no_self[te])[:, 1]
+    gbdt_no_self_full = _exact_metrics("Unshill + GBDT w/o z_self (CV)", y_true, oof_gb_noself.tolist(), [bool(p >= 0.5) for p in oof_gb_noself], unshill_feat_ms + gb_clf_ms)
+
+    f_x_no_self = f_x_un[:, 1:]
+    f_oof_gb_noself = np.zeros(len(f_idx))
+    for tr, te in skf_f.split(f_x_no_self, f_y_arr):
+        gb_fns = HistGradientBoostingClassifier(max_depth=3, max_iter=80, learning_rate=0.06, min_samples_leaf=8, random_state=42)
+        gb_fns.fit(f_x_no_self[tr], f_y_arr[tr])
+        f_oof_gb_noself[te] = gb_fns.predict_proba(f_x_no_self[te])[:, 1]
+    gbdt_no_self_fnd = _exact_metrics("Unshill + GBDT w/o z_self (Founders CV)", f_y, f_oof_gb_noself.tolist(), [bool(p >= 0.5) for p in f_oof_gb_noself], unshill_feat_ms + gb_clf_ms)
+
+    print(
+        f"    HN z_self Ablation | z_self-only PR: Full={z_self_full_pr:.3f}, Fnd={z_self_fnd_pr:.3f} | "
+        f"GBDT w/o z_self Full: F1={gbdt_no_self_full['f1']*100:.1f}%, PR={gbdt_no_self_full['pr_auc']:.3f}, ROC={gbdt_no_self_full['roc_auc']:.3f} | "
+        f"Fnd: F1={gbdt_no_self_fnd['f1']*100:.1f}%, PR={gbdt_no_self_fnd['pr_auc']:.3f}, ROC={gbdt_no_self_fnd['roc_auc']:.3f} | "
+        f"Active non-self: { {k: v for k, v in active_non_self.items() if v > 0} }",
+        flush=True,
+    )
+
     hn_result = {
         "summary": hn_data["summary"],
         "n_accounts": len(authors),
@@ -1759,6 +1807,13 @@ def run_part3_hn_cross_platform(hn_data: dict[str, Any], api_key: str) -> tuple[
         "tfidf_stories_comments_control": {
             "full": tfidf_stories_comments_full,
             "founders_only": tfidf_stories_comments_fnd,
+        },
+        "z_self_ablation": {
+            "z_self_only_full_pr_auc": z_self_full_pr,
+            "z_self_only_founders_pr_auc": z_self_fnd_pr,
+            "active_non_self_invariants": active_non_self,
+            "gbdt_no_z_self_full": gbdt_no_self_full,
+            "gbdt_no_z_self_founders": gbdt_no_self_fnd,
         },
         "models": models,
         "founders_only_n": len(f_idx),
@@ -1989,8 +2044,13 @@ def main() -> int:
         all_posts = st.list_posts()
         all_comments = st.list_comments()
 
-    live_posts = [p for p in all_posts if p.source_provider in {"ensembledata", "reddit-api", "user-timeline"}]
-    live_comments = list(all_comments)
+    # Enforce z_mod_removed == 0 uniformly across ALL leak-free tracks (Track A, Track B, HN)
+    live_posts = [
+        p.model_copy(update={"removed_by_category": None})
+        for p in all_posts
+        if p.source_provider in {"ensembledata", "reddit-api", "user-timeline"}
+    ]
+    live_comments = [c.model_copy(update={"removed_by_category": None}) for c in all_comments]
 
     part1 = run_part1_unified_track_a(live_posts, live_comments, api_key)
     part2 = run_part2_expanded_track_b(all_posts, api_key)
@@ -2015,7 +2075,7 @@ def main() -> int:
         ),
         encoding="utf-8",
     )
-    print(f"\n[DONE] Saved unified zero-leakage Unshill v4.1 empirical results -> {out_file}", flush=True)
+    print(f"\n[DONE] Saved unified zero-leakage Unshill v4.2 empirical results -> {out_file}", flush=True)
     return 0
 
 

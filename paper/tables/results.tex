@@ -11,22 +11,22 @@
 \midrule
 URL-Only Filter & 87.5 & 21.4 & 34.4 & 0.750 & 3.0 & 39.0 & 0.407 & 7.0 & $<$0.01 & 10.5 & 0.623 & 0.528 \\
 Text Buzzword Filter & 57.1 & 6.1 & 11.0 & 0.538 & 4.5 & 6.6 & 0.208 & 5.6 & 0.03 & 2.8 & 0.604 & 0.500 \\
-FRAUDAR (Bipartite Graph) & 100.0 & 3.8 & 7.4 & 0.717 & 0.0 & 15.4 & 0.501 & 0.5 & 2.38 & 0.7 & 0.615 & 0.518 \\
-Unshill (Zero-Shot) & 83.3 & 19.1 & 31.1 & 0.695 & 3.7 & 38.9 & 0.444 & 5.1 & 5.26 & 72.8 & 0.676 & 0.601 \\
+FRAUDAR (Bipartite Graph) & 100.0 & 3.8 & 7.4 & 0.717 & 0.0 & 15.4 & 0.501 & 0.5 & 2.68 & 0.7 & 0.615 & 0.518 \\
+Unshill (Zero-Shot) & 82.1 & 17.6 & 28.9 & 0.691 & 3.7 & 34.3 & 0.431 & 5.1 & 5.33 & 72.8 & 0.676 & 0.601 \\
 \midrule
 Comment-Only LLM (GPT-5.4m) & 71.1 & 73.3 & 72.2 & 0.775 & 29.1 & 49.1 & 0.353 & 18.1 & 2,995 & -- & -- & -- \\
 Timeline-LLM (GPT-5.4m)$^\dagger$ & -- & -- & -- & -- & -- & 53.6 & 0.580 & 24.6 & 3,085 & 54.4 & 0.591 & 0.583 \\
 \midrule
-TF-IDF + LogReg (CV) & 82.1 & 70.2 & 75.7 & \textbf{0.888} & \textbf{14.9} & 29.9 & 0.413 & 4.7 & 1.17 & 60.9 & 0.740 & 0.612 \\
-Dense Neural MLP (CV) & 79.3 & 73.3 & 76.2 & 0.875 & 18.7 & 19.4 & 0.353 & 4.2 & 6.30 & 63.8 & 0.713 & 0.582 \\
+TF-IDF + LogReg (CV) & \textbf{82.1} & 70.2 & 75.7 & \textbf{0.888} & \textbf{14.9} & 29.9 & 0.413 & 4.7 & 1.15 & 60.9 & 0.740 & 0.612 \\
+Dense Neural MLP (CV) & 79.3 & 73.3 & 76.2 & 0.875 & 18.7 & 19.4 & 0.353 & 4.2 & 6.27 & 63.8 & 0.713 & 0.582 \\
 BGE-small + LogReg (CV) & 72.4 & 67.9 & 70.1 & 0.816 & 25.4 & 45.1 & 0.437 & 18.1 & 30.2 & -- & -- & -- \\
 \midrule
-Unshill + LogReg (CV) & 79.6 & 65.7 & 72.0 & 0.818 & 16.4 & 57.9 & 0.584 & 15.8 & 5.32 & 64.5 & 0.751 & 0.669 \\
-Unshill + GBDT (CV) & 74.4 & 71.0 & 72.7 & 0.833 & 23.9 & \textbf{61.0} & \textbf{0.616} & \textbf{4.7} & 5.89 & \textbf{77.1} & \textbf{0.762} & \textbf{0.689} \\
-Unshill + BGE Fusion (CV) & \textbf{82.6} & \textbf{76.3} & \textbf{79.4} & 0.886 & 15.7 & 60.2 & 0.597 & 14.9 & 35.7 & -- & -- & -- \\
+Unshill + LogReg (CV) & 79.1 & 66.4 & 72.2 & 0.819 & 17.2 & 58.6 & 0.589 & 16.3 & 5.39 & 64.5 & 0.751 & 0.669 \\
+Unshill + GBDT (CV) & 77.3 & 70.2 & 73.6 & 0.836 & 20.2 & 58.8 & \textbf{0.639} & \textbf{6.1} & 5.96 & \textbf{77.1} & \textbf{0.762} & \textbf{0.689} \\
+Unshill + BGE Fusion (CV) & 81.7 & \textbf{74.8} & \textbf{78.1} & 0.885 & 16.4 & \textbf{63.7} & 0.603 & 14.0 & 35.8 & -- & -- & -- \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{\unshill{} leads non-degenerate Reddit stealth detection and symmetric zero-LLM moderation archives at 5--6\,ms end-to-end CPU latency.} Metrics in \%; best per column bolded strictly among non-degenerate methods (F1 $\ge 40\%$). \textbf{E2E ms} reports full end-to-end per-author CPU/API time on Track~A-Strict including timeline feature extraction (classifier-head time alone is $<0.7$\,ms once profiles are indexed). Track~B ($n=470$: 284 mod-removed vs.\ 186 surviving PullPush authors) wipes \texttt{body=""} and extracts domains strictly from titles/URLs across \emph{every} model to eliminate body-deletion leakage (Predict-All-Positive dummy scores 75.3\% F1 / 0.500 ROC). $^\dagger$Timeline-LLM is evaluated without self-evaluation: true leave-one-family-out over all $n=278$ valid Track~A accounts against Anthropic+DeepSeek+Qwen $\ge 2/3$ (where \unshill{}+GBDT scores 54.9\% F1 / 0.587 PR / 7.3\% FPR, $p=0.85$) and on a balanced symmetric $n=200$ Track~B subset (where \unshill{}+GBDT scores 69.2\% F1 / 0.712 PR / 0.711 ROC, $p=0.0002$).}
+\caption{\textbf{\unshill{} leads non-degenerate Reddit stealth detection and symmetric zero-LLM moderation archives at 5--6\,ms end-to-end CPU latency.} Metrics in \%; best per column bolded strictly among non-degenerate methods (F1 $\ge 40\%$). \textbf{E2E ms} reports full end-to-end per-author CPU/API time on Track~A-Strict including timeline feature extraction (classifier-head time alone is $<0.7$\,ms once profiles are indexed). Track~B ($n=470$: 284 mod-removed vs.\ 186 surviving PullPush authors) wipes \texttt{body=""} and extracts domains strictly from titles/URLs across \emph{every} model to eliminate body-deletion leakage (Predict-All-Positive dummy scores 75.3\% F1 / 0.500 ROC). $^\dagger$Timeline-LLM is evaluated without self-evaluation: true leave-one-family-out over all $n=278$ valid Track~A accounts against Anthropic+DeepSeek+Qwen $\ge 2/3$ (where \unshill{}+GBDT scores 52.9\% F1 / 0.577 PR / 7.7\% FPR, $p=0.92$) and on a balanced symmetric $n=200$ Track~B subset (where \unshill{}+GBDT scores 69.2\% F1 / 0.712 PR / 0.711 ROC, $p=0.0002$).}
 \label{tab:wild-baselines}
 \end{table*}
 
@@ -40,17 +40,17 @@ Unshill + BGE Fusion (CV) & \textbf{82.6} & \textbf{76.3} & \textbf{79.4} & 0.88
 \cmidrule(lr){2-5} \cmidrule(lr){6-8}
 \textbf{Ablation Variant} & \textbf{P (\%)} & \textbf{R (\%)} & \textbf{F1 (\%)} & \textbf{PR-AUC} & \textbf{F1 (\%)} & \textbf{Link-less R} & \textbf{HN-FPR$\downarrow$} \\
 \midrule
-\textbf{Unshill (Full)} & 56.0 & 29.8 & 38.9 & 0.444 & 100.0 & 100.0 & 0.0 \\
-w/o Self-Claim Match & 36.4 & 8.5 & 13.8 & 0.295 & 89.7 & 70.0 & 0.0 \\
-w/o Link-less Brands & 72.2 & 27.7 & 40.0 & 0.481 & 66.7 & 20.0 & 0.0 \\
-w/o Base-Rate Lift & 53.9 & 29.8 & 38.4 & 0.439 & 91.4 & 100.0 & 50.0 \\
-w/o Fan Hard-Neg Guard & 59.4 & 40.4 & 48.1 & 0.491 & 98.5 & 100.0 & 8.3 \\
-w/o Temporal Shift (JS) & 63.6 & 29.8 & 40.6 & 0.460 & 93.3 & 80.0 & 0.0 \\
-w/o Template Shingles & 56.0 & 29.8 & 38.9 & 0.444 & 93.3 & 80.0 & 0.0 \\
-w/o Bipartite Graph & 54.2 & 27.7 & 36.6 & 0.411 & 100.0 & 100.0 & 0.0 \\
+\textbf{Unshill (Full)} & 52.2 & 25.5 & 34.3 & 0.431 & 100.0 & 100.0 & 0.0 \\
+w/o Self-Claim Match & 22.2 & 4.3 & 7.1 & 0.279 & 89.7 & 70.0 & 0.0 \\
+w/o Link-less Brands & 68.8 & 23.4 & 34.9 & 0.477 & 66.7 & 20.0 & 0.0 \\
+w/o Base-Rate Lift & 50.0 & 25.5 & 33.8 & 0.426 & 91.4 & 100.0 & 50.0 \\
+w/o Fan Hard-Neg Guard & 55.2 & 34.0 & 42.1 & 0.477 & 98.5 & 100.0 & 8.3 \\
+w/o Temporal Shift (JS) & 60.0 & 25.5 & 35.8 & 0.446 & 93.3 & 80.0 & 0.0 \\
+w/o Template Shingles & 52.2 & 25.5 & 34.3 & 0.431 & 93.3 & 80.0 & 0.0 \\
+w/o Bipartite Graph & 50.0 & 23.4 & 31.9 & 0.399 & 100.0 & 100.0 & 0.0 \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Self-claim binding drives real stealth recall while base-rate lift protects benign category experts.} Unified dual-track modular ablation on Track~A-Strict ($n=262$, zero-shot) and 56-case \bench{}. Disabling template shingles leaves Track~A-Strict unchanged because most live accounts contribute 1--2 replies within the 12 core subreddits (below the $\ge 3$-comment shingle trigger), whereas disabling bipartite peeling leaves single-account diagnostics in \bench{} unchanged but drops Track~A-Strict PR-AUC from 0.444 to 0.411.}
+\caption{\textbf{Self-claim binding drives real stealth recall while base-rate lift protects benign category experts.} Unified dual-track modular ablation on Track~A-Strict ($n=262$, zero-shot) and 56-case \bench{}. Disabling template shingles leaves Track~A-Strict unchanged because most live accounts contribute 1--2 replies within the 12 core subreddits (below the $\ge 3$-comment shingle trigger), whereas disabling bipartite peeling leaves single-account diagnostics in \bench{} unchanged but drops Track~A-Strict PR-AUC from 0.431 to 0.399.}
 \label{tab:provenance-ablations}
 \end{table*}
 
@@ -93,18 +93,18 @@ Qwen-3.8 & \textbf{Unshill Defense} & \textbf{0.0} & \textbf{10.0} & \textbf{2.0
 \toprule
 \textbf{Method (Leak-Free HN, $n=513$)} & \textbf{P} & \textbf{R} & \textbf{F1} & \textbf{PR} & \textbf{FPR$\downarrow$} & \textbf{Fnd.\ F1} & \textbf{Fnd.\ PR} & \textbf{E2E ms} \\
 \midrule
-URL-Only Filter & 80.0 & 15.2 & 25.6 & 0.670 & 2.6 & 25.6 & 0.725 & $<$0.01 \\
+URL-Only Filter & 80.0 & 15.2 & 25.6 & 0.670 & 2.6 & 25.6 & 0.725 & 0.01 \\
 Text Buzzword Filter & 60.8 & 14.8 & 23.8 & 0.467 & 6.6 & 24.6 & 0.657 & 0.07 \\
-FRAUDAR (Bipartite Graph) & 100.0 & 1.0 & 1.9 & 0.644 & 0.0 & 1.9 & 0.770 & 0.03 \\
-Unshill (Zero-Shot Transfer) & \textbf{82.6} & 56.7 & 67.2 & \textbf{0.804} & \textbf{8.3} & 67.8 & \textbf{0.841} & 26.4 \\
+FRAUDAR (Bipartite Graph) & 100.0 & 1.0 & 1.9 & 0.644 & 0.0 & 1.9 & 0.770 & 0.04 \\
+Unshill (Zero-Shot Transfer) & \textbf{82.6} & 56.7 & 67.2 & \textbf{0.804} & \textbf{8.3} & 67.8 & \textbf{0.841} & 26.5 \\
 \midrule
 Comment-Only LLM (GPT-5.4m) & 69.7 & 76.7 & \textbf{73.0} & 0.721 & 23.1 & \textbf{75.8} & 0.762 & 2,981 \\
 Timeline-LLM (GPT-5.4m) & 63.7 & \textbf{81.0} & 71.3 & 0.715 & 32.0 & 74.2 & 0.752 & 2,856 \\
 \midrule
-TF-IDF + LogReg (CV) & 66.5 & 70.0 & 68.2 & 0.688 & 24.4 & 70.2 & 0.719 & 2.95 \\
-Dense Neural MLP (CV) & 62.9 & 59.1 & 60.9 & 0.677 & 24.1 & 70.2 & 0.676 & 6.51 \\
+TF-IDF + LogReg (CV) & 66.5 & 70.0 & 68.2 & 0.688 & 24.4 & 70.2 & 0.719 & 3.13 \\
+Dense Neural MLP (CV) & 62.9 & 59.1 & 60.9 & 0.677 & 24.1 & 70.2 & 0.676 & 6.83 \\
 \midrule
-Unshill + LogReg (CV) & 73.7 & 68.1 & 70.8 & 0.763 & 16.8 & 67.4 & 0.776 & 26.5 \\
+Unshill + LogReg (CV) & 73.7 & 68.1 & 70.8 & 0.763 & 16.8 & 67.4 & 0.776 & 26.6 \\
 Unshill + GBDT (CV) & 75.1 & 70.5 & 72.7 & 0.798 & 16.2 & 75.4 & 0.774 & 26.9 \\
 \bottomrule
 \end{tabular}
