@@ -404,7 +404,7 @@ def build_fig3_architecture_svg() -> str:
     <rect x="28" y="560" width="170" height="84" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
     <text x="113" y="579" text-anchor="middle" class="sans" font-size="10.2" font-weight="700" fill="#1E242B">Leak-Free Protocol</text>
     <text x="38" y="597" class="sans tiny">• Strip [removed] tokens</text>
-    <text x="38" y="613" class="sans tiny">• Mask <tspan class="math">z</tspan><tspan font-size="7.4" dy="2.2">mod</tspan><tspan dy="-2.2"> in archive eval</tspan></text>
+    <text x="38" y="613" class="sans tiny">• Mask <tspan class="math">z</tspan><tspan font-size="7.4" dy="2.2">mod</tspan><tspan dy="-2.2"> in leak-free eval</tspan></text>
     <text x="38" y="629" class="sans tiny">• Salted hash exports</text>
   </g>
 
