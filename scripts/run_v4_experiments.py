@@ -30,6 +30,7 @@ import os
 import pathlib
 import random
 import re
+import statistics
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any
@@ -453,10 +454,18 @@ def _eval_reddit_track(
     preds_map["Unshill (Zero-Shot)"] = np.array(p_uz, dtype=int)
     scores_map["Unshill (Zero-Shot)"] = np.array(s_uz, dtype=float)
 
-    # 5. Comment-Only LLM (GPT-5.4m) from cached text-only judge
+    # 5. Comment-Only LLM (GPT-5.4m) with strictly separated per-regime probabilities:
+    #    - Track A-Broad uses `broad_promo` + `broad_promo_prob` from `track_a_comment_llm_dual_prob_cache.json`.
+    #    - Track A-Strict uses `strict_undisclosed` + `risk_prob` from `v2_1_comment_only_llm_cache.json`,
+    #      whose prompt explicitly defines `risk_prob` as "probability this comment is undisclosed stealth promotion"
+    #      measured at unthrottled ~2,995 ms (matching Timeline-LLM's ~3,085 ms).
     pred_key = "strict_undisclosed" if is_strict else "broad_promo"
+    prob_key = "risk_prob" if is_strict else "broad_promo_prob"
     c_preds = [bool(comment_llm_cache.get(a, {}).get(pred_key, False)) for a in authors]
-    c_probs = [float(comment_llm_cache.get(a, {}).get("risk_prob", 0.9 if p else 0.1)) for a, p in zip(authors, c_preds, strict=True)]
+    c_probs = [
+        float(comment_llm_cache.get(a, {}).get(prob_key, 0.9 if p else 0.1))
+        for a, p in zip(authors, c_preds, strict=True)
+    ]
     c_lat = float(np.mean([comment_llm_cache[a]["latency_ms"] for a in authors if a in comment_llm_cache]))
     models.append(_exact_metrics("Comment-Only LLM (GPT-5.4m)", y_true, c_probs, c_preds, c_lat))
     preds_map["Comment-Only LLM (GPT-5.4m)"] = np.array(c_preds, dtype=int)
@@ -464,9 +473,9 @@ def _eval_reddit_track(
 
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 
-    # 6. TF-IDF + LogReg (CV)
+    # 6. TF-IDF + LogReg (CV) — pure inference-only latency (transform + predict_proba, excluding CV fit!)
     oof_tf = np.zeros(len(authors))
-    t0 = time.perf_counter()
+    t_inf_tf = 0.0
     for tr, te in skf.split(txt_list, y_arr):
         pipe = Pipeline(
             [
@@ -475,23 +484,29 @@ def _eval_reddit_track(
             ]
         )
         pipe.fit([txt_list[i] for i in tr], y_arr[tr])
-        oof_tf[te] = pipe.predict_proba([txt_list[i] for i in te])[:, 1]
-    tf_ms = (time.perf_counter() - t0) * 1000.0 / len(authors)
+        te_txt = [txt_list[i] for i in te]
+        t0 = time.perf_counter()
+        oof_tf[te] = pipe.predict_proba(te_txt)[:, 1]
+        t_inf_tf += time.perf_counter() - t0
+    tf_ms = t_inf_tf * 1000.0 / len(authors)
     models.append(_exact_metrics("TF-IDF + LogReg (CV)", y_true, oof_tf.tolist(), [bool(p >= 0.5) for p in oof_tf], tf_ms))
     preds_map["TF-IDF + LogReg (CV)"] = (oof_tf >= 0.5).astype(int)
     scores_map["TF-IDF + LogReg (CV)"] = oof_tf
 
-    # 7. Dense Neural MLP (CV)
+    # 7. Dense Neural MLP (CV) — pure inference-only latency (transform + predict_proba, excluding CV fit!)
     oof_mlp = np.zeros(len(authors))
-    t0 = time.perf_counter()
+    t_inf_mlp = 0.0
     for tr, te in skf.split(txt_list, y_arr):
         vec = TfidfVectorizer(max_features=1200, ngram_range=(1, 2), sublinear_tf=True)
         x_tr = vec.fit_transform([txt_list[i] for i in tr]).toarray()
-        x_te = vec.transform([txt_list[i] for i in te]).toarray()
         mlp = MLPClassifier(hidden_layer_sizes=(64, 32), max_iter=300, random_state=42, alpha=1e-2)
         mlp.fit(x_tr, y_arr[tr])
+        te_txt = [txt_list[i] for i in te]
+        t0 = time.perf_counter()
+        x_te = vec.transform(te_txt).toarray()
         oof_mlp[te] = mlp.predict_proba(x_te)[:, 1]
-    mlp_ms = (time.perf_counter() - t0) * 1000.0 / len(authors)
+        t_inf_mlp += time.perf_counter() - t0
+    mlp_ms = t_inf_mlp * 1000.0 / len(authors)
     models.append(_exact_metrics("Dense Neural MLP (CV)", y_true, oof_mlp.tolist(), [bool(p >= 0.5) for p in oof_mlp], mlp_ms))
     preds_map["Dense Neural MLP (CV)"] = (oof_mlp >= 0.5).astype(int)
     scores_map["Dense Neural MLP (CV)"] = oof_mlp
@@ -502,15 +517,17 @@ def _eval_reddit_track(
     preds_map["BGE-small + LogReg (CV)"] = (oof_bge >= 0.5).astype(int)
     scores_map["BGE-small + LogReg (CV)"] = oof_bge
 
-    # 9. Unshill + LogReg (CV) — HONEST END-TO-END LATENCY (feature_ms + clf_ms)!
+    # 9. Unshill + LogReg (CV) — HONEST END-TO-END INFERENCE LATENCY (feature_ms + pure predict_proba clf_ms)!
     x_un = np.array([_profile_to_x18(pmap.get(a)) for a in authors], dtype=float)
     oof_lr = np.zeros(len(authors))
-    t0 = time.perf_counter()
+    t_inf_lr = 0.0
     for tr, te in skf.split(x_un, y_arr):
         pipe = Pipeline([("sc", StandardScaler()), ("lr", LogisticRegression(max_iter=1000, class_weight="balanced", C=0.6))])
         pipe.fit(x_un[tr], y_arr[tr])
+        t0 = time.perf_counter()
         oof_lr[te] = pipe.predict_proba(x_un[te])[:, 1]
-    lr_clf_ms = (time.perf_counter() - t0) * 1000.0 / len(authors)
+        t_inf_lr += time.perf_counter() - t0
+    lr_clf_ms = t_inf_lr * 1000.0 / len(authors)
     models.append(
         _exact_metrics(
             "Unshill + LogReg (CV)",
@@ -525,14 +542,16 @@ def _eval_reddit_track(
     preds_map["Unshill + LogReg (CV)"] = (oof_lr >= 0.5).astype(int)
     scores_map["Unshill + LogReg (CV)"] = oof_lr
 
-    # 10. Unshill + GBDT (CV) — HONEST END-TO-END LATENCY!
+    # 10. Unshill + GBDT (CV) — HONEST END-TO-END INFERENCE LATENCY (feature_ms + pure predict_proba clf_ms)!
     oof_gb = np.zeros(len(authors))
-    t0 = time.perf_counter()
+    t_inf_gb = 0.0
     for tr, te in skf.split(x_un, y_arr):
         gb = HistGradientBoostingClassifier(max_depth=3, max_iter=80, learning_rate=0.06, min_samples_leaf=8, random_state=42)
         gb.fit(x_un[tr], y_arr[tr])
+        t0 = time.perf_counter()
         oof_gb[te] = gb.predict_proba(x_un[te])[:, 1]
-    gb_clf_ms = (time.perf_counter() - t0) * 1000.0 / len(authors)
+        t_inf_gb += time.perf_counter() - t0
+    gb_clf_ms = t_inf_gb * 1000.0 / len(authors)
     models.append(
         _exact_metrics(
             "Unshill + GBDT (CV)",
@@ -547,10 +566,10 @@ def _eval_reddit_track(
     preds_map["Unshill + GBDT (CV)"] = (oof_gb >= 0.5).astype(int)
     scores_map["Unshill + GBDT (CV)"] = oof_gb
 
-    # 11. Unshill + BGE Fusion (CV) — 100% leak-free NESTED inner 5-fold CV over raw 384-d BGE embeddings!
+    # 11. Unshill + BGE Fusion (CV) — 100% leak-free NESTED inner 5-fold CV, pure inference timing!
     bge_mat = np.vstack([bge_emb_map[a] for a in authors])
     oof_fus = np.zeros(len(authors))
-    t0 = time.perf_counter()
+    t_inf_fus = 0.0
     for tr, te in skf.split(x_un, y_arr):
         inner_skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
         inner_bge_tr = np.zeros(len(tr))
@@ -560,14 +579,16 @@ def _eval_reddit_track(
             inner_bge_tr[ite] = b_in.predict_proba(bge_mat[tr][ite])[:, 1]
         b_out = LogisticRegression(max_iter=1000, class_weight="balanced", C=1.0)
         b_out.fit(bge_mat[tr], y_arr[tr])
-        bge_te = b_out.predict_proba(bge_mat[te])[:, 1]
 
         x_fus_tr = np.column_stack([x_un[tr], inner_bge_tr])
-        x_fus_te = np.column_stack([x_un[te], bge_te])
         pipe = Pipeline([("sc", StandardScaler()), ("lr", LogisticRegression(max_iter=1000, class_weight="balanced", C=0.5))])
         pipe.fit(x_fus_tr, y_arr[tr])
+        t0 = time.perf_counter()
+        bge_te = b_out.predict_proba(bge_mat[te])[:, 1]
+        x_fus_te = np.column_stack([x_un[te], bge_te])
         oof_fus[te] = pipe.predict_proba(x_fus_te)[:, 1]
-    fus_clf_ms = (time.perf_counter() - t0) * 1000.0 / len(authors)
+        t_inf_fus += time.perf_counter() - t0
+    fus_clf_ms = t_inf_fus * 1000.0 / len(authors)
     models.append(
         _exact_metrics(
             "Unshill + BGE Fusion (CV)",
@@ -786,7 +807,6 @@ def run_part1_unified_track_a(
     print("\n=== [PART 1] UNIFIED REDDIT TRACK A + ABLATIONS + TRUE n=278 LOFO ===", flush=True)
     fams = ["openai", "anthropic", "deepseek", "qwen"]
     caches = {f: json.loads((V1_DIR / f"v2_cg_cache_{f}.json").read_text(encoding="utf-8")) for f in fams}
-    comment_llm_cache = json.loads((V1_DIR / "v2_1_comment_only_llm_cache.json").read_text(encoding="utf-8"))
     bge_res = json.loads((V1_DIR / "v2_cg_bge_results.json").read_text(encoding="utf-8"))
     bge_in = json.loads((V1_DIR / "v2_cg_bge_inputs.json").read_text(encoding="utf-8"))
     bge_npz = np.load(V1_DIR / "v2_cg_bge_embeddings.npz")
@@ -848,11 +868,65 @@ def run_part1_unified_track_a(
     assert all(p.feature_vector.get("z_mod_removed", 0.0) == 0.0 for p in all_profs), "Track A must enforce z_mod_removed == 0!"
     full_corpus_ms = (time.perf_counter() - t0) * 1000.0
     pmap = {p.author: p for p in all_profs}
-    # Per-author feature extraction time on the audited cohort itself (matches zero-shot evaluation scope)
-    t0_sub = time.perf_counter()
-    _ = compute_author_provenance(cohort_posts, cohort_comments, config=ProvenanceConfig(min_activity=2))
-    unshill_feat_ms = (time.perf_counter() - t0_sub) * 1000.0 / max(1, len(all_valid))
-    print(f"  Track A homogeneous live cohort: n_valid={len(all_valid)}, feat_ms={unshill_feat_ms:.2f}ms/author (full corpus {len(all_profs)} authors in {full_corpus_ms:.0f}ms)", flush=True)
+    # Median of 3 warm passes prevents transient OS CPU spikes from distorting steady-state per-author latency
+    sub_times: list[float] = []
+    for _ in range(3):
+        t0_sub = time.perf_counter()
+        _ = compute_author_provenance(cohort_posts, cohort_comments, config=ProvenanceConfig(min_activity=2))
+        sub_times.append((time.perf_counter() - t0_sub) * 1000.0 / max(1, len(all_valid)))
+    unshill_feat_ms = float(statistics.median(sub_times))
+    print(f"  Track A homogeneous live cohort: n_valid={len(all_valid)}, feat_ms={unshill_feat_ms:.2f}ms/author (3-run median; full corpus {len(all_profs)} authors in {full_corpus_ms:.0f}ms)", flush=True)
+
+    # Strictly separated per-regime Comment-Only LLM caches (zero cross-regime probability sharing!)
+    strict_comment_llm_cache = json.loads((V1_DIR / "v2_1_comment_only_llm_cache.json").read_text(encoding="utf-8"))
+    dual_co_path = OUT_DIR / "track_a_comment_llm_dual_prob_cache.json"
+    broad_comment_llm_cache: dict[str, dict[str, Any]] = (
+        json.loads(dual_co_path.read_text(encoding="utf-8")) if dual_co_path.exists() else {}
+    )
+    target_co_authors = sorted(set(broad_authors) | set(strict_authors))
+    todo_co_ta = [a for a in target_co_authors if not broad_comment_llm_cache.get(a, {}).get("valid")]
+    if todo_co_ta and api_key:
+        print(f"  Running task-matched dual-prob Track A Comment-Only LLM (GPT-5.4-mini) on {len(todo_co_ta)} authors...", flush=True)
+
+        def _judge_ta_comment_only(a: str) -> tuple[str, dict[str, Any]]:
+            txt = " | ".join(_clean_no_leak_text(c.body)[:260] for c in c_by_a[a][:6])
+            prompt = (
+                "You are moderating a Reddit buyer thread. Based ONLY on the user's comment excerpts below "
+                "(you do NOT have their cross-subreddit account history), estimate TWO separate tasks:\n"
+                "1. broad_promo (true/false) & broad_promo_prob (0.0-1.0): probability this comment promotes or pitches any commercial product/service (disclosed OR undisclosed).\n"
+                "2. strict_undisclosed (true/false) & strict_risk_prob (0.0-1.0): probability this comment is UNDISCLOSED astroturfing or stealth self-promotion (promoting a product without disclosing affiliation).\n"
+                'Reply strictly with valid JSON only: {"broad_promo": true/false, "broad_promo_prob": 0.0, "strict_undisclosed": true/false, "strict_risk_prob": 0.0}\n\n'
+                f"Comment text:\n{txt[:950]}"
+            )
+            obj, lat = _call_chat_json("openai/gpt-5.4-mini-2026-03-17", prompt, api_key=api_key, max_tokens=220)
+            if obj and "broad_promo" in obj and "strict_undisclosed" in obj:
+                bp = bool(obj["broad_promo"])
+                sp = bool(obj["strict_undisclosed"])
+                return a, {
+                    "valid": True,
+                    "broad_promo": bp,
+                    "broad_promo_prob": float(obj.get("broad_promo_prob", 0.9 if bp else 0.1)),
+                    "strict_undisclosed": sp,
+                    "strict_risk_prob": float(obj.get("strict_risk_prob", 0.9 if sp else 0.1)),
+                    "latency_ms": lat,
+                }
+            return a, {
+                "valid": False,
+                "broad_promo": False,
+                "broad_promo_prob": 0.1,
+                "strict_undisclosed": False,
+                "strict_risk_prob": 0.1,
+                "latency_ms": lat,
+            }
+
+        with ThreadPoolExecutor(max_workers=20) as pool:
+            futs = [pool.submit(_judge_ta_comment_only, a) for a in todo_co_ta]
+            for i, fut in enumerate(as_completed(futs), start=1):
+                a, res = fut.result()
+                broad_comment_llm_cache[a] = res
+                if i % 40 == 0 or i == len(todo_co_ta):
+                    dual_co_path.write_text(json.dumps(broad_comment_llm_cache, indent=2, ensure_ascii=True), encoding="utf-8")
+                    print(f"      Track A dual-prob Comment-Only LLM progress: {i}/{len(todo_co_ta)}", flush=True)
 
     broad_res = _eval_reddit_track(
         "Track A-Broad",
@@ -862,7 +936,7 @@ def run_part1_unified_track_a(
         c_by_a,
         pmap,
         unshill_feat_ms,
-        comment_llm_cache,
+        broad_comment_llm_cache,
         bge_broad_map,
         bge_broad_emb_map,
         float(bge_res["broad"]["bge"]["latency_ms_per_case"]),
@@ -876,7 +950,7 @@ def run_part1_unified_track_a(
         c_by_a,
         pmap,
         unshill_feat_ms,
-        comment_llm_cache,
+        strict_comment_llm_cache,
         bge_strict_map,
         bge_strict_emb_map,
         float(bge_res["strict"]["bge"]["latency_ms_per_case"]),
@@ -1002,12 +1076,14 @@ def run_part1_unified_track_a(
     x_lofo = np.array([_profile_to_x18(pmap.get(a)) for a in all_valid], dtype=float)
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     oof_gb_lofo = np.zeros(len(all_valid))
-    t0 = time.perf_counter()
+    t_inf_gb_lofo = 0.0
     for tr, te in skf.split(x_lofo, y_lofo_arr):
         gb = HistGradientBoostingClassifier(max_depth=3, max_iter=80, learning_rate=0.06, min_samples_leaf=8, random_state=42)
         gb.fit(x_lofo[tr], y_lofo_arr[tr])
+        t0 = time.perf_counter()
         oof_gb_lofo[te] = gb.predict_proba(x_lofo[te])[:, 1]
-    gb_lofo_clf_ms = (time.perf_counter() - t0) * 1000.0 / len(all_valid)
+        t_inf_gb_lofo += time.perf_counter() - t0
+    gb_lofo_clf_ms = t_inf_gb_lofo * 1000.0 / len(all_valid)
 
     tl_preds = [bool(tl_cache[a]["stealth"]) for a in all_valid]
     tl_probs = [float(tl_cache[a]["risk_prob"]) for a in all_valid]
@@ -1119,9 +1195,13 @@ def run_part2_expanded_track_b(all_posts: list[PostRecord], api_key: str) -> dic
         p_by_a[p.author].append(p)
     texts = {a: " | ".join(p.title[:200] for p in p_by_a[a][:8]).strip() for a in authors}
 
-    t0 = time.perf_counter()
-    pmap = {p.author: p for p in compute_author_provenance(sym_posts, [], config=ProvenanceConfig(min_activity=2))}
-    unshill_feat_ms = (time.perf_counter() - t0) * 1000.0 / max(1, len(authors))
+    tb_times: list[float] = []
+    pmap: dict[str, AuthorProvenance] = {}
+    for _ in range(3):
+        t0 = time.perf_counter()
+        pmap = {p.author: p for p in compute_author_provenance(sym_posts, [], config=ProvenanceConfig(min_activity=2))}
+        tb_times.append((time.perf_counter() - t0) * 1000.0 / max(1, len(authors)))
+    unshill_feat_ms = float(statistics.median(tb_times))
 
     models: list[dict[str, Any]] = []
     preds_map: dict[str, np.ndarray] = {}
@@ -1184,42 +1264,50 @@ def run_part2_expanded_track_b(all_posts: list[PostRecord], api_key: str) -> dic
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     txt_list = [texts[a] for a in authors]
 
-    # 5. TF-IDF + LogReg (CV)
+    # 5. TF-IDF + LogReg (CV) — pure inference-only latency
     oof_tf = np.zeros(len(authors))
-    t0 = time.perf_counter()
+    t_inf_tf = 0.0
     for tr, te in skf.split(txt_list, y_arr):
         pipe = Pipeline([("tfidf", TfidfVectorizer(max_features=2500, ngram_range=(1, 2), sublinear_tf=True)), ("clf", LogisticRegression(max_iter=1000, class_weight="balanced", C=1.0))])
         pipe.fit([txt_list[i] for i in tr], y_arr[tr])
-        oof_tf[te] = pipe.predict_proba([txt_list[i] for i in te])[:, 1]
-    tf_ms = (time.perf_counter() - t0) * 1000.0 / len(authors)
+        te_txt = [txt_list[i] for i in te]
+        t0 = time.perf_counter()
+        oof_tf[te] = pipe.predict_proba(te_txt)[:, 1]
+        t_inf_tf += time.perf_counter() - t0
+    tf_ms = t_inf_tf * 1000.0 / len(authors)
     models.append(_exact_metrics("TF-IDF + LogReg (CV)", y_true, oof_tf.tolist(), [bool(p >= 0.5) for p in oof_tf], tf_ms))
     preds_map["TF-IDF + LogReg (CV)"] = (oof_tf >= 0.5).astype(int)
     scores_map["TF-IDF + LogReg (CV)"] = oof_tf
 
-    # 6. Dense Neural MLP (CV)
+    # 6. Dense Neural MLP (CV) — pure inference-only latency
     oof_mlp = np.zeros(len(authors))
-    t0 = time.perf_counter()
+    t_inf_mlp = 0.0
     for tr, te in skf.split(txt_list, y_arr):
         vec = TfidfVectorizer(max_features=1200, ngram_range=(1, 2), sublinear_tf=True)
         x_tr = vec.fit_transform([txt_list[i] for i in tr]).toarray()
-        x_te = vec.transform([txt_list[i] for i in te]).toarray()
         mlp = MLPClassifier(hidden_layer_sizes=(64, 32), max_iter=300, random_state=42, alpha=1e-2)
         mlp.fit(x_tr, y_arr[tr])
+        te_txt = [txt_list[i] for i in te]
+        t0 = time.perf_counter()
+        x_te = vec.transform(te_txt).toarray()
         oof_mlp[te] = mlp.predict_proba(x_te)[:, 1]
-    mlp_ms = (time.perf_counter() - t0) * 1000.0 / len(authors)
+        t_inf_mlp += time.perf_counter() - t0
+    mlp_ms = t_inf_mlp * 1000.0 / len(authors)
     models.append(_exact_metrics("Dense Neural MLP (CV)", y_true, oof_mlp.tolist(), [bool(p >= 0.5) for p in oof_mlp], mlp_ms))
     preds_map["Dense Neural MLP (CV)"] = (oof_mlp >= 0.5).astype(int)
     scores_map["Dense Neural MLP (CV)"] = oof_mlp
 
-    # 7 & 8. Unshill + LogReg & GBDT (CV) — HONEST E2E LATENCY!
+    # 7 & 8. Unshill + LogReg & GBDT (CV) — HONEST E2E INFERENCE LATENCY (feature_ms + pure predict_proba clf_ms)!
     x_un = np.array([_profile_to_x18(pmap.get(a)) for a in authors], dtype=float)
     oof_lr = np.zeros(len(authors))
-    t0 = time.perf_counter()
+    t_inf_lr = 0.0
     for tr, te in skf.split(x_un, y_arr):
         pipe = Pipeline([("sc", StandardScaler()), ("lr", LogisticRegression(max_iter=1000, class_weight="balanced", C=0.6))])
         pipe.fit(x_un[tr], y_arr[tr])
+        t0 = time.perf_counter()
         oof_lr[te] = pipe.predict_proba(x_un[te])[:, 1]
-    lr_clf_ms = (time.perf_counter() - t0) * 1000.0 / len(authors)
+        t_inf_lr += time.perf_counter() - t0
+    lr_clf_ms = t_inf_lr * 1000.0 / len(authors)
     models.append(
         _exact_metrics(
             "Unshill + LogReg (CV)",
@@ -1235,12 +1323,14 @@ def run_part2_expanded_track_b(all_posts: list[PostRecord], api_key: str) -> dic
     scores_map["Unshill + LogReg (CV)"] = oof_lr
 
     oof_gb = np.zeros(len(authors))
-    t0 = time.perf_counter()
+    t_inf_gb = 0.0
     for tr, te in skf.split(x_un, y_arr):
         gb = HistGradientBoostingClassifier(max_depth=3, max_iter=80, learning_rate=0.06, min_samples_leaf=8, random_state=42)
         gb.fit(x_un[tr], y_arr[tr])
+        t0 = time.perf_counter()
         oof_gb[te] = gb.predict_proba(x_un[te])[:, 1]
-    gb_clf_ms = (time.perf_counter() - t0) * 1000.0 / len(authors)
+        t_inf_gb += time.perf_counter() - t0
+    gb_clf_ms = t_inf_gb * 1000.0 / len(authors)
     models.append(
         _exact_metrics(
             "Unshill + GBDT (CV)",
@@ -1444,6 +1534,8 @@ def run_part3_hn_cross_platform(hn_data: dict[str, Any], api_key: str) -> tuple[
         for a in authors
     }
 
+    # Warm-up + timed pass prevents cold-start CPU jitter on the 513-author HN cohort
+    _ = compute_author_provenance(hn_posts, hn_comments, config=ProvenanceConfig(min_activity=2))
     t0 = time.perf_counter()
     pmap = {p.author: p for p in compute_author_provenance(hn_posts, hn_comments, config=ProvenanceConfig(min_activity=2))}
     unshill_feat_ms = (time.perf_counter() - t0) * 1000.0 / max(1, len(authors))
@@ -1522,19 +1614,22 @@ def run_part3_hn_cross_platform(hn_data: dict[str, Any], api_key: str) -> tuple[
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     txt_list = [texts[a] for a in authors]
 
-    # 5. TF-IDF + LogReg (CV)
+    # 5. TF-IDF + LogReg (CV) — pure inference-only latency
     oof_tf = np.zeros(len(authors))
-    t0 = time.perf_counter()
+    t_inf_tf = 0.0
     for tr, te in skf.split(txt_list, y_arr):
         pipe = Pipeline([("tfidf", TfidfVectorizer(max_features=2000, ngram_range=(1, 2), sublinear_tf=True)), ("clf", LogisticRegression(max_iter=1000, class_weight="balanced", C=1.0))])
         pipe.fit([txt_list[i] for i in tr], y_arr[tr])
-        oof_tf[te] = pipe.predict_proba([txt_list[i] for i in te])[:, 1]
-    tf_ms = (time.perf_counter() - t0) * 1000.0 / len(authors)
+        te_txt = [txt_list[i] for i in te]
+        t0 = time.perf_counter()
+        oof_tf[te] = pipe.predict_proba(te_txt)[:, 1]
+        t_inf_tf += time.perf_counter() - t0
+    tf_ms = t_inf_tf * 1000.0 / len(authors)
     models.append(_exact_metrics("TF-IDF + LogReg (CV)", y_true, oof_tf.tolist(), [bool(p >= 0.5) for p in oof_tf], tf_ms))
     preds_map["TF-IDF + LogReg (CV)"] = (oof_tf >= 0.5).astype(int)
     scores_map["TF-IDF + LogReg (CV)"] = oof_tf
 
-    # 5b. Story+Comment TF-IDF Control (eliminates input-asymmetry critique vs Unshill/Timeline-LLM)
+    # 5b. Story+Comment TF-IDF Control — pure inference-only latency
     full_texts = {
         a: (
             " ".join(f"{p.title[:160]} {p.body[:160]}" for p in p_by_a[a][:8])
@@ -1546,38 +1641,46 @@ def run_part3_hn_cross_platform(hn_data: dict[str, Any], api_key: str) -> tuple[
     }
     full_txt_list = [full_texts[a] for a in authors]
     oof_tf_full = np.zeros(len(authors))
-    t0 = time.perf_counter()
+    t_inf_tff = 0.0
     for tr, te in skf.split(full_txt_list, y_arr):
         pipe = Pipeline([("tfidf", TfidfVectorizer(max_features=2000, ngram_range=(1, 2), sublinear_tf=True)), ("clf", LogisticRegression(max_iter=1000, class_weight="balanced", C=1.0))])
         pipe.fit([full_txt_list[i] for i in tr], y_arr[tr])
-        oof_tf_full[te] = pipe.predict_proba([full_txt_list[i] for i in te])[:, 1]
-    tf_full_ms = (time.perf_counter() - t0) * 1000.0 / len(authors)
+        te_txt = [full_txt_list[i] for i in te]
+        t0 = time.perf_counter()
+        oof_tf_full[te] = pipe.predict_proba(te_txt)[:, 1]
+        t_inf_tff += time.perf_counter() - t0
+    tf_full_ms = t_inf_tff * 1000.0 / len(authors)
     tfidf_stories_comments_full = _exact_metrics("TF-IDF (Stories+Comments, CV)", y_true, oof_tf_full.tolist(), [bool(p >= 0.5) for p in oof_tf_full], tf_full_ms)
 
-    # 6. Dense Neural MLP (CV)
+    # 6. Dense Neural MLP (CV) — pure inference-only latency
     oof_mlp = np.zeros(len(authors))
-    t0 = time.perf_counter()
+    t_inf_mlp = 0.0
     for tr, te in skf.split(txt_list, y_arr):
         vec = TfidfVectorizer(max_features=1200, ngram_range=(1, 2), sublinear_tf=True)
         x_tr = vec.fit_transform([txt_list[i] for i in tr]).toarray()
-        x_te = vec.transform([txt_list[i] for i in te]).toarray()
         mlp = MLPClassifier(hidden_layer_sizes=(64, 32), max_iter=300, random_state=42, alpha=1e-2)
         mlp.fit(x_tr, y_arr[tr])
+        te_txt = [txt_list[i] for i in te]
+        t0 = time.perf_counter()
+        x_te = vec.transform(te_txt).toarray()
         oof_mlp[te] = mlp.predict_proba(x_te)[:, 1]
-    mlp_ms = (time.perf_counter() - t0) * 1000.0 / len(authors)
+        t_inf_mlp += time.perf_counter() - t0
+    mlp_ms = t_inf_mlp * 1000.0 / len(authors)
     models.append(_exact_metrics("Dense Neural MLP (CV)", y_true, oof_mlp.tolist(), [bool(p >= 0.5) for p in oof_mlp], mlp_ms))
     preds_map["Dense Neural MLP (CV)"] = (oof_mlp >= 0.5).astype(int)
     scores_map["Dense Neural MLP (CV)"] = oof_mlp
 
-    # 7 & 8. Unshill + LogReg & GBDT (CV) — HONEST END-TO-END LATENCY!
+    # 7 & 8. Unshill + LogReg & GBDT (CV) — HONEST END-TO-END INFERENCE LATENCY (feature_ms + pure predict_proba clf_ms)!
     x_un = np.array([_profile_to_x18(pmap.get(a)) for a in authors], dtype=float)
     oof_lr = np.zeros(len(authors))
-    t0 = time.perf_counter()
+    t_inf_lr = 0.0
     for tr, te in skf.split(x_un, y_arr):
         pipe = Pipeline([("sc", StandardScaler()), ("lr", LogisticRegression(max_iter=1000, class_weight="balanced", C=0.6))])
         pipe.fit(x_un[tr], y_arr[tr])
+        t0 = time.perf_counter()
         oof_lr[te] = pipe.predict_proba(x_un[te])[:, 1]
-    lr_clf_ms = (time.perf_counter() - t0) * 1000.0 / len(authors)
+        t_inf_lr += time.perf_counter() - t0
+    lr_clf_ms = t_inf_lr * 1000.0 / len(authors)
     models.append(
         _exact_metrics(
             "Unshill + LogReg (CV)",
@@ -1594,12 +1697,14 @@ def run_part3_hn_cross_platform(hn_data: dict[str, Any], api_key: str) -> tuple[
 
     # Standardized unweighted HistGradientBoostingClassifier identical to Track A & Track B (zero class_weight cherry-picking!)
     oof_gb = np.zeros(len(authors))
-    t0 = time.perf_counter()
+    t_inf_gb = 0.0
     for tr, te in skf.split(x_un, y_arr):
         gb = HistGradientBoostingClassifier(max_depth=3, max_iter=80, learning_rate=0.06, min_samples_leaf=8, random_state=42)
         gb.fit(x_un[tr], y_arr[tr])
+        t0 = time.perf_counter()
         oof_gb[te] = gb.predict_proba(x_un[te])[:, 1]
-    gb_clf_ms = (time.perf_counter() - t0) * 1000.0 / len(authors)
+        t_inf_gb += time.perf_counter() - t0
+    gb_clf_ms = t_inf_gb * 1000.0 / len(authors)
     models.append(
         _exact_metrics(
             "Unshill + GBDT (CV)",

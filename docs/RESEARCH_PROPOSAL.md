@@ -39,10 +39,10 @@ To avoid circular or subjective "shill" accusations, UnshillBench builds ground 
 
 ---
 
-## 4. Dual-Track Data Strategy
+## 4. Policy-Compliant Cross-Platform Data Strategy
 
-- **Reproducible Offline Academic Track**: Official `Arctic Shift` monthly archives (`2026_08`–`2026_11`+) streamed locally via `zstandard` into DuckDB/SQLite WAL. Guarantees zero rate-limit drift, access to deleted/mod-removed posts, and full cross-subreddit author histories (including non-commercial hobby subreddits needed to distinguish genuine fans).
-- **Live Open-Source Radar Track**: Pluggable Reddit Data API interface (subreddits, keyword search, nested comment trees) alongside optional official Reddit OAuth, building a rolling multi-subreddit local author graph automatically.
+- **Open Public Hacker News Track**: Public Hacker News Algolia API (`HackerNewsAlgoliaProvider`) covering commercial `Show HN` founders, `Ask HN` buyer threads, and 100% reproducible live audits with zero authentication or scraping barriers.
+- **Institutional Reddit for Researchers (RFR) Track**: Official *Reddit for Researchers (RFR)* BigQuery archive ingestion (`RFRArchiveProvider` streaming `.jsonl`/`.jsonl.gz`/`.zst`/`.parquet`) alongside user-provided official OAuth2 credentials (`OfficialRedditOAuthProvider`), with zero unofficial third-party scrapers and zero raw Reddit data redistribution.
 
 ---
 

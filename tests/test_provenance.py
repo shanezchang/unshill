@@ -153,3 +153,48 @@ def test_live_snippet_diagnostic_flags_stealth_transcript() -> None:
     assert "PulseLead" in diag.detected_brands
     assert "Apollo" in diag.detected_brands
     assert diag.detected_domains == []
+
+
+def test_high_prior_platform_chatter_does_not_mask_niche_shill_brand() -> None:
+    """Mentioning ubiquitous Shopify 4x cannot mask a concentrated 3x niche shill brand."""
+    # Seed realistic subreddit priors in r/ecommerce (Shopify ubiquitous ~45%, PulseLead niche <9%)
+    bg_comments = [
+        CommentRecord(
+            id=f"bg_{i}",
+            link_id=f"t3_bg{i}",
+            parent_id=f"t3_bg{i}",
+            subreddit="ecommerce",
+            author=f"org_peer_{i}",
+            body=(
+                "We run our store on Shopify and use standard payment gateways."
+                if i < 15
+                else "Shipping rates and fulfillment packaging costs went up this quarter."
+            ),
+            created_utc=1_700_000_000 + i * 1000,
+            domains=[],
+        )
+        for i in range(30)
+    ]
+    # Target author mentions ubiquitous Shopify 4x and niche brand PulseLead 3x across 7 comments
+    target_comments = [
+        CommentRecord(
+            id=f"sh_{i}",
+            link_id=f"t3_sh{i}",
+            parent_id=f"t3_sh{i}",
+            subreddit="ecommerce",
+            author="masked_shill",
+            body=(
+                "For Shopify stores, definitely try PulseLead for automating customer lifecycle."
+                if i < 3
+                else "Shopify themes and checkout speed are worth checking first."
+            ),
+            created_utc=1_710_000_000 + i * 3600,
+            domains=[],
+        )
+        for i in range(7)
+    ]
+    res = compute_author_provenance([], bg_comments + target_comments, config=ProvenanceConfig(min_activity=2))
+    row = next(r for r in res if r.author == "masked_shill")
+    assert row.top_brand == "PulseLead"
+    assert row.feature_vector["z_brand_lift"] > 0.4
+    assert any(f.startswith("single_brand_concentration:PulseLead") for f in row.flags)

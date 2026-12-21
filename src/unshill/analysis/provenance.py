@@ -462,14 +462,38 @@ def compute_author_provenance(
         top_brand_lift = 0.0
         top_brand_base_rate = 0.0
         if brand_counts:
-            top_brand, top_brand_cnt = min(brand_counts.items(), key=lambda kv: (-kv[1], kv[0].lower()))
-            top_brand_share = round(top_brand_cnt / total, 3)
-            used_subs = brand_subs_used[top_brand]
-            weighted_prior = sum(
-                sub_priors.get((s, top_brand.lower()), 0.015) * cnt for s, cnt in used_subs.items()
-            ) / max(1, sum(used_subs.values()))
-            top_brand_base_rate = round(weighted_prior, 4)
-            top_brand_lift = round(top_brand_share / max(0.02, weighted_prior), 2)
+            brand_candidates: list[tuple[str, int, float, float, float, bool]] = []
+            for b_name, b_cnt in brand_counts.items():
+                b_share = round(b_cnt / total, 3)
+                used_subs = brand_subs_used[b_name]
+                weighted_prior = sum(
+                    sub_priors.get((s, b_name.lower()), 0.015) * cnt for s, cnt in used_subs.items()
+                ) / max(1, sum(used_subs.values()))
+                b_prior = round(weighted_prior, 4)
+                b_lift = round(b_share / max(0.02, weighted_prior), 2)
+                b_qualifies = (
+                    b_cnt >= cfg.min_domain_mentions
+                    and b_share >= cfg.domain_share_threshold
+                    and (
+                        (not cfg.enable_base_rate_lift)
+                        or (b_lift >= cfg.min_brand_lift and b_prior < cfg.max_brand_base_rate)
+                    )
+                )
+                brand_candidates.append((b_name, b_cnt, b_share, b_prior, b_lift, b_qualifies))
+
+            qualifying = [c for c in brand_candidates if c[5]]
+            if qualifying:
+                # Select highest-lift qualifying low-prior brand so ubiquitous platform chatter
+                # (e.g. Shopify) cannot mask a concentrated niche brand.
+                top_brand, top_brand_cnt, top_brand_share, top_brand_base_rate, top_brand_lift, _ = min(
+                    qualifying,
+                    key=lambda c: (-c[4], -c[1], c[0].lower()),
+                )
+            else:
+                top_brand, top_brand_cnt, top_brand_share, top_brand_base_rate, top_brand_lift, _ = min(
+                    brand_candidates,
+                    key=lambda c: (-c[1], c[0].lower()),
+                )
         else:
             top_brand, top_brand_cnt, top_brand_share = None, 0, 0.0
 

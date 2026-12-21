@@ -29,16 +29,15 @@ To avoid penalizing creator Q\&A inside official launch threads, replies authore
 Each remaining third-party comment mentioning a claimed entity $e \in \mathcal{O}_u$ without disclosure increments $h^{\mathrm{undisc}}_u$, mapped as $z_{\mathrm{self}}(u) = 1 - \exp(-h^{\mathrm{undisc}}_u)$ for $h^{\mathrm{undisc}}_u \ge 1$ ($0$ otherwise).
 
 \paragraph{2. Subreddit Base-Rate Entity Lift ($z_{\mathrm{lift}}, z_{\mathrm{dom}}$).}
-Raw mention frequency penalizes category merchants discussing standard platforms.
-Let $b^*$ be $u$'s most frequent link-less brand with share $P(b^* \mid u) = c_{u,b^*} / n_u$, and let $\bar{P}(b^* \mid S_u)$ denote the activity-weighted community base rate across $u$'s subreddits (default $0.015$ for rare brands).
-We define community-normalized lift as
+Raw mention frequency penalizes category merchants discussing standard platforms, while inspecting only an account's single most frequent brand lets ubiquitous platform chatter (e.g., mentioning Shopify four times) mask a concentrated niche pitch (three times).
+For every link-less brand $b$ mentioned by $u$ with share $P(b \mid u) = c_{u,b} / n_u$, let $\bar{P}(b \mid S_u)$ denote its activity-weighted community base rate across $u$'s subreddits (default $0.015$ for rare brands) and define community-normalized lift as
 \begin{equation}
-\lift(u, b^*) = \frac{P(b^* \mid u)}{\max\!\big(0.02,\; \bar{P}(b^* \mid S_u)\big)}.
+\lift(u, b) = \frac{P(b \mid u)}{\max\!\big(0.02,\; \bar{P}(b \mid S_u)\big)}.
 \label{eq:lift}
 \end{equation}
 Explicit domain advocacy defines $z_{\mathrm{dom}}(u)$ when a single external domain accounts for $\ge 35\%$ of activity ($c \ge 3$), damped by $0.45\times$ whenever non-promotional community history exists.
-To avoid double-counting linked brands, link-less concentration $z_{\mathrm{lift}}(u)$ activates when $z_{\mathrm{dom}}(u) = 0$, $c_{u,b^*} \ge 3$, $P(b^* \mid u) \ge 0.35$, $\lift(u, b^*) \ge 5.0$, and $\bar{P}(b^* \mid S_u) < 0.12$:
-$z_{\mathrm{lift}}(u) = \lambda_u \min\!\big(1,\, \log(1 + \lift(u, b^*)) / \log(1 + 45)\big)$, with identical softened step damping $\lambda_u = 1.0$ if $u$ has zero non-promotional communities and $\lambda_u = 0.45$ otherwise (softening single-post dilution while preserving loyal multi-community fans via $z_{\mathrm{fan}}$).
+To avoid double-counting linked brands and prevent high-prior platform masking, $b^*$ selects the highest-lift qualifying brand satisfying $c_{u,b} \ge 3$, $P(b \mid u) \ge 0.35$, $\lift(u, b) \ge 5.0$, and $\bar{P}(b \mid S_u) < 0.12$ (breaking ties by mention count and lexicographical order; falling back to the most frequent brand when none qualify).
+When $z_{\mathrm{dom}}(u) = 0$ and a qualifying $b^*$ exists, link-less concentration activates as $z_{\mathrm{lift}}(u) = \lambda_u \min\!\big(1,\, \log(1 + \lift(u, b^*)) / \log(1 + 45)\big)$, with identical softened step damping $\lambda_u = 1.0$ if $u$ has zero non-promotional communities and $\lambda_u = 0.45$ otherwise (softening single-post dilution while preserving loyal multi-community fans via $z_{\mathrm{fan}}$).
 
 \paragraph{3. Log-Lift Bipartite Peeling ($z_{\mathrm{bip}}$).}
 Adapting column-weighted camouflage resistance from FRAUDAR \citep{hooi2016fraudar}, we build the weighted user--entity bipartite graph $B = (\users, \entities, W)$.
