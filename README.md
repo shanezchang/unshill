@@ -5,6 +5,7 @@
 <p align="center">
   <a href="https://github.com/shanezchang/unshill/actions/workflows/ci.yml"><img src="https://github.com/shanezchang/unshill/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="https://unshill-web.pages.dev"><img src="https://img.shields.io/badge/live%20demo-unshill--web.pages.dev-BC5215?style=flat" alt="Live Demo" /></a>
+  <a href="https://unshill-api.shanechang.workers.dev/mcp"><img src="https://img.shields.io/badge/MCP-2025--03--26%20HTTP-24837B?style=flat" alt="Remote MCP 2025-03-26" /></a>
   <a href="paper/Unshill_Preprint_v3.0.pdf"><img src="https://img.shields.io/badge/preprint-v3.0%20PDF-3A648C?style=flat" alt="Preprint v3.0 PDF" /></a>
   <img src="https://img.shields.io/badge/python-3.13%2B-111315?style=flat" alt="Python 3.13+" />
   <img src="https://img.shields.io/badge/storage-PostgreSQL%2017%20%7C%20SQLite-111315?style=flat" alt="PostgreSQL 17 or SQLite" />
@@ -69,16 +70,20 @@
 
 </details>
 
-## Interactive Workbench & Capabilities
+## Live Interactive Workbench & Remote MCP
 
 <p align="center">
-  <img src="assets/dashboard.png" alt="Unshill Reddit Defense Workbench showing the anti-astroturfing methodology, structural threat contrast, and illustrative thread diagnostics" width="100%" />
+  <a href="https://unshill-web.pages.dev">
+    <img src="assets/dashboard.png" alt="Unshill Cloud live workbench featuring interactive Provenance X-Ray Sieve, real-time Reddit URL auditing, and Remote MCP" width="100%" />
+  </a>
 </p>
 
-- **Dual-Track Reddit Ingestion**: Pluggable live **Reddit API** adapter (multi-sort listings, cohort-scoped keyword search, concurrent nested comment trees, cross-Reddit user timelines) paired with offline `.zst` / `.jsonl` monthly archive streaming into **PostgreSQL 17** or zero-setup **SQLite WAL**.
+Try the hosted edge demo at **[unshill-web.pages.dev](https://unshill-web.pages.dev)** (free, no login required; rate-limited with 24-hour caching) or connect any Streamable HTTP MCP client (`Cursor`, `Claude Code`, `Claude Desktop`, `Codex`) directly to `https://unshill-api.shanechang.workers.dev/mcp` (exposing `unshill_audit_reddit_url`, `unshill_audit_thread`, `unshill_discover_opportunities`, and `unshill_competitor_churn`).
+
+- **Live Reddit URL & Dual-Track Ingestion**: Audit public Reddit thread URLs in real time (with cross-subreddit author history enrichment) or run self-hosted cohorts via pluggable **Reddit API** adapters and offline `.zst` / `.jsonl` archives backed by **PostgreSQL 17** or **SQLite WAL**.
 - **Link-less Brand & Churn Graph**: Captures plain-text B2B SaaS mentions, polysemy-guarded names, indie launch claims (`"I built X"`), and directed competitor migrations (`Brand A -> Brand B` or `Custom / In-House`) when zero clickable URLs appear.
 - **Zero-LLM Account-Graph Provenance**: Combines syntactic self-claim binding, **Subreddit Base-Rate Entity Lift**, `O(|E| log |V|)` log-lift bipartite peeling, cross-thread 5-gram shingling, broadcast bursts, and temporal **Jensen–Shannon divergence** regime-shift detection into an inspectable log-odds gate (`0–100`) with hard-negative guards for genuine multi-community fans.
-- **Live Thread Diagnostics & Double-Blind Calibration (`unshill serve`)**: FastAPI workbench backed by PostgreSQL 17 / SQLite WAL featuring `POST /api/diagnose` for instant thread auditing, static HTML exports (`unshill report --format html`), and a keyboard-driven 3-class calibration UI at `/annotate` with live inter-annotator agreement reporting.
+- **Local Diagnostics & Calibration (`unshill serve`)**: Self-hosted FastAPI workbench featuring `POST /api/diagnose`, static HTML exports (`unshill report --format html`), and a keyboard-driven 3-class calibration UI at `/annotate` with live inter-annotator agreement reporting.
 
 ## Quick Start
 
