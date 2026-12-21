@@ -17,7 +17,19 @@ import json
 import pathlib
 from typing import Any
 
-from sklearn.metrics import cohen_kappa_score
+
+def _cohen_kappa(y1: list[Any], y2: list[Any]) -> float:
+    n = len(y1)
+    if n == 0 or n != len(y2):
+        return 0.0
+    po = sum(1 for a, b in zip(y1, y2, strict=True) if a == b) / n
+    c1 = collections.Counter(y1)
+    c2 = collections.Counter(y2)
+    cats = set(c1.keys()) | set(c2.keys())
+    pe = sum((c1[c] / n) * (c2[c] / n) for c in cats)
+    if abs(1.0 - pe) < 1e-12:
+        return 1.0 if abs(po - 1.0) < 1e-12 else 0.0
+    return (po - pe) / (1.0 - pe)
 
 
 def _derive_class3(c1: bool, c3: bool) -> str:
@@ -153,7 +165,7 @@ def main() -> int:
         yh = [hum_maj[tid][k] for tid in common_eval]
         yl = [key_data[tid]["llm_consensus"][f"maj_{k}" if k != "class3" else "maj_class3"] for tid in common_eval]
         agree = sum(1 for a, b in zip(yh, yl, strict=True) if a == b) / max(1, len(yh))
-        vs_llm[k] = {"agreement_pct": round(agree * 100.0, 1), "cohen_kappa": round(float(cohen_kappa_score(yh, yl)), 3)}
+        vs_llm[k] = {"agreement_pct": round(agree * 100.0, 1), "cohen_kappa": round(float(_cohen_kappa(yh, yl)), 3)}
 
     per_family_vs_human: dict[str, Any] = {}
     for fam in ("openai", "anthropic", "deepseek", "qwen"):
@@ -162,8 +174,8 @@ def main() -> int:
         yh_c3 = [hum_maj[tid]["c3"] for tid in common_eval]
         yf_c3 = [key_data[tid]["llm_consensus"]["per_family"][fam]["c3"] for tid in common_eval]
         per_family_vs_human[fam] = {
-            "class3_kappa": round(float(cohen_kappa_score(yh3, yf3)), 3),
-            "c3_kappa": round(float(cohen_kappa_score(yh_c3, yf_c3)), 3),
+            "class3_kappa": round(float(_cohen_kappa(yh3, yf3)), 3),
+            "c3_kappa": round(float(_cohen_kappa(yh_c3, yf_c3)), 3),
             "class3_agree_pct": round(100.0 * sum(a == b for a, b in zip(yh3, yf3, strict=True)) / max(1, len(yh3)), 1),
         }
 

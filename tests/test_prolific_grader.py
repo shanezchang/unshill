@@ -74,8 +74,9 @@ def test_prolific_grader_filters_failed_attention_and_computes_kappas(tmp_path: 
         [sys.executable, str(script), "--key", str(key_p), "--inputs", str(f1), str(f2), str(f3), "--out", str(out_p)],
         capture_output=True,
         text=True,
-        check=True,
+        check=False,
     )
+    assert res.returncode == 0, f"grader failed: {res.stderr}"
     assert "[QC] Accepted 2/3 annotators" in res.stdout
     rep = json.loads(out_p.read_text(encoding="utf-8"))
     assert rep["n_accepted_annotators"] == 2
