@@ -1,11 +1,11 @@
 \begin{abstract}
-Search-augmented language models rely on Reddit and Hacker News threads for software recommendations.
-Because automated moderation strips external links, undisclosed promotion has shifted to fluent, \emph{link-less} brand mentions that evade URL blocklists, keyword rules, and text detectors.
+Search-augmented language models rely on Reddit and Hacker News for software recommendations.
+As moderation strips links, undisclosed promotion has shifted to fluent, \emph{link-less} brand mentions that evade URL blocklists, keyword rules, and text detectors.
 Across five homogeneous Reddit archival windows (2024--2026), outbound URLs fell 47.5\% while plain-text brand mentions rose 31.9\% and overtook URLs.
-In 1,272 live multi-family RAG trials, URL and keyword filtering actively \emph{backfires} on three of four frontier model families on both platforms.
+In 1,272 live multi-family RAG trials, URL and keyword filtering actively \emph{backfires} on three of four frontier families on both platforms.
 Regex rules discard link-bearing organic replies while sparing calm link-less pitches, raising shill recommendation rates on Reddit (78.5\% to 82.7\%) and Hacker News (55.5\% to 67.3\%).
-We present \unshill{}, a deterministic, zero-LLM provenance gate scoring cross-community account behavior before prompt assembly via ownership binding, base-rate lift, bipartite peeling, and temporal shift detection.
-Across Criteria-Grounded Reddit verification, a symmetric moderation archive, and a leak-free Hacker News benchmark, \unshill{} beats text and neural baselines in milliseconds of CPU time.
-It matches full-timeline LLM judges on F1 at 2.0--3.2$\times$ lower false-positive rates on Reddit Track~A and Hacker News, and exceeds them on PR-AUC on Hacker News and symmetric Track~B.
-In live defense, \unshill{} cuts RAG hijacking by 91.1\% on Reddit and 56.4\% on 100\%-hydrated \texttt{Ask HN} threads.
+We present \unshill{}, a deterministic, zero-LLM provenance gate scoring cross-community account behavior before prompt assembly via ownership binding, base-rate lift, bipartite peeling, and temporal shift.
+Across Reddit verification, a symmetric moderation archive, and a leak-free Hacker News benchmark, \unshill{} beats text and neural baselines in milliseconds of CPU time.
+It matches full-timeline LLM judges on F1 at 2.0--3.2$\times$ lower false-positive rates on Reddit Track~A and Hacker News, and leads PR-AUC on Hacker News and Track~B.
+In live defense, \unshill{} cuts RAG hijacking 91.1\% on Reddit and 56.4\% on 100\%-hydrated \texttt{Ask HN} threads.
 \end{abstract}
