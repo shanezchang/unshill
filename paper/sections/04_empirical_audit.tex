@@ -2,7 +2,7 @@
 \label{sec:audit}
 
 \paragraph{Multi-Year Cross-Platform Corpus.}
-We assembled a 17,973-item PostgreSQL~17 Reddit corpus containing 10,538 posts and 7,435 nested comments across 1,369 subreddits, paired with an objective cross-platform Hacker News cohort of 750 commercial \texttt{Show HN} founders and 35 \texttt{Ask HN} buyer threads (Section~\ref{sec:exp-hn}).
+We assembled a 17,973-item PostgreSQL~17 Reddit corpus containing 10,538 posts and 7,435 nested comments across 1,369 subreddits, paired with an objective cross-platform Hacker News cohort scanning 2,650 commercial \texttt{Show HN} founders and 35 \texttt{Ask HN} buyer threads (1,653 fully hydrated accounts spanning 146,349 public stories and comments; Section~\ref{sec:exp-hn}).
 Every Reddit record preserves provenance metadata across three isolated streams.
 First, pre-halt exploratory PullPush archival slices from 2024 to 2026 preserve independent moderator removal flags \citep{baumgartner2020pushshift} across eight commercial buyer subreddits (\texttt{r/SaaS}, \texttt{r/startups}, \texttt{r/ecommerce}, \texttt{r/SideProject}, \texttt{r/sales}, \texttt{r/Entrepreneur}, \texttt{r/microsaas}, \texttt{r/marketing}) plus technical controls (\texttt{r/webdev}, \texttt{r/selfhosted}): five core longitudinal windows (\texttt{2024-06} through \texttt{2026-12}; $n=3,663$ commercial posts) track temporal drift, while six intermediate windows expand the zero-LLM Track~B moderation archive to 5,096 archival posts.
 Second, live nested comment trees span those eight commercial subreddits and four organic controls (\texttt{r/selfhosted}, \texttt{r/webdev}, \texttt{r/smallbusiness}, \texttt{r/PKMS}).
@@ -23,7 +23,7 @@ Over the same period, commercial posts carrying clickable external URLs dropped 
 Plain-text link-less brand mentions moved in the opposite direction, rising 31.9\% from 7.05\% to 9.30\% and surpassing outbound URLs in both 2026 windows.
 Independent 2026 live-API slices show the same ordering (10.3\%--11.1\% link-less brands versus 4.4\%--8.5\% URLs).
 Subreddit stratification links this shift directly to moderation rules (Figure~\ref{fig:wild-empirical}a): strictly link-policed buyer communities contain 7.0$\times$ (\texttt{r/sales}: 2.16\% vs.\ 0.31\%), 4.8$\times$ (\texttt{r/ecommerce}: 16.34\% vs.\ 3.42\%), and 1.6$\times$ (\texttt{r/SaaS}: 9.77\% vs.\ 6.09\%) more link-less mentions than URLs, whereas founder boards (\texttt{r/microsaas}, \texttt{r/SideProject}) still permit links.
-Consistent with moderation-driven adaptation, only 18.1\% (178/981) of undisclosed cross-thread pitches on link-tolerant Hacker News omit URLs (Section~\ref{sec:exp-hn}).
+Consistent with moderation-driven adaptation, only 23.3\% (562/2,416) of undisclosed cross-thread pitches on link-tolerant Hacker News omit explicit \texttt{http(s)://} URLs, splitting cleanly into 9.3\% (224) bare-domain mentions and 14.0\% (338) strictly pure-text brand mentions (Section~\ref{sec:exp-hn}).
 
 \paragraph{Finding 2: Undisclosed Founders and Base-Rate Traps.}
 Joining live Reddit comments with uniform cross-Reddit timelines surfaced 20 real undisclosed self-promoters who had launched their products on founder boards (``I built $X$'') before recommending them without disclosure in third-party buyer threads.

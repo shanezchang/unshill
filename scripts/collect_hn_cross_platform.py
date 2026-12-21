@@ -29,20 +29,23 @@ from typing import Any
 
 import httpx
 
-# Strict disclosure matcher covering natural HN founder disclosures
+# Strict disclosure matcher covering natural HN founder disclosures (past, present, progressive, and casual)
 DISCLOSURE_RE = re.compile(
-    r"\b(?:"
-    r"i\s+(?:built|made|created|founded|launched|wrote|maintain|developed|run|work\s+(?:at|for|on))|"
-    r"we\s+(?:built|made|created|founded|launched|wrote|maintain|developed)|"
-    r"my\s+(?:app|tool|saas|product|project|startup|company|site|service|team|info\s+page|blog|post|open[- ]source)|"
-    r"our\s+(?:app|tool|saas|product|project|startup|company|platform|team|open[- ]source|product)|"
-    r"(?:full\s+)?disclosure|disclaimer|co-?founder|founder\s+(?:here|of)|"
-    r"(?:the\s+)?(?:developer|creator|maker|author|builder|maintainer)\s+(?:behind|of|here)|"
-    r"author\s+here|creator\s+here|founder\s+here|shameless\s+plug|self[- ]promo|"
-    r"i['’]?m\s+(?:one\s+of\s+the\s+)?(?:founder|co-?founder|creator|maker|author|developer|ceo|cto)|"
-    r"i\s+am\s+(?:one\s+of\s+the\s+)?(?:founder|co-?founder|creator|maker|author|developer|ceo|cto)|"
-    r"working\s+on\s+this|built\s+this|made\s+this|launched\s+this"
-    r")\b",
+    r"(?:"
+    r"\b(?:i|we)(?:['’](?:ve|m|re))?\s+(?:have\s+|am\s+|are\s+)?(?:been\s+)?"
+    r"(?:built|building|made|making|created|creating|founded|launched|launching|wrote|writing|"
+    r"maintain|maintaining|developed|developing|work(?:ing)?\s+(?:at|for|on))\b|"
+    r"\b(?:my|our)\s+(?:own\s+)?(?:app|tool|saas|product|project|startup|company|site|service|platform|team|"
+    r"framework|library|sdk|cli|engine|plugin|extension|package|editor|database|db|server|api|client|browser|"
+    r"agent|bot|info\s+page|blog|post|open[- ]source)\b|"
+    r"\b(?:full\s+)?disclosure\b|\bdisclaimer\b|\bco-?founder\b|\bfounder\s+(?:here|of)\b|"
+    r"\b(?:the\s+)?(?:core\s+|lead\s+|original\s+|solo\s+)?(?:developer|creator|maker|author|builder|maintainer)\s+(?:behind|of|here|at)\b|"
+    r"\b(?:author|creator|founder|maker|maintainer|dev)\s+here\b|\bshameless\s+plug\b|\bself[- ]promo(?:tion)?\b|"
+    r"\bi['’]?m\s+(?:one\s+of\s+the\s+|the\s+|a\s+)?(?:core\s+|lead\s+|original\s+|solo\s+)?(?:founder|co-?founder|creator|maker|author|developer|maintainer|ceo|cto|biased)\b|"
+    r"\bi\s+am\s+(?:one\s+of\s+the\s+|the\s+|a\s+)?(?:core\s+|lead\s+|original\s+|solo\s+)?(?:founder|co-?founder|creator|maker|author|developer|maintainer|ceo|cto|biased)\b|"
+    r"\bworking\s+on\s+(?:this|it)\b|\bbuilt\s+this\b|\bmade\s+this\b|\blaunched\s+this\b|"
+    r"\(\s*mine\s*\)|\b(?:this|it)['’]?s\s+mine\b|\bdrop\s+us\s+a\s+note\b|\breach\s+out\s+to\s+us\b"
+    r")",
     re.IGNORECASE,
 )
 

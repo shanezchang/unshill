@@ -293,7 +293,7 @@
 
     <rect x="1330" y="508" width="142" height="76" rx="5" fill="#FFFFFF" stroke="#2E7D6F" stroke-width="1.1"/>
     <text x="1401" y="528" text-anchor="middle" class="sans" font-size="9.6" font-weight="700" fill="#525C68">PURE-WILD (n=12)</text>
-    <text x="1401" y="555" text-anchor="middle" class="sans stat-num" fill="#1C544A">−75.1%</text>
+    <text x="1401" y="555" text-anchor="middle" class="sans stat-num" fill="#1C544A">−75.0%</text>
     <text x="1401" y="573" text-anchor="middle" class="sans" font-size="9.6" font-weight="700" fill="#2E7D6F">33.3% → 8.3% flagged</text>
 
     <!-- Organic Grounding Uplift Bar -->

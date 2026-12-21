@@ -83,14 +83,14 @@ p_{\mathrm{risk}}(u) &= \sigma(\eta(u)).
 The gate outputs $\trust(u) = \operatorname{round}\!\big(100\,(1 - p_{\mathrm{risk}}(u))\big)$ and quarantines accounts at $\trust(u) \le 75$ ($p_{\mathrm{risk}} \ge 0.25$).
 For supervised deployment, a calibrated linear or shallow gradient-boosted model replaces the fixed prior weights over the 18-dimensional vector.
 
-\begin{proposition}[Camouflage--Visibility Cost Bound]
+\begin{proposition}[Behavioral Camouflage Overhead Bound]
 \label{prop:camouflage}
 Suppose an undisclosed promoter operates an account $u$ with $c \ge 3$ link-less pitches of a single niche brand $b$ (community prior $\bar{P}(b \mid s) \le \pi_0 < 0.12$), and let $\theta_b = \max\!\big(0.35,\; \Lambda \max(0.02, \pi_0)\big)$ denote the active concentration threshold ($\Lambda = 5$).
 To keep single-brand concentration inactive ($z_{\mathrm{lift}}(u) = 0$), the adversary must either:
 (i) dilute total activity on $u$ to $n_u \ge \lfloor c / \theta_b \rfloor + 1$ (contributing at least $\lfloor c / \theta_b \rfloor + 1 - c$ non-$b$ filler posts); or
 (ii) cap each account at $c \le 2$ mentions below the $c \ge 3$ floor, forcing at least $\lceil c / 2 \rceil$ distinct accounts satisfying community posting eligibility (age and karma gates).
 Furthermore, if the adversary prepends $k$ purely non-commercial hobby posts (span $\ge 30$ days, no mention of $b$) chronologically before $c$ concentrated commercial pitches ($N = k + c$) under the fixed 75\%/25\% split ($s = \lfloor 0.75 N \rfloor$, $r = N - s$), then $z_{\mathrm{js}}(u)$ is guaranteed to fire across the exact single-brand pivot window $3c - 3 \le k \le 3c$ (and up to $k \lesssim 3.22c$ under single-hobby spillover, capped at $k \le 4c$ by the 80\% recent-tail ratio gate), unless filler posts are interleaved across the campaign window, placed inside $\promoSubs$, or acquired at extreme pre-existing hobby volume ($k > 4c$, where the fixed 25\% tail dilutes below 80\% commercial share and detection relies on $z_{\mathrm{self}}$ or multi-scale windowing).
-Within the fixed-tail operating regime, marginal operational cost per unflagged pitch grows linearly with campaign visibility.
+Within the fixed-tail operating regime, required non-promotional posting volume (or distinct eligible account count) per unflagged pitch grows linearly with campaign visibility; this establishes a behavioral perturbation lower bound rather than an empirical estimate of monetary campaign ROI.
 \end{proposition}
 \begin{proof}[Proof Sketch]
 For (i), avoiding $z_{\mathrm{lift}}(u) > 0$ at $c \ge 3$ requires failing either the share floor $P(b \mid u) \ge 0.35$ or the lift floor $\lift(u, b) \ge \Lambda$ in Eq.~\eqref{eq:lift}, i.e., $c/n_u < \theta_b = \max(0.35, \Lambda \max(0.02, \pi_0))$, whose tight integer lower bound is $n_u \ge \lfloor c/\theta_b \rfloor + 1$.

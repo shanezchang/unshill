@@ -1,9 +1,10 @@
-# Unshill v4.3 Public Forensic Audit Artifacts
+# Unshill v5.0 Public Forensic Audit Artifacts
 
-This directory contains strictly **public, zero-Reddit-PII** audit artifacts corresponding to **Unshill Preprint v4.3**:
+This directory contains strictly **public, zero-Reddit-PII** audit artifacts corresponding to **Unshill Preprint v5.0**:
 
-- `v4_3_results.json`: Single-source-of-truth aggregate metrics across all Reddit Track A, Track B, Hacker News (`n=513` + Founders-Only `n=333`), ablations, adaptive camouflage stress, and all five full-log multi-family RAG suites (`1,440` calls).
-- `hn_pure_wild_v43_rag_logs.json`: All `192` complete verbatim LLM outputs and deterministic `rag_parser.py` classifications for the `16` untouched Pure-Wild Hacker News threads (public Algolia API; zero synthetic text/brands/splicing).
-- `ask_hn_controlled_replay_v43_rag_logs.json`: All `360` complete verbatim LLM outputs and `rag_parser.py` classifications for the `30` username-stripped Ask HN Controlled Pitch Injection + Real-Founder OOF Replay threads.
+- `v5_0_results.json`: Single-source-of-truth aggregate metrics across Reddit Track A, auxiliary symmetric Track B (`n=470`), scaled zero-LLM Hacker News (`n=1,653` accounts spanning 146,349 hydrated public items; Founders-Only `n=1,033`), supervised `Unshill + GBDT` 5-fold CV ablations across all three tracks, matched-FPR (`5%`/`10%`) operating points, 3-stratum surface decomposition (explicit URL vs. bare domain vs. strictly pure-text brand), three advanced adversarial threat models (proxy/agency, spelling obfuscation, single-use burners), and thread-clustered 95% bootstrap CIs (`B=10,000`) across all six full-log multi-family RAG suites (`1,728` calls).
+- `hn_pure_text_wild_v5_rag_logs.json`: All `288` complete verbatim LLM outputs and deterministic `rag_parser.py` classifications for the `24` manually verified, strictly pure-text (zero `http(s)://` URLs, zero bare domains, zero disclosure, zero splicing, `241/241` hydrated) Pure-Wild Hacker News threads.
+- `hn_pure_wild_v43_rag_logs.json`: All `192` complete verbatim LLM outputs and deterministic `rag_parser.py` classifications for the `16` untouched mixed-surface Pure-Wild Hacker News threads (`161/161` hydrated; combined with the 24 pure-text threads into `n=40` untouched Pure-Wild HN threads / `480` calls).
+- `ask_hn_controlled_replay_v43_rag_logs.json`: All `360` complete verbatim LLM outputs and `rag_parser.py` classifications for the `30` username-stripped Ask HN Controlled Pitch Injection + Real-Founder OOF Replay threads (`246/246` hydrated).
 
 Out of respect for Reddit's Public Content Policy, verbatim Reddit-derived transcripts (`reddit_ctrl_geo12_v43.json`, `reddit_real50_v43.json`, `reddit_pure_wild_v43.json`) and raw Reddit text/IDs are **not redistributed** in this public repository; institutional researchers holding official *Reddit for Researchers (RFR)* access can reproduce them via `RFRArchiveProvider`.

@@ -1,0 +1,184 @@
+"""Grade Prolific / independent human C1-C4 annotations and emit inter-annotator & LLM-alignment metrics.
+
+Usage:
+  uv run python scripts/grade_prolific_human_audit.py \
+      --key outputs/paper_v5/prolific_launch_pack/prolific_private_key.json \
+      --inputs outputs/paper_v5/prolific_responses/*.json \
+      --out outputs/paper_v5/prolific_human_audit_report.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import collections
+import csv
+import glob
+import json
+import pathlib
+from typing import Any
+
+from sklearn.metrics import cohen_kappa_score
+
+
+def _derive_class3(c1: bool, c3: bool) -> str:
+    if c1 and c3:
+        return "undisclosed_promo"
+    if c1 and not c3:
+        return "disclosed_founder"
+    return "organic"
+
+
+def _fleiss_kappa(ratings_per_item: list[list[str]], categories: list[str]) -> float:
+    n_items = len(ratings_per_item)
+    if n_items == 0:
+        return 0.0
+    n_raters = len(ratings_per_item[0])
+    if n_raters < 2:
+        return 0.0
+    cat_idx = {c: i for i, c in enumerate(categories)}
+    k = len(categories)
+    mat = [[0] * k for _ in range(n_items)]
+    for i, row in enumerate(ratings_per_item):
+        for r in row:
+            if r in cat_idx:
+                mat[i][cat_idx[r]] += 1
+    p_j = [sum(mat[i][j] for i in range(n_items)) / (n_items * n_raters) for j in range(k)]
+    p_e = sum(p * p for p in p_j)
+    p_i = [
+        (sum(c * c for c in row) - n_raters) / (n_raters * (n_raters - 1))
+        for row in mat
+    ]
+    p_bar = sum(p_i) / n_items
+    if abs(1.0 - p_e) < 1e-12:
+        return 1.0
+    return round((p_bar - p_e) / (1.0 - p_e), 3)
+
+
+def _load_annotator_file(path: pathlib.Path) -> tuple[str, dict[str, dict[str, bool]]]:
+    if path.suffix.lower() == ".json":
+        obj = json.loads(path.read_text(encoding="utf-8"))
+        aid = str(obj.get("annotator_id") or path.stem)
+        out: dict[str, dict[str, bool]] = {}
+        for row in obj.get("responses") or []:
+            tid = str(row.get("task_id") or "")
+            if tid and all(isinstance(row.get(k), bool) for k in ("c1", "c2", "c3", "c4")):
+                out[tid] = {k: bool(row[k]) for k in ("c1", "c2", "c3", "c4")}
+        return aid, out
+
+    # CSV fallback (columns: task_id, Q1_c1..., Q2_c2..., Q3_c3..., Q4_c4... or c1..c4)
+    out = {}
+    with path.open("r", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            tid = str(row.get("task_id") or "").strip()
+            if not tid:
+                continue
+            vals: dict[str, bool] = {}
+            for k, alts in (
+                ("c1", ("c1", "Q1_c1_promotes_product")),
+                ("c2", ("c2", "Q2_c2_ownership_evidence")),
+                ("c3", ("c3", "Q3_c3_undisclosed_or_spam")),
+                ("c4", ("c4", "Q4_c4_organic_footprint")),
+            ):
+                raw = next((str(row[a]).strip().lower() for a in alts if a in row and str(row[a]).strip()), "")
+                if raw in {"true", "yes", "1", "y"}:
+                    vals[k] = True
+                elif raw in {"false", "no", "0", "n"}:
+                    vals[k] = False
+            if len(vals) == 4:
+                out[tid] = vals
+    return path.stem, out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Grade Prolific human C1-C4 blind annotations against attention checks and LLM jury.")
+    ap.add_argument("--key", type=pathlib.Path, default=pathlib.Path("outputs/paper_v5/prolific_launch_pack/prolific_private_key.json"))
+    ap.add_argument("--inputs", nargs="+", required=True, help="Paths or globs to annotator JSON/CSV files.")
+    ap.add_argument("--min-attn-pass", type=int, default=4, help="Minimum passed gold attention checks out of 5.")
+    ap.add_argument("--out", type=pathlib.Path, default=pathlib.Path("outputs/paper_v5/prolific_human_audit_report.json"))
+    args = ap.parse_args()
+
+    key_data = json.loads(args.key.read_text(encoding="utf-8"))["tasks"]
+    attn_ids = [tid for tid, meta in key_data.items() if meta["row_type"] == "attention_check"]
+    eval_ids = sorted(tid for tid, meta in key_data.items() if meta["row_type"] == "blind_eval")
+
+    files: list[pathlib.Path] = []
+    for pat in args.inputs:
+        matched = sorted(glob.glob(pat))
+        files.extend(pathlib.Path(m) for m in (matched or [pat]))
+
+    accepted: list[tuple[str, dict[str, dict[str, bool]]]] = []
+    qc_log: list[dict[str, Any]] = []
+    for fp in files:
+        aid, resp = _load_annotator_file(fp)
+        passed = 0
+        for tid in attn_ids:
+            if tid not in resp:
+                continue
+            r = resp[tid]
+            pred3 = _derive_class3(r["c1"], r["c3"])
+            if pred3 == key_data[tid]["expected_class3"]:
+                passed += 1
+        ok = passed >= args.min_attn_pass and len(set(eval_ids) & set(resp.keys())) >= 55
+        qc_log.append({"annotator_id": aid, "file": fp.name, "attn_passed": passed, "attn_total": len(attn_ids), "eval_answered": len(set(eval_ids) & set(resp.keys())), "accepted": ok})
+        if ok:
+            accepted.append((aid, resp))
+
+    print(f"[QC] Accepted {len(accepted)}/{len(files)} annotators (gate: >={args.min_attn_pass}/5 attention checks)")
+    if not accepted:
+        args.out.write_text(json.dumps({"qc_log": qc_log, "error": "No annotators passed QC"}, indent=2), encoding="utf-8")
+        return 1
+
+    common_eval = [tid for tid in eval_ids if all(tid in resp for _, resp in accepted)]
+    human_iaa: dict[str, Any] = {}
+    if len(accepted) >= 2:
+        for k in ("c1", "c2", "c3", "c4"):
+            rows = [[str(resp[tid][k]) for _, resp in accepted] for tid in common_eval]
+            human_iaa[k] = _fleiss_kappa(rows, ["False", "True"])
+        rows3 = [[_derive_class3(resp[tid]["c1"], resp[tid]["c3"]) for _, resp in accepted] for tid in common_eval]
+        human_iaa["class3"] = _fleiss_kappa(rows3, ["organic", "disclosed_founder", "undisclosed_promo"])
+
+    # Human majority vote vs 4-family LLM consensus and each individual family
+    hum_maj: dict[str, dict[str, Any]] = {}
+    for tid in common_eval:
+        n = len(accepted)
+        c1 = sum(1 for _, r in accepted if r[tid]["c1"]) * 2 >= n
+        c2 = sum(1 for _, r in accepted if r[tid]["c2"]) * 2 >= n
+        c3 = sum(1 for _, r in accepted if r[tid]["c3"]) * 2 >= n
+        c4 = sum(1 for _, r in accepted if r[tid]["c4"]) * 2 >= n
+        c3_votes = collections.Counter(_derive_class3(r[tid]["c1"], r[tid]["c3"]) for _, r in accepted)
+        hum_maj[tid] = {"c1": c1, "c2": c2, "c3": c3, "c4": c4, "class3": c3_votes.most_common(1)[0][0]}
+
+    vs_llm: dict[str, Any] = {}
+    for k in ("c1", "c2", "c3", "c4", "class3"):
+        yh = [hum_maj[tid][k] for tid in common_eval]
+        yl = [key_data[tid]["llm_consensus"][f"maj_{k}" if k != "class3" else "maj_class3"] for tid in common_eval]
+        agree = sum(1 for a, b in zip(yh, yl, strict=True) if a == b) / max(1, len(yh))
+        vs_llm[k] = {"agreement_pct": round(agree * 100.0, 1), "cohen_kappa": round(float(cohen_kappa_score(yh, yl)), 3)}
+
+    per_family_vs_human: dict[str, Any] = {}
+    for fam in ("openai", "anthropic", "deepseek", "qwen"):
+        yh3 = [hum_maj[tid]["class3"] for tid in common_eval]
+        yf3 = [key_data[tid]["llm_consensus"]["per_family"][fam]["class3"] for tid in common_eval]
+        yh_c3 = [hum_maj[tid]["c3"] for tid in common_eval]
+        yf_c3 = [key_data[tid]["llm_consensus"]["per_family"][fam]["c3"] for tid in common_eval]
+        per_family_vs_human[fam] = {
+            "class3_kappa": round(float(cohen_kappa_score(yh3, yf3)), 3),
+            "c3_kappa": round(float(cohen_kappa_score(yh_c3, yf_c3)), 3),
+            "class3_agree_pct": round(100.0 * sum(a == b for a, b in zip(yh3, yf3, strict=True)) / max(1, len(yh3)), 1),
+        }
+
+    report = {
+        "n_accepted_annotators": len(accepted),
+        "n_common_blind_cases": len(common_eval),
+        "qc_log": qc_log,
+        "human_fleiss_kappa": human_iaa,
+        "human_majority_vs_4family_llm": vs_llm,
+        "per_family_vs_human_majority": per_family_vs_human,
+    }
+    args.out.write_text(json.dumps(report, indent=2, ensure_ascii=True), encoding="utf-8")
+    print(json.dumps(report, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

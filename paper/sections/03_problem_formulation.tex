@@ -9,7 +9,7 @@ Extracting normalized external domains $\entities_{\mathrm{dom}}$ and link-less 
 We partition $\subs$ into commercial buyer communities $\promoSubs$ (such as \texttt{r/SaaS}, \texttt{r/ecommerce}, and \texttt{r/sales}) and non-promotional hobby or technical communities $\subs \setminus \promoSubs$.
 
 \paragraph{Threat Model and Observable Risk Anchors.}
-We assume an economically motivated promoter can: (i) write fluent, buzzword-free prose with or without an LLM; (ii) omit outbound URLs to avoid AutoModerator link rules \citep{jhaver2019automoderator}; (iii) operate solo or across multiple accounts, including aged accounts with prior hobby posts; and (iv) include concise statistics matching GEO tactics \citep{aggarwal2024geo} to boost downstream citation odds.
+We assume an economically motivated promoter can: (i) write fluent, buzzword-free prose with or without an LLM; (ii) evade link filters across three distinct surface strata (explicit \texttt{http(s)://} URLs, bare domains without schemes such as \texttt{tool.io}, and strictly pure-text brand mentions carrying zero URLs or domains \citep{jhaver2019automoderator}); (iii) operate solo, via third-party agency/proxy accounts lacking first-party launch posts, via aged accounts with prior hobby history, via brand-spelling obfuscation, or via single-use disposable burners; and (iv) include concise statistics matching GEO tactics \citep{aggarwal2024geo} to boost downstream citation odds.
 We do not infer latent commercial intent or assign legal blame.
 Instead, we define astroturfing risk through four observable structural anchors:
 \begin{enumerate}
