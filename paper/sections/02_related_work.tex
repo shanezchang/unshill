@@ -6,12 +6,12 @@
 \paragraph{Retrieval Poisoning, GEO, and Robust RAG.}
 Retrieval-augmented generation \citep{lewis2020rag} grounds language models in external text, but exposes synthesis pipelines to untrusted web passages \citep{greshake2023indirect}.
 \citet{aggarwal2024geo} formalized Generative Engine Optimization (GEO), showing that concise statistics and authoritative phrasing raise citation rates in generative search.
-\citet{zou2025poisonedrag} demonstrated with PoisonedRAG that injecting a small number of crafted passages into a knowledge base reliably steers RAG answers.
+\citet{zhong2023poisoning} and \citet{zou2025poisonedrag} demonstrated that injecting a small number of crafted passages into a retrieval corpus reliably steers dense retrieval and RAG answers.
 Entity-centric graph retrieval such as LightRAG \citep{guo2025lightrag} can amplify recurring product entities even further during synthesis.
 More recently, \citet{zhang2026warp} and \citet{bi2026haegoe} showed that adversarial user-generated snippets compromise deep-research agents.
 Defensive approaches such as RobustRAG \citep{xiang2024robustrag} aggregate isolated passage outputs via certify-then-aggregate voting, while Astute RAG \citep{wang2025astuterag} reconciles internal knowledge with noisy retrieved passages.
 Because these defenses operate after retrieval without account metadata, their effectiveness when multiple replies come from undisclosed promoters remains limited.
-\unshill{} complements them as an upstream provenance filter grounded in real Reddit account histories.
+\unshill{} complements them as an upstream provenance filter grounded in real cross-community account histories.
 
 \paragraph{AI-Text Detection and Evasion Limits.}
 Zero-shot probability-curvature and cross-model detectors such as DetectGPT \citep{mitchell2023detectgpt}, Fast-DetectGPT \citep{bao2024fastdetectgpt}, and Binoculars \citep{hans2024binoculars} spot statistical artifacts of synthetic prose.
@@ -21,7 +21,7 @@ Commercial Reddit comments are also short, lightly edited, or authored directly 
 
 \paragraph{Opinion Spam, Disclosure Evasion, and Graph Fraud.}
 Early opinion-spam studies \citep{jindal2008opinion,mukherjee2013yelp} and collective network models \citep{rayana2015collective} showed that behavioral cues outperform pure n-grams on review platforms.
-Subgraph peeling in FRAUDAR \citep{hooi2016fraudar}, camouflage-aware graph neural networks in CARE-GNN \citep{dou2020caregnn}, sockpuppet analyses \citep{kumar2017army}, and social-bot benchmarks such as TwiBot-22 \citep{feng2022twibot22,cresci2020decade} capture coordinated relational structure.
+Subgraph peeling in FRAUDAR \citep{hooi2016fraudar}, camouflage-aware graph neural networks in CARE-GNN \citep{dou2020caregnn}, sockpuppet and coordinated astroturfing analyses \citep{kumar2017army,keller2020political,pacheco2021coordinated}, and social-bot benchmarks such as TwiBot-22 \citep{feng2022twibot22,cresci2020decade} capture coordinated relational structure.
 In parallel, platform audits studied affiliate disclosure evasion on YouTube and Pinterest \citep{mathur2018endorsements}, human--AutoModerator workflows on Reddit \citep{jhaver2019automoderator}, and archival Reddit dynamics via Pushshift \citep{baumgartner2020pushshift}.
 Although dense-subgraph peeling excels on coordinated review farms, our audit shows that modern Reddit astroturfing is mostly decentralized across solo founders and small agencies.
 At the same time, raw entity-frequency thresholds misclassify benign category merchants unless calibrated against community priors.
@@ -29,6 +29,6 @@ At the same time, raw entity-frequency thresholds misclassify benign category me
 \paragraph{LLM Evaluators and Criteria-Grounded Auditing.}
 LLM-as-a-Judge \citep{zheng2023judging} scales qualitative labeling, though single-model judges exhibit position bias, verbosity bias \citep{wang2024fair}, and self-preference \citep{panickssery2024self}.
 Multi-model juries reduce single-family drift \citep{verga2024juries}, and atomic Criteria-Grounded Verification \citep{shi2026peoplesearchbench} replaces global scores with inspectable, quote-backed boolean checks.
-We apply this verification protocol across four distinct model families, measure agreement with Fleiss' $\kappa$ \citep{fleiss1971kappa,landis1977agreement}, and pair it with a zero-LLM moderation archive so no evaluation finding rests on a single judge or data stream.
+We apply this verification protocol across four distinct model families, measure agreement with Fleiss' $\kappa$ \citep{fleiss1971kappa,landis1977agreement}, and pair it with two zero-LLM real-world benchmarks (a moderation archive and Hacker News \texttt{Show HN} provenance) so no evaluation finding rests on a single judge or data stream.
 
 \input{tables/positioning}

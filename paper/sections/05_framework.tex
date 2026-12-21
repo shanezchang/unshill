@@ -25,7 +25,7 @@ For supervised calibration, we optionally append 7 continuous summary ratios to 
 \paragraph{1. Syntactic Ownership Binding ($z_{\mathrm{self}}$).}
 Naive phrase matching mistakes infrastructure stacks (``I built a store on Shopify'') for product ownership.
 We therefore bind ownership claims only to non-hub external domains and direct-object tokens governed by first-person launch verbs or platform launch prefixes (``Show HN:''), excluding stack prepositions (\emph{on/using/with/for/in}) and ubiquitous platform names.
-To avoid penalizing creator Q\&A inside official launch threads, replies authored inside an account's own \texttt{Show HN:} submission are excluded.
+To avoid penalizing creator Q\&A inside official launch threads, replies authored inside an account's own launch-claim submission (on both Reddit and Hacker News) are excluded, and affiliation disclosure checks cover standard builder, founder, and maintainer statements.
 Each remaining third-party comment mentioning a claimed entity $e \in \mathcal{O}_u$ without disclosure increments $h^{\mathrm{undisc}}_u$, mapped as $z_{\mathrm{self}}(u) = 1 - \exp(-h^{\mathrm{undisc}}_u)$ for $h^{\mathrm{undisc}}_u \ge 1$ ($0$ otherwise).
 
 \paragraph{2. Subreddit Base-Rate Entity Lift ($z_{\mathrm{lift}}, z_{\mathrm{dom}}$).}
@@ -36,9 +36,9 @@ We define community-normalized lift as
 \lift(u, b^*) = \frac{P(b^* \mid u)}{\max\!\big(0.02,\; \bar{P}(b^* \mid S_u)\big)}.
 \label{eq:lift}
 \end{equation}
-Single-brand concentration activates when $u$ has zero non-promotional communities, $c_{u,b^*} \ge 3$, $P(b^* \mid u) \ge 0.35$, $\lift(u, b^*) \ge 5.0$, and $\bar{P}(b^* \mid S_u) < 0.12$.
-When triggered, $z_{\mathrm{lift}}(u) = \min\!\big(1,\, \log(1 + \lift(u, b^*)) / \log(1 + 45)\big)$.
-Explicit domain advocacy defines $z_{\mathrm{dom}}(u)$ analogously (damped by $0.45\times$ when non-promotional history exists) alongside Herfindahl concentration $\hhi(u)$.
+Explicit domain advocacy defines $z_{\mathrm{dom}}(u)$ when a single external domain accounts for $\ge 35\%$ of activity ($c \ge 2$), damped by $0.45\times$ whenever non-promotional community history exists.
+To avoid double-counting linked brands, link-less concentration $z_{\mathrm{lift}}(u)$ activates when $z_{\mathrm{dom}}(u) = 0$, $c_{u,b^*} \ge 3$, $P(b^* \mid u) \ge 0.35$, $\lift(u, b^*) \ge 5.0$, and $\bar{P}(b^* \mid S_u) < 0.12$:
+$z_{\mathrm{lift}}(u) = \lambda_u \min\!\big(1,\, \log(1 + \lift(u, b^*)) / \log(1 + 45)\big)$, with identical smooth damping $\lambda_u = 1.0$ if $u$ has zero non-promotional communities and $\lambda_u = 0.45$ otherwise (eliminating any single-post dilution cliff while preserving loyal multi-community fans via $z_{\mathrm{fan}}$).
 
 \paragraph{3. Log-Lift Bipartite Peeling ($z_{\mathrm{bip}}$).}
 Adapting column-weighted camouflage resistance from FRAUDAR \citep{hooi2016fraudar}, we build the weighted user--entity bipartite graph $B = (\users, \entities, W)$.
@@ -86,17 +86,16 @@ For supervised deployment, a calibrated linear or shallow gradient-boosted model
 
 \begin{proposition}[Camouflage--Visibility Cost Bound]
 \label{prop:camouflage}
-Suppose an undisclosed promoter operates an account $u$ with $c_{u,b}$ link-less pitches of niche brand $b$ (community prior $\bar{P}(b \mid s) \le \pi_0 < 0.12$).
-To remain below both the lift threshold $\lift(u, b) < \Lambda$ (default $\Lambda = 5$) and regime-shift detection ($\jsdiv < 0.85$), the adversary must either:
-(i) cap brand advocacy at $c_{u,b} < \Lambda \max(0.02, \pi_0)\, n_u$, which requires interleaving at least $\lceil c_{u,b} / (\Lambda \max(0.02, \pi_0)) \rceil - c_{u,b}$ genuine non-commercial posts continuously rather than prepending them prior to a pivot; or
-(ii) spread the $c_{u,b}$ pitches across at least $\lceil c_{u,b} / 2 \rceil$ distinct aged accounts carrying independent multi-month organic histories.
+Suppose an undisclosed promoter operates an account $u$ with $c_{u,b} \ge 3$ link-less pitches of niche brand $b$ (community prior $\bar{P}(b \mid s) \le \pi_0 < 0.12$).
+To keep both single-brand lift below threshold ($\lift(u, b) < \Lambda$, default $\Lambda = 5$) and regime-shift detection inactive ($z_{\mathrm{js}}(u) = 0$), the adversary must either:
+(i) dilute total activity on $u$ to $n_u \ge \lfloor c_{u,b} / (\Lambda \max(0.02, \pi_0)) \rfloor + 1$, interleaving at least $\lfloor c_{u,b} / (\Lambda \max(0.02, \pi_0)) \rfloor + 1 - c_{u,b}$ non-promotional posts so that recent-window commercial share stays below $0.80$ or $\jsdiv < 0.85$; or
+(ii) cap each account at $c_{u,b} \le 2$ mentions to stay below the $c \ge 3$ concentration floor, which forces operating at least $\lceil c_{u,b} / 2 \rceil$ distinct accounts satisfying community posting eligibility (age and karma gates).
 Marginal operational cost per unflagged pitch therefore grows linearly with campaign visibility.
 \end{proposition}
 \begin{proof}[Proof Sketch]
-By Eq.~\eqref{eq:lift}, avoiding $\lift(u,b) \ge \Lambda$ for $c_{u,b} \ge 3$ requires $P(b \mid u) = c_{u,b}/n_u < \Lambda \max(0.02, \pi_0)$, so $n_u > c_{u,b} / (\Lambda \max(0.02, \pi_0))$.
-Prepending organic posts into $W_{\mathrm{early}}$ before concentrating promotional replies in $\promoSubs$ creates disjoint subreddit support between $W_{\mathrm{early}}$ and $W_{\mathrm{recent}}$.
-This pushes $\jsdiv \to 1 \ge 0.85$ in Eq.~\eqref{eq:js} and activates $z_{\mathrm{js}}$ on the first novel brand pitch.
-Evading both checks thus requires continuous interleaved organic maintenance or Sybil proliferation across aged accounts.
+For (i), avoiding $\lift(u,b) \ge \Lambda$ at $c_{u,b} \ge 3$ in Eq.~\eqref{eq:lift} requires $c_{u,b}/n_u < \Lambda \max(0.02, \pi_0)$, i.e., $n_u > c_{u,b} / (\Lambda \max(0.02, \pi_0))$, whose tight integer lower bound is $\lfloor c_{u,b} / (\Lambda \max(0.02, \pi_0)) \rfloor + 1$.
+If all filler posts are prepended into $W_{\mathrm{early}}$ prior to concentrating promotional pitches in $\promoSubs$ during $W_{\mathrm{recent}}$, the disjoint community supports drive $\jsdiv \to 1 \ge 0.85$ and recent commercial share $\ge 0.80$ in Eq.~\eqref{eq:js}, firing $z_{\mathrm{js}}$ on the first novel entity drop; evading both checks on one account thus requires continuous interleaving.
+For (ii), keeping every account below the $c \ge 3$ trigger floor limits each account to at most $2$ mentions of $b$, requiring at least $\lceil c_{u,b}/2 \rceil$ distinct eligible accounts to achieve total visibility $c_{u,b}$.
 \end{proof}
 
 \subsection{Comment-Tree Signal Mining and Purification}

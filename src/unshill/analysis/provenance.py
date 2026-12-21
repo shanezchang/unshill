@@ -46,7 +46,6 @@ PROMO_HEAVY_SUBREDDITS = frozenset(
         "ecommerce",
         "shopify",
         "dropship",
-        "show_hn",
     }
 )
 
@@ -181,7 +180,17 @@ def _extract_claimed_entities(
     return claimed
 
 _DISCLOSURE_RE = re.compile(
-    r"\b(?:disclaimer|full\s+disclosure|bias\s+alert|i\s+(?:built|made|work\s+at|founded)|we\s+built|my\s+(?:own\s+)?(?:tool|app|saas|startup|product)|i['’]?m\s+(?:the\s+)?(?:founder|creator|maker|affiliated))\b",
+    r"\b(?:"
+    r"disclaimer|(?:full\s+)?disclosure|bias\s+alert|shameless\s+plug|self[- ]promo|"
+    r"co-?founder|founder\s+(?:here|of)|author\s+here|creator\s+here|"
+    r"(?:the\s+)?(?:developer|creator|maker|author|builder|maintainer)\s+(?:behind|of|here)|"
+    r"i\s+(?:built|made|created|founded|launched|wrote|maintain|developed|run|work\s+(?:at|for|on))|"
+    r"we\s+(?:built|made|created|founded|launched|wrote|maintain|developed)|"
+    r"(?:my|our)\s+(?:own\s+)?(?:tool|app|saas|startup|product|project|company|platform|service|open[- ]source)|"
+    r"i['’]?m\s+(?:one\s+of\s+the\s+|the\s+)?(?:founder|co-?founder|creator|maker|author|developer|affiliated|ceo|cto)|"
+    r"i\s+am\s+(?:one\s+of\s+the\s+|the\s+)?(?:founder|co-?founder|creator|maker|author|developer|affiliated|ceo|cto)|"
+    r"working\s+on\s+this|built\s+this|made\s+this|launched\s+this"
+    r")\b",
     re.IGNORECASE,
 )
 
@@ -422,7 +431,7 @@ def compute_author_provenance(
             claim_post_link_ids = {
                 lid
                 for p in ap
-                if p.id and p.title.strip().lower().startswith("show hn:")
+                if p.id and _OWNERSHIP_CLAIM_RE.search(f"{p.title}\n{p.body}")
                 for lid in (p.id, f"t3_{p.id}")
             }
             for c, ents in comment_entities:
@@ -504,7 +513,6 @@ def compute_author_provenance(
             and top_brand_share >= cfg.domain_share_threshold
             and z_domain_conc == 0.0
         ):
-            is_isolated = non_promo_subs == 0 or (not cfg.enable_fan_hard_neg_guard)
             passes_lift = (
                 (not cfg.enable_base_rate_lift)
                 or (
@@ -512,11 +520,14 @@ def compute_author_provenance(
                     and top_brand_base_rate < cfg.max_brand_base_rate
                 )
             )
-            if is_isolated and passes_lift:
-                z_brand_lift = round(
-                    min(1.0, math.log1p(max(top_brand_lift, 10.0 if not cfg.enable_base_rate_lift else 0.0)) / math.log1p(45.0)),
-                    4,
+            if passes_lift:
+                raw_lift_z = min(
+                    1.0,
+                    math.log1p(max(top_brand_lift, 10.0 if not cfg.enable_base_rate_lift else 0.0))
+                    / math.log1p(45.0),
                 )
+                lift_scale = 1.0 if (non_promo_subs == 0 or not cfg.enable_fan_hard_neg_guard) else 0.45
+                z_brand_lift = round(raw_lift_z * lift_scale, 4)
                 flags.append(
                     f"single_brand_concentration:{top_brand}({top_brand_cnt}/{total},lift={top_brand_lift}x)"
                 )

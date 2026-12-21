@@ -610,6 +610,8 @@ def main() -> int:
     parser.add_argument("--target-threads", type=int, default=35)
     parser.add_argument("--target-peers", type=int, default=180)
     parser.add_argument("--hydrate-ask-hn-only", action="store_true")
+    parser.add_argument("--upgrade-v41", action="store_true")
+    parser.add_argument("--relabel-multilaunch", action="store_true")
     parser.add_argument(
         "--out",
         type=pathlib.Path,
@@ -618,6 +620,177 @@ def main() -> int:
     args = parser.parse_args()
 
     t0 = time.perf_counter()
+    if args.relabel_multilaunch and args.out.exists():
+        existing = json.loads(args.out.read_text(encoding="utf-8"))
+        accounts = existing.get("accounts") or []
+        changed = 0
+        for acc in accounts:
+            if acc.get("cohort") != "show_hn_founder":
+                continue
+            stories = acc.get("stories") or []
+            comments = acc.get("comments") or []
+            own_story_ids = {str(acc.get("show_hn_story_id") or "")} | {str(s.get("id") or "") for s in stories}
+            third_party = [c for c in comments if c.get("story_id") and str(c["story_id"]) not in own_story_ids]
+
+            # Collect ALL non-hub commercial domains & unambiguous stems across ALL of this founder's Show HN launches
+            owned_doms: set[str] = set()
+            owned_stems: set[str] = set()
+            if acc.get("owned_domain"):
+                owned_doms.add(str(acc["owned_domain"]).lower())
+            if acc.get("owned_stem") and len(str(acc["owned_stem"])) >= 5 and str(acc["owned_stem"]).lower() not in GENERIC_STEMS:
+                owned_stems.add(str(acc["owned_stem"]).lower())
+            for s in stories:
+                is_show = "show_hn" in (s.get("tags") or []) or str(s.get("title") or "").lower().startswith("show hn")
+                if not is_show:
+                    continue
+                for d in s.get("domains") or []:
+                    ok, st = is_commercial_domain(d, d)
+                    if ok:
+                        owned_doms.add(d.lower())
+                        if len(st) >= 5 and st.lower() not in GENERIC_STEMS:
+                            owned_stems.add(st.lower())
+                if s.get("url"):
+                    for d in extract_urls_and_domains(str(s["url"])):
+                        ok, st = is_commercial_domain(d, d)
+                        if ok:
+                            owned_doms.add(d.lower())
+                            if len(st) >= 5 and st.lower() not in GENERIC_STEMS:
+                                owned_stems.add(st.lower())
+
+            dom_res = [re.compile(rf"(?:https?://(?:www\.)?|\b){re.escape(d)}\b", re.IGNORECASE) for d in sorted(owned_doms)]
+            stem_res = [re.compile(rf"\b{re.escape(st)}\b", re.IGNORECASE) for st in sorted(owned_stems)]
+
+            undisc_hits, disc_hits = [], []
+            linkless_u = url_u = 0
+            for c in third_party:
+                txt = str(c.get("body") or "")
+                if len(txt) < 15:
+                    continue
+                c_doms = {d.lower() for d in (c.get("domains") or [])}
+                has_dom = bool(c_doms & owned_doms) or any(r.search(txt) for r in dom_res)
+                has_stem = any(r.search(txt) for r in stem_res)
+                if not (has_dom or has_stem):
+                    continue
+                is_ll = not bool(URL_RE.search(txt))
+                entry = {
+                    "comment_id": str(c.get("id") or ""),
+                    "story_id": str(c.get("story_id") or ""),
+                    "story_title": str(c.get("story_title") or "")[:120],
+                    "linkless": is_ll,
+                    "has_domain": has_dom,
+                    "excerpt": txt[:220],
+                }
+                if DISCLOSURE_RE.search(txt):
+                    disc_hits.append(entry)
+                else:
+                    undisc_hits.append(entry)
+                    if is_ll:
+                        linkless_u += 1
+                    else:
+                        url_u += 1
+
+            old_lbl = acc.get("objective_label")
+            if undisc_hits:
+                new_lbl = "undisclosed_promo"
+            elif disc_hits:
+                new_lbl = "disclosed_founder"
+            else:
+                new_lbl = "active_non_pushing_founder"
+            if new_lbl != old_lbl:
+                changed += 1
+            acc["objective_label"] = new_lbl
+            acc["owned_domains_all"] = sorted(owned_doms)
+            acc["undisclosed_hits_count"] = len(undisc_hits)
+            acc["disclosed_hits_count"] = len(disc_hits)
+            acc["linkless_undisclosed_count"] = linkless_u
+            acc["url_undisclosed_count"] = url_u
+            acc["undisclosed_examples"] = undisc_hits[:4]
+            acc["disclosed_examples"] = disc_hits[:4]
+
+        counts_new = collections.Counter(a["objective_label"] for a in accounts)
+        undisc_all = [a for a in accounts if a["objective_label"] == "undisclosed_promo"]
+        tot_u = sum(a.get("undisclosed_hits_count", 0) for a in undisc_all)
+        tot_ll = sum(a.get("linkless_undisclosed_count", 0) for a in undisc_all)
+        summary = dict(existing.get("summary") or {})
+        summary["undisclosed_promo_founders"] = counts_new["undisclosed_promo"]
+        summary["disclosed_only_founders"] = counts_new["disclosed_founder"]
+        summary["active_non_pushing_founders_included"] = counts_new["active_non_pushing_founder"]
+        summary["organic_ask_hn_peers"] = counts_new["organic"]
+        summary["total_cohort_accounts"] = len(accounts)
+        summary["total_undisclosed_cross_thread_pitches"] = tot_u
+        summary["linkless_undisclosed_pitches"] = tot_ll
+        summary["linkless_share_pct"] = round(tot_ll / max(1, tot_u) * 100.0, 1)
+        summary["multilaunch_relabeled_count"] = changed
+        existing["summary"] = summary
+        args.out.write_text(json.dumps(existing, indent=2, ensure_ascii=True), encoding="utf-8")
+        print(f"[relabel-multilaunch] relabeled {changed} serial founders -> {dict(counts_new)} | pitches={tot_u} (linkless={tot_ll}, {summary['linkless_share_pct']}%)", flush=True)
+        return 0
+    if args.upgrade_v41 and args.out.exists():
+        existing = json.loads(args.out.read_text(encoding="utf-8"))
+        prev_accts = existing.get("accounts") or []
+        undisc = [a for a in prev_accts if a.get("objective_label") == "undisclosed_promo"]
+        disc = [a for a in prev_accts if a.get("objective_label") == "disclosed_founder"]
+        organic_peers = [a for a in prev_accts if a.get("objective_label") == "organic"]
+        existing_non_push = [a for a in prev_accts if a.get("objective_label") == "active_non_pushing_founder"]
+        ask_threads = existing.get("ask_hn_threads") or []
+        known_authors = {a["author"] for a in undisc + disc + organic_peers + existing_non_push}
+
+        # 1. Recover active_non_pushing_founders (Show HN founders with >=5 third-party comments and zero self-promo)
+        non_push = list(existing_non_push)
+        if len(non_push) < 150:
+            print(f"[v4.1 1/2] Collecting active non-pushing Show HN founders (current={len(non_push)})...", flush=True)
+            founders = collect_show_hn_founders(args.target_founders)
+            todo_founders = [f for f in founders if f["author"] not in known_authors]
+            with ThreadPoolExecutor(max_workers=12) as pool:
+                for i, res in enumerate(pool.map(audit_founder_objectively, todo_founders), start=1):
+                    if res is not None and res["objective_label"] == "active_non_pushing_founder":
+                        non_push.append(res)
+                    if i % 150 == 0 or i == len(todo_founders):
+                        print(f"      scanned {i}/{len(todo_founders)} -> non_push={len(non_push)} ({time.perf_counter() - t0:.1f}s)", flush=True)
+        non_push = non_push[:200]
+
+        # 2. Hydrate real HN timelines for every commenter appearing in the top-10 comments of the 30 Ask HN RAG threads
+        thread_histories: dict[str, dict[str, Any]] = dict(existing.get("ask_hn_thread_author_histories") or {})
+        acct_lookup = {a["author"]: {"stories": a.get("stories") or [], "comments": a.get("comments") or []} for a in undisc + disc + non_push + organic_peers}
+        thread_authors: list[str] = []
+        seen_ta: set[str] = set()
+        for th in ask_threads[:30]:
+            for c in (th.get("comments") or [])[:10]:
+                au = str(c.get("author") or "").strip()
+                if au and au not in seen_ta:
+                    seen_ta.add(au)
+                    if au in acct_lookup and au not in thread_histories:
+                        thread_histories[au] = acct_lookup[au]
+                    elif au not in thread_histories:
+                        thread_authors.append(au)
+
+        if thread_authors:
+            print(f"[v4.1 2/2] Hydrating real HN timelines for {len(thread_authors)} Ask HN thread commenters...", flush=True)
+
+            def _hyd(au: str) -> tuple[str, dict[str, Any]]:
+                st, cm = _fetch_author_hn_history(au)
+                return au, {"stories": st, "comments": cm}
+
+            with ThreadPoolExecutor(max_workers=12) as pool:
+                for i, (au, hist) in enumerate(pool.map(_hyd, thread_authors), start=1):
+                    thread_histories[au] = hist
+                    if i % 50 == 0 or i == len(thread_authors):
+                        print(f"      hydrated {i}/{len(thread_authors)} Ask HN authors ({time.perf_counter() - t0:.1f}s)", flush=True)
+
+        summary = dict(existing.get("summary") or {})
+        summary["active_non_pushing_founders_included"] = len(non_push)
+        summary["ask_hn_hydrated_commenters"] = len(thread_histories)
+        summary["total_cohort_accounts"] = len(undisc) + len(disc) + len(non_push) + len(organic_peers)
+        payload = {
+            "summary": summary,
+            "accounts": undisc + disc + non_push + organic_peers,
+            "ask_hn_threads": ask_threads,
+            "ask_hn_thread_author_histories": thread_histories,
+        }
+        args.out.write_text(json.dumps(payload, indent=2, ensure_ascii=True), encoding="utf-8")
+        print(f"[done] upgraded HN corpus v4.1 -> {args.out}", flush=True)
+        print(json.dumps(summary, indent=2), flush=True)
+        return 0
     if args.hydrate_ask_hn_only and args.out.exists():
         existing = json.loads(args.out.read_text(encoding="utf-8"))
         prev_accts = existing.get("accounts") or []
@@ -692,7 +865,7 @@ def main() -> int:
 
     payload = {
         "summary": summary,
-        "accounts": undisc + disc + organic_peers,
+        "accounts": undisc + disc + non_push + organic_peers,
         "ask_hn_threads": ask_threads,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)

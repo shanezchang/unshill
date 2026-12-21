@@ -12,7 +12,7 @@ Ordinary usernames and small vendor domains receive deterministic salted hashes 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig3_wild_empirical.pdf}
-\caption{\textbf{Link-less brand mentions overtook outbound URLs in moderated Reddit buyer communities by 2026.} \textbf{(a)} Link-less mentions outnumber URLs 7.0$\times$ in \texttt{r/sales}, 4.8$\times$ in \texttt{r/ecommerce}, and 1.6$\times$ in \texttt{r/SaaS}. \textbf{(b)} Across five uniform archival slices ($n=3,663$ commercial posts), URLs fell 47.5\% (15.4\% $\to$ 8.1\%) while link-less brands rose 31.9\% (7.1\% $\to$ 9.3\%) alongside 41.4\%--70.1\% moderator removals (right axis). \textbf{(c)} $\lift$ separates flagged accounts from organic peers at the $5\times$ threshold (Section~\ref{sec:audit}).}
+\caption{\textbf{Link-less brand mentions overtook outbound URLs in moderated Reddit buyer communities by 2026.} \textbf{(a)} Link-less mentions outnumber URLs 7.0$\times$ in \texttt{r/sales}, 4.8$\times$ in \texttt{r/ecommerce}, and 1.6$\times$ in \texttt{r/SaaS} (live commercial snapshot). \textbf{(b)} Across five uniform PullPush archival slices ($n=3,663$ commercial posts), URLs fell 47.5\% (15.4\% $\to$ 8.1\%) while link-less brands rose 31.9\% (7.1\% $\to$ 9.3\%) alongside 41.4\%--70.1\% moderator removals (right axis). \textbf{(c)} Community base-rate normalization (Eq.~\eqref{eq:lift}) protects high-prior platform merchants (\texttt{Shopify}, \texttt{Stripe}) while isolating low-prior niche advocacy at $c \ge 3$ and $\lift \ge 5\times$ (Section~\ref{sec:audit}).}
 \label{fig:wild-empirical}
 \end{figure*}
 
@@ -23,12 +23,12 @@ Over the same period, commercial posts carrying clickable external URLs dropped 
 Plain-text link-less brand mentions moved in the opposite direction, rising 31.9\% from 7.05\% to 9.30\% and surpassing outbound URLs in both 2026 windows.
 Independent 2026 live-API slices show the same ordering (10.3\%--11.1\% link-less brands versus 4.4\%--8.5\% URLs).
 Subreddit stratification links this shift directly to moderation rules (Figure~\ref{fig:wild-empirical}a): strictly link-policed buyer communities contain 7.0$\times$ (\texttt{r/sales}: 2.16\% vs.\ 0.31\%), 4.8$\times$ (\texttt{r/ecommerce}: 16.34\% vs.\ 3.42\%), and 1.6$\times$ (\texttt{r/SaaS}: 9.77\% vs.\ 6.09\%) more link-less mentions than URLs, whereas founder boards (\texttt{r/microsaas}, \texttt{r/SideProject}) still permit links.
-Consistent with moderation-driven adaptation, only 18.2\% (106/584) of undisclosed cross-thread pitches on link-tolerant Hacker News omit URLs (Section~\ref{sec:exp-hn}).
+Consistent with moderation-driven adaptation, only 18.1\% (178/981) of undisclosed cross-thread pitches on link-tolerant Hacker News omit URLs (Section~\ref{sec:exp-hn}).
 
 \paragraph{Finding 2: Undisclosed Founders and Base-Rate Traps.}
 Joining live Reddit comments with uniform cross-Reddit timelines surfaced 20 real undisclosed self-promoters who had launched their products on founder boards (``I built $X$'') before recommending them without disclosure in third-party buyer threads.
 The same join identified 5 aged-account temporal pivots ($\jsdiv \ge 0.85$) and 112 loyal multi-community enthusiasts active across three or more non-promotional subreddits for at least 90 days.
 Inspecting false positives also exposed two recurring failure modes for naive entity counters.
-First, \texttt{r/ecommerce} merchants routinely discuss Shopify (community base rate $>14\%$), triggering false alarms unless advocacy is normalized against community priors (Figure~\ref{fig:wild-empirical}c).
+First, \texttt{r/ecommerce} merchants routinely discuss Shopify (community base rate $>14\%$), triggering false alarms unless advocacy is normalized against community priors and capped above ubiquitous platform base rates (Figure~\ref{fig:wild-empirical}c).
 Second, phrases such as ``I built an app on Shopify/Obsidian'' produce spurious ownership flags unless claim extraction binds strictly to direct syntactic objects.
 Both findings directly shape the invariants in Section~\ref{sec:framework}.

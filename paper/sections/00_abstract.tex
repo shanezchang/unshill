@@ -1,8 +1,11 @@
 \begin{abstract}
 Search-augmented language models rely heavily on Reddit and Hacker News threads to synthesize software recommendations.
 Because automated moderation strips external links, undisclosed commercial promotion has shifted toward fluent, \emph{link-less} brand mentions that bypass URL blocklists, keyword rules, and surface text detectors.
-Across five homogeneous Reddit archival windows (2024--2026), outbound URLs fell 47.5\% while plain-text brand mentions rose 31.9\% and surpassed URLs.
-Across 1,272 live multi-family RAG trials, naive URL and keyword filtering actively \emph{backfires}: it worsens shill hijacking on three of four frontier model families on both Reddit (78.5\% to 82.7\%) and Hacker News (55.5\% to 67.3\%) by removing link-bearing organic replies while sparing calm link-less pitches.
-We present \unshill{}, a deterministic, zero-LLM upstream provenance gate that scores cross-community account behavior before context assembly via syntactic ownership binding, base-rate entity lift, log-lift bipartite peeling, and temporal regime-shift detection.
-Across Criteria-Grounded Reddit verification, an expanded zero-LLM moderation archive ($n=470$), and an objective zero-LLM Hacker News benchmark ($n=362$), \unshill{} beats text, Transformer, and full-timeline LLM judges at sub-millisecond latency (62.8\% Reddit F1; 87.1\% Hacker News F1 with 0.0\% organic false positives) and cuts live RAG hijacking by 91.1\% on Reddit and 100\% on Hacker News.
+Across five homogeneous Reddit archival windows (2024--2026), outbound URLs fell 47.5\% while plain-text brand mentions rose 31.9\% and overtook URLs.
+In 1,272 live multi-family RAG trials, naive URL and keyword filtering actively \emph{backfires} on three of four frontier model families across both platforms.
+Regex rules discard link-bearing organic replies while sparing calm link-less pitches.
+This distortion raises mean shill recommendation rates on both Reddit (78.5\% to 82.7\%) and Hacker News (55.5\% to 67.3\%).
+We present \unshill{}, a deterministic, zero-LLM upstream provenance gate that scores cross-community account behavior before prompt assembly via syntactic ownership binding, base-rate lift, bipartite peeling, and temporal shift detection.
+Across Criteria-Grounded Reddit verification, a symmetric zero-LLM moderation archive, and a leak-free Hacker News benchmark, \unshill{} outperforms surface text and neural baselines in milliseconds of end-to-end CPU time.
+It matches or exceeds full-timeline frontier LLM judges at sharply lower false-positive rates and cuts live RAG hijacking by 91.1\% on Reddit and 80.3\% on Hacker News.
 \end{abstract}

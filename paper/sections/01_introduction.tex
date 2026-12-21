@@ -7,7 +7,8 @@ Recent work shows, however, that injecting even a few crafted passages steers ge
 In buyer communities such as \texttt{r/SaaS}, \texttt{r/ecommerce}, \texttt{r/sales}, and \texttt{Ask HN}, this retrieval weight creates a direct financial payoff for undisclosed self-promotion \citep{mathur2018endorsements}.
 
 Two structural shifts break conventional filtering on these threads (Figure~\ref{fig:hero-contrast}).
-First, automated moderation aggressively strips posts containing external links \citep{jhaver2019automoderator}, leaving URL blocklists and domain counters \citep{jindal2008opinion} blind to plain-text pitches.
+First, automated moderation aggressively strips posts containing external links \citep{jhaver2019automoderator}.
+Conventional URL blocklists and domain counters \citep{jindal2008opinion} therefore miss plain-text pitches.
 Across five uniform Reddit archival windows from 2024 to 2026, outbound URL frequency fell by nearly half while plain-text \emph{link-less} brand mentions climbed and overtook URLs.
 Second, surface text detectors, including perplexity-curvature models \citep{mitchell2023detectgpt,bao2024fastdetectgpt,hans2024binoculars} and keyword filters, degrade under paraphrasing \citep{krishna2023paraphrasing} or calm founder-written prose.
 In live tests across 50 Reddit buyer threads and 30 \texttt{Ask HN} threads, URL and buzzword filtering actively \emph{backfired}: shill hijacking worsened on three of four frontier model families because regex rules discarded link-bearing organic replies while sparing calm link-less pitches.
@@ -15,7 +16,7 @@ In live tests across 50 Reddit buyer threads and 30 \texttt{Ask HN} threads, URL
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig1_teaser_backfire.pdf}
-\caption{\textbf{Naive URL filtering backfires on link-less shills, whereas \unshill{} restores organic RAG consensus.} \textbf{(1)} In a retrieved buyer thread, an organic peer shares a documentation URL while an undisclosed founder posts a calm link-less pitch exposed by cross-subreddit provenance. \textbf{(2a--3a)} URL+Buzzword filtering strips the link-bearing organic reply and raises live Reddit RAG hijacking on three of four frontier labs (78.5\% $\to$ 82.7\% SRR). \textbf{(2b--3b)} \unshill{} quarantines the flagged author in sub-millisecond CPU time and cuts real-thread hijacking by 91.1\% relative (Section~\ref{sec:exp-rag}).}
+\caption{\textbf{Naive URL filtering backfires on link-less shills, whereas \unshill{} restores organic RAG consensus.} \textbf{(1)} In a retrieved buyer thread, an organic peer shares a documentation URL while an undisclosed founder posts a calm link-less pitch exposed by cross-subreddit provenance. \textbf{(2a--3a)} URL+Buzzword filtering strips the link-bearing organic reply and raises live Reddit RAG hijacking on three of four frontier labs (78.5\% $\to$ 82.7\% SRR). \textbf{(2b--3b)} \unshill{} quarantines the flagged author in 5--6\,ms end-to-end CPU time and cuts real-thread hijacking by 91.1\% relative (Section~\ref{sec:exp-rag}).}
 \label{fig:hero-contrast}
 \end{figure*}
 
@@ -23,6 +24,7 @@ Our defense builds on a simple cost asymmetry.
 Generating fluent promotional prose is cheap with modern language models, but fabricating coherent cross-community behavioral history at scale remains expensive.
 We introduce \unshill{}, a deterministic, zero-LLM upstream provenance gate that evaluates participating accounts before RAG context assembly.
 Rather than scoring comment style alone, \unshill{} binds ownership claims syntactically, normalizes entity frequency against community base rates, peels hub-damped co-advocacy cores, and tracks temporal regime shifts inside an inspectable log-odds gate coupled with reply-tree pruning (Section~\ref{sec:framework}).
+Unlike post-retrieval aggregators such as RobustRAG \citep{xiang2024robustrag}, which operate without account histories, or dense-clique detectors such as FRAUDAR \citep{hooi2016fraudar}, which miss solo founders, \unshill{} evaluates individual cross-community provenance before context assembly.
 
 We organize this study around four research questions:
 \textbf{RQ1}: How prevalent are link-less brand promotions across commercial communities over time?
@@ -34,6 +36,6 @@ We make four contributions aligned with these questions:
 \begin{enumerate}
   \item \textbf{Longitudinal and Cross-Platform Audit (RQ1, Section~\ref{sec:audit}).} Across 17,973 indexed Reddit items (1,369 subreddits) and 750 commercial \texttt{Show HN} founders, we document the 2024--2026 Reddit link-less crossover, contrast it with link-tolerant Hacker News norms, and diagnose base-rate traps in naive frequency counters.
   \item \textbf{Provenance Engine and Cost Bound (RQ4, Section~\ref{sec:framework}).} We formalize \unshill{} around 11 zero-LLM behavioral invariants, derive a camouflage--visibility cost bound (Proposition~\ref{prop:camouflage}), and stress-test evasion on 47 real stealth accounts.
-  \item \textbf{Multi-Track Detection and Zero-LLM Generalization (RQ3--RQ4, Sections~\ref{sec:exp-detect} and \ref{sec:exp-hn}).} Across four-family Criteria-Grounded Reddit verification, an expanded zero-LLM Reddit moderation archive ($n=470$), and an objective zero-LLM Hacker News benchmark ($n=362$), \unshill{} outperforms surface text, neural, and full-timeline frontier LLM judges at sub-millisecond CPU latency.
-  \item \textbf{Cross-Platform Live RAG Defense (RQ2, Sections~\ref{sec:exp-rag} and \ref{sec:exp-hn}).} Across 1,272 live calls spanning four frontier LLM families over Reddit (controlled GEO, 50 verbatim buyer threads, 14 untouched wild threads) and Hacker News (30 \texttt{Ask HN} threads), we replicate URL+Buzzword backfire on both platforms and show that \unshill{} suppresses hijacking while lifting organic grounding on controlled GEO, 50-thread Reddit, and 30-thread \texttt{Ask HN} benchmarks.
+  \item \textbf{Multi-Track Detection and Zero-LLM Generalization (RQ3--RQ4, Sections~\ref{sec:exp-detect} and \ref{sec:exp-hn}).} Across four-family Criteria-Grounded Reddit verification, a symmetric zero-LLM moderation archive ($n=470$), and a leak-free Hacker News benchmark ($n=513$, including a $n=333$ Founders-Only slice), \unshill{} beats surface text and neural baselines while matching or exceeding full-timeline frontier LLM judges at orders-of-magnitude lower end-to-end CPU latency.
+  \item \textbf{Cross-Platform Live RAG Defense (RQ2, Sections~\ref{sec:exp-rag} and \ref{sec:exp-hn}).} Across 1,272 live calls spanning four frontier LLM families over Reddit (controlled GEO, 50 real buyer threads, 14 untouched wild threads) and Hacker News (30 \texttt{Ask HN} threads), we replicate URL+Buzzword filtering backfire on both platforms. End-to-end provenance quarantine reverses this backfire while lifting organic grounding on controlled GEO, 50-thread Reddit, and 30-thread \texttt{Ask HN} benchmarks.
 \end{enumerate}

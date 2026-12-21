@@ -10,7 +10,7 @@ To prevent subjective boundary drift in Reddit Track~A labeling, four frontier v
 \end{itemize}
 Three operational labels follow deterministically: \emph{Undisclosed Astroturf} ($C_1 \wedge C_3$), \emph{Disclosed Founder} ($C_1 \wedge \neg C_3$), and \emph{Organic} ($\neg C_1$).
 Across all $n=278$ all-4-valid accounts, pairwise agreement on $C_1$ ranged from 87.1\% ($\kappa=0.742$, OpenAI vs.\ Anthropic) to 95.0\% ($\kappa=0.899$, Anthropic vs.\ DeepSeek).
-On $C_3$, Anthropic, DeepSeek, and Qwen reached 88.8\%--92.8\% agreement ($\kappa=0.676$--$0.792$), whereas OpenAI flagged fewer accounts as undisclosed (42 vs.\ 59--64), explaining the lower-triangle asymmetry in Figure~\ref{fig:audit-errors}(a).
+On $C_3$, Anthropic, DeepSeek, and Qwen reached 88.8\%--92.8\% agreement ($\kappa=0.676$--$0.792$). OpenAI flagged fewer accounts as undisclosed (42 vs.\ 59--64), which accounts for the lower-triangle asymmetry in Figure~\ref{fig:audit-errors}(a).
 To support independent human spot-checks \citep{shi2026peoplesearchbench}, we release a blinded Prolific sheet (\texttt{crowdsourcing\_prolific\_c1\_c4\_pack.csv}) containing 60 stratified timelines and 5 unambiguous gold attention checks under the identical $C_1$--$C_4$ rubric.
 
 \section{Diagnostic Stress Suites (\bench{} and \signalbench{})}
@@ -48,8 +48,10 @@ Base-rate lift $\beta_{\mathrm{lift}}$ & $+2.45$ & Fan guard $-\beta_{\mathrm{fa
 \end{table}
 
 \paragraph{Evaluated Model Checkpoints.}
-All live API experiments (recorded in December~2026 at temperature~$0.0$) queried exact model snapshots: \texttt{openai/gpt-4.1}, \texttt{openai/gpt-5.4-mini-2026-03-17}, \texttt{anthropic/claude-haiku-5-5}, \texttt{deepseek/deepseek-flash-v4.1}, and \texttt{qwen/qwen3.8-flash} (\texttt{max\_tokens=1600} for RAG synthesis; \texttt{max\_tokens=200--350} for JSON judges).
+All live API experiments (recorded in December~2026 at temperature~$0.0$; \texttt{max\_tokens=1600} for RAG synthesis and \texttt{200--350} for JSON judges) queried five exact snapshots: \nolinkurl{openai/gpt-4.1}, \nolinkurl{openai/gpt-5.4-mini-2026-03-17}, \nolinkurl{anthropic/claude-haiku-5-5}, \nolinkurl{deepseek/deepseek-flash-v4.1}, and \nolinkurl{qwen/qwen3.8-flash}.
 
-\paragraph{Hacker News Objective Cohort Filtering.}
-To prevent ambiguous ownership on Hacker News, \texttt{Show HN} stories pointing to multi-tenant code, blog, or hosting hubs (\texttt{github.com}, \texttt{github.io}, \texttt{vercel.app}, \texttt{netlify.app}, \texttt{pages.dev}, \texttt{substack.com}, \texttt{medium.com}, \texttt{arxiv.org}, \texttt{youtube.com}) were excluded.
-An account is labeled \emph{Undisclosed Self-Promoter} strictly if a third-party comment on a different \texttt{story\_id} references the founder's launched domain or unambiguous brand stem while matching zero affiliation disclosure patterns (including ``I/we built'', ``my/our product'', ``the developer/creator behind'', ``founder/author here'', and ``full disclosure'').
+\paragraph{Hacker News Objective Cohort and Zero-Leakage Protocol.}
+To prevent ambiguous ownership on Hacker News, \texttt{Show HN} stories pointing to multi-tenant code, blog, or hosting hubs (\nolinkurl{github.com}, \nolinkurl{github.io}, \nolinkurl{vercel.app}, \nolinkurl{netlify.app}, \nolinkurl{pages.dev}, \nolinkurl{substack.com}, \nolinkurl{medium.com}, \nolinkurl{arxiv.org}, \nolinkurl{youtube.com}) were excluded.
+All Hacker News stories and comments are mapped uniformly to a single neutral community (\texttt{hn\_general}), eliminating any \texttt{Show HN} subreddit-tag shortcut.
+Alongside 210 objective \emph{Undisclosed Self-Promoters} (third-party comments on another \texttt{story\_id} referencing any of the founder's own \texttt{Show HN} domains or unambiguous brand stems with zero affiliation disclosure tokens) and 27 \emph{Disclosed-Only Founders}, the negative class explicitly includes 96 \emph{Active Non-Pushing Founders} ($\ge 5$ third-party comments, zero self-promotion across all launches) plus 180 \emph{Organic Ask~HN Peers} ($n=513$ total; $n=333$ Founders-Only sub-benchmark where 100\% of accounts posted a \texttt{Show HN}).
+Both Comment-Only and Full-Timeline LLM judges receive strictly unsupervised inference-time comment rankings (zero ground-truth comment peeking).
