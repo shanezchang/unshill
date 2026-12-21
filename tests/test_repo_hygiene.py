@@ -101,7 +101,7 @@ def test_paper_prose_anti_ai_hygiene() -> None:
     for tf in prose_files:
         text = re.sub(r"(?<!\\)%.*", "", tf.read_text(encoding="utf-8"))
         if tf.parent.name == "sections":
-            em_dash_total += len(re.findall(r"(?<!-)---(?!-)", text))
+            em_dash_total += len(re.findall(r"(?<!-)---(?!-)", text)) + text.count("\u2014")
         for m in banned_re.finditer(text):
             hits.append(f"{tf.relative_to(paper_dir)}:{m.group(0)}")
         assert "Consider an engineering lead" not in text, (

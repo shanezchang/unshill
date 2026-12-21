@@ -7,7 +7,7 @@ Every trust score decomposes into inspectable graph, ownership-claim, and tempor
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig3_architecture.pdf}
-\caption{The \unshill{} upstream provenance architecture. Live and archival Reddit streams populate a PostgreSQL~17 corpus $\mathcal{C}=(\mathcal{P},\mathcal{M})$ (left). \textbf{Stage~1} extracts link-less entities, applies syntactic ownership binding to reject stack prepositions, and builds the behavioral graph $\graph=(\users,\subs,\entities)$. \textbf{Stage~2} computes 11 zero-LLM invariants (log-lift bipartite peeling $B^*$, community base-rate lift, temporal $\jsdiv$ pivot splits, shingling/burst cadence, and the loyal-fan guard) inside a smooth log-odds gate or calibrated tree model. \textbf{Stage~3} prunes quarantined nodes from each reply tree $\tree_p$ and passes verified churn, paid WTP, and peer dissent signals to any downstream LLM.}
+\caption{\textbf{\unshill{} scores account provenance in three deterministic stages prior to RAG prompt assembly.} Platform-agnostic streams feed a normalized corpus $\mathcal{C}=(\mathcal{P},\mathcal{M})$ (grey). \textbf{Stage~1} extracts link-less entities, applies syntactic ownership binding, and builds $\graph=(\users,\subs,\entities)$. \textbf{Stage~2} (highlighted core) computes 11 zero-LLM invariants inside a smooth log-odds gate or calibrated tree. \textbf{Stage~3} prunes quarantined nodes from reply tree $\tree_p$ and passes verified signals to any unmodified downstream LLM (Section~\ref{sec:framework}).}
 \label{fig:pipeline}
 \end{figure*}
 
@@ -24,8 +24,9 @@ For supervised calibration, we optionally append 7 continuous summary ratios to 
 
 \paragraph{1. Syntactic Ownership Binding ($z_{\mathrm{self}}$).}
 Naive phrase matching mistakes infrastructure stacks (``I built a store on Shopify'') for product ownership.
-We therefore bind ownership claims only to non-hub external domains and direct-object tokens governed by first-person launch verbs, excluding stack prepositions (\emph{on/using/with/for/in}) and ubiquitous platform names.
-Each later third-party comment mentioning a claimed entity $e \in \mathcal{O}_u$ without a disclosure increments $h^{\mathrm{undisc}}_u$, mapped as $z_{\mathrm{self}}(u) = 1 - \exp(-h^{\mathrm{undisc}}_u)$ for $h^{\mathrm{undisc}}_u \ge 1$ ($0$ otherwise).
+We therefore bind ownership claims only to non-hub external domains and direct-object tokens governed by first-person launch verbs or platform launch prefixes (``Show HN:''), excluding stack prepositions (\emph{on/using/with/for/in}) and ubiquitous platform names.
+To avoid penalizing creator Q\&A inside official launch threads, replies authored inside an account's own \texttt{Show HN:} submission are excluded.
+Each remaining third-party comment mentioning a claimed entity $e \in \mathcal{O}_u$ without disclosure increments $h^{\mathrm{undisc}}_u$, mapped as $z_{\mathrm{self}}(u) = 1 - \exp(-h^{\mathrm{undisc}}_u)$ for $h^{\mathrm{undisc}}_u \ge 1$ ($0$ otherwise).
 
 \paragraph{2. Subreddit Base-Rate Entity Lift ($z_{\mathrm{lift}}, z_{\mathrm{dom}}$).}
 Raw mention frequency penalizes category merchants discussing standard platforms.
@@ -72,7 +73,7 @@ If promotional share jumps from $\le 0.15$ in $W_{\mathrm{early}}$ to $\ge 0.80$
 
 \paragraph{6. Fan Hard-Negative Guard ($z_{\mathrm{fan}}$) and Log-Odds Gate.}
 Accounts active across $\ge 3$ non-promotional communities over $\ge 90$ days with $h^{\mathrm{undisc}}_u = 0$, $\shingle(u) < 0.2$, and no regime shift receive $z_{\mathrm{fan}}(u) = 1$.
-All 11 invariants combine in a smooth log-odds gate with prior weights ($\beta_0 = -2.80$, $\beta_{\mathrm{self}} = 4.40$, $\beta_{\mathrm{dom}} = 2.65$, $\beta_{\mathrm{dup}} = 2.60$, $\beta_{\mathrm{js}} = 2.55$, $\beta_{\mathrm{lift}} = 2.45$, $\beta_{\mathrm{burst}} = 1.95$, $\beta_{\mathrm{title}} = 1.75$, $\beta_{\mathrm{mod}} = 1.35$, $\beta_{\mathrm{iso}} = 0.75$, $\beta_{\mathrm{bip}} = 0.65$, $\beta_{\mathrm{fan}} = 1.65$):
+All 11 invariants combine in a smooth log-odds gate using fixed prior weights (full hyperparameter table in Appendix~\ref{app:hyperparams}, Table~\ref{tab:prior-weights}):
 \begin{equation}
 \begin{aligned}
 \eta(u) &= \beta_0 + \sum_{k \neq \mathrm{fan}} \beta_k z_k(u) - \beta_{\mathrm{fan}} z_{\mathrm{fan}}(u), \\
@@ -81,6 +82,7 @@ p_{\mathrm{risk}}(u) &= \sigma(\eta(u)).
 \label{eq:logodds}
 \end{equation}
 The gate outputs $\trust(u) = \operatorname{round}\!\big(100\,(1 - p_{\mathrm{risk}}(u))\big)$ and quarantines accounts at $\trust(u) \le 75$ ($p_{\mathrm{risk}} \ge 0.25$).
+For supervised deployment, a calibrated linear or shallow gradient-boosted model replaces the fixed prior weights over the 18-dimensional vector.
 
 \begin{proposition}[Camouflage--Visibility Cost Bound]
 \label{prop:camouflage}

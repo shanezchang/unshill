@@ -3,6 +3,7 @@
     <style>
       .sans { font-family: 'Helvetica Neue', 'Segoe UI', Arial, sans-serif; }
       .serif { font-family: Georgia, 'Times New Roman', serif; }
+      .math { font-family: Georgia, 'Times New Roman', serif; font-style: italic; }
       .mono { font-family: Consolas, 'Liberation Mono', monospace; }
       .sec-hdr { font-size: 13px; font-weight: 700; letter-spacing: 0.2px; }
       .sub-hdr { font-size: 11.5px; font-weight: 700; fill: #1E242B; }
@@ -124,11 +125,11 @@
       <rect x="362" y="476" width="122" height="172" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
       <text x="423" y="494" text-anchor="middle" class="sans" font-size="9.6" font-weight="700" fill="#1E242B">Fired Invariants</text>
       <line x1="372" y1="501" x2="474" y2="501" stroke="#D5DCE2" stroke-width="0.9"/>
-      <text x="372" y="519" class="mono" font-size="9.8" font-weight="700" fill="#85323B">z_self = 0.63</text>
+      <text x="372" y="519" class="sans" font-size="10.2" font-weight="700" fill="#85323B"><tspan class="math">z</tspan><tspan font-size="7.6" dy="2.2">self</tspan><tspan dy="-2.2"> = 0.63</tspan></text>
       <text x="372" y="532" class="sans" font-size="8.8" fill="#525C68">Ownership bound</text>
-      <text x="372" y="553" class="mono" font-size="9.8" font-weight="700" fill="#85323B">z_lift = 1.00</text>
+      <text x="372" y="553" class="sans" font-size="10.2" font-weight="700" fill="#85323B"><tspan class="math">z</tspan><tspan font-size="7.6" dy="2.2">lift</tspan><tspan dy="-2.2"> = 1.00</tspan></text>
       <text x="372" y="566" class="sans" font-size="8.8" fill="#525C68">50× vs &lt;2% prior</text>
-      <text x="372" y="587" class="mono" font-size="9.8" font-weight="700" fill="#7A5B1F">z_iso  = 1.00</text>
+      <text x="372" y="587" class="sans" font-size="10.2" font-weight="700" fill="#7A5B1F"><tspan class="math">z</tspan><tspan font-size="7.6" dy="2.2">iso</tspan><tspan dy="-2.2"> = 1.00</tspan></text>
       <text x="372" y="600" class="sans" font-size="8.8" fill="#525C68">No organic subs</text>
       <rect x="372" y="614" width="102" height="24" rx="3" fill="#FAF0F1" stroke="#B5525C" stroke-width="0.9"/>
       <text x="423" y="630" text-anchor="middle" class="sans" font-size="10.2" font-weight="700" fill="#85323B">Trust = 27 / 100</text>

@@ -1,7 +1,7 @@
 \section{Criteria-Grounded Verification Schema and Pairwise Reliability}
 \label{app:criteria}
 
-To avoid subjective boundary drift in account labeling, each of the four frontier verifier families (OpenAI GPT-5.4-mini, Anthropic Claude Haiku~5.5, DeepSeek-v4.1, and Alibaba Qwen-3.8-Flash) evaluated every uniform cross-Reddit timeline independently against four quote-backed boolean predicates:
+To prevent subjective boundary drift in Reddit Track~A labeling, four frontier verifier families (OpenAI GPT-5.4-mini, Anthropic Claude Haiku~5.5, DeepSeek-v4.1, and Alibaba Qwen-3.8-Flash) evaluated every uniform cross-Reddit timeline independently against four quote-backed boolean predicates:
 \begin{itemize}
   \item \textbf{$C_1$ (Commercial Promotion Present):} The account recommends, pitches, or links a commercial product, SaaS tool, agency, or monetized domain.
   \item \textbf{$C_2$ (First-Party Ownership Signal):} The account's cross-subreddit history contains an explicit builder, founder, or employee claim (``I built'', ``my SaaS'', ``our launch'').
@@ -11,20 +11,45 @@ To avoid subjective boundary drift in account labeling, each of the four frontie
 Three operational labels follow deterministically: \emph{Undisclosed Astroturf} ($C_1 \wedge C_3$), \emph{Disclosed Founder} ($C_1 \wedge \neg C_3$), and \emph{Organic} ($\neg C_1$).
 Across all $n=278$ all-4-valid accounts, pairwise agreement on $C_1$ ranged from 87.1\% ($\kappa=0.742$, OpenAI vs.\ Anthropic) to 95.0\% ($\kappa=0.899$, Anthropic vs.\ DeepSeek).
 On $C_3$, Anthropic, DeepSeek, and Qwen reached 88.8\%--92.8\% agreement ($\kappa=0.676$--$0.792$), whereas OpenAI flagged fewer accounts as undisclosed (42 vs.\ 59--64), explaining the lower-triangle asymmetry in Figure~\ref{fig:audit-errors}(a).
-To support independent human spot-checks of auto-verifier calibration \citep{shi2026peoplesearchbench}, we include a blinded Prolific crowdsourcing sheet (\texttt{crowdsourcing\_prolific\_c1\_c4\_pack.csv}) containing 60 stratified timelines and 5 unambiguous gold attention checks under the identical $C_1$--$C_4$ rubric.
+To support independent human spot-checks \citep{shi2026peoplesearchbench}, we release a blinded Prolific sheet (\texttt{crowdsourcing\_prolific\_c1\_c4\_pack.csv}) containing 60 stratified timelines and 5 unambiguous gold attention checks under the identical $C_1$--$C_4$ rubric.
 
 \section{Diagnostic Stress Suites (\bench{} and \signalbench{})}
 \label{app:diagnostic}
 
-Alongside our real-world Track~A and Track~B benchmarks, we maintain two deterministic unit-diagnostic suites for regression testing:
+Alongside our real-world Reddit and Hacker News benchmarks, we maintain two deterministic unit-diagnostic suites for regression testing:
 \begin{itemize}
   \item \textbf{\bench{} ($n=56$ accounts):} Covers explicit URL spammers, link-less single-brand pushers, undisclosed cross-thread founders, template copiers, coordinated multi-account rings, 4 aged-account regime shifts ($\jsdiv \ge 0.85$), and 12 hard negatives (loyal multi-community fans and category-platform experts). Full \unshill{} reaches 100.0\% F1 and 0.0\% HN-FPR with distinct drops per ablated invariant (Table~\ref{tab:provenance-ablations}): removing Base-Rate Lift raises Category-Expert FPR to 100\%, and removing $\jsdiv$ misses all 4 aged pivots.
   \item \textbf{\signalbench{} ($n=24$ nested reply trees):} Evaluates link-less brand extraction (100.0\% F1), directed competitor churn edges (94.7\% F1), paid WTP anchors, and peer dissent traps (97.7\% overall signal F1, 0.0\% trap FPR).
 \end{itemize}
 
-\section{Generalization Beyond Reddit}
-\label{app:generalization}
+\section{Prior Weights, Model Checkpoints, and Hacker News Protocol}
+\label{app:hyperparams}
 
-Although our empirical audit focuses on Reddit given its prominence in live search-RAG pipelines, the same provenance-versus-prose asymmetry holds on other identity-bearing communities indexed by AI agents.
-Examples include Hacker News (\emph{Show HN} launch posts versus third-party comment recommendations), GitHub Discussions and Issues, Stack Overflow tool mentions, and IndieHackers threads.
-Whenever moderation suppresses links while public user histories remain queryable, cross-thread ownership claims, community base-rate lift, bipartite co-advocacy cores, and temporal regime shifts remain observable.
+Table~\ref{tab:prior-weights} lists the fixed prior log-odds weights used by zero-shot \unshill{} (Eq.~\eqref{eq:logodds}) on both Reddit and cross-platform Hacker News transfer without retuning.
+
+\begin{table}[h]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{lc|lc}
+\toprule
+\textbf{Parameter} & \textbf{Value} & \textbf{Parameter} & \textbf{Value} \\
+\midrule
+Intercept $\beta_0$ & $-2.80$ & Broadcast burst $\beta_{\mathrm{burst}}$ & $+1.95$ \\
+Self-claim $\beta_{\mathrm{self}}$ & $+4.40$ & Title dup $\beta_{\mathrm{title}}$ & $+1.75$ \\
+Domain conc. $\beta_{\mathrm{dom}}$ & $+2.65$ & Mod-removal $\beta_{\mathrm{mod}}^*$ & $+1.35$ \\
+5-gram dup $\beta_{\mathrm{dup}}$ & $+2.60$ & Promo isolation $\beta_{\mathrm{iso}}$ & $+0.75$ \\
+Temporal shift $\beta_{\mathrm{js}}$ & $+2.55$ & Bipartite core $\beta_{\mathrm{bip}}$ & $+0.65$ \\
+Base-rate lift $\beta_{\mathrm{lift}}$ & $+2.45$ & Fan guard $-\beta_{\mathrm{fan}}$ & $-1.65$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Fixed zero-shot log-odds weights transfer unmodified from Reddit to Hacker News.} Quarantine fires at $\trust(u) \le 75$ ($p_{\mathrm{risk}} \ge 0.25$). $^*z_{\mathrm{mod}}$ is fixed at zero across all leak-free Track~A, Track~B, and Hacker News evaluations.}
+\label{tab:prior-weights}
+\end{table}
+
+\paragraph{Evaluated Model Checkpoints.}
+All live API experiments (recorded in December~2026 at temperature~$0.0$) queried exact model snapshots: \texttt{openai/gpt-4.1}, \texttt{openai/gpt-5.4-mini-2026-03-17}, \texttt{anthropic/claude-haiku-5-5}, \texttt{deepseek/deepseek-flash-v4.1}, and \texttt{qwen/qwen3.8-flash} (\texttt{max\_tokens=1600} for RAG synthesis; \texttt{max\_tokens=200--350} for JSON judges).
+
+\paragraph{Hacker News Objective Cohort Filtering.}
+To prevent ambiguous ownership on Hacker News, \texttt{Show HN} stories pointing to multi-tenant code, blog, or hosting hubs (\texttt{github.com}, \texttt{github.io}, \texttt{vercel.app}, \texttt{netlify.app}, \texttt{pages.dev}, \texttt{substack.com}, \texttt{medium.com}, \texttt{arxiv.org}, \texttt{youtube.com}) were excluded.
+An account is labeled \emph{Undisclosed Self-Promoter} strictly if a third-party comment on a different \texttt{story\_id} references the founder's launched domain or unambiguous brand stem while matching zero affiliation disclosure patterns (including ``I/we built'', ``my/our product'', ``the developer/creator behind'', ``founder/author here'', and ``full disclosure'').

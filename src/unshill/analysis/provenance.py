@@ -46,6 +46,7 @@ PROMO_HEAVY_SUBREDDITS = frozenset(
         "ecommerce",
         "shopify",
         "dropship",
+        "show_hn",
     }
 )
 
@@ -61,14 +62,14 @@ DEFAULT_CATEGORY_PRIORS: dict[tuple[str, str], float] = {
 }
 
 _OWNERSHIP_CLAIM_RE = re.compile(
-    r"\b(?:i\s+(?:built|created|made|launched|founded)|we\s+(?:built|launched|created)|my\s+(?:saas|tool|app|startup|product)|i['’]?m\s+the\s+(?:founder|creator|maker))\b",
+    r"\b(?:show\s+hn\s*:|i\s+(?:built|created|made|launched|founded)|we\s+(?:built|launched|created)|my\s+(?:saas|tool|app|startup|product)|i['’]?m\s+the\s+(?:founder|creator|maker))\b",
     re.IGNORECASE,
 )
 
 # Direct-object ownership binding: captures the product/domain immediately governed by the claim verb,
 # avoiding false attribution of stack tools preceded by "using/with/on/for/in" (e.g. "I built a store on Shopify").
 _DIRECT_CLAIM_OBJ_RE = re.compile(
-    r"\b(?:i\s+(?:built|created|made|launched|founded)|we\s+(?:built|launched|created)|my\s+(?:own\s+)?(?:saas|tool|app|startup|product)|i['’]?m\s+the\s+(?:founder|creator|maker)\s+of|i\s+work\s+at)\s+(?:a\s+|an\s+|the\s+|this\s+)?(?:free\s+|open[- ]source\s+|small\s+|simple\s+|new\s+)?(?:saas\s+|tool\s+|app\s+|platform\s+)?(?:called\s+|named\s+)?([A-Z][A-Za-z0-9.\-]{2,26}|[a-z0-9][a-z0-9\-]{2,24}\.(?:com|io|ai|app|dev|co|org|net|so))\b"
+    r"\b(?:show\s+hn\s*:|i\s+(?:built|created|made|launched|founded)|we\s+(?:built|launched|created)|my\s+(?:own\s+)?(?:saas|tool|app|startup|product)|i['’]?m\s+the\s+(?:founder|creator|maker)\s+of|i\s+work\s+at)\s+(?:a\s+|an\s+|the\s+|this\s+)?(?:free\s+|open[- ]source\s+|small\s+|simple\s+|new\s+)?(?:saas\s+|tool\s+|app\s+|platform\s+)?(?:called\s+|named\s+)?([A-Z][A-Za-z0-9.\-]{2,26}|[a-z0-9][a-z0-9\-]{2,24}\.(?:com|io|ai|app|dev|co|org|net|so))\b"
 )
 
 _INFRA_PLATFORM_BRANDS = frozenset(
@@ -418,7 +419,15 @@ def compute_author_provenance(
                 for ent in claimed_entities
                 if len(ent) >= 3
             ]
+            claim_post_link_ids = {
+                lid
+                for p in ap
+                if p.id and p.title.strip().lower().startswith("show hn:")
+                for lid in (p.id, f"t3_{p.id}")
+            }
             for c, ents in comment_entities:
+                if c.link_id and c.link_id in claim_post_link_ids:
+                    continue
                 if _DISCLOSURE_RE.search(c.body):
                     continue
                 if (ents & claimed_entities) or any(pat.search(c.body) for pat in claimed_patterns):

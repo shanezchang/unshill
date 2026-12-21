@@ -133,4 +133,5 @@ def get_ablation_scorers() -> list[tuple[str, ScoreFn]]:
         ("  w/o Fan Hard-Neg Guard", make_unshill_scorer(ProvenanceConfig(enable_fan_hard_neg_guard=False))),
         ("  w/o Template Shingles", make_unshill_scorer(ProvenanceConfig(enable_template_shingles=False))),
         ("  w/o Temporal Shift (JS)", make_unshill_scorer(ProvenanceConfig(enable_temporal_shift=False))),
+        ("  w/o Bipartite Graph", make_unshill_scorer(ProvenanceConfig(enable_bipartite_graph=False))),
     ]

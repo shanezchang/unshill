@@ -1,19 +1,17 @@
 \section*{Limitations}
 \label{sec:limitations}
 
-Four boundaries qualify the interpretation and scope of our findings.
-First, Track~A ground truth uses four-family Criteria-Grounded Verification across OpenAI, Anthropic, DeepSeek, and Qwen (Fleiss' $\kappa=0.812$ on $C_1$, $0.838$ on $C_2$, $0.552$ on $C_3$) instead of paid multi-worker crowdsourcing.
-We cross-check this track against a zero-LLM moderation archive (Track~B, $n=357$) and 912 live RAG trials, and we release both a blinded 3-class \texttt{/annotate} workbench and a Prolific $C_1$--$C_4$ rubric with five gold attention checks for independent human verification \citep{shi2026peoplesearchbench}.
-Second, Track~A timeline enrichment retrieves Reddit-wide submissions (\texttt{/reddit/user/posts}) alongside comments from 12 core subreddits.
-As our error anatomy shows, 25\% of Track~A-Strict false negatives are comment-only accounts without submissions, so adding Reddit-wide comment timelines is the primary path to higher recall.
-Third, our brand lexicon covers English B2B SaaS, e-commerce, and developer communities; extending \unshill{} to non-English forums requires localized entity lists and priors.
-Fourth, as shown in Proposition~\ref{prop:camouflage} and Figure~\ref{fig:pareto-srr}(b), a well-resourced operator who strips all URLs, avoids self-claims, and maintains $k \ge 40$ interleaved organic posts per account can evade static ratios.
-\unshill{} raises the operational cost floor of stealth campaigns and favors pairing zero-shot triggers with calibrated trees, without claiming impossibility of evasion.
+Four boundaries qualify the scope of our findings.
+First, Reddit Track~A ground truth relies on four-family Criteria-Grounded Verification across OpenAI, Anthropic, DeepSeek, and Qwen (Fleiss' $\kappa=0.812$ on $C_1$, $0.838$ on $C_2$, $0.552$ on $C_3$) rather than paid crowdsourcing.
+To prevent any circularity, we pair Track~A with two strictly zero-LLM real-world benchmarks (an expanded Reddit moderator-removal archive, Track~B, $n=470$, and an objective Hacker News \texttt{Show HN} undisclosed-founder benchmark, $n=362$) plus 1,272 live RAG trials, and release a blinded 3-class \texttt{/annotate} workbench and Prolific $C_1$--$C_4$ rubric for independent human audits \citep{shi2026peoplesearchbench}.
+Second, Reddit API restrictions limit Track~A enrichment to submission timelines (\texttt{/reddit/user/posts}) plus comments from 12 core subreddits, causing 25\% of Reddit false negatives on comment-only accounts; our Hacker News results (where full comment histories are public and \unshill{}+GBDT reaches 87.1\% F1) directly confirm the recall upside of full comment-timeline access.
+Third, our brand lexicon targets English B2B SaaS, e-commerce, and developer forums; non-English communities require localized entity lexicons and community priors.
+Fourth, as formalized in Proposition~\ref{prop:camouflage} and measured in Figure~\ref{fig:pareto-srr}(b), an adversary who strips every URL, avoids launch claims, and sustains $k \ge 40$ interleaved organic posts per account can evade static lifetime ratios; \unshill{} raises operational campaign cost and favors pairing zero-shot triggers with calibrated trees without claiming impossibility of evasion.
 
 \section*{Ethics Statement}
 \label{sec:ethics}
 
 \unshill{} performs passive observation and defensive context purification only.
 The codebase contains no automated posting, voting, or outbound marketing functionality.
-We report model-assisted verification transparently without conflating it with human annotation, including all four verifier families, atomic predicates, Fleiss' $\kappa$ values, and OpenAI's leniency gap on $C_3$.
-Because provenance scores reflect structural risk indicators rather than legal proof of undisclosed payment, \unshill{} outputs inspectable behavioral flags instead of defamatory attributions against named individuals or small vendors, and applies deterministic salted hashing to ordinary usernames and small domains in public exports.
+We report model-assisted verification on Reddit Track~A transparently alongside our two zero-LLM ground-truth tracks, including all verifier families, Fleiss' $\kappa$ statistics, and OpenAI's disclosure leniency gap on $C_3$.
+Because provenance scores represent structural risk indicators rather than legal proof of undisclosed compensation, \unshill{} emits inspectable behavioral flags instead of defamatory attributions against named individuals or small vendors, uses synthetic placeholder vendor names in controlled injection trials, and applies deterministic salted hashing to ordinary usernames and small domains in public exports.

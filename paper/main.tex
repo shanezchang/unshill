@@ -1,4 +1,4 @@
-% Unshill — Modular LaTeX Manuscript (v3.1 · ACL / EMNLP Author-Year Ready)
+% Unshill — Modular LaTeX Manuscript (v4.0 · ACL / EMNLP / WWW Author-Year Ready)
 % Compiles cleanly on Overleaf / TeX Live / Tectonic without external conference .sty files.
 % For official ACL/EMNLP submission, swap to \documentclass[11pt]{article} + \usepackage[review]{acl}.
 \documentclass[10pt,twocolumn]{article}
@@ -63,6 +63,9 @@
 
 \clearpage
 \appendix
+\setcounter{table}{0}
+\renewcommand{\thetable}{A.\arabic{table}}
+\renewcommand{\theHtable}{A.\arabic{table}}
 \input{sections/08_appendix}
 
 \end{document}

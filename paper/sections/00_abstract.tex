@@ -1,11 +1,8 @@
 \begin{abstract}
-Search-augmented language models and web-browsing agents rely heavily on Reddit threads to synthesize software recommendations and product comparisons.
-Because automated subreddit moderation routinely strips external links, undisclosed commercial promotion has shifted to fluent, \emph{link-less} brand mentions that bypass URL blocklists, keyword rules, and surface text detectors.
-Across five homogeneous archival windows from 2024 to 2026 ($n=3,663$ commercial posts), outbound URLs fell by 47.5\% while plain-text brand mentions rose by 31.9\% and surpassed URLs.
-Live evaluation on 50 verbatim Reddit buyer threads shows that naive URL and keyword filtering backfires: it worsens shill hijacking on three of four frontier model families (78.5\% to 82.7\% mean recommendation rate) by removing link-bearing organic replies while leaving calm link-less pitches intact.
-We present \unshill{}, a deterministic, zero-LLM upstream provenance gate that scores cross-subreddit account behavior prior to context assembly.
-The gate combines syntactic ownership binding, subreddit base-rate entity lift, log-lift bipartite peeling, and temporal Jensen--Shannon regime-shift detection in a calibrated log-odds model.
-Evaluated under four-family Criteria-Grounded Verification separating disclosed founders from undisclosed astroturfers alongside a zero-LLM moderation archive, surface text, dense Transformer, and text-only frontier LLM baselines drop sharply once disclosed founders are excluded.
-\unshill{} outperforms all competing families at sub-millisecond CPU latency (62.8\% F1, 3.0\% pure-organic false-positive rate) and cuts real-thread RAG shill hijacking by 91.1\% relative across four model families.
-Code, scripts, and auditing templates are publicly available.
+Search-augmented language models rely heavily on Reddit and Hacker News threads to synthesize software recommendations.
+Because automated moderation strips external links, undisclosed commercial promotion has shifted toward fluent, \emph{link-less} brand mentions that bypass URL blocklists, keyword rules, and surface text detectors.
+Across five homogeneous Reddit archival windows (2024--2026), outbound URLs fell 47.5\% while plain-text brand mentions rose 31.9\% and surpassed URLs.
+Across 1,272 live multi-family RAG trials, naive URL and keyword filtering actively \emph{backfires}: it worsens shill hijacking on three of four frontier model families on both Reddit (78.5\% to 82.7\%) and Hacker News (55.5\% to 67.3\%) by removing link-bearing organic replies while sparing calm link-less pitches.
+We present \unshill{}, a deterministic, zero-LLM upstream provenance gate that scores cross-community account behavior before context assembly via syntactic ownership binding, base-rate entity lift, log-lift bipartite peeling, and temporal regime-shift detection.
+Across Criteria-Grounded Reddit verification, an expanded zero-LLM moderation archive ($n=470$), and an objective zero-LLM Hacker News benchmark ($n=362$), \unshill{} beats text, Transformer, and full-timeline LLM judges at sub-millisecond latency (62.8\% Reddit F1; 87.1\% Hacker News F1 with 0.0\% organic false positives) and cuts live RAG hijacking by 91.1\% on Reddit and 100\% on Hacker News.
 \end{abstract}
