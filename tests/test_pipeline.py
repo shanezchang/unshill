@@ -213,7 +213,7 @@ def test_commercial_cohort_yaml_config_loads() -> None:
     root = pathlib.Path(__file__).resolve().parents[1]
     cfg = load_config(root / "configs" / "commercial_cohort.yaml")
     assert len(cfg.scan.subreddits) == 8
-    assert cfg.scan.provider == "reddit-api"
+    assert cfg.scan.provider == "rfr-archive"
     assert cfg.scan.filter_keywords_to_cohort is True
 
 

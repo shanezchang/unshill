@@ -148,9 +148,9 @@ def fraudar_bipartite_peeling(
     base_scores = {u: min(1.0, u_wdeg[u] / max(1e-9, max_u_deg)) for u in active_u}
 
     heap: list[tuple[float, str, str]] = []
-    for u, deg in u_wdeg.items():
+    for u, deg in sorted(u_wdeg.items()):
         heapq.heappush(heap, (deg, "u", u))
-    for e, deg in e_wdeg.items():
+    for e, deg in sorted(e_wdeg.items()):
         heapq.heappush(heap, (deg, "e", e))
 
     best_density = total_weight / max(1, len(active_u) + len(active_e))
@@ -165,7 +165,7 @@ def fraudar_bipartite_peeling(
                 continue
             active_u.remove(node)
             peel_order.append(("u", node))
-            for e, w in u_adj[node].items():
+            for e, w in sorted(u_adj[node].items()):
                 if e in active_e:
                     total_weight -= w
                     e_wdeg[e] = max(0.0, e_wdeg[e] - w)
@@ -175,7 +175,7 @@ def fraudar_bipartite_peeling(
                 continue
             active_e.remove(node)
             peel_order.append(("e", node))
-            for u, w in e_adj[node].items():
+            for u, w in sorted(e_adj[node].items()):
                 if u in active_u:
                     total_weight -= w
                     u_wdeg[u] = max(0.0, u_wdeg[u] - w)

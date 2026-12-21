@@ -331,9 +331,9 @@ def compute_author_provenance(
             dated_items.append((p.created_utc, sub_low, ents))
             if cfg.enable_self_claim_match:
                 claimed_entities.update(_extract_claimed_entities(full_text, p_doms, p_brands))
-            for dom in p_doms:
+            for dom in sorted(p_doms):
                 domain_counts[dom] += 1
-            for br in p_brands:
+            for br in sorted(p_brands):
                 brand_counts[br] += 1
                 brand_subs_used[br][sub_low] += 1
 
@@ -356,9 +356,9 @@ def compute_author_provenance(
             dated_items.append((c.created_utc, sub_low, ents))
             if cfg.enable_self_claim_match:
                 claimed_entities.update(_extract_claimed_entities(c.body, c_doms, c_brands))
-            for dom in c_doms:
+            for dom in sorted(c_doms):
                 domain_counts[dom] += 1
-            for br in c_brands:
+            for br in sorted(c_brands):
                 brand_counts[br] += 1
                 brand_subs_used[br][sub_low] += 1
 
@@ -453,7 +453,7 @@ def compute_author_provenance(
 
         total_dom_mentions = sum(domain_counts.values())
         if domain_counts:
-            top_dom, top_cnt = domain_counts.most_common(1)[0]
+            top_dom, top_cnt = min(domain_counts.items(), key=lambda kv: (-kv[1], kv[0].lower()))
             top_share = round(top_cnt / total, 3)
             hhi = round(sum((cnt / total_dom_mentions) ** 2 for cnt in domain_counts.values()), 3)
         else:
@@ -462,7 +462,7 @@ def compute_author_provenance(
         top_brand_lift = 0.0
         top_brand_base_rate = 0.0
         if brand_counts:
-            top_brand, top_brand_cnt = brand_counts.most_common(1)[0]
+            top_brand, top_brand_cnt = min(brand_counts.items(), key=lambda kv: (-kv[1], kv[0].lower()))
             top_brand_share = round(top_brand_cnt / total, 3)
             used_subs = brand_subs_used[top_brand]
             weighted_prior = sum(

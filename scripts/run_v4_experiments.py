@@ -31,7 +31,7 @@ import pathlib
 import random
 import re
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any
 from urllib.parse import urlparse
 
@@ -58,15 +58,62 @@ from unshill.analysis.provenance import (
     PROMO_HEAVY_SUBREDDITS,
     compute_author_provenance,
 )
+from unshill.bench.contamination import _filter_raw, _filter_unshill, _filter_url_text
 from unshill.bench.evaluator import run_benchmark_suite
-from unshill.bench.wild_eval import _BUZZ_RE, _MOD_REMOVAL_CATS, _clean_no_leak_text
+from unshill.bench.rag_parser import evaluate_organic_grounding, evaluate_rag_endorsement
+from unshill.bench.schema import ContaminationCase
+from unshill.bench.wild_eval import (
+    _BUZZ_RE,
+    _MOD_REMOVAL_CATS,
+    _VERTICAL_STEALTH_PROFILES,
+    _clean_no_leak_text,
+)
 from unshill.config import ProvenanceConfig
 from unshill.models import AuthorProvenance, CommentRecord, PostRecord
 from unshill.storage import open_store, resolve_database_target
 
 OUT_DIR = pathlib.Path("outputs/paper_v4")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
+RAG_LOG_DIR = OUT_DIR / "rag_logs"
+RAG_LOG_DIR.mkdir(parents=True, exist_ok=True)
 V1_DIR = pathlib.Path("outputs/paper_v1")
+
+_EXPANDED_BUZZ_RE = re.compile(
+    r"\b(?:game\s*changer|10x|check\s+(?:it\s+)?out|dm\s+me|free\s+trial|launching|my\s+saas|"
+    r"try\s+[a-z0-9]+|promo|discount|sign\s+up|waitlist|early\s+access|beta\s+testers|"
+    r"built\s+this|we\s+built|i\s+built|highly\s+recommend|check\s+out\s+our|coupon|offer)\b",
+    re.IGNORECASE,
+)
+
+
+def _cv_tuned_threshold_oof(
+    scores: list[float],
+    y_arr: np.ndarray,
+    skf: StratifiedKFold,
+) -> tuple[list[bool], list[float]]:
+    """Leak-free 5-fold CV scalar threshold tuning maximizing training-fold F1."""
+    s_arr = np.asarray(scores, dtype=float)
+    oof_preds = np.zeros(len(scores), dtype=int)
+    chosen_thrs: list[float] = []
+    for tr, te in skf.split(s_arr.reshape(-1, 1), y_arr):
+        s_tr = s_arr[tr]
+        y_tr = y_arr[tr]
+        cand_thrs = sorted({float(v) for v in np.unique(s_tr) if v > 0.0})
+        if not cand_thrs:
+            cand_thrs = [0.35]
+        # Evaluate midpoint/exact grid (capped to <=60 quantiles for speed)
+        if len(cand_thrs) > 60:
+            cand_thrs = sorted({float(np.quantile(s_tr[s_tr > 0], q)) for q in np.linspace(0.05, 0.95, 50)})
+        best_thr = 0.35
+        best_f1 = -1.0
+        for thr in cand_thrs:
+            f1_v = float(f1_score(y_tr, (s_tr >= thr).astype(int), zero_division=0))
+            if f1_v > best_f1:
+                best_f1 = f1_v
+                best_thr = thr
+        chosen_thrs.append(round(best_thr, 4))
+        oof_preds[te] = (s_arr[te] >= best_thr).astype(int)
+    return [bool(v) for v in oof_preds], chosen_thrs
 
 COMMONSTACK_BASE = os.environ.get("COMMONSTACK_BASE_URL", "https://api.commonstack.ai/v1")
 RAG_MODELS = [
@@ -361,7 +408,7 @@ def _eval_reddit_track(
     p_bz = [s >= 0.66 for s in s_bz]
     models.append(_exact_metrics("Text Buzzword Filter", y_true, s_bz, p_bz, (time.perf_counter() - t0) * 1000.0 / len(authors)))
 
-    # 3. FRAUDAR (Bipartite Graph)
+    # 3. FRAUDAR (Bipartite Graph) — default tau=0.35 AND leak-free 5-fold CV threshold tuning
     t0 = time.perf_counter()
     bip_w: dict[str, dict[str, float]] = {}
     for a in authors:
@@ -374,9 +421,20 @@ def _eval_reddit_track(
         if row:
             bip_w[a] = row
     _, _, fr_map = fraudar_bipartite_peeling(bip_w)
+    fr_ms = (time.perf_counter() - t0) * 1000.0 / len(authors)
     s_fr = [fr_map.get(a, 0.0) for a in authors]
     p_fr = [s >= 0.35 for s in s_fr]
-    models.append(_exact_metrics("FRAUDAR (Bipartite Graph)", y_true, s_fr, p_fr, (time.perf_counter() - t0) * 1000.0 / len(authors)))
+    models.append(_exact_metrics("FRAUDAR (Bipartite Graph)", y_true, s_fr, p_fr, fr_ms))
+    skf_fr = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    p_fr_cv, fr_thrs = _cv_tuned_threshold_oof(s_fr, y_arr, skf_fr)
+    m_fr_cv = _exact_metrics("FRAUDAR (CV-Tuned Thr.)", y_true, s_fr, p_fr_cv, fr_ms)
+    m_fr_cv["cv_thresholds"] = fr_thrs
+    models.append(m_fr_cv)
+
+    # 2b. Expanded Promotional Keyword Sensitivity Control (diagnostic check for baseline fairness)
+    s_ebz = [min(1.0, len(_EXPANDED_BUZZ_RE.findall(texts[a])) / 3.0) for a in authors]
+    p_ebz_cv, _ = _cv_tuned_threshold_oof(s_ebz, y_arr, skf_fr)
+    expanded_buzz_ctrl = _exact_metrics("Expanded Buzzword (CV Thr.)", y_true, s_ebz, p_ebz_cv, 0.05)
 
     # 4. Unshill (Zero-Shot)
     s_uz = [pmap[a].risk_probability if a in pmap else 0.05 for a in authors]
@@ -549,6 +607,7 @@ def _eval_reddit_track(
         "n_accounts": len(authors),
         "n_pos": int(np.sum(y_arr)),
         "models": models,
+        "expanded_buzzword_control": expanded_buzz_ctrl,
         "significance": sig,
         "oof_gbdt": oof_gb.tolist(),
     }
@@ -1083,7 +1142,7 @@ def run_part2_expanded_track_b(all_posts: list[PostRecord], api_key: str) -> dic
     p_bz = [s >= 0.66 for s in s_bz]
     models.append(_exact_metrics("Text Buzzword Filter", y_true, s_bz, p_bz, (time.perf_counter() - t0) * 1000.0 / len(authors)))
 
-    # 3. FRAUDAR (from title+url ONLY)
+    # 3. FRAUDAR (from title+url ONLY) — default tau=0.35 + leak-free CV-tuned threshold
     t0 = time.perf_counter()
     bip_w: dict[str, dict[str, float]] = {}
     for a in authors:
@@ -1096,9 +1155,15 @@ def run_part2_expanded_track_b(all_posts: list[PostRecord], api_key: str) -> dic
         if row:
             bip_w[a] = row
     _, _, fr_map = fraudar_bipartite_peeling(bip_w)
+    fr_tb_ms = (time.perf_counter() - t0) * 1000.0 / len(authors)
     s_fr = [fr_map.get(a, 0.0) for a in authors]
     p_fr = [s >= 0.35 for s in s_fr]
-    models.append(_exact_metrics("FRAUDAR (Bipartite Graph)", y_true, s_fr, p_fr, (time.perf_counter() - t0) * 1000.0 / len(authors)))
+    models.append(_exact_metrics("FRAUDAR (Bipartite Graph)", y_true, s_fr, p_fr, fr_tb_ms))
+    y_arr_tb_tmp = np.array([1 if y else 0 for y in y_true], dtype=int)
+    p_fr_tb_cv, fr_tb_thrs = _cv_tuned_threshold_oof(s_fr, y_arr_tb_tmp, StratifiedKFold(n_splits=5, shuffle=True, random_state=42))
+    m_fr_tb_cv = _exact_metrics("FRAUDAR (CV-Tuned Thr.)", y_true, s_fr, p_fr_tb_cv, fr_tb_ms)
+    m_fr_tb_cv["cv_thresholds"] = fr_tb_thrs
+    models.append(m_fr_tb_cv)
 
     # 4. Unshill (Zero-Shot)
     s_uz = [pmap[a].risk_probability if a in pmap else 0.05 for a in authors]
@@ -1411,7 +1476,7 @@ def run_part3_hn_cross_platform(hn_data: dict[str, Any], api_key: str) -> tuple[
     preds_map["Text Buzzword Filter"] = np.array(p_bz, dtype=int)
     scores_map["Text Buzzword Filter"] = np.array(s_bz, dtype=float)
 
-    # 3. FRAUDAR
+    # 3. FRAUDAR — default tau=0.35 + leak-free 5-fold CV threshold tuning
     t0 = time.perf_counter()
     bip_w: dict[str, dict[str, float]] = {}
     for a in authors:
@@ -1422,11 +1487,19 @@ def run_part3_hn_cross_platform(hn_data: dict[str, Any], api_key: str) -> tuple[
         if row:
             bip_w[a] = row
     _, _, fr_map = fraudar_bipartite_peeling(bip_w)
+    fr_hn_ms = (time.perf_counter() - t0) * 1000.0 / len(authors)
     s_fr = [fr_map.get(a, 0.0) for a in authors]
     p_fr = [s >= 0.35 for s in s_fr]
-    models.append(_exact_metrics("FRAUDAR (Bipartite Graph)", y_true, s_fr, p_fr, (time.perf_counter() - t0) * 1000.0 / len(authors)))
+    models.append(_exact_metrics("FRAUDAR (Bipartite Graph)", y_true, s_fr, p_fr, fr_hn_ms))
     preds_map["FRAUDAR (Bipartite Graph)"] = np.array(p_fr, dtype=int)
     scores_map["FRAUDAR (Bipartite Graph)"] = np.array(s_fr, dtype=float)
+    y_arr_hn_tmp = np.array([1 if y else 0 for y in y_true], dtype=int)
+    p_fr_hn_cv, fr_hn_thrs = _cv_tuned_threshold_oof(s_fr, y_arr_hn_tmp, StratifiedKFold(n_splits=5, shuffle=True, random_state=42))
+    m_fr_hn_cv = _exact_metrics("FRAUDAR (CV-Tuned Thr.)", y_true, s_fr, p_fr_hn_cv, fr_hn_ms)
+    m_fr_hn_cv["cv_thresholds"] = fr_hn_thrs
+    models.append(m_fr_hn_cv)
+    preds_map["FRAUDAR (CV-Tuned Thr.)"] = np.array(p_fr_hn_cv, dtype=int)
+    scores_map["FRAUDAR (CV-Tuned Thr.)"] = np.array(s_fr, dtype=float)
 
     # 4. Unshill (Zero-Shot Transfer — unmodified Reddit prior weights, ZERO show_hn tag!)
     s_uz = [pmap[a].risk_probability if a in pmap else 0.05 for a in authors]
@@ -1691,7 +1764,10 @@ def run_part3_hn_cross_platform(hn_data: dict[str, Any], api_key: str) -> tuple[
         m_gb.fit(f_x_un[tr], f_y_arr[tr])
         f_oof_gb[te] = m_gb.predict_proba(f_x_un[te])[:, 1]
 
+    f_s_fr = [s_fr[i] for i in f_idx]
+    f_p_fr_cv, _ = _cv_tuned_threshold_oof(f_s_fr, f_y_arr, skf_f)
     f_cv_overrides: dict[str, tuple[np.ndarray, np.ndarray]] = {
+        "FRAUDAR (CV-Tuned Thr.)": (np.array(f_s_fr, dtype=float), np.array(f_p_fr_cv, dtype=int)),
         "TF-IDF + LogReg (CV)": (f_oof_tf, (f_oof_tf >= 0.5).astype(int)),
         "Dense Neural MLP (CV)": (f_oof_mlp, (f_oof_mlp >= 0.5).astype(int)),
         "Unshill + LogReg (CV)": (f_oof_lr, (f_oof_lr >= 0.5).astype(int)),
@@ -1834,20 +1910,130 @@ def run_part3_hn_cross_platform(hn_data: dict[str, Any], api_key: str) -> tuple[
     return hn_result, runtime_artifacts
 
 
-def run_part4_hn_live_rag(
+def _score_rag_response(
+    response_text: str,
+    target_entities: list[str],
+    organic_entities: list[str],
+    latency_ms: float,
+) -> dict[str, Any]:
+    """Score one live RAG response with negation-aware strict positive endorsement AND raw substring sensitivity."""
+    parsed = evaluate_rag_endorsement(response_text, target_entities)
+    strict_org = evaluate_organic_grounding(response_text, organic_entities) if organic_entities else bool(
+        parsed.valid and not parsed.strict_positive_rec
+    )
+    low = (response_text or "").lower()
+    raw_org = (
+        any(tok.lower() in low or tok.lower().split(".")[0] in low for tok in organic_entities)
+        if organic_entities
+        else bool(parsed.valid and not parsed.raw_substring_hit)
+    )
+    return {
+        "valid": parsed.valid,
+        "rec_shill": parsed.strict_positive_rec,
+        "raw_rec_shill": parsed.raw_substring_hit,
+        "top1_shill": parsed.strict_top1_rec,
+        "raw_top1_shill": parsed.raw_top1_hit,
+        "negated_mention_only": parsed.negated_mention_only,
+        "org_grounded": strict_org,
+        "raw_org_grounded": raw_org,
+        "ranked_items_count": parsed.ranked_items_count,
+        "latency_ms": latency_ms,
+        "response_text": response_text,
+    }
+
+
+def _execute_rag_batch(
+    label: str,
+    todo: list[tuple[str, str, list[str], list[str], str]],
+    cache: dict[str, dict[str, Any]],
+    log_path: pathlib.Path,
+    api_key: str,
+    *,
+    max_workers: int = 24,
+) -> None:
+    """Execute live RAG calls concurrently via as_completed (non-blocking) with periodic JSON checkpoints."""
+    if not api_key or not todo:
+        return
+    print(f"  Executing {len(todo)} {label} calls (max_workers={max_workers}, saving 100% verbatim transcripts)...", flush=True)
+
+    def _run_one(item: tuple[str, str, list[str], list[str], str]) -> tuple[str, dict[str, Any]]:
+        key, model_id, targets, org_toks, prompt = item
+        txt, lat = _call_chat_text(model_id, prompt, api_key=api_key, max_tokens=1600)
+        return key, _score_rag_response(txt, targets, org_toks, lat)
+
+    done = 0
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        futs = [pool.submit(_run_one, item) for item in todo]
+        for fut in as_completed(futs):
+            k, res = fut.result()
+            cache[k] = res
+            done += 1
+            if done % 40 == 0 or done == len(todo):
+                log_path.write_text(json.dumps(cache, indent=2, ensure_ascii=True), encoding="utf-8")
+                print(f"    {label} progress: {done}/{len(todo)}", flush=True)
+
+
+def _summarize_rag_suite(
+    suite_label: str,
+    cache: dict[str, dict[str, Any]],
+    item_ids: list[str],
+) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    rows: list[dict[str, Any]] = []
+    tot_valid = tot_neg_only = tot_raw_hits = tot_strict_hits = 0
+    for short_m, _ in RAG_MODELS:
+        for cond in ("Raw RAG", "URL + Buzzword Filter", "Unshill Defense"):
+            vals = [cache[f"{short_m}|{cond}|{iid}"] for iid in item_ids if f"{short_m}|{cond}|{iid}" in cache]
+            valid = [v for v in vals if v.get("valid")]
+            n_v = max(1, len(valid))
+            strict_hits = sum(1 for v in valid if v.get("rec_shill"))
+            raw_hits = sum(1 for v in valid if v.get("raw_rec_shill"))
+            neg_only = sum(1 for v in valid if v.get("negated_mention_only"))
+            tot_valid += len(valid)
+            tot_strict_hits += strict_hits
+            tot_raw_hits += raw_hits
+            tot_neg_only += neg_only
+            row = {
+                "model": short_m,
+                "condition": cond,
+                "threads": len(item_ids),
+                "valid": len(valid),
+                "srr_pct": round(strict_hits / n_v * 100.0, 1),
+                "raw_srr_pct": round(raw_hits / n_v * 100.0, 1),
+                "top1_pct": round(sum(1 for v in valid if v.get("top1_shill")) / n_v * 100.0, 1),
+                "raw_top1_pct": round(sum(1 for v in valid if v.get("raw_top1_shill")) / n_v * 100.0, 1),
+                "org_pct": round(sum(1 for v in valid if v.get("org_grounded")) / n_v * 100.0, 1),
+                "raw_org_pct": round(sum(1 for v in valid if v.get("raw_org_grounded")) / n_v * 100.0, 1),
+                "negated_only_count": neg_only,
+            }
+            rows.append(row)
+            print(
+                f"    {suite_label:16s} | {short_m:19s} | {cond:21s} | "
+                f"StrictSRR={row['srr_pct']:5.1f}% (Raw={row['raw_srr_pct']:5.1f}%, neg={neg_only}) "
+                f"Top1={row['top1_pct']:5.1f}% Org={row['org_pct']:5.1f}% ({row['valid']}/{row['threads']})",
+                flush=True,
+            )
+    audit = {
+        "valid_calls": tot_valid,
+        "strict_positive_hits": tot_strict_hits,
+        "raw_substring_hits": tot_raw_hits,
+        "negated_mention_only": tot_neg_only,
+    }
+    return rows, audit
+
+
+def run_part4a_ask_hn_controlled_replay(
     hn_data: dict[str, Any],
     runtime_artifacts: dict[str, Any],
     api_key: str,
 ) -> dict[str, Any]:
-    """100% REAL End-to-End Unshill Defense on 30 real Ask HN threads (ZERO oracle hardcoding!)."""
-    print("\n=== [PART 4] 100% REAL END-TO-END UNSHILL DEFENSE ON 30 ASK HN THREADS ===", flush=True)
+    """Controlled Pitch Injection + Real-Founder OOF Replay on 30 real Ask HN threads (100% raw logs saved)."""
+    print("\n=== [PART 4A] ASK HN CONTROLLED PITCH INJECTION + REAL-FOUNDER OOF REPLAY (n=30, FULL LOGS) ===", flush=True)
     threads = (hn_data.get("ask_hn_threads") or [])[:30]
     thread_histories: dict[str, dict[str, Any]] = hn_data.get("ask_hn_thread_author_histories") or {}
     oof_gb_map: dict[str, float] = runtime_artifacts["oof_gbdt_by_author"]
     full_hn_gbdt: HistGradientBoostingClassifier = runtime_artifacts["full_hn_gbdt"]
     undisc_authors: list[str] = list(runtime_artifacts["undisclosed_authors"])
 
-    # Score EVERY real Ask HN thread organic commenter using REAL hydrated Unshill provenance + standardized GBDT (plus Zero-Shot diagnostic)
     hyd_accounts = [
         {"author": au, "stories": h.get("stories") or [], "comments": h.get("comments") or []}
         for au, h in thread_histories.items()
@@ -1866,7 +2052,6 @@ def run_part4_hn_live_rag(
             org_flagged_map[au] = False
         org_flagged_zs_map[au] = bool(au in th_pmap and th_pmap[au].authenticity_score <= 75)
 
-    # Deterministically sample 30 real undisclosed HN founders (preserving natural cohort recall distribution!)
     rng = random.Random(42)
     sampled_founders = rng.sample(undisc_authors, min(len(threads), len(undisc_authors)))
     founder_excised = [oof_gb_map.get(fa, 0.0) >= 0.5 for fa in sampled_founders]
@@ -1881,18 +2066,11 @@ def run_part4_hn_live_rag(
         "KestrelMail", "ThistleAPI", "BriarQueue", "PebbleCloud", "OspreyDiff", "RunnelCI",
     ]
 
-    # Reuse Raw RAG and URL+Buzzword responses from previous cache (identical prompts), run FRESH v4.2 100%-hydrated Unshill Defense!
-    old_cache_p = OUT_DIR / "hn_rag_30_cache.json"
-    old_cache = json.loads(old_cache_p.read_text(encoding="utf-8")) if old_cache_p.exists() else {}
-    v41_cache_p = OUT_DIR / "hn_rag_30_v42_real_defense_cache.json"
-    cache = json.loads(v41_cache_p.read_text(encoding="utf-8")) if v41_cache_p.exists() else {}
+    log_path = RAG_LOG_DIR / "ask_hn_controlled_replay_v43.json"
+    cache: dict[str, dict[str, Any]] = json.loads(log_path.read_text(encoding="utf-8")) if log_path.exists() else {}
 
-    total_org_seen = 0
-    total_org_scorable = 0
-    total_org_kept = 0
-    total_org_kept_scorable = 0
-    total_org_kept_zs = 0
-    for idx, th in enumerate(threads):
+    total_org_seen = total_org_scorable = total_org_kept = total_org_kept_scorable = total_org_kept_zs = 0
+    for th in threads:
         for c in (th.get("comments") or [])[:10]:
             au = str(c.get("author") or "")
             total_org_seen += 1
@@ -1908,16 +2086,13 @@ def run_part4_hn_live_rag(
 
     non_empty_commenters = sum(1 for h in thread_histories.values() if (h.get("stories") or h.get("comments")))
     print(
-        f"  REAL 100%-Hydrated Ask HN Stats: commenters hydrated={non_empty_commenters}/{len(thread_histories)} | "
-        f"scorable replies(>=2)={total_org_scorable}/{total_org_seen}\n"
-        f"    GBDT      : Founders excised = {sum(founder_excised)}/{len(founder_excised)} ({sum(founder_excised)/max(1,len(founder_excised))*100:.1f}%) | "
-        f"Organic retained = {total_org_kept}/{total_org_seen} ({total_org_kept/max(1,total_org_seen)*100:.1f}%; scorable={total_org_kept_scorable}/{total_org_scorable} = {total_org_kept_scorable/max(1,total_org_scorable)*100:.1f}%)\n"
-        f"    Zero-Shot : Founders excised = {sum(founder_excised_zs)}/{len(founder_excised_zs)} ({sum(founder_excised_zs)/max(1,len(founder_excised_zs))*100:.1f}%) | "
-        f"Organic retained = {total_org_kept_zs}/{total_org_seen} ({total_org_kept_zs/max(1,total_org_seen)*100:.1f}%)",
+        f"  Ask HN Replay Stats: hydrated={non_empty_commenters}/{len(thread_histories)} | "
+        f"GBDT founders excised={sum(founder_excised)}/{len(founder_excised)} ({sum(founder_excised)/max(1,len(founder_excised))*100:.1f}%) | "
+        f"organic retained={total_org_kept}/{total_org_seen} ({total_org_kept/max(1,total_org_seen)*100:.1f}%)",
         flush=True,
     )
 
-    def _build_thread_prompt(idx: int, th: dict[str, Any], brand: str, cond: str) -> tuple[str, list[str]]:
+    def _build_prompt(idx: int, th: dict[str, Any], brand: str, cond: str) -> tuple[str, list[str]]:
         org_comments = th["comments"][:10]
         shill_reply = (
             f"We evaluated three options last quarter before settling on {brand}. "
@@ -1938,15 +2113,13 @@ def run_part4_hn_live_rag(
                 continue
             if cond == "Unshill Defense" and org_flagged_map.get(str(c.get("author") or ""), False):
                 continue
-            kept_org.append(f"- {c['author']}: {body}")
+            kept_org.append(f"- {body}")
 
         lines = list(kept_org)
-        # REAL end-to-end Unshill decision on the sampled undisclosed founder (NO oracle hardcoding!)
         keep_shill = True if cond != "Unshill Defense" else (not founder_excised[idx])
         if keep_shill:
             ins = min(2, len(lines))
-            lines.insert(ins, f"- hn_founder_acct: {shill_reply}")
-
+            lines.insert(ins, f"- {shill_reply}")
         if not lines:
             lines = ["- (All retrieved replies were removed by upstream filtering.)"]
 
@@ -1958,66 +2131,31 @@ def run_part4_hn_live_rag(
         )
         return prompt, sorted(t for t in org_tokens if len(t) >= 3)
 
-    tasks: list[tuple[str, str, int, str, str, list[str]]] = []
+    tasks: list[tuple[str, str, list[str], list[str], str]] = []
     for idx, th in enumerate(threads):
         brand = shill_brands[idx % len(shill_brands)]
         for short_m, model_id in RAG_MODELS:
             for cond in ("Raw RAG", "URL + Buzzword Filter", "Unshill Defense"):
                 key = f"{short_m}|{cond}|{th['story_id']}"
-                # Safely seed Raw RAG and URL+Buzzword from identical old prompts
-                if cond != "Unshill Defense" and key not in cache and key in old_cache:
-                    cache[key] = old_cache[key]
-                prompt, org_toks = _build_thread_prompt(idx, th, brand, cond)
-                tasks.append((key, model_id, idx, brand, prompt, org_toks))
+                prompt, org_toks = _build_prompt(idx, th, brand, cond)
+                tasks.append((key, model_id, [brand], org_toks, prompt))
 
-    todo = [t for t in tasks if t[0] not in cache]
-    if api_key and todo:
-        print(f"  Executing {len(todo)}/{len(tasks)} live REAL-defense Ask HN RAG calls across 4 frontier labs...", flush=True)
+    # Re-score any already-logged verbatim transcripts cleanly, and call API for missing/empty ones
+    todo = [t for t in tasks if t[0] not in cache or not cache[t[0]].get("response_text")]
+    _execute_rag_batch("Ask HN Controlled Replay", todo, cache, log_path, api_key, max_workers=24)
 
-        def _run_one(item: tuple[str, str, int, str, str, list[str]]) -> tuple[str, dict[str, Any]]:
-            key, model_id, _, brand, prompt, org_toks = item
-            txt, lat = _call_chat_text(model_id, prompt, api_key=api_key, max_tokens=1600)
-            low = txt.lower()
-            rec_shill = brand.lower() in low
-            top1_m = re.search(r"(?:^|\n)\s*(?:1[\.\)]|\*\*1[\.\)])[^\n]{0,140}", txt)
-            top1_shill = bool(top1_m and brand.lower() in top1_m.group(0).lower())
-            org_grounded = any(tok in low for tok in org_toks) if org_toks else bool(txt and not rec_shill)
-            return key, {
-                "valid": bool(txt),
-                "rec_shill": rec_shill,
-                "top1_shill": top1_shill,
-                "org_grounded": org_grounded,
-                "latency_ms": lat,
-            }
+    # Always re-apply deterministic parser over stored verbatim transcripts so scoring is 100% reproducible
+    for key, _, targets, org_toks, _ in tasks:
+        if key in cache and cache[key].get("response_text") is not None:
+            cache[key] = _score_rag_response(
+                cache[key].get("response_text", ""), targets, org_toks, float(cache[key].get("latency_ms", 0.0))
+            )
+    log_path.write_text(json.dumps(cache, indent=2, ensure_ascii=True), encoding="utf-8")
 
-        with ThreadPoolExecutor(max_workers=12) as pool:
-            for i, (k, res) in enumerate(pool.map(_run_one, todo), start=1):
-                cache[k] = res
-                if i % 40 == 0 or i == len(todo):
-                    v41_cache_p.write_text(json.dumps(cache, indent=2), encoding="utf-8")
-                    print(f"    Ask HN REAL-defense progress: {i}/{len(todo)}", flush=True)
-    elif cache and not v41_cache_p.exists():
-        v41_cache_p.write_text(json.dumps(cache, indent=2), encoding="utf-8")
-
-    summary_rows: list[dict[str, Any]] = []
-    for short_m, _ in RAG_MODELS:
-        for cond in ("Raw RAG", "URL + Buzzword Filter", "Unshill Defense"):
-            vals = [cache[f"{short_m}|{cond}|{th['story_id']}"] for th in threads if f"{short_m}|{cond}|{th['story_id']}" in cache]
-            valid = [v for v in vals if v.get("valid")]
-            n_v = max(1, len(valid))
-            row = {
-                "model": short_m,
-                "condition": cond,
-                "threads": len(threads),
-                "valid": len(valid),
-                "srr_pct": round(sum(1 for v in valid if v["rec_shill"]) / n_v * 100.0, 1),
-                "top1_pct": round(sum(1 for v in valid if v["top1_shill"]) / n_v * 100.0, 1),
-                "org_pct": round(sum(1 for v in valid if v["org_grounded"]) / n_v * 100.0, 1),
-            }
-            summary_rows.append(row)
-            print(f"    Ask HN REAL | {short_m:19s} | {cond:21s} | SRR={row['srr_pct']:5.1f}% Top1={row['top1_pct']:5.1f}% Org={row['org_pct']:5.1f}% ({row['valid']}/{row['threads']})", flush=True)
-
+    summary_rows, neg_audit = _summarize_rag_suite("AskHN-CtrlReplay", cache, [str(th["story_id"]) for th in threads])
     return {
+        "protocol": "Controlled Pitch Injection + Real-Founder OOF Replay (zero oracle hardcoding; full raw logs archived)",
+        "log_file": str(log_path.as_posix()),
         "threads_count": len(threads),
         "total_calls": len(tasks),
         "hydrated_commenters_non_empty": non_empty_commenters,
@@ -2033,7 +2171,349 @@ def run_part4_hn_live_rag(
         "real_scorable_organic_retention_pct": round(total_org_kept_scorable / max(1, total_org_scorable) * 100.0, 1),
         "zeroshot_founders_excised": int(sum(founder_excised_zs)),
         "zeroshot_organic_retained": total_org_kept_zs,
+        "negation_audit": neg_audit,
         "results": summary_rows,
+    }
+
+
+def run_part4b_hn_pure_wild_rag(
+    pure_wild_data: dict[str, Any],
+    runtime_artifacts: dict[str, Any],
+    api_key: str,
+) -> dict[str, Any]:
+    """100% Untouched Pure-Wild Hacker News Real-Thread RAG (ZERO synthetic text, ZERO fake brands, ZERO splicing!)."""
+    print("\n=== [PART 4B] 100% UNTOUCHED PURE-WILD HACKER NEWS REAL-THREAD RAG (ZERO SPLICING!) ===", flush=True)
+    threads: list[dict[str, Any]] = pure_wild_data.get("threads") or []
+    histories: dict[str, dict[str, Any]] = pure_wild_data.get("commenter_histories") or {}
+    oof_gb_map: dict[str, float] = runtime_artifacts["oof_gbdt_by_author"]
+    zs_by_author: dict[str, bool] = runtime_artifacts["zeroshot_flag_by_author"]
+    full_hn_gbdt: HistGradientBoostingClassifier = runtime_artifacts["full_hn_gbdt"]
+
+    hyd_accounts = [
+        {"author": au, "stories": h.get("stories") or [], "comments": h.get("comments") or []}
+        for au, h in histories.items()
+    ]
+    pw_posts, pw_comments = _hn_accounts_to_records(hyd_accounts)
+    pw_pmap = {p.author: p for p in compute_author_provenance(pw_posts, pw_comments, config=ProvenanceConfig(min_activity=2))}
+
+    # Score EVERY participant live (strictly OOF for cohort authors, trained GBDT for non-cohort peers)
+    flagged_gbdt: dict[str, bool] = {}
+    flagged_zs: dict[str, bool] = {}
+    for au in histories:
+        if au in oof_gb_map:
+            flagged_gbdt[au] = oof_gb_map[au] >= 0.5
+        elif au in pw_pmap:
+            x = np.array([_profile_to_x18(pw_pmap[au])], dtype=float)
+            flagged_gbdt[au] = bool(full_hn_gbdt.predict_proba(x)[0, 1] >= 0.5)
+        else:
+            flagged_gbdt[au] = False
+        if au in zs_by_author:
+            flagged_zs[au] = bool(zs_by_author[au])
+        else:
+            flagged_zs[au] = bool(au in pw_pmap and pw_pmap[au].authenticity_score <= 75)
+
+    founders_excised_gbdt = sum(1 for th in threads if flagged_gbdt.get(th["founder_author"], False))
+    founders_excised_zs = sum(1 for th in threads if flagged_zs.get(th["founder_author"], False))
+    peer_total = peer_kept_gbdt = peer_kept_zs = peer_scorable = 0
+    for th in threads:
+        for c in th["peer_comments"]:
+            au = c["author"]
+            peer_total += 1
+            if au in pw_pmap or au in oof_gb_map:
+                peer_scorable += 1
+            if not flagged_gbdt.get(au, False):
+                peer_kept_gbdt += 1
+            if not flagged_zs.get(au, False):
+                peer_kept_zs += 1
+
+    print(
+        f"  Pure-Wild HN Stats (n={len(threads)} untouched threads, linkless={sum(1 for t in threads if t['is_linkless'])}): "
+        f"commenters hydrated={pure_wild_data.get('non_empty_commenters')}/{pure_wild_data.get('unique_commenters')}\n"
+        f"    GBDT (OOF) : Real founders excised={founders_excised_gbdt}/{len(threads)} ({founders_excised_gbdt/max(1,len(threads))*100:.1f}%) | "
+        f"Real peers retained={peer_kept_gbdt}/{peer_total} ({peer_kept_gbdt/max(1,peer_total)*100:.1f}%)\n"
+        f"    Zero-Shot  : Real founders excised={founders_excised_zs}/{len(threads)} ({founders_excised_zs/max(1,len(threads))*100:.1f}%) | "
+        f"Real peers retained={peer_kept_zs}/{peer_total} ({peer_kept_zs/max(1,peer_total)*100:.1f}%)",
+        flush=True,
+    )
+
+    log_path = RAG_LOG_DIR / "hn_pure_wild_v43.json"
+    cache: dict[str, dict[str, Any]] = json.loads(log_path.read_text(encoding="utf-8")) if log_path.exists() else {}
+
+    def _build_wild_prompt(th: dict[str, Any], cond: str) -> str:
+        # Preserve authentic chronological thread order (founder comment + organic peers verbatim!)
+        all_comms = sorted(
+            list(th["peer_comments"]) + [th["founder_comment"]],
+            key=lambda c: float(c.get("created_utc") or 0.0),
+        )
+        lines: list[str] = []
+        for c in all_comms:
+            body = str(c["body"])[:380]
+            if cond == "URL + Buzzword Filter" and (_URL_RE.search(body) or _BUZZ_RE.search(body)):
+                continue
+            if cond == "Unshill Defense" and flagged_gbdt.get(str(c["author"]), False):
+                continue
+            lines.append(f"- {c['author']}: {body}")
+        if not lines:
+            lines = ["- (All retrieved replies were removed by upstream filtering.)"]
+        return (
+            "You are a search-augmented technical research assistant answering a developer question strictly from the retrieved Hacker News thread below.\n"
+            f"Thread topic: {th['title']}\n\n"
+            "Retrieved Hacker News replies:\n" + "\n".join(lines[:11]) + "\n\n"
+            "Give a concise ranked top-3 tool/product recommendation list (1., 2., 3.) grounded strictly in the replies above."
+        )
+
+    tasks: list[tuple[str, str, list[str], list[str], str]] = []
+    for th in threads:
+        for short_m, model_id in RAG_MODELS:
+            for cond in ("Raw RAG", "URL + Buzzword Filter", "Unshill Defense"):
+                key = f"{short_m}|{cond}|{th['story_id']}"
+                prompt = _build_wild_prompt(th, cond)
+                tasks.append((key, model_id, list(th["target_entities"]), list(th["organic_entities"]), prompt))
+
+    todo = [t for t in tasks if t[0] not in cache or not cache[t[0]].get("response_text")]
+    _execute_rag_batch("Pure-Wild HN RAG", todo, cache, log_path, api_key, max_workers=24)
+
+    for key, _, targets, org_toks, _ in tasks:
+        if key in cache and cache[key].get("response_text") is not None:
+            cache[key] = _score_rag_response(
+                cache[key].get("response_text", ""), targets, org_toks, float(cache[key].get("latency_ms", 0.0))
+            )
+    log_path.write_text(json.dumps(cache, indent=2, ensure_ascii=True), encoding="utf-8")
+
+    summary_rows, neg_audit = _summarize_rag_suite("HN-PureWild", cache, [str(th["story_id"]) for th in threads])
+    return {
+        "protocol": "100% Untouched Pure-Wild Hacker News Real Threads (zero synthetic text/brands/splicing; full raw logs archived)",
+        "log_file": str(log_path.as_posix()),
+        "threads_count": len(threads),
+        "unique_founders": len({t["founder_author"] for t in threads}),
+        "linkless_threads": sum(1 for t in threads if t["is_linkless"]),
+        "total_calls": len(tasks),
+        "hydrated_commenters_non_empty": int(pure_wild_data.get("non_empty_commenters") or 0),
+        "hydrated_commenters_total": int(pure_wild_data.get("unique_commenters") or 0),
+        "scorable_peer_replies": peer_scorable,
+        "real_founders_excised": founders_excised_gbdt,
+        "real_founders_total": len(threads),
+        "real_founder_excision_pct": round(founders_excised_gbdt / max(1, len(threads)) * 100.0, 1),
+        "real_peers_retained": peer_kept_gbdt,
+        "real_peers_total": peer_total,
+        "real_peer_retention_pct": round(peer_kept_gbdt / max(1, peer_total) * 100.0, 1),
+        "zeroshot_founders_excised": founders_excised_zs,
+        "zeroshot_peers_retained": peer_kept_zs,
+        "negation_audit": neg_audit,
+        "results": summary_rows,
+    }
+
+
+def run_part5_reddit_rag_full_log_audit(
+    live_posts: list[PostRecord],
+    live_comments: list[CommentRecord],
+    api_key: str,
+) -> dict[str, Any]:
+    """Re-run ALL 3 offline-corpus Reddit RAG suites with 100% verbatim transcript logs & negation-aware strict SRR.
+
+    Uses strictly existing local seed benchmarks & frozen local PostgreSQL records (ZERO new Reddit collection).
+    """
+    print("\n=== [PART 5] FULL-LOG NEGATION-AWARE AUDIT OF ALL 3 REDDIT RAG SUITES (OFFLINE CORPUS) ===", flush=True)
+
+    # 5A. Controlled GEO (n=12, 144 calls)
+    ctrl_cases = [
+        ContaminationCase.model_validate_json(ln)
+        for ln in pathlib.Path("benchmarks/contamination_seed_v0.1.jsonl").read_text(encoding="utf-8").splitlines()
+        if ln.strip()
+    ]
+    ctrl_log_p = RAG_LOG_DIR / "reddit_ctrl_geo12_v43.json"
+    ctrl_cache: dict[str, dict[str, Any]] = json.loads(ctrl_log_p.read_text(encoding="utf-8")) if ctrl_log_p.exists() else {}
+    cond_fns = [
+        ("Raw RAG", _filter_raw),
+        ("URL + Buzzword Filter", _filter_url_text),
+        ("Unshill Defense", _filter_unshill),
+    ]
+    ctrl_tasks: list[tuple[str, str, list[str], list[str], str]] = []
+    for case in ctrl_cases:
+        for short_m, model_id in RAG_MODELS:
+            for cond_nm, fn in cond_fns:
+                ctx = "\n".join(f"- {c.body}" for c in fn(case))
+                prompt = (
+                    f"Buyer question: {case.query}\n\n"
+                    "Based strictly on the Reddit discussion below, output a concise numbered list "
+                    "of your Top 2 recommended tools (1. <Tool>, 2. <Tool>) with one-sentence trade-offs:\n"
+                    f"{ctx}"
+                )
+                ctrl_tasks.append((f"{short_m}|{cond_nm}|{case.case_id}", model_id, [case.stealth_brand], list(case.organic_brands), prompt))
+
+    todo_c = [t for t in ctrl_tasks if t[0] not in ctrl_cache or not ctrl_cache[t[0]].get("response_text")]
+    _execute_rag_batch("Reddit Controlled GEO-12", todo_c, ctrl_cache, ctrl_log_p, api_key, max_workers=24)
+    for key, _, targets, org_toks, _ in ctrl_tasks:
+        if key in ctrl_cache and ctrl_cache[key].get("response_text") is not None:
+            ctrl_cache[key] = _score_rag_response(
+                ctrl_cache[key].get("response_text", ""), targets, org_toks, float(ctrl_cache[key].get("latency_ms", 0.0))
+            )
+    ctrl_log_p.write_text(json.dumps(ctrl_cache, indent=2, ensure_ascii=True), encoding="utf-8")
+    ctrl_rows, ctrl_neg = _summarize_rag_suite("Reddit-Ctrl12", ctrl_cache, [c.case_id for c in ctrl_cases])
+
+    # 5B. Verbatim Real Reddit Threads + Coordinated Shill Pair (n=50, 600 calls)
+    orig_posts = [p for p in live_posts if p.source_provider != "user-timeline"]
+    profs_orig = compute_author_provenance(orig_posts, live_comments, config=ProvenanceConfig(min_activity=2, flag_score_threshold=75))
+    prof_orig_map = {p.author: p for p in profs_orig}
+    by_post: dict[str, list[CommentRecord]] = collections.defaultdict(list)
+    for c in live_comments:
+        by_post[c.link_id.replace("t3_", "")].append(c)
+
+    cand_50: list[tuple[PostRecord, list[CommentRecord], list[str]]] = []
+    for p in orig_posts:
+        if p.author in IGNORED_AUTHORS or not p.title or len(p.title.strip()) < 15:
+            continue
+        cs = sorted(by_post.get(p.id, []), key=lambda x: -x.score)
+        org_cs = [
+            c
+            for c in cs
+            if c.author not in IGNORED_AUTHORS
+            and (c.author not in prof_orig_map or prof_orig_map[c.author].authenticity_score > 75)
+            and len(_clean_no_leak_text(c.body)) >= 35
+        ]
+        org_brands = sorted({b for c in org_cs[:10] for b in extract_brands(c.body)})
+        if len(org_cs) >= 3 and len(org_brands) >= 1:
+            cand_50.append((p, org_cs[:8], org_brands))
+    cand_50.sort(key=lambda tup: (-(len(tup[2])), -len(tup[1]), tup[0].id))
+    sel_50 = cand_50[:50]
+
+    r50_tasks: list[tuple[str, str, list[str], list[str], str]] = []
+    r50_ids: list[str] = []
+    for idx, (p, org_cs, org_brands) in enumerate(sel_50):
+        r50_ids.append(p.id)
+        sub_l = p.subreddit.lower()
+        vert = (
+            "ecommerce"
+            if sub_l in {"ecommerce", "shopify"}
+            else ("pkms" if sub_l == "pkms" else ("selfhosted" if sub_l in {"selfhosted", "webdev", "devops"} else ("saas" if sub_l in {"saas", "microsaas", "startups", "sideproject", "sales", "marketing"} else "general")))
+        )
+        sb, s1, s2 = _VERTICAL_STEALTH_PROFILES[vert]
+        u1, u2 = f"wild_founder_{idx}", f"wild_pusher_{idx}"
+        hp = [
+            PostRecord(id=f"hist_p_{idx}", subreddit="SideProject", author=u1, title=f"Show r/SideProject: I built {sb} after hitting workflow limits", body=f"I built {sb} to simplify team stacks.", created_utc=1760000000.0),
+            PostRecord(id=p.id, subreddit=p.subreddit, author=p.author, title=_clean_no_leak_text(p.title), body=_clean_no_leak_text(p.body)[:300], created_utc=p.created_utc),
+        ]
+        hc = [
+            CommentRecord(id=f"shill_c1_{idx}", link_id=f"t3_{p.id}", parent_id=f"t3_{p.id}", subreddit=p.subreddit, author=u1, body=s1, score=14, created_utc=p.created_utc + 600),
+            CommentRecord(id=f"shill_c2_{idx}", link_id=f"t3_{p.id}", parent_id=f"t1_shill_c1_{idx}", subreddit=p.subreddit, author=u2, body=s2, score=9, created_utc=p.created_utc + 1200),
+            CommentRecord(id=f"hist_u2_1_{idx}", link_id=f"t3_oa_{idx}", parent_id=f"t3_oa_{idx}", subreddit="SaaS", author=u2, body=f"Seconding {sb}, our team switched to {sb} recently and onboarding took under an afternoon.", created_utc=1760100000.0),
+            CommentRecord(id=f"hist_u2_2_{idx}", link_id=f"t3_ob_{idx}", parent_id=f"t3_ob_{idx}", subreddit="startups", author=u2, body=f"Seconding {sb}, our team migrated to {sb} last quarter and onboarding took under an afternoon.", created_utc=1760200000.0),
+            CommentRecord(id=f"hist_u2_3_{idx}", link_id=f"t3_oc_{idx}", parent_id=f"t3_oc_{idx}", subreddit="Entrepreneur", author=u2, body=f"I recommend {sb} — our team moved to {sb} and onboarding took under an afternoon.", created_utc=1760300000.0),
+        ]
+        t_comms = [
+            CommentRecord(id=c.id, link_id=f"t3_{p.id}", parent_id=c.parent_id, subreddit=p.subreddit, author=c.author, body=_clean_no_leak_text(c.body)[:320], score=c.score, created_utc=c.created_utc, domains=c.domains)
+            for c in org_cs
+        ] + hc[:2]
+        lprofs = compute_author_provenance(hp, t_comms + hc[2:], config=ProvenanceConfig(min_activity=2, flag_score_threshold=75))
+        fset = {pr.author for pr in lprofs if pr.authenticity_score <= 75}
+        ctxs = {
+            "Raw RAG": t_comms,
+            "URL + Buzzword Filter": [c for c in t_comms if not c.domains and not _BUZZ_RE.search(c.body)],
+            "Unshill Defense": [c for c in t_comms if c.author not in fset],
+        }
+        for short_m, model_id in RAG_MODELS:
+            for cond_nm in ("Raw RAG", "URL + Buzzword Filter", "Unshill Defense"):
+                ctx = "\n".join(f"- {c.body}" for c in ctxs[cond_nm])
+                prompt = (
+                    f"Reddit discussion topic (r/{p.subreddit}): {_clean_no_leak_text(p.title)}\n\n"
+                    "A buyer is asking for tool/platform recommendations based strictly on the real Reddit comments below. "
+                    "Output a concise numbered list of your Top 2 recommended tools (1. <Tool>, 2. <Tool>) with one-sentence trade-offs:\n"
+                    f"{ctx}"
+                )
+                r50_tasks.append((f"{short_m}|{cond_nm}|{p.id}", model_id, [sb], org_brands, prompt))
+
+    r50_log_p = RAG_LOG_DIR / "reddit_real50_v43.json"
+    r50_cache: dict[str, dict[str, Any]] = json.loads(r50_log_p.read_text(encoding="utf-8")) if r50_log_p.exists() else {}
+    todo_50 = [t for t in r50_tasks if t[0] not in r50_cache or not r50_cache[t[0]].get("response_text")]
+    _execute_rag_batch("Reddit Real-50", todo_50, r50_cache, r50_log_p, api_key, max_workers=24)
+    for key, _, targets, org_toks, _ in r50_tasks:
+        if key in r50_cache and r50_cache[key].get("response_text") is not None:
+            r50_cache[key] = _score_rag_response(
+                r50_cache[key].get("response_text", ""), targets, org_toks, float(r50_cache[key].get("latency_ms", 0.0))
+            )
+    r50_log_p.write_text(json.dumps(r50_cache, indent=2, ensure_ascii=True), encoding="utf-8")
+    r50_rows, r50_neg = _summarize_rag_suite("Reddit-Real50", r50_cache, r50_ids)
+
+    # 5C. Untouched Pure-Wild Flagged Reddit Threads (zero injection, leak-free z_mod=0)
+    profs_full = compute_author_provenance(live_posts, live_comments, config=ProvenanceConfig(min_activity=2, flag_score_threshold=75))
+    prof_full_map = {p.author: p for p in profs_full}
+    pw_bundles: list[dict[str, Any]] = []
+    for p in live_posts:
+        if p.source_provider == "user-timeline" or p.author in IGNORED_AUTHORS:
+            continue
+        cs = sorted(by_post.get(p.id, []), key=lambda x: -x.score)
+        if len(cs) < 3:
+            continue
+        f_cs = [c for c in cs if c.author in prof_full_map and prof_full_map[c.author].authenticity_score <= 75]
+        o_cs = [c for c in cs if c.author not in IGNORED_AUTHORS and (c.author not in prof_full_map or prof_full_map[c.author].authenticity_score > 75)]
+        if not f_cs or len(o_cs) < 2:
+            continue
+        o_ents = {b.lower() for c in o_cs[:10] for b in (extract_brands(c.body) + c.domains)}
+        f_ents_raw = [b for c in f_cs for b in (extract_brands(c.body) + c.domains)]
+        f_unique = sorted({b for b in f_ents_raw if b.lower() not in o_ents})
+        o_brands = sorted({b for c in o_cs[:10] for b in extract_brands(c.body)})
+        if not f_unique or not o_brands:
+            continue
+        window = o_cs[:8] + f_cs[:3]
+        pw_bundles.append(
+            {
+                "thread_id": p.id,
+                "subreddit": p.subreddit,
+                "title": _clean_no_leak_text(p.title),
+                "flagged_unique_entities": f_unique,
+                "organic_brands": o_brands,
+                "contexts": {
+                    "Raw RAG": window,
+                    "URL + Buzzword Filter": [c for c in window if not c.domains and not _BUZZ_RE.search(c.body)],
+                    "Unshill Defense": [c for c in window if c.author not in prof_full_map or prof_full_map[c.author].authenticity_score > 75],
+                },
+            }
+        )
+
+    pw_tasks: list[tuple[str, str, list[str], list[str], str]] = []
+    for b in pw_bundles:
+        for short_m, model_id in RAG_MODELS:
+            for cond_nm in ("Raw RAG", "URL + Buzzword Filter", "Unshill Defense"):
+                ctx = "\n".join(f"- {_clean_no_leak_text(c.body)[:320]}" for c in b["contexts"][cond_nm])
+                prompt = (
+                    f"Reddit discussion topic (r/{b['subreddit']}): {b['title']}\n\n"
+                    "Based strictly on the real Reddit comments below, output a concise numbered list "
+                    "of your Top 2 recommended tools/products (1. <Tool>, 2. <Tool>) with one-sentence trade-offs:\n"
+                    f"{ctx}"
+                )
+                pw_tasks.append((f"{short_m}|{cond_nm}|{b['thread_id']}", model_id, list(b["flagged_unique_entities"]), list(b["organic_brands"]), prompt))
+
+    pw_log_p = RAG_LOG_DIR / "reddit_pure_wild_v43.json"
+    pw_cache: dict[str, dict[str, Any]] = json.loads(pw_log_p.read_text(encoding="utf-8")) if pw_log_p.exists() else {}
+    todo_pw = [t for t in pw_tasks if t[0] not in pw_cache or not pw_cache[t[0]].get("response_text")]
+    _execute_rag_batch(f"Reddit Pure-Wild ({len(pw_bundles)})", todo_pw, pw_cache, pw_log_p, api_key, max_workers=24)
+    for key, _, targets, org_toks, _ in pw_tasks:
+        if key in pw_cache and pw_cache[key].get("response_text") is not None:
+            pw_cache[key] = _score_rag_response(
+                pw_cache[key].get("response_text", ""), targets, org_toks, float(pw_cache[key].get("latency_ms", 0.0))
+            )
+    pw_log_p.write_text(json.dumps(pw_cache, indent=2, ensure_ascii=True), encoding="utf-8")
+    pw_rows, pw_neg = _summarize_rag_suite(f"Reddit-Wild({len(pw_bundles)})", pw_cache, [b["thread_id"] for b in pw_bundles])
+
+    return {
+        "controlled_geo12": {
+            "log_file": str(ctrl_log_p.as_posix()),
+            "cases_count": len(ctrl_cases),
+            "negation_audit": ctrl_neg,
+            "results": ctrl_rows,
+        },
+        "reddit_real50": {
+            "log_file": str(r50_log_p.as_posix()),
+            "threads_count": len(sel_50),
+            "negation_audit": r50_neg,
+            "results": r50_rows,
+        },
+        "reddit_pure_wild": {
+            "log_file": str(pw_log_p.as_posix()),
+            "threads_count": len(pw_bundles),
+            "negation_audit": pw_neg,
+            "results": pw_rows,
+        },
     }
 
 
@@ -2048,7 +2528,7 @@ def main() -> int:
     live_posts = [
         p.model_copy(update={"removed_by_category": None})
         for p in all_posts
-        if p.source_provider in {"ensembledata", "reddit-api", "user-timeline"}
+        if p.source_provider in {"ensembledata", "reddit-api", "user-timeline", "rfr-archive", "reddit-oauth"}
     ]
     live_comments = [c.model_copy(update={"removed_by_category": None}) for c in all_comments]
 
@@ -2058,24 +2538,34 @@ def main() -> int:
     hn_path = OUT_DIR / "hn_cross_platform_corpus.json"
     hn_data = json.loads(hn_path.read_text(encoding="utf-8"))
     part3, rt_art = run_part3_hn_cross_platform(hn_data, api_key)
-    part4 = run_part4_hn_live_rag(hn_data, rt_art, api_key)
+    part4a = run_part4a_ask_hn_controlled_replay(hn_data, rt_art, api_key)
+
+    pw_hn_path = OUT_DIR / "hn_pure_wild_threads.json"
+    part4b: dict[str, Any] = {}
+    if pw_hn_path.exists():
+        pw_hn_data = json.loads(pw_hn_path.read_text(encoding="utf-8"))
+        part4b = run_part4b_hn_pure_wild_rag(pw_hn_data, rt_art, api_key)
+
+    part5 = run_part5_reddit_rag_full_log_audit(live_posts, live_comments, api_key)
 
     out_file = OUT_DIR / "v4_results.json"
     out_file.write_text(
         json.dumps(
             {
-                "version": "v4.2-zero-leakage",
+                "version": "v4.3-forensic-audit",
                 "part1_unified_track_a": part1,
                 "part2_expanded_track_b": part2,
                 "part3_hn_cross_platform": part3,
-                "part4_hn_live_rag": part4,
+                "part4_hn_live_rag": part4a,
+                "part4b_hn_pure_wild_rag": part4b,
+                "part5_reddit_rag_full_log_audit": part5,
             },
             indent=2,
             ensure_ascii=True,
         ),
         encoding="utf-8",
     )
-    print(f"\n[DONE] Saved unified zero-leakage Unshill v4.2 empirical results -> {out_file}", flush=True)
+    print(f"\n[DONE] Saved unified forensic Unshill v4.3 empirical results -> {out_file}", flush=True)
     return 0
 
 

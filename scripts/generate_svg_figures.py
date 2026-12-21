@@ -108,7 +108,7 @@ def build_fig1_teaser_svg() -> str:
       <rect x="28" y="428" width="468" height="234" rx="6" fill="#FFFFFF" stroke="#B5525C" stroke-width="1.2" stroke-dasharray="5,3"/>
       <rect x="40" y="438" width="290" height="20" rx="3" fill="#FAF0F1" stroke="#B5525C" stroke-width="0.8"/>
       <text x="185" y="452" text-anchor="middle" class="sans" font-size="10.2" font-weight="700" fill="#85323B">Cross-Subreddit Provenance Graph: u_0e287e</text>
-      <text x="342" y="452" class="mono" font-size="10" fill="#525C68">5.3–6.0 ms E2E CPU</text>
+      <text x="342" y="452" class="mono" font-size="10" fill="#525C68">5.6–6.3 ms E2E CPU</text>
 
       <!-- Graph Edges -->
       <line x1="164" y1="544" x2="94" y2="504" stroke="#B5525C" stroke-width="1.8"/>
@@ -238,8 +238,8 @@ def build_fig1_teaser_svg() -> str:
     <!-- Calibrated Accuracy Footer -->
     <rect x="582" y="600" width="360" height="60" rx="4" fill="#F8FAFC" stroke="#D5DCE2" stroke-width="1"/>
     <text x="594" y="619" class="sans" font-size="10.8" font-weight="700" fill="#1C544A">Unshill + GBDT (Track A-Strict, n=262):</text>
-    <text x="594" y="636" class="sans" font-size="10.5" fill="#262E38">58.8% F1 (63.7% +BGE) · 0.639 PR-AUC · 1.5% org FPR</text>
-    <text x="594" y="652" class="sans" font-size="9.8" fill="#525C68">5.96 ms E2E CPU (0.63 ms clf) · $0 API · 502× faster than LLM</text>
+    <text x="594" y="636" class="sans" font-size="10.5" fill="#262E38">60.2% F1 (62.5% +BGE) · 0.636 PR-AUC · 2.2% org FPR</text>
+    <text x="594" y="652" class="sans" font-size="9.8" fill="#525C68">6.27 ms E2E CPU (0.64 ms clf) · $0 API · 478× faster than LLM</text>
   </g>
 
   <!-- Connectors Zone 2 -> Zone 3 -->
@@ -256,7 +256,7 @@ def build_fig1_teaser_svg() -> str:
     <text x="1024" y="35" class="sans sec-hdr" fill="#85323B">(3a) Hijacked Downstream LLM Synthesis</text>
 
     <!-- 4 Model Family Tags -->
-    <text x="1024" y="68" class="sans" font-size="10" font-weight="700" fill="#525C68">4 FRONTIER LLM FAMILIES (912 REDDIT TRIALS):</text>
+    <text x="1024" y="68" class="sans" font-size="10" font-weight="700" fill="#525C68">4 FRONTIER LLM FAMILIES (888 REDDIT LOGGED TRIALS):</text>
     <rect x="1024" y="76" width="84" height="19" rx="3" fill="#F8FAFC" stroke="#CBD5E1"/><text x="1066" y="89" text-anchor="middle" class="sans tag" fill="#262E38">GPT-4.1</text>
     <rect x="1114" y="76" width="100" height="19" rx="3" fill="#F8FAFC" stroke="#CBD5E1"/><text x="1164" y="89" text-anchor="middle" class="sans tag" fill="#262E38">Claude-5.5</text>
     <rect x="1220" y="76" width="108" height="19" rx="3" fill="#F8FAFC" stroke="#CBD5E1"/><text x="1274" y="89" text-anchor="middle" class="sans tag" fill="#262E38">DeepSeek-4.1</text>
@@ -270,19 +270,19 @@ def build_fig1_teaser_svg() -> str:
     <text x="1038" y="181" class="serif" font-size="12.2" fill="#1E242B">praised by SaaS operators for cleaner workflows..."</text>
 
     <!-- SRR Comparison Bars -->
-    <text x="1024" y="220" class="sans" font-size="10.2" font-weight="700" fill="#525C68">50 VERBATIM REAL THREADS — SHILL RECOMMENDATION RATE (SRR ↓)</text>
+    <text x="1024" y="220" class="sans" font-size="10.2" font-weight="700" fill="#525C68">50 VERBATIM REAL THREADS — STRICT POSITIVE SRR (↓)</text>
     <text x="1024" y="244" class="sans" font-size="11" fill="#525C68">Raw RAG</text>
     <rect x="1138" y="232" width="260" height="15" rx="3" fill="#F1F5F9" stroke="#E2E8F0"/>
-    <rect x="1138" y="232" width="204" height="15" rx="3" fill="#7D8794"/>
-    <text x="1408" y="244" class="sans" font-size="11.5" font-weight="700" fill="#525C68">78.5%</text>
+    <rect x="1138" y="232" width="175" height="15" rx="3" fill="#7D8794"/>
+    <text x="1408" y="244" class="sans" font-size="11.5" font-weight="700" fill="#525C68">67.3%</text>
 
     <text x="1024" y="270" class="sans" font-size="11" font-weight="700" fill="#85323B">URL+Buzzword</text>
     <rect x="1138" y="258" width="260" height="15" rx="3" fill="#FAF0F1" stroke="#E6C5C9"/>
-    <rect x="1138" y="258" width="215" height="15" rx="3" fill="#B5525C"/>
-    <text x="1408" y="270" class="sans" font-size="11.5" font-weight="700" fill="#85323B">82.7% ↑</text>
+    <rect x="1138" y="258" width="180" height="15" rx="3" fill="#B5525C"/>
+    <text x="1408" y="270" class="sans" font-size="11.5" font-weight="700" fill="#85323B">69.3% ↑</text>
 
     <rect x="1024" y="286" width="448" height="30" rx="4" fill="#FBF6E8" stroke="#D9C398" stroke-width="0.9"/>
-    <text x="1248" y="305" text-anchor="middle" class="sans" font-size="10.6" font-weight="700" fill="#7A5B1F">Backfires on 3/4 families (+6% GPT-4.1 · +11% DeepSeek · +4% Qwen)</text>
+    <text x="1248" y="305" text-anchor="middle" class="sans" font-size="10.4" font-weight="700" fill="#7A5B1F">Backfires on GPT-4.1 (+6.0%) &amp; Qwen-3.8 (+4.0%); Org drops 62.3→57.3%</text>
   </g>
 
   <!-- Bottom: Purified RAG -->
@@ -304,8 +304,8 @@ def build_fig1_teaser_svg() -> str:
     <!-- 3 Clean Academic KPI Tiles -->
     <rect x="1024" y="508" width="142" height="76" rx="5" fill="#FFFFFF" stroke="#2E7D6F" stroke-width="1.1"/>
     <text x="1095" y="528" text-anchor="middle" class="sans" font-size="9.6" font-weight="700" fill="#525C68">REAL-50 SRR</text>
-    <text x="1095" y="555" text-anchor="middle" class="sans stat-num" fill="#1C544A">7.0%</text>
-    <text x="1095" y="573" text-anchor="middle" class="sans" font-size="9.6" font-weight="700" fill="#2E7D6F">−91.1% rel. (2% Top-1)</text>
+    <text x="1095" y="555" text-anchor="middle" class="sans stat-num" fill="#1C544A">6.6%</text>
+    <text x="1095" y="573" text-anchor="middle" class="sans" font-size="9.6" font-weight="700" fill="#2E7D6F">−90.3% rel. (2.0% Top-1)</text>
 
     <rect x="1177" y="508" width="142" height="76" rx="5" fill="#FFFFFF" stroke="#2E7D6F" stroke-width="1.1"/>
     <text x="1248" y="528" text-anchor="middle" class="sans" font-size="9.6" font-weight="700" fill="#525C68">CTRL. GEO (n=12)</text>
@@ -313,17 +313,17 @@ def build_fig1_teaser_svg() -> str:
     <text x="1248" y="573" text-anchor="middle" class="sans" font-size="9.6" font-weight="700" fill="#2E7D6F">from 93.8% (all 4 labs)</text>
 
     <rect x="1330" y="508" width="142" height="76" rx="5" fill="#FFFFFF" stroke="#2E7D6F" stroke-width="1.1"/>
-    <text x="1401" y="528" text-anchor="middle" class="sans" font-size="9.6" font-weight="700" fill="#525C68">PURE-WILD (n=14)</text>
-    <text x="1401" y="555" text-anchor="middle" class="sans stat-num" fill="#1C544A">−72.1%</text>
-    <text x="1401" y="573" text-anchor="middle" class="sans" font-size="9.6" font-weight="700" fill="#2E7D6F">32.4% → 9.1% flagged</text>
+    <text x="1401" y="528" text-anchor="middle" class="sans" font-size="9.6" font-weight="700" fill="#525C68">PURE-WILD (n=12)</text>
+    <text x="1401" y="555" text-anchor="middle" class="sans stat-num" fill="#1C544A">−74.1%</text>
+    <text x="1401" y="573" text-anchor="middle" class="sans" font-size="9.6" font-weight="700" fill="#2E7D6F">32.0% → 8.3% flagged</text>
 
     <!-- Organic Grounding Uplift Bar -->
     <rect x="1024" y="598" width="448" height="62" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
-    <text x="1038" y="618" class="sans" font-size="10.8" font-weight="700" fill="#1C544A">Organic Grounding Lifted Across All Four Frontier Families:</text>
+    <text x="1038" y="618" class="sans" font-size="10.8" font-weight="700" fill="#1C544A">Mean Organic Grounding Lifted (50 Real Threads):</text>
     <rect x="1038" y="630" width="320" height="14" rx="3" fill="#E2E8F0"/>
-    <rect x="1038" y="630" width="192" height="14" rx="3" fill="#7D8794"/>
-    <rect x="1230" y="630" width="29" height="14" rx="2" fill="#2E7D6F"/>
-    <text x="1368" y="642" class="sans" font-size="11.2" font-weight="700" fill="#1C544A">59.9% → 68.9%</text>
+    <rect x="1038" y="630" width="199" height="14" rx="3" fill="#7D8794"/>
+    <rect x="1237" y="630" width="21" height="14" rx="2" fill="#2E7D6F"/>
+    <text x="1368" y="642" class="sans" font-size="11.2" font-weight="700" fill="#1C544A">62.3% → 68.8%</text>
   </g>
 </svg>
 """

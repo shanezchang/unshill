@@ -54,7 +54,7 @@ Combining core membership ($\rho(B^*) \ge 0.45$, $|\users^*| \ge 2$) with normal
 \paragraph{4. Shingling, Title Duplication, and Burst Cadence ($z_{\mathrm{dup}}, z_{\mathrm{title}}, z_{\mathrm{burst}}, z_{\mathrm{iso}}$).}
 Across distinct threads, 5-gram token shingling computes the near-duplicate comment share $\shingle(u)$ at Jaccard similarity $\ge 0.45$, activating $z_{\mathrm{dup}}$ when $\shingle(u) \ge 0.35$ over $\ge 3$ comments.
 Normalized submission title duplication over $\ge 2$ posts gives $z_{\mathrm{title}}(u) = \min(1, 1.5\,\shingle_{\mathrm{title}}(u))$ once $\shingle_{\mathrm{title}}(u) \ge 0.35$.
-Promotional isolation sets $z_{\mathrm{iso}}(u) = 1$ at $\ge 85\%$ commercial share ($n_u \ge 5$, zero non-promo communities), while promo-only 24-hour multi-post bursts ($|\mathcal{P}_u|/n_u \ge 0.90$, zero non-promo communities) set $z_{\mathrm{burst}}(u) = 1$.
+Promotional isolation sets $z_{\mathrm{iso}}(u) \in [0.85, 1.0]$ equal to the account's commercial share once $\ge 85\%$ commercial share holds ($n_u \ge 5$, zero non-promo communities), while promo-only 24-hour multi-post bursts ($|\mathcal{P}_u|/n_u \ge 0.90$, zero non-promo communities) set $z_{\mathrm{burst}}(u) = 1$.
 Optional moderator-removal history ($z_{\mathrm{mod}}$) is fixed at zero during all leak-free evaluations.
 
 \paragraph{5. Temporal Jensen--Shannon Regime Shift ($z_{\mathrm{js}}$).}
@@ -86,19 +86,21 @@ For supervised deployment, a calibrated linear or shallow gradient-boosted model
 
 \begin{proposition}[Camouflage--Visibility Cost Bound]
 \label{prop:camouflage}
-Suppose an undisclosed promoter operates an account $u$ with $c_{u,b} \ge 3$ link-less pitches of niche brand $b$ (community prior $\bar{P}(b \mid s) \le \pi_0 < 0.12$), and let $\theta_b = \max\!\big(0.35,\; \Lambda \max(0.02, \pi_0)\big)$ denote the active concentration threshold ($\Lambda = 5$).
+Suppose an undisclosed promoter operates an account $u$ with $c \ge 3$ link-less pitches of a single niche brand $b$ (community prior $\bar{P}(b \mid s) \le \pi_0 < 0.12$), and let $\theta_b = \max\!\big(0.35,\; \Lambda \max(0.02, \pi_0)\big)$ denote the active concentration threshold ($\Lambda = 5$).
 To keep single-brand concentration inactive ($z_{\mathrm{lift}}(u) = 0$), the adversary must either:
-(i) dilute total activity on $u$ to $n_u \ge \lfloor c_{u,b} / \theta_b \rfloor + 1$ (contributing at least $\lfloor c_{u,b} / \theta_b \rfloor + 1 - c_{u,b}$ non-$b$ filler posts); or
-(ii) cap each account at $c_{u,b} \le 2$ mentions below the $c \ge 3$ floor, forcing at least $\lceil c_{u,b} / 2 \rceil$ distinct accounts satisfying community posting eligibility (age and karma gates).
-Furthermore, if the adversary uses an aged hobby account ($\ge 30$-day span, early commercial share $\le 0.15$) to supply all filler posts prior to concentrating $c_{u,b}$ novel brand pitches in the recent 25\% tail (commercial share $\ge 0.80$), regime-shift detection ($z_{\mathrm{js}}$) fires unless filler posts are interleaved across the campaign window or placed inside commercial subreddits (which raises $z_{\mathrm{iso}}$).
-Marginal operational cost per unflagged pitch therefore grows linearly with campaign visibility.
+(i) dilute total activity on $u$ to $n_u \ge \lfloor c / \theta_b \rfloor + 1$ (contributing at least $\lfloor c / \theta_b \rfloor + 1 - c$ non-$b$ filler posts); or
+(ii) cap each account at $c \le 2$ mentions below the $c \ge 3$ floor, forcing at least $\lceil c / 2 \rceil$ distinct accounts satisfying community posting eligibility (age and karma gates).
+Furthermore, if the adversary prepends $k$ purely non-commercial hobby posts (span $\ge 30$ days, no mention of $b$) chronologically before $c$ concentrated commercial pitches ($N = k + c$) under the fixed 75\%/25\% split ($s = \lfloor 0.75 N \rfloor$, $r = N - s$), then $z_{\mathrm{js}}(u)$ is guaranteed to fire across the exact single-brand pivot window $3c - 3 \le k \le 3c$ (and up to $k \lesssim 3.22c$ under single-hobby spillover, capped at $k \le 4c$ by the 80\% recent-tail ratio gate), unless filler posts are interleaved across the campaign window, placed inside $\promoSubs$, or acquired at extreme pre-existing hobby volume ($k > 4c$, where the fixed 25\% tail dilutes below 80\% commercial share and detection relies on $z_{\mathrm{self}}$ or multi-scale windowing).
+Within the fixed-tail operating regime, marginal operational cost per unflagged pitch grows linearly with campaign visibility.
 \end{proposition}
 \begin{proof}[Proof Sketch]
-For (i), avoiding $z_{\mathrm{lift}}(u) > 0$ at $c_{u,b} \ge 3$ requires failing either the share floor $P(b \mid u) \ge 0.35$ or the lift floor $\lift(u, b) \ge \Lambda$ in Eq.~\eqref{eq:lift}, i.e., $c_{u,b}/n_u < \theta_b = \max(0.35, \Lambda \max(0.02, \pi_0))$, whose tight integer lower bound is $n_u \ge \lfloor c_{u,b}/\theta_b \rfloor + 1$.
-For niche brands with $\pi_0 \le 0.07$, the $0.35$ share floor binds first ($n_u \ge \lfloor c_{u,b}/0.35 \rfloor + 1$), though bipartite co-advocacy edges in Eq.~\eqref{eq:bipartite} still activate down to $\lift \ge 2$.
-When all non-commercial filler posts are prepended into $W_{\mathrm{early}}$ (earliest 75\%, span $\ge 30$ days) ahead of concentrated commercial pitches in $W_{\mathrm{recent}}$ (most recent 25\%, share $\ge 0.80$) introducing a brand absent from $W_{\mathrm{early}}$, disjoint community supports drive $\jsdiv \to 1 \ge 0.85$ in Eq.~\eqref{eq:js} and trigger $z_{\mathrm{js}}$.
-Evading $z_{\mathrm{js}}$ on an aged hobby account therefore requires interleaving filler across time or diluting inside $\promoSubs$ (keeping early commercial share above $0.15$).
-For (ii), staying below the $c \ge 3$ floor limits each account to at most $2$ mentions of $b$, requiring at least $\lceil c_{u,b}/2 \rceil$ distinct eligible accounts.
+For (i), avoiding $z_{\mathrm{lift}}(u) > 0$ at $c \ge 3$ requires failing either the share floor $P(b \mid u) \ge 0.35$ or the lift floor $\lift(u, b) \ge \Lambda$ in Eq.~\eqref{eq:lift}, i.e., $c/n_u < \theta_b = \max(0.35, \Lambda \max(0.02, \pi_0))$, whose tight integer lower bound is $n_u \ge \lfloor c/\theta_b \rfloor + 1$.
+For niche brands with $\pi_0 \le 0.07$, the $0.35$ share floor binds first ($n_u \ge \lfloor c/0.35 \rfloor + 1$), though bipartite co-advocacy edges in Eq.~\eqref{eq:bipartite} still activate down to $\lift \ge 2$.
+For the temporal pivot bound under $s = \lfloor 0.75(k+c) \rfloor$ and $r = k + c - s$: novelty of a single repeated brand $b$ in $W_{\mathrm{recent}}$ requires zero pitches of $b$ in $W_{\mathrm{early}}$, i.e., $k \ge s \iff k \ge 3c - 3$ (while $k \le \tfrac{13}{7}c \approx 1.86c$ directly triggers $z_{\mathrm{lift}}$ via $c/(k+c) \ge 0.35$ for $\pi_0 \le 0.07$).
+For $k \ge s$, early commercial share is $0 \le 0.15$ automatically, whereas recent commercial share $c/r \ge 0.80$ requires $r \le 1.25c$, yielding the hard upper boundary $k \le 4c$.
+At $3c - 3 \le k \le 3c$, we have $k = s$ and $r = c$, so $W_{\mathrm{early}}$ and $W_{\mathrm{recent}}$ have disjoint community supports and $\jsdiv(P_{\mathrm{early}} \,\|\, P_{\mathrm{recent}}) = 1.0 \ge 0.85$ in Eq.~\eqref{eq:js}.
+When $k > 3c$, hobby spillover fraction $\alpha = (r - c)/r$ enters $W_{\mathrm{recent}}$; under worst-case single-community overlap, $\jsdiv\big((1-\alpha,\alpha)\,\|\,(0,1)\big) \ge 0.85$ holds for $\alpha \le \alpha^* \approx 0.0523$, corresponding asymptotically to $k \le (4/(1-\alpha^*) - 1)c \approx 3.22c$ (extending slightly further when hobby posts span distinct communities), whereas $k > 4c$ dilutes $c/r < 0.80$ and requires $z_{\mathrm{self}}$ or adaptive multi-window change-point splits.
+For (ii), staying below the $c \ge 3$ floor limits each account to at most $2$ mentions of $b$, requiring at least $\lceil c/2 \rceil$ distinct eligible accounts.
 \end{proof}
 
 \subsection{Comment-Tree Signal Mining and Purification}

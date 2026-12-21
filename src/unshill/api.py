@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 from .analysis import diagnose_records, diagnose_text, run_cohort_audit
 from .bench.evaluator import compute_cohen_kappa
 from .config import ProvenanceConfig
-from .providers import ProviderError, RedditAPIProvider
+from .providers import HackerNewsAlgoliaProvider, OfficialRedditOAuthProvider, ProviderError
 from .reporting import sanitize_summary_payload
 from .storage import open_store, resolve_database_target
 from .storage.sqlite import anonymize_domain, hash_author
@@ -43,7 +43,7 @@ _SERVER_FONT_STYLE = """<style id="unshill-fonts">
 
 
 class DiagnoseRequest(BaseModel):
-    mode: str = Field(default="snippet", pattern="^(snippet|permalink)$")
+    mode: str = Field(default="snippet", pattern="^(snippet|permalink|hn_story)$")
     text: str = ""
     permalink: str = ""
     subreddit: str = "SaaS"
@@ -130,8 +130,8 @@ def _normalize_reddit_permalink(raw: str) -> str:
 
 def _live_api_configured() -> bool:
     return bool(
-        os.environ.get("REDDIT_API_TOKEN", "").strip()
-        or os.environ.get("ENSEMBLEDATA_API_TOKEN", "").strip()
+        os.environ.get("REDDIT_CLIENT_ID", "").strip()
+        and os.environ.get("REDDIT_CLIENT_SECRET", "").strip()
     )
 
 
@@ -524,15 +524,40 @@ def create_app(
                     s["author"] = hash_author(s["author"], salt)
             return payload
 
+        if req.mode == "hn_story":
+            try:
+                with HackerNewsAlgoliaProvider() as hn:
+                    live_comments = hn.fetch_post_comments(req.permalink)
+            except ProviderError as exc:
+                raise HTTPException(status_code=502, detail=str(exc)) from exc
+            if not live_comments:
+                raise HTTPException(status_code=404, detail="No comments returned for this Hacker News item.")
+            res = diagnose_records(
+                posts=[],
+                comments=live_comments,
+                mode="hn_story",
+                target=req.permalink,
+            )
+            payload = res.model_dump()
+            if anonymize:
+                for a in payload["flagged_authors"]:
+                    a["author"] = hash_author(a["author"], salt)
+                    if a.get("top_domain"):
+                        a["top_domain"] = anonymize_domain(a["top_domain"], salt)
+                for s in payload["signals"]:
+                    s["author"] = hash_author(s["author"], salt)
+            return payload
+
         permalink = _normalize_reddit_permalink(req.permalink)
         if not _live_api_configured():
             raise HTTPException(
                 status_code=503,
-                detail="REDDIT_API_TOKEN is not configured; switch to Snippet mode for offline diagnostics.",
+                detail="Official Reddit OAuth credentials (REDDIT_CLIENT_ID/REDDIT_CLIENT_SECRET) are not configured; "
+                "use Snippet mode, HN Story mode (open Algolia API), or import an official RFR BigQuery export.",
             )
         try:
-            with RedditAPIProvider() as ed:
-                live_comments = ed.fetch_post_comments(permalink)
+            with OfficialRedditOAuthProvider() as reddit:
+                live_comments = reddit.fetch_post_comments(permalink)
         except ProviderError as exc:
             raise HTTPException(status_code=502, detail=str(exc)) from exc
 

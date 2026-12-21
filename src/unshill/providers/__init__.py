@@ -1,16 +1,18 @@
-"""Pluggable community data providers (live Reddit API and offline reproducible archives)."""
+"""Pluggable policy-compliant data providers (Hacker News Algolia, official RFR archives, Reddit OAuth2)."""
 
-from .arctic_shift import ArcticShiftArchiveProvider
 from .base import CommunityProvider, ProviderError, extract_domains
-from .ensembledata import EnsembleDataProvider
+from .hackernews import HackerNewsAlgoliaProvider
+from .reddit_oauth import OfficialRedditOAuthProvider
+from .rfr_archive import RFRArchiveProvider
 
-RedditAPIProvider = EnsembleDataProvider
+LocalArchiveProvider = RFRArchiveProvider
 
 __all__ = [
-    "ArcticShiftArchiveProvider",
     "CommunityProvider",
-    "EnsembleDataProvider",
+    "HackerNewsAlgoliaProvider",
+    "LocalArchiveProvider",
+    "OfficialRedditOAuthProvider",
     "ProviderError",
-    "RedditAPIProvider",
+    "RFRArchiveProvider",
     "extract_domains",
 ]

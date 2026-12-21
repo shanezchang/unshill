@@ -111,3 +111,15 @@ def test_paper_prose_anti_ai_hygiene() -> None:
     assert hits == [], f"Banned AI-slop buzzwords in manuscript: {hits}"
     assert em_dash_total <= 6, f"Excessive em-dashes in manuscript prose: {em_dash_total} > 6"
 
+
+def test_no_unofficial_reddit_scrapers_in_src() -> None:
+    """Enforce RFR-ready data governance: zero unofficial third-party Reddit scraper adapters in src/."""
+    root = pathlib.Path(__file__).resolve().parents[1]
+    forbidden_re = re.compile(r"ensembledata|pullpush|arctic_shift", re.IGNORECASE)
+    offenders: list[str] = []
+    for path in (root / "src").rglob("*.py"):
+        content = path.read_text(encoding="utf-8", errors="replace")
+        if forbidden_re.search(content):
+            offenders.append(str(path.relative_to(root)))
+    assert offenders == [], f"Unofficial scraper references found in src/: {offenders}"
+

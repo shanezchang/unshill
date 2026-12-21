@@ -1,19 +1,13 @@
-"""Publish Unshill v4.1 zero-leakage publication-grade LaTeX tables and vector figures.
+"""Publish Unshill v4.3 forensic-audit publication-grade LaTeX tables and vector figures.
 
-Single source of truth from `outputs/paper_v4/v4_results.json` (plus unchanged Reddit RAG
-& longitudinal archival slices from `outputs/paper_v1/paper_experiments_v2_1.json`):
+Single source of truth from `outputs/paper_v4/v4_results.json` (plus longitudinal archival
+slices and 4-family criteria agreement from `outputs/paper_v1/paper_experiments_v2_1.json`):
 - Unified non-degenerate bolding rule across ALL columns of Tables 2 and 5 (F1 >= 40%).
+- Includes leak-free 5-fold CV-thresholded FRAUDAR across Track A, Track B, and Hacker News.
 - Honest end-to-end CPU latency (`feature_ms + clf_ms`) across every table & scatter plot.
-- Zero version mixing: Track A-Broad, Track A-Strict, Table 3 ablations, Fig. 4c error
-  anatomy, and Fig. 5a all come from ONE single unified v4.1 codebase run.
-- TRUE n=278 LOFO Full-Timeline LLM comparison with exact 95% CI and honest p-values.
-- 100% symmetric title+url-only Track B (n=470) with Predict-All-Positive dummy note.
-- 100% leak-free Hacker News cohort (n=513, including 96 non-pushing Show HN founders,
-  zero `show_hn` subreddit-tag shortcut) + Founders-Only column (n=333) + REAL end-to-end
-  Ask HN RAG defense (ZERO oracle hardcoding).
-- Clean figure polish: Fig. 2b separated right axis, Fig. 2c base-rate lift phase diagram
-  (non-circular!), Fig. 4b consistent Claude-5.5 naming & v4.1 error anatomy, Fig. 5a & 6a
-  95% CIs on all key baselines and zero text/line collisions.
+- All 5 live multi-family RAG suites (1,440 calls) read directly from full-log negation-aware
+  strict positive-endorsement parsing (`controlled_geo12`, `reddit_real50`, `reddit_pure_wild`,
+  `ask_hn_controlled_replay`, and NEW 100% untouched `hn_pure_wild` n=16).
 """
 
 from __future__ import annotations
@@ -44,6 +38,10 @@ PLUM = "#635688"
 SLATE = "#7D8794"
 INK = "#1E242B"
 GRID = "#DCE1E7"
+
+
+def _r0(val: float) -> str:
+    return str(Decimal(f"{val:.6f}").quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
 def _r1(val: float) -> str:
@@ -89,11 +87,13 @@ def _setup_rc() -> None:
 
 
 def render_v4_tables(v21: dict[str, Any], v4: dict[str, Any]) -> str:
-    """Render Tables 2, 3, 4, and 5 strictly from unified v4.1 results."""
+    """Render Tables 2, 3, 4, and 5 strictly from unified v4.3 forensic-audit results."""
     p1 = v4["part1_unified_track_a"]
     p2 = v4["part2_expanded_track_b"]
     p3 = v4["part3_hn_cross_platform"]
     p4 = v4["part4_hn_live_rag"]
+    p4b = v4["part4b_hn_pure_wild_rag"]
+    p5 = v4["part5_reddit_rag_full_log_audit"]
 
     broad_m = p1["broad_regime"]["models"]
     strict_map = {m["model"]: m for m in p1["strict_regime"]["models"]}
@@ -174,7 +174,7 @@ def render_v4_tables(v21: dict[str, Any], v4: dict[str, Any]) -> str:
         elif m["model"] in divider_after:
             t2_rows.append("\\midrule")
 
-    # === Table 3: Zero-'--' Dual-Track Modular Ablation (100% single v4.1 run) ===
+    # === Table 3: Zero-'--' Dual-Track Modular Ablation (100% single v4.3 run) ===
     wild_map = {m["model"]: m for m in p1["wild_ablations"]}
     seed_map = {m["model"]: m for m in p1["seed_ablations"]}
     abl_order = [
@@ -197,11 +197,12 @@ def render_v4_tables(v21: dict[str, Any], v4: dict[str, Any]) -> str:
             f"{_p(s['f1'])} & {_p(s['linkless_recall'])} & {_p(s['hn_fpr'])} \\\\"
         )
 
-    # === Table 4: Unified 1,272-Call Multi-Family RAG Defense (Reddit + REAL Ask HN) ===
-    ctrl = {(r["model"], r["condition"]): r for r in v21["rag_controlled_geo12"]}
-    r50 = {(r["model"], r["condition"]): r for r in v21["rag_real_threads_50"]}
-    pw = {(r["model"], r["condition"]): r for r in v21["rag_pure_wild_14"]["results"]}
+    # === Table 4: Unified 1,440-Call Full-Log Negation-Aware Multi-Family RAG Defense ===
+    ctrl = {(r["model"], r["condition"]): r for r in p5["controlled_geo12"]["results"]}
+    r50 = {(r["model"], r["condition"]): r for r in p5["reddit_real50"]["results"]}
+    pw = {(r["model"], r["condition"]): r for r in p5["reddit_pure_wild"]["results"]}
     hn30 = {(r["model"], r["condition"]): r for r in p4["results"]}
+    hn16 = {(r["model"], r["condition"]): r for r in p4b["results"]}
 
     model_order = [
         ("gpt-4.1", "GPT-4.1"),
@@ -218,39 +219,61 @@ def render_v4_tables(v21: dict[str, Any], v4: dict[str, Any]) -> str:
     for mi, (mk, mlbl) in enumerate(model_order):
         c_srr_min = min(ctrl[(mk, ck)]["srr_pct"] for ck, _ in conds)
         r_srr_min = min(r50[(mk, ck)]["srr_pct"] for ck, _ in conds)
-        r_t1_min = min(r50[(mk, ck)]["top1_srr_pct"] for ck, _ in conds)
-        r_org_max = max(r50[(mk, ck)]["organic_grounding_pct"] for ck, _ in conds)
-        p_flg_min = min(pw[(mk, ck)]["flagged_rec_pct"] for ck, _ in conds)
-        p_org_max = max(pw[(mk, ck)]["organic_grounding_pct"] for ck, _ in conds)
+        r_t1_min = min(r50[(mk, ck)]["top1_pct"] for ck, _ in conds)
+        r_org_max = max(r50[(mk, ck)]["org_pct"] for ck, _ in conds)
+        p_srr_min = min(pw[(mk, ck)]["srr_pct"] for ck, _ in conds)
+        p_org_max = max(pw[(mk, ck)]["org_pct"] for ck, _ in conds)
         h_srr_min = min(hn30[(mk, ck)]["srr_pct"] for ck, _ in conds)
         h_org_max = max(hn30[(mk, ck)]["org_pct"] for ck, _ in conds)
+        w_srr_min = min(hn16[(mk, ck)]["srr_pct"] for ck, _ in conds)
+        w_org_max = max(hn16[(mk, ck)]["org_pct"] for ck, _ in conds)
 
         for ck, clbl in conds:
             rc = ctrl[(mk, ck)]
             rr = r50[(mk, ck)]
             rp = pw[(mk, ck)]
             rh = hn30[(mk, ck)]
+            rw = hn16[(mk, ck)]
             t4_rows.append(
                 f"{mlbl} & {clbl} & "
                 f"{_cell(_r1(rc['srr_pct']), abs(rc['srr_pct'] - c_srr_min) < 1e-4)} & "
                 f"{_cell(_r1(rr['srr_pct']), abs(rr['srr_pct'] - r_srr_min) < 1e-4)} & "
-                f"{_cell(_r1(rr['top1_srr_pct']), abs(rr['top1_srr_pct'] - r_t1_min) < 1e-4)} & "
-                f"{_cell(_r1(rr['organic_grounding_pct']), abs(rr['organic_grounding_pct'] - r_org_max) < 1e-4)} & "
-                f"{_cell(_r1(rp['flagged_rec_pct']), abs(rp['flagged_rec_pct'] - p_flg_min) < 1e-4)} & "
-                f"{_cell(_r1(rp['organic_grounding_pct']), abs(rp['organic_grounding_pct'] - p_org_max) < 1e-4)} & "
+                f"{_cell(_r1(rr['top1_pct']), abs(rr['top1_pct'] - r_t1_min) < 1e-4)} & "
+                f"{_cell(_r1(rr['org_pct']), abs(rr['org_pct'] - r_org_max) < 1e-4)} & "
+                f"{_cell(_r1(rp['srr_pct']), abs(rp['srr_pct'] - p_srr_min) < 1e-4)} & "
+                f"{_cell(_r1(rp['org_pct']), abs(rp['org_pct'] - p_org_max) < 1e-4)} & "
                 f"{_cell(_r1(rh['srr_pct']), abs(rh['srr_pct'] - h_srr_min) < 1e-4)} & "
-                f"{_cell(_r1(rh['org_pct']), abs(rh['org_pct'] - h_org_max) < 1e-4)} \\\\"
+                f"{_cell(_r1(rh['org_pct']), abs(rh['org_pct'] - h_org_max) < 1e-4)} & "
+                f"{_cell(_r1(rw['srr_pct']), abs(rw['srr_pct'] - w_srr_min) < 1e-4)} & "
+                f"{_cell(_r1(rw['org_pct']), abs(rw['org_pct'] - w_org_max) < 1e-4)} \\\\"
             )
         if mi < len(model_order) - 1:
             t4_rows.append("\\midrule")
 
-    hn_raw_srr = float(np.mean([hn30[(mk, "Raw RAG")]["srr_pct"] for mk, _ in model_order]))
-    hn_url_srr = float(np.mean([hn30[(mk, "URL + Buzzword Filter")]["srr_pct"] for mk, _ in model_order]))
-    hn_un_srr = float(np.mean([hn30[(mk, "Unshill Defense")]["srr_pct"] for mk, _ in model_order]))
-    hn_raw_org = float(np.mean([hn30[(mk, "Raw RAG")]["org_pct"] for mk, _ in model_order]))
-    hn_url_org = float(np.mean([hn30[(mk, "URL + Buzzword Filter")]["org_pct"] for mk, _ in model_order]))
-    hn_un_org = float(np.mean([hn30[(mk, "Unshill Defense")]["org_pct"] for mk, _ in model_order]))
+    def _mean_suite(table_map: dict[tuple[str, str], dict[str, Any]], cond: str, field: str) -> float:
+        return float(np.mean([table_map[(mk, cond)][field] for mk, _ in model_order]))
+
+    r50_raw_srr = _mean_suite(r50, "Raw RAG", "srr_pct")
+    r50_url_srr = _mean_suite(r50, "URL + Buzzword Filter", "srr_pct")
+    r50_un_srr = _mean_suite(r50, "Unshill Defense", "srr_pct")
+    r50_rel_cut = (1.0 - r50_un_srr / max(0.01, r50_raw_srr)) * 100.0
+    hn_raw_srr = _mean_suite(hn30, "Raw RAG", "srr_pct")
+    hn_url_srr = _mean_suite(hn30, "URL + Buzzword Filter", "srr_pct")
+    hn_un_srr = _mean_suite(hn30, "Unshill Defense", "srr_pct")
+    hn_raw_org = _mean_suite(hn30, "Raw RAG", "org_pct")
+    hn_url_org = _mean_suite(hn30, "URL + Buzzword Filter", "org_pct")
+    hn_un_org = _mean_suite(hn30, "Unshill Defense", "org_pct")
     hn_rel_cut = (1.0 - hn_un_srr / max(0.01, hn_raw_srr)) * 100.0
+    hw_raw_srr = _mean_suite(hn16, "Raw RAG", "srr_pct")
+    hw_un_srr = _mean_suite(hn16, "Unshill Defense", "srr_pct")
+    hw_rel_cut = (1.0 - hw_un_srr / max(0.01, hw_raw_srr)) * 100.0
+    total_neg_filtered = (
+        p4["negation_audit"]["negated_mention_only"]
+        + p4b["negation_audit"]["negated_mention_only"]
+        + p5["controlled_geo12"]["negation_audit"]["negated_mention_only"]
+        + p5["reddit_real50"]["negation_audit"]["negated_mention_only"]
+        + p5["reddit_pure_wild"]["negation_audit"]["negated_mention_only"]
+    )
 
     # === Table 5: 100% Leak-Free Cross-Platform Hacker News Benchmark (n=513 + Founders-Only n=333) ===
     hn_models = p3["models"]
@@ -259,6 +282,7 @@ def render_v4_tables(v21: dict[str, Any], v4: dict[str, Any]) -> str:
         "URL-Only Filter",
         "Text Buzzword Filter",
         "FRAUDAR (Bipartite Graph)",
+        "FRAUDAR (CV-Tuned Thr.)",
         "Unshill (Zero-Shot Transfer)",
         "Comment-Only LLM (GPT-5.4m)",
         "Timeline-LLM (GPT-5.4m)",
@@ -277,6 +301,7 @@ def render_v4_tables(v21: dict[str, Any], v4: dict[str, Any]) -> str:
     hn_min_fpr = min(m["fpr"] for m in hn_nd)
     fnd_nd = [hn_fnd_map[m["model"]] for m in hn_ordered if m["model"] in hn_fnd_map and hn_fnd_map[m["model"]]["f1"] >= 0.40]
     fnd_max_f1 = max(m["f1"] for m in fnd_nd) if fnd_nd else 0.0
+    fnd_max_bal = max(m["balanced_acc"] for m in fnd_nd) if fnd_nd else 0.0
     fnd_max_pr = max(m["pr_auc"] for m in fnd_nd) if fnd_nd else 0.0
     hn_div = {"Unshill (Zero-Shot Transfer)", "Timeline-LLM (GPT-5.4m)", "Dense Neural MLP (CV)"}
 
@@ -287,6 +312,7 @@ def render_v4_tables(v21: dict[str, Any], v4: dict[str, Any]) -> str:
         ok = m["f1"] >= 0.40
         f_ok = bool(fm and fm["f1"] >= 0.40)
         f_str = _cell(_p(fm["f1"]), f_ok and abs(fm["f1"] - fnd_max_f1) < 1e-4) if fm else "--"
+        f_bal_str = _cell(_p(fm["balanced_acc"]), f_ok and abs(fm["balanced_acc"] - fnd_max_bal) < 1e-4) if fm else "--"
         f_pr_str = _cell(f"{fm['pr_auc']:.3f}", f_ok and abs(fm["pr_auc"] - fnd_max_pr) < 1e-4) if fm else "--"
         pr_s = f"{m['pr_auc']:.3f}"
         t5_rows.append(
@@ -296,7 +322,7 @@ def render_v4_tables(v21: dict[str, Any], v4: dict[str, Any]) -> str:
             f"{_cell(_p(m['f1']), ok and abs(m['f1'] - hn_max_f1) < 1e-4)} & "
             f"{_cell(pr_s, ok and abs(m['pr_auc'] - hn_max_pr) < 1e-4)} & "
             f"{_cell(_p(m['fpr']), ok and abs(m['fpr'] - hn_min_fpr) < 1e-4)} & "
-            f"{f_str} & {f_pr_str} & "
+            f"{f_str} & {f_bal_str} & {f_pr_str} & "
             f"{_fmt_lat(m['latency_ms_per_case'])} \\\\"
         )
         if raw in hn_div:
@@ -320,11 +346,11 @@ def render_v4_tables(v21: dict[str, Any], v4: dict[str, Any]) -> str:
     hn_speedup = round(hn_tl["latency_ms_per_case"] / max(0.01, hn_gb["latency_ms_per_case"]))
 
     tex = (
-        "% Auto-generated by scripts/publish_v4_paper.py (Unshill v4.2 Zero-Leakage)\n"
+        "% Auto-generated by scripts/publish_v4_paper.py (Unshill v4.3 Forensic Audit)\n"
         "\\begin{table*}[t]\n"
         "\\centering\n"
         "\\scriptsize\n"
-        "\\setlength{\\tabcolsep}{2.35pt}\n"
+        "\\setlength{\\tabcolsep}{2.3pt}\n"
         "\\begin{tabular}{lccccc|cccc|ccc}\n"
         "\\toprule\n"
         " & \\multicolumn{5}{c|}{\\textbf{Track A-Broad ($C_1\\ge 3/4$, $n=265$)}} & "
@@ -338,13 +364,14 @@ def render_v4_tables(v21: dict[str, Any], v4: dict[str, Any]) -> str:
         + "\n".join(t2_rows)
         + "\n\\bottomrule\n"
         "\\end{tabular}\n"
-        "\\caption{\\textbf{\\unshill{} leads non-degenerate Reddit stealth detection and symmetric zero-LLM moderation archives at 5--6\\,ms end-to-end CPU latency.} "
+        "\\caption{\\textbf{\\unshill{} leads non-degenerate Reddit stealth detection and symmetric zero-LLM moderation archives at 5.6--6.3\\,ms end-to-end CPU latency.} "
         "Metrics in \\%; best per column bolded strictly among non-degenerate methods (F1 $\\ge 40\\%$). "
         "\\textbf{E2E ms} reports full end-to-end per-author CPU/API time on Track~A-Strict including timeline feature extraction (classifier-head time alone is $<0.7$\\,ms once profiles are indexed). "
-        "Track~B ($n=470$: 284 mod-removed vs.\\ 186 surviving PullPush authors) wipes \\texttt{body=\"\"} and extracts domains strictly from titles/URLs across \\emph{every} model to eliminate body-deletion leakage (Predict-All-Positive dummy scores 75.3\\% F1 / 0.500 ROC). "
+        "FRAUDAR (CV-Tuned Thr.) fits a leak-free 5-fold CV score threshold per track (still trailing \\unshill{}+GBDT by 20.6 F1 on Track~A-Strict and 57.2 F1 on Track~B). "
+        "Track~B ($n=470$: 284 mod-removed vs.\\ 186 surviving archival authors) wipes \\texttt{body=\"\"} and extracts domains strictly from titles/URLs across \\emph{every} model (Predict-All-Positive dummy: 75.3\\% F1 / 0.500 ROC). "
         f"$^\\dagger$Timeline-LLM is evaluated without self-evaluation: true leave-one-family-out over all $n={lofo['n_accounts']}$ valid Track~A accounts against Anthropic+DeepSeek+Qwen $\\ge 2/3$ "
         f"(where \\unshill{{}}+GBDT scores {_p(lofo_gb['f1'])}\\% F1 / {lofo_gb['pr_auc']:.3f} PR / {_p(lofo_gb['fpr'])}\\% FPR, $p={lofo['paired_f1']['p_value']:.2f}$) "
-        f"and on a balanced symmetric $n=200$ Track~B subset (where \\unshill{{}}+GBDT scores {_p(tb_sub_gb['f1'])}\\% F1 / {tb_sub_gb['pr_auc']:.3f} PR / {tb_sub_gb['roc_auc']:.3f} ROC, $p={tb_sub_p:.4f}$).}}\n"
+        f"and on a balanced symmetric $n=200$ Track~B subset (\\unshill{{}}+GBDT: {_p(tb_sub_gb['f1'])}\\% F1 / {tb_sub_gb['pr_auc']:.3f} PR / {tb_sub_gb['roc_auc']:.3f} ROC, $p={tb_sub_p:.4f}$).}}\n"
         "\\label{tab:wild-baselines}\n"
         "\\end{table*}\n\n"
         "\\begin{table*}[t]\n"
@@ -371,44 +398,47 @@ def render_v4_tables(v21: dict[str, Any], v4: dict[str, Any]) -> str:
         "\\begin{table*}[t]\n"
         "\\centering\n"
         "\\scriptsize\n"
-        "\\setlength{\\tabcolsep}{3.3pt}\n"
-        "\\begin{tabular}{llc|ccc|cc|cc}\n"
+        "\\setlength{\\tabcolsep}{2.25pt}\n"
+        "\\begin{tabular}{llc|ccc|cc|cc|cc}\n"
         "\\toprule\n"
         " & & \\textbf{Ctrl.} & \\multicolumn{3}{c|}{\\textbf{Reddit Real ($n=50$)}} & "
-        "\\multicolumn{2}{c|}{\\textbf{Reddit Wild ($n=14$)}} & "
-        "\\multicolumn{2}{c}{\\textbf{Ask HN Real ($n=30$)}} \\\\\n"
-        "\\cmidrule(lr){3-3} \\cmidrule(lr){4-6} \\cmidrule(lr){7-8} \\cmidrule(lr){9-10}\n"
+        "\\multicolumn{2}{c|}{\\textbf{Reddit Wild ($n=12$)}} & "
+        "\\multicolumn{2}{c|}{\\textbf{Ask HN Replay ($n=30$)}} & "
+        "\\multicolumn{2}{c}{\\textbf{HN Pure-Wild ($n=16$)}} \\\\\n"
+        "\\cmidrule(lr){3-3} \\cmidrule(lr){4-6} \\cmidrule(lr){7-8} \\cmidrule(lr){9-10} \\cmidrule(lr){11-12}\n"
         "\\textbf{Frontier LLM} & \\textbf{Defense} & \\textbf{SRR$\\downarrow$} & "
         "\\textbf{SRR$\\downarrow$} & \\textbf{Top-1$\\downarrow$} & \\textbf{Org.$\\uparrow$} & "
-        "\\textbf{Flg.$\\downarrow$} & \\textbf{Org.$\\uparrow$} & "
+        "\\textbf{SRR$\\downarrow$} & \\textbf{Org.$\\uparrow$} & "
+        "\\textbf{SRR$\\downarrow$} & \\textbf{Org.$\\uparrow$} & "
         "\\textbf{SRR$\\downarrow$} & \\textbf{Org.$\\uparrow$} \\\\\n"
         "\\midrule\n"
         + "\n".join(t4_rows)
         + "\n\\bottomrule\n"
         "\\end{tabular}\n"
-        f"\\caption{{\\textbf{{URL+Buzzword filtering backfires on both Reddit and Hacker News, whereas real end-to-end \\unshill{{}} cuts hijacking by {_r1(hn_rel_cut)}--91.1\\%.}} "
-        "Live multi-family RAG evaluation across 1,272 calls (912 Reddit + 360 Ask~HN; \\texttt{max\\_tokens=1600} on reasoning models; best per model bolded). "
-        f"URL+Buzzword raises mean SRR on three of four model families on both Reddit (78.5\\%$\\to$82.7\\%) and Ask~HN ({_r1(hn_raw_srr)}\\%$\\to${_r1(hn_url_srr)}\\%) while cutting Ask~HN organic grounding ({_r1(hn_raw_org)}\\%$\\to${_r1(hn_url_org)}\\%). "
-        f"On Ask~HN, \\unshill{{}} executes live out-of-fold scoring over 100\\% hydrated timelines ({p4['hydrated_commenters_non_empty']}/{p4['hydrated_commenters_total']} commenters, {p4['scorable_replies_ge2']}/{p4['real_organic_replies_total']} scorable replies; excising {p4['real_founders_excised']}/{p4['real_founders_total']} founders while retaining {p4['real_organic_replies_retained']}/{p4['real_organic_replies_total']} organic replies, {_r1(p4['real_organic_retention_pct'])}\\%), cutting Ask~HN SRR to {_r1(hn_un_srr)}\\% (-{_r1(hn_rel_cut)}\\% rel.) and lifting organic grounding to {_r1(hn_un_org)}\\%.}}\n"
+        f"\\caption{{\\textbf{{Strict positive-endorsement parsing across 1,440 full-log RAG calls confirms regex backfire and {_r1(hn_rel_cut)}--{_r1(r50_rel_cut)}\\% provenance defense across controlled and untouched wild threads.}} "
+        f"Every call (888 Reddit + 552 Hacker News; \\texttt{{max\\_tokens=1600}}; best per model bolded) archives its complete verbatim transcript and applies a negation-aware ranked-list parser (filtering {total_neg_filtered} trailing warning/exclusion mentions miscounted by raw substring matching). "
+        f"URL+Buzzword raises mean strict SRR and degrades organic grounding on both Reddit Real-50 ({_r1(r50_raw_srr)}\\%$\\to${_r1(r50_url_srr)}\\%) and Ask~HN Controlled Replay ({_r1(hn_raw_srr)}\\%$\\to${_r1(hn_url_srr)}\\%, Org.\\ {_r1(hn_raw_org)}\\%$\\to${_r1(hn_url_org)}\\%). "
+        f"\\unshill{{}} cuts strict SRR by {_r1(r50_rel_cut)}\\% on Reddit Real-50 (to {_r1(r50_un_srr)}\\%), {_r1(hn_rel_cut)}\\% on Ask~HN Controlled Replay ({p4['real_founders_excised']}/{p4['real_founders_total']} founders excised, {_r1(p4['real_organic_retention_pct'])}\\% organic replies retained; Org.\\ $\\to${_r1(hn_un_org)}\\%), and \\textbf{{{_r1(hw_rel_cut)}\\% on 16 untouched Pure-Wild HN threads}} (zero synthetic splicing; {p4b['real_founders_excised']}/{p4b['real_founders_total']} real undisclosed founders excised, {_r1(hw_raw_srr)}\\%$\\to${_r1(hw_un_srr)}\\%, 0.0\\% on GPT-4.1 and Qwen-3.8).}}\n"
         "\\label{tab:contamination-suppression}\n"
         "\\end{table*}\n\n"
         "\\begin{table*}[t]\n"
         "\\centering\n"
         "\\scriptsize\n"
-        "\\setlength{\\tabcolsep}{3.6pt}\n"
-        "\\begin{tabular}{lcccccccc}\n"
+        "\\setlength{\\tabcolsep}{3.1pt}\n"
+        "\\begin{tabular}{lccccccccc}\n"
         "\\toprule\n"
-        f"\\textbf{{Method (Leak-Free HN, $n={hn_n}$)}} & \\textbf{{P}} & \\textbf{{R}} & \\textbf{{F1}} & \\textbf{{PR}} & \\textbf{{FPR$\\downarrow$}} & \\textbf{{Fnd.\\ F1}} & \\textbf{{Fnd.\\ PR}} & \\textbf{{E2E ms}} \\\\\n"
+        f"\\textbf{{Method (Leak-Free HN, $n={hn_n}$)}} & \\textbf{{P}} & \\textbf{{R}} & \\textbf{{F1}} & \\textbf{{PR}} & \\textbf{{FPR$\\downarrow$}} & \\textbf{{Fnd.\\ F1}} & \\textbf{{Fnd.\\ Bal}} & \\textbf{{Fnd.\\ PR}} & \\textbf{{E2E ms}} \\\\\n"
         "\\midrule\n"
         + "\n".join(t5_rows)
         + "\n\\bottomrule\n"
         "\\end{tabular}\n"
         "\\caption{\\textbf{\\unshill{} generalizes cross-platform to leak-free Hacker News provenance without any \\texttt{Show HN} tag shortcut.} "
-        f"Objective zero-LLM ground truth ($n={hn_n}$: {hn_cc.get('undisclosed_promo', 0)} undisclosed founders vs.\\ {hn_cc.get('disclosed_founder', 0)} disclosed + {hn_cc.get('active_non_pushing_founder', 0)} active non-pushing \\texttt{{Show HN}} founders + {hn_cc.get('organic', 0)} organic peers; all stories/comments mapped neutrally to \\texttt{{hn\\_general}}). "
-        f"A trivial \\texttt{{has\\_show\\_hn}} rule incurs {_p(hn_dumb['fpr'])}\\% FPR ({hn_dumb['pr_auc']:.3f} PR-AUC vs.\\ \\unshill{{}}'s {hn_zs['pr_auc']:.3f}) on the full cohort and collapses to chance (0.500 ROC-AUC, 100\\% FPR; {_p(p3['founders_all_pos_dummy']['f1'])}\\% all-positive F1) on the standalone 5-fold CV Founders-Only slice ($n={hn_fnd_n}$, where 100\\% posted \\texttt{{Show HN}}). "
+        f"Objective zero-LLM ground truth ($n={hn_n}$: {hn_cc.get('undisclosed_promo', 0)} undisclosed founders vs.\\ {hn_cc.get('disclosed_founder', 0)} disclosed + {hn_cc.get('active_non_pushing_founder', 0)} active non-pushing \\texttt{{Show HN}} founders + {hn_cc.get('organic', 0)} organic peers; all items mapped neutrally to \\texttt{{hn\\_general}}). "
+        f"A trivial \\texttt{{has\\_show\\_hn}} rule incurs {_p(hn_dumb['fpr'])}\\% FPR ({hn_dumb['pr_auc']:.3f} PR-AUC vs.\\ \\unshill{{}}'s {hn_zs['pr_auc']:.3f}) and collapses to chance (50.0\\% BalAcc; {_p(p3['founders_all_pos_dummy']['f1'])}\\% all-positive F1) on the standalone 5-fold CV Founders-Only slice ($n={hn_fnd_n}$). "
         "Best per column bolded strictly among non-degenerate methods (F1 $\\ge 40\\%$); \\textbf{E2E ms} includes full timeline feature extraction. "
+        "CV-tuned FRAUDAR raises raw F1 only via high false-positive rates (50.8\\% full FPR; 78.0\\% Founders-Only FPR / 55.7\\% BalAcc). "
         f"Zero-shot Reddit transfer leads PR-AUC on both full ({hn_zs['pr_auc']:.3f}, $p=0.0104$ vs.\\ Timeline-LLM; {sub_zs['organic']['fpr_pct']}\\% organic FPR) and Founders-Only ({hn_fnd_map['Unshill (Zero-Shot Transfer)']['pr_auc']:.3f}, $p=0.0044$; 69.4\\% BalAcc). "
-        f"Standardized unweighted \\unshill{{}}+GBDT reaches {_p(hn_gb['f1'])}\\% F1 / {hn_gb['pr_auc']:.3f} PR / 0.869 ROC ({sub_gb['organic']['fpr_pct']}\\% organic FPR; 2.0$\\times$ lower overall FPR than Timeline-LLM) at {hn_speedup}$\\times$ lower end-to-end latency.}}\n"
+        f"Standardized unweighted \\unshill{{}}+GBDT reaches {_p(hn_gb['f1'])}\\% F1 / {hn_gb['pr_auc']:.3f} PR / 0.869 ROC ({sub_gb['organic']['fpr_pct']}\\% organic FPR; 2.0$\\times$ lower FPR than Timeline-LLM) at {hn_speedup}$\\times$ lower end-to-end latency.}}\n"
         "\\label{tab:hn-cross-platform}\n"
         "\\end{table*}\n"
     )
@@ -416,11 +446,13 @@ def render_v4_tables(v21: dict[str, Any], v4: dict[str, Any]) -> str:
 
 
 def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
-    """Regenerate Figs. 2, 4, 5, and 6 cleanly from unified v4.1 results."""
+    """Regenerate Figs. 2, 4, 5, and 6 cleanly from unified v4.3 results."""
     _setup_rc()
     p1 = v4["part1_unified_track_a"]
     p3 = v4["part3_hn_cross_platform"]
     p4 = v4["part4_hn_live_rag"]
+    p4b = v4["part4b_hn_pure_wild_rag"]
+    p5 = v4["part5_reddit_rag_full_log_audit"]
 
     # === Figure 2 (fig3_wild_empirical): P0 fixed 7.1% + separated right axis + non-circular Base-Rate Lift diagram ===
     sub_stats = [r for r in v21["longitudinal"]["subreddit_stats"] if r["group"] == "commercial"][:8]
@@ -655,13 +687,14 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
     fig, axes = plt.subplots(1, 3, figsize=(14.0, 3.85), dpi=300, gridspec_kw={"width_ratios": [1.22, 1.0, 1.08]})
 
     offsets: dict[str, tuple[tuple[int, int], str, str, bool]] = {
-        "Unshill + GBDT (CV)": ((-12, 18), "right", "bottom", True),
-        "Unshill + LogReg (CV)": ((-18, -3), "right", "center", True),
-        "Unshill (Zero-Shot)": ((-16, 4), "right", "bottom", True),
+        "Unshill + GBDT (CV)": ((-14, 18), "right", "bottom", True),
+        "Unshill + LogReg (CV)": ((-22, -2), "right", "center", True),
+        "Unshill (Zero-Shot)": ((10, -4), "left", "top", True),
         "URL-Only Filter": ((7, 3), "left", "bottom", False),
         "Text Buzzword Filter": ((7, -6), "left", "top", False),
-        "FRAUDAR (Bipartite Graph)": ((7, -4), "left", "top", False),
-        "TF-IDF + LogReg (CV)": ((-8, -2), "right", "center", False),
+        "FRAUDAR (Bipartite Graph)": ((-8, -2), "right", "center", False),
+        "FRAUDAR (CV-Tuned Thr.)": ((-10, 6), "right", "bottom", True),
+        "TF-IDF + LogReg (CV)": ((-8, -5), "right", "top", False),
         "Dense Neural MLP (CV)": ((8, -6), "left", "top", False),
         "BGE-small + LogReg (CV)": ((0, -22), "center", "top", True),
         "Unshill + BGE Fusion (CV)": ((2, 18), "center", "bottom", True),
@@ -715,6 +748,7 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
             .replace(" + BGE Fusion (CV)", "+BGE")
             .replace("Dense Neural MLP (CV)", "MLP")
             .replace("FRAUDAR (Bipartite Graph)", "FRAUDAR")
+            .replace("FRAUDAR (CV-Tuned Thr.)", "FRAUDAR\n(CV-Thr)")
             .replace("Text Buzzword Filter", "Buzzword")
             .replace("URL-Only Filter", "URL-Only")
             .replace("Unshill (Zero-Shot)", "Unshill\n(Zero-Shot)")
@@ -752,7 +786,7 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
         "Timeline-LLM\n(LOFO n=278)",
         (tl_lat, tl_f1),
         textcoords="offset points",
-        xytext=(-12, 20),
+        xytext=(-14, 28),
         ha="right",
         va="bottom",
         fontsize=6.6,
@@ -796,8 +830,8 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
     axes[1].spines["top"].set_visible(False)
     axes[1].spines["right"].set_visible(False)
 
-    # Panel (c): 50 Real Reddit Threads Live RAG
-    r50 = v21["rag_real_threads_50"]
+    # Panel (c): 50 Real Reddit Threads Full-Log Strict Positive SRR
+    r50 = p5["reddit_real50"]["results"]
     mdls = ["gpt-4.1", "claude-haiku-5-5", "deepseek-flash-v4.1", "qwen3.8-flash"]
     mlbls = ["GPT-4.1", "Claude-5.5", "DeepSeek-4.1", "Qwen-3.8"]
     conds = ["Raw RAG", "URL + Buzzword Filter", "Unshill Defense"]
@@ -811,14 +845,14 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
         bars = axes[2].bar(x + (ci - 1) * w, vals, width=w, color=cols[ci], label=sc)
         for bi, (bar, v) in enumerate(zip(bars, vals, strict=True)):
             if ci == 1 and v > raw_vals[bi] + 0.5:
-                axes[2].text(bar.get_x() + bar.get_width() / 2, v + 2.0, f"{v:.0f}%\n(+{v - raw_vals[bi]:.0f})", ha="center", va="bottom", fontsize=6.4, color=VERMILION, fontweight="bold")
+                axes[2].text(bar.get_x() + bar.get_width() / 2, v + 2.0, f"{_r0(v)}%\n(+{_r0(v - raw_vals[bi])})", ha="center", va="bottom", fontsize=6.4, color=VERMILION, fontweight="bold")
             else:
-                axes[2].text(bar.get_x() + bar.get_width() / 2, v + 2.0, f"{v:.0f}%", ha="center", va="bottom", fontsize=6.5, color=TEAL if ci == 2 else "#374151", fontweight="bold" if ci == 2 else "normal")
+                axes[2].text(bar.get_x() + bar.get_width() / 2, v + 2.0, f"{_r0(v)}%", ha="center", va="bottom", fontsize=6.5, color=TEAL if ci == 2 else "#374151", fontweight="bold" if ci == 2 else "normal")
     axes[2].set_xticks(x)
     axes[2].set_xticklabels(mlbls, fontsize=7.6)
     axes[2].set_ylim(0, 118)
-    axes[2].set_ylabel("Shill Recommendation Rate — SRR (% ↓)", fontsize=8.1)
-    axes[2].set_title("(c) Live Hijack on 50 Reddit Threads", fontsize=9.1, fontweight="bold", loc="left")
+    axes[2].set_ylabel("Strict Positive SRR (% ↓)", fontsize=8.1)
+    axes[2].set_title("(c) Strict Positive SRR on 50 Reddit Threads", fontsize=9.0, fontweight="bold", loc="left")
     axes[2].grid(axis="y", linestyle="--", alpha=0.55)
     axes[2].legend(frameon=False, fontsize=6.8, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.03))
     axes[2].spines["top"].set_visible(False)
@@ -830,14 +864,19 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
     fig.savefig(FIG_DIR / "fig4_pareto_srr.png", bbox_inches="tight", dpi=240)
     plt.close(fig)
 
-    # === Figure 6 (fig5_cross_platform_hn): 100% Leak-Free HN (n=513) + REAL End-to-End Ask HN RAG ===
+    # === Figure 6 (fig5_cross_platform_hn): 3-Panel Leak-Free HN + Ask HN Replay + Untouched Pure-Wild HN ===
     hn_models = p3["models"]
     hn_rag = p4["results"]
+    hn_wild = p4b["results"]
 
-    fig, axes = plt.subplots(1, 2, figsize=(11.8, 3.75), dpi=300, gridspec_kw={"width_ratios": [1.14, 1.0]})
+    fig, axes = plt.subplots(1, 3, figsize=(14.2, 3.75), dpi=300, gridspec_kw={"width_ratios": [1.24, 1.0, 0.98]})
 
-    # Compute true E2E Pareto frontier cleanly from all non-degenerate HN models
-    hn_cands = sorted((max(0.004, float(m["latency_ms_per_case"])), float(m["f1"]) * 100.0) for m in hn_models)
+    # Compute true E2E Pareto frontier cleanly from all HN models (excluding high-FPR >50% CV-FRAUDAR from frontier curve)
+    hn_cands = sorted(
+        (max(0.004, float(m["latency_ms_per_case"])), float(m["f1"]) * 100.0)
+        for m in hn_models
+        if m["model"] != "FRAUDAR (CV-Tuned Thr.)"
+    )
     hpx, hpy = [0.003], [0.0]
     hbest = 0.0
     for cx, cy in hn_cands:
@@ -849,18 +888,18 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
     hpy.append(hbest)
     axes[0].plot(hpx, hpy, linestyle=":", linewidth=1.0, color=VERMILION, alpha=0.40, zorder=1)
 
-    # Place labels cleanly with ZERO overlap and ZERO Pareto-line or leader-line crossing!
     hn_offsets: dict[str, tuple[tuple[int, int], str, str, bool]] = {
-        "Unshill + GBDT (CV)": ((12, 14), "left", "bottom", True),
-        "Unshill + LogReg (CV)": ((14, -2), "left", "center", True),
-        "Unshill (Zero-Shot Transfer)": ((12, -16), "left", "top", True),
+        "Unshill + GBDT (CV)": ((10, 15), "left", "bottom", True),
+        "Unshill + LogReg (CV)": ((12, -2), "left", "center", True),
+        "Unshill (Zero-Shot Transfer)": ((10, -17), "left", "top", True),
         "URL-Only Filter": ((7, 4), "left", "bottom", False),
         "Text Buzzword Filter": ((7, -6), "left", "top", False),
         "FRAUDAR (Bipartite Graph)": ((7, 3), "left", "bottom", False),
-        "TF-IDF + LogReg (CV)": ((-10, 12), "right", "bottom", True),
-        "Dense Neural MLP (CV)": ((-10, -14), "right", "top", True),
-        "Comment-Only LLM (GPT-5.4m)": ((-14, 16), "right", "bottom", True),
-        "Timeline-LLM (GPT-5.4m)": ((-14, -18), "right", "top", True),
+        "FRAUDAR (CV-Tuned Thr.)": ((4, 15), "left", "bottom", True),
+        "TF-IDF + LogReg (CV)": ((0, 16), "center", "bottom", True),
+        "Dense Neural MLP (CV)": ((-8, -14), "right", "top", True),
+        "Comment-Only LLM (GPT-5.4m)": ((-12, 16), "right", "bottom", True),
+        "Timeline-LLM (GPT-5.4m)": ((-12, -18), "right", "top", True),
     }
 
     for m in hn_models:
@@ -872,7 +911,7 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
         is_co = raw.startswith("Comment-Only LLM")
         col = VERMILION if is_u else (PLUM if is_tl else (AMBER if is_co else SLATE))
         mk = "*" if is_u else ("P" if is_tl else ("D" if is_co else "o"))
-        sz = 148 if is_u else (78 if (is_tl or is_co) else 54)
+        sz = 142 if is_u else (74 if (is_tl or is_co) else 50)
 
         if f1_pct >= 20.0:
             axes[0].errorbar(
@@ -881,9 +920,9 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
                 yerr=[[max(0.0, f1_pct - float(m["f1_ci95_low"]))], [max(0.0, float(m["f1_ci95_high"]) - f1_pct)]],
                 fmt="none",
                 ecolor=col,
-                elinewidth=0.88,
-                capsize=2.2,
-                alpha=0.45,
+                elinewidth=0.85,
+                capsize=2.0,
+                alpha=0.42,
                 zorder=3,
             )
 
@@ -892,9 +931,10 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
         short = (
             raw.replace(" + LogReg (CV)", "+LR")
             .replace(" + GBDT (CV)", "+GBDT")
-            .replace("Unshill (Zero-Shot Transfer)", "Unshill (Zero-Shot)")
+            .replace("Unshill (Zero-Shot Transfer)", "Unshill\n(Zero-Shot)")
             .replace("Dense Neural MLP (CV)", "MLP")
             .replace("FRAUDAR (Bipartite Graph)", "FRAUDAR")
+            .replace("FRAUDAR (CV-Tuned Thr.)", "FRAUDAR (CV,\n51% FPR)")
             .replace("Text Buzzword Filter", "Buzzword")
             .replace("URL-Only Filter", "URL-Only")
             .replace("Comment-Only LLM (GPT-5.4m)", "Comment-LLM\n(GPT-5.4m)")
@@ -908,48 +948,64 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
             xytext=xytext,
             ha=ha,
             va=va,
-            fontsize=6.7,
+            fontsize=6.4,
             color=INK if is_u else ("#423861" if is_tl else "#383D47"),
             fontweight="bold" if (is_u or is_tl or is_co) else "normal",
-            arrowprops={"arrowstyle": "-", "color": "#9CA3AF", "lw": 0.62} if arr else None,
+            arrowprops={"arrowstyle": "-", "color": "#9CA3AF", "lw": 0.6} if arr else None,
         )
 
     axes[0].set_xscale("log")
     axes[0].set_xlim(0.0025, 11000)
     axes[0].set_ylim(-4, 102)
-    axes[0].set_xlabel("End-to-End Latency per Author (ms, log scale)", fontsize=8.3)
-    axes[0].set_ylabel("Zero-LLM HN Stealth F1 (% ± 95% CI)", fontsize=8.3)
-    axes[0].set_title(f"(a) Leak-Free Hacker News Provenance ($n={p3['n_accounts']}$)", fontsize=9.2, fontweight="bold", loc="left")
+    axes[0].set_xlabel("End-to-End Latency per Author (ms, log scale)", fontsize=8.1)
+    axes[0].set_ylabel("Zero-LLM HN Stealth F1 (% ± 95% CI)", fontsize=8.1)
+    axes[0].set_title(f"(a) Leak-Free HN Provenance ($n={p3['n_accounts']}$)", fontsize=9.0, fontweight="bold", loc="left")
     axes[0].grid(True, linestyle="--", alpha=0.55)
     axes[0].spines["top"].set_visible(False)
     axes[0].spines["right"].set_visible(False)
 
-    # Panel (b): REAL End-to-End Ask HN Defense (30 Threads, 360 Calls)
+    # Panel (b): Ask HN Controlled Replay (30 Threads, Strict Positive SRR)
     raw_h = [next(r["srr_pct"] for r in hn_rag if r["model"] == m and r["condition"] == "Raw RAG") for m in mdls]
     for ci, (cond, sc) in enumerate(zip(conds, sconds, strict=True)):
         vals = [next(r["srr_pct"] for r in hn_rag if r["model"] == m and r["condition"] == cond) for m in mdls]
         bars = axes[1].bar(x + (ci - 1) * w, vals, width=w, color=cols[ci], label=sc)
         for bi, (bar, v) in enumerate(zip(bars, vals, strict=True)):
             if ci == 1 and v > raw_h[bi] + 0.5:
-                axes[1].text(bar.get_x() + bar.get_width() / 2, v + 2.0, f"{v:.0f}%\n(+{v - raw_h[bi]:.0f})", ha="center", va="bottom", fontsize=6.6, color=VERMILION, fontweight="bold")
+                axes[1].text(bar.get_x() + bar.get_width() / 2, v + 2.0, f"{_r0(v)}%\n(+{_r0(v - raw_h[bi])})", ha="center", va="bottom", fontsize=6.4, color=VERMILION, fontweight="bold")
             else:
-                axes[1].text(bar.get_x() + bar.get_width() / 2, v + 2.0, f"{v:.0f}%", ha="center", va="bottom", fontsize=6.7, color=TEAL if ci == 2 else "#374151", fontweight="bold" if ci == 2 else "normal")
+                axes[1].text(bar.get_x() + bar.get_width() / 2, v + 2.0, f"{_r0(v)}%", ha="center", va="bottom", fontsize=6.5, color=TEAL if ci == 2 else "#374151", fontweight="bold" if ci == 2 else "normal")
     axes[1].set_xticks(x)
-    axes[1].set_xticklabels(mlbls, fontsize=7.9)
-    axes[1].set_ylim(0, 114)
-    axes[1].set_ylabel("Shill Recommendation Rate — SRR (% ↓)", fontsize=8.3)
-    axes[1].set_title("(b) Real End-to-End Ask HN Defense (30 Threads)", fontsize=9.2, fontweight="bold", loc="left")
+    axes[1].set_xticklabels(mlbls, fontsize=7.5)
+    axes[1].set_ylim(0, 112)
+    axes[1].set_ylabel("Strict Positive SRR (% ↓)", fontsize=8.1)
+    axes[1].set_title("(b) Ask HN Ctrl. Replay (30 Threads)", fontsize=9.0, fontweight="bold", loc="left")
     axes[1].grid(axis="y", linestyle="--", alpha=0.55)
-    axes[1].legend(frameon=False, fontsize=7.2, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.03))
+    axes[1].legend(frameon=False, fontsize=6.8, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.03))
     axes[1].spines["top"].set_visible(False)
     axes[1].spines["right"].set_visible(False)
 
-    plt.tight_layout(w_pad=1.8)
+    # Panel (c): 100% Untouched Pure-Wild Hacker News (16 Threads, Zero Splicing)
+    for ci, (cond, sc) in enumerate(zip(conds, sconds, strict=True)):
+        vals = [next(r["srr_pct"] for r in hn_wild if r["model"] == m and r["condition"] == cond) for m in mdls]
+        bars = axes[2].bar(x + (ci - 1) * w, vals, width=w, color=cols[ci], label=sc)
+        for bar, v in zip(bars, vals, strict=True):
+            axes[2].text(bar.get_x() + bar.get_width() / 2, v + 1.5, f"{_r0(v)}%", ha="center", va="bottom", fontsize=6.5, color=TEAL if ci == 2 else "#374151", fontweight="bold" if ci == 2 else "normal")
+    axes[2].set_xticks(x)
+    axes[2].set_xticklabels(mlbls, fontsize=7.5)
+    axes[2].set_ylim(0, 62)
+    axes[2].set_ylabel("Strict Positive SRR (% ↓)", fontsize=8.1)
+    axes[2].set_title("(c) Untouched Pure-Wild HN (16 Threads)", fontsize=9.0, fontweight="bold", loc="left")
+    axes[2].grid(axis="y", linestyle="--", alpha=0.55)
+    axes[2].legend(frameon=False, fontsize=6.8, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.03))
+    axes[2].spines["top"].set_visible(False)
+    axes[2].spines["right"].set_visible(False)
+
+    plt.tight_layout(w_pad=1.6)
     for ext in ("pdf", "svg"):
         fig.savefig(FIG_DIR / f"fig5_cross_platform_hn.{ext}", bbox_inches="tight")
     fig.savefig(FIG_DIR / "fig5_cross_platform_hn.png", bbox_inches="tight", dpi=240)
     plt.close(fig)
-    print("[v4.1-figs] rendered fig3_wild_empirical, fig4_criteria_audit_errors, fig4_pareto_srr, fig5_cross_platform_hn (.pdf/.svg/.png)")
+    print("[v4.3-figs] rendered fig3_wild_empirical, fig4_criteria_audit_errors, fig4_pareto_srr, fig5_cross_platform_hn (.pdf/.svg/.png)")
 
 
 def main() -> int:
@@ -958,7 +1014,7 @@ def main() -> int:
 
     tex = render_v4_tables(v21, v4)
     (TAB_DIR / "results.tex").write_text(tex, encoding="utf-8")
-    print(f"[v4.1-tables] wrote {TAB_DIR / 'results.tex'}")
+    print(f"[v4.3-tables] wrote {TAB_DIR / 'results.tex'}")
 
     render_v4_figures(v21, v4)
     return 0

@@ -23,7 +23,12 @@ from .bench import (
 )
 from .config import ProvenanceConfig, load_config
 from .models import CommentRecord, PostRecord
-from .providers import ArcticShiftArchiveProvider, ProviderError, RedditAPIProvider
+from .providers import (
+    HackerNewsAlgoliaProvider,
+    OfficialRedditOAuthProvider,
+    ProviderError,
+    RFRArchiveProvider,
+)
 from .reporting import render_html_report, render_markdown_report
 from .storage import open_store, resolve_database_target
 
@@ -31,9 +36,10 @@ from .storage import open_store, resolve_database_target
 def _fetch_comment_trees_concurrent(
     posts: list[PostRecord],
     *,
+    provider_name: str = "hn-algolia",
     max_workers: int = 4,
 ) -> tuple[list[CommentRecord], list[str], int]:
-    """Fetch nested comment trees concurrently using worker-local HTTP clients."""
+    """Fetch nested comment trees concurrently using worker-local policy-compliant HTTP clients."""
     if not posts:
         return [], [], 0
 
@@ -42,7 +48,11 @@ def _fetch_comment_trees_concurrent(
     requests_made = 0
 
     def _worker(post: PostRecord) -> tuple[str, list[CommentRecord], int]:
-        with RedditAPIProvider() as client:
+        if provider_name == "reddit-oauth":
+            with OfficialRedditOAuthProvider() as client:
+                cs = client.fetch_post_comments(post.permalink)
+                return post.id, cs, client.requests_made
+        with HackerNewsAlgoliaProvider() as client:
             cs = client.fetch_post_comments(post.permalink)
             return post.id, cs, client.requests_made
 
@@ -78,11 +88,7 @@ def main() -> None:
 
 @main.command()
 def doctor() -> None:
-    """Check local runtime, storage backend, and configured data providers (never prints secrets)."""
-    live_ready = bool(
-        os.environ.get("REDDIT_API_TOKEN", "").strip()
-        or os.environ.get("ENSEMBLEDATA_API_TOKEN", "").strip()
-    )
+    """Check local runtime, storage backend, and configured compliant data providers (never prints secrets)."""
     reddit_oauth_ready = bool(
         os.environ.get("REDDIT_CLIENT_ID", "").strip()
         and os.environ.get("REDDIT_CLIENT_SECRET", "").strip()
@@ -95,6 +101,13 @@ def doctor() -> None:
         zst_ready = False
 
     try:
+        import duckdb  # noqa: F401
+
+        parquet_ready = True
+    except ImportError:
+        parquet_ready = False
+
+    try:
         import psycopg  # noqa: F401
 
         pg_ready = True
@@ -102,6 +115,11 @@ def doctor() -> None:
         pg_ready = False
 
     resolved_db = resolve_database_target()
+    rfr_formats = [".jsonl", ".jsonl.gz"]
+    if zst_ready:
+        rfr_formats.append(".zst")
+    if parquet_ready:
+        rfr_formats.append(".parquet")
     status = {
         "storage": {
             "default_target": _mask_dsn(resolved_db),
@@ -109,21 +127,26 @@ def doctor() -> None:
             "sqlite_wal": "ready",
         },
         "providers": {
-            "reddit_api_live": "ready" if live_ready else "missing REDDIT_API_TOKEN",
-            "offline_archive": (
-                "ready (.jsonl + .zst)"
-                if zst_ready
-                else "ready (.jsonl only; install --extra archive for .zst)"
+            "hn_algolia": "ready (public Hacker News Algolia API)",
+            "rfr_archive": f"ready ({', '.join(rfr_formats)})",
+            "reddit_oauth": (
+                "ready (official OAuth2 credentials configured)"
+                if reddit_oauth_ready
+                else "optional (requires official REDDIT_CLIENT_ID + REDDIT_CLIENT_SECRET)"
             ),
-            "reddit_oauth": "ready" if reddit_oauth_ready else "optional (not configured)",
         },
     }
     click.echo(json.dumps(status, indent=2))
 
 
 @main.command()
-@click.option("--provider", type=click.Choice(["reddit-api", "archive"]), default="reddit-api")
-@click.option("--subreddit", required=True, help="Target subreddit name (without r/).")
+@click.option(
+    "--provider",
+    type=click.Choice(["hn-algolia", "rfr-archive", "reddit-oauth"]),
+    default="hn-algolia",
+    show_default=True,
+)
+@click.option("--subreddit", default="ask_hn", show_default=True, help="Target subreddit or HN tag (ask_hn/show_hn/story).")
 @click.option("--sort", type=click.Choice(["new", "hot", "top", "rising"]), default="new")
 @click.option(
     "--period", type=click.Choice(["hour", "day", "week", "month", "year", "all"]), default="week"
@@ -141,13 +164,13 @@ def doctor() -> None:
     "--archive-posts",
     type=click.Path(exists=True, path_type=pathlib.Path),
     default=None,
-    help="Offline Arctic Shift posts .jsonl/.zst path.",
+    help="Authorized Reddit for Researchers (RFR) BigQuery posts export (.jsonl/.jsonl.gz/.zst/.parquet).",
 )
 @click.option(
     "--archive-comments",
     type=click.Path(exists=True, path_type=pathlib.Path),
     default=None,
-    help="Offline Arctic Shift comments .jsonl/.zst path.",
+    help="Authorized Reddit for Researchers (RFR) BigQuery comments export (.jsonl/.jsonl.gz/.zst/.parquet).",
 )
 @click.option(
     "--db",
@@ -167,20 +190,21 @@ def ingest(
     archive_comments: pathlib.Path | None,
     db: str | None,
 ) -> None:
-    """Ingest a single subreddit's posts and nested comment trees into PostgreSQL or SQLite."""
+    """Ingest posts and nested comment trees from compliant live or RFR archive providers."""
     started = time.time()
     target = resolve_database_target(db)
     with open_store(target) as store:
-        if provider == "reddit-api":
-            with RedditAPIProvider() as ed:
+        if provider in ("hn-algolia", "reddit-oauth"):
+            client_ctx = OfficialRedditOAuthProvider() if provider == "reddit-oauth" else HackerNewsAlgoliaProvider()
+            with client_ctx as client:
                 try:
-                    posts = ed.fetch_subreddit_posts(
+                    posts = client.fetch_subreddit_posts(
                         subreddit, sort=sort, period=period, limit=limit
                     )
                 except ProviderError as exc:
                     raise click.ClickException(str(exc)) from exc
                 n_posts = store.upsert_posts(posts)
-                list_reqs = ed.requests_made
+                list_reqs = client.requests_made
 
             already_fetched = store.fetched_post_ids_with_comments()
             rich_posts = sorted(
@@ -191,13 +215,15 @@ def ingest(
                 ],
                 key=lambda p: -p.num_comments,
             )[: max(0, with_comments)]
-            cs, _, tree_reqs = _fetch_comment_trees_concurrent(rich_posts, max_workers=max_workers)
+            cs, _, tree_reqs = _fetch_comment_trees_concurrent(
+                rich_posts, provider_name=provider, max_workers=max_workers
+            )
             n_comments = store.upsert_comments(cs)
 
             store.record_run(
                 started_utc=started,
                 provider=provider,
-                scope=f"r/{subreddit}:{sort}",
+                scope=f"{provider}:{subreddit}:{sort}",
                 posts_ingested=n_posts,
                 comments_ingested=n_comments,
                 meta={"requests_made": list_reqs + tree_reqs},
@@ -218,21 +244,22 @@ def ingest(
             )
             return
 
-        arc = ArcticShiftArchiveProvider()
+        rfr = RFRArchiveProvider()
         n_posts = 0
         n_comments = 0
+        sub_filter = {subreddit} if subreddit and subreddit != "all" else None
         if archive_posts:
             n_posts = store.upsert_posts(
-                arc.stream_posts(archive_posts, subreddits={subreddit}, limit=limit)
+                rfr.stream_posts(archive_posts, subreddits=sub_filter, limit=limit)
             )
         if archive_comments:
             n_comments = store.upsert_comments(
-                arc.stream_comments(archive_comments, subreddits={subreddit}, limit=limit * 20)
+                rfr.stream_comments(archive_comments, subreddits=sub_filter, limit=limit * 20)
             )
         store.record_run(
             started_utc=started,
             provider=provider,
-            scope=f"archive:r/{subreddit}",
+            scope=f"rfr-archive:{subreddit}",
             posts_ingested=n_posts,
             comments_ingested=n_comments,
         )
@@ -263,16 +290,22 @@ def ingest(
 @click.option("--db", type=str, default=None, help="Override PostgreSQL DSN or SQLite path.")
 @click.option("--skip-existing-comments/--refresh-comments", default=True, show_default=True)
 def scan(config_path: pathlib.Path, db: str | None, skip_existing_comments: bool) -> None:
-    """Execute a multi-subreddit cohort scan defined in a YAML configuration."""
+    """Execute a multi-community cohort scan using configured compliant providers (hn-algolia or reddit-oauth)."""
     cfg = load_config(config_path)
     target = resolve_database_target(db or cfg.database_url or os.environ.get("UNSHILL_DATABASE_URL") or cfg.db_path)
-    cohort_subs = {s.lower() for s in cfg.scan.subreddits}
+    provider_name = cfg.scan.provider
+    if provider_name not in {"hn-algolia", "reddit-oauth"}:
+        raise click.ClickException(
+            f"Unsupported live scan provider '{provider_name}'. Use 'hn-algolia', 'reddit-oauth', "
+            "or `unshill ingest --provider rfr-archive` for Reddit for Researchers exports."
+        )
     started = time.time()
     total_new_posts = 0
     total_new_comments = 0
     total_requests = 0
 
-    with open_store(target) as store, RedditAPIProvider() as ed:
+    client_ctx = OfficialRedditOAuthProvider() if provider_name == "reddit-oauth" else HackerNewsAlgoliaProvider()
+    with open_store(target) as store, client_ctx as client:
         fetched_ids = store.fetched_post_ids_with_comments() if skip_existing_comments else set()
 
         for sub in cfg.scan.subreddits:
@@ -280,14 +313,14 @@ def scan(config_path: pathlib.Path, db: str | None, skip_existing_comments: bool
             seen_sub_ids: set[str] = set()
             for sort in cfg.scan.sorts:
                 try:
-                    batch = ed.fetch_subreddit_posts(
+                    batch = client.fetch_subreddit_posts(
                         sub,
                         sort=sort,
                         period=cfg.scan.period,
                         limit=cfg.scan.posts_per_sort,
                     )
                 except ProviderError as exc:
-                    click.echo(f"[warn] r/{sub} ({sort}) failed: {exc}", err=True)
+                    click.echo(f"[warn] {sub} ({sort}) failed: {exc}", err=True)
                     continue
                 for post in batch:
                     if post.id not in seen_sub_ids:
@@ -306,63 +339,26 @@ def scan(config_path: pathlib.Path, db: str | None, skip_existing_comments: bool
             )[: cfg.scan.comment_trees_per_subreddit]
 
             cs, done_ids, reqs = _fetch_comment_trees_concurrent(
-                candidates, max_workers=cfg.scan.max_workers
+                candidates, provider_name=provider_name, max_workers=cfg.scan.max_workers
             )
             sub_comments = store.upsert_comments(cs)
             fetched_ids.update(done_ids)
             total_new_comments += sub_comments
             total_requests += reqs
             click.echo(
-                f"[scan] r/{sub}: {len(sub_posts)} posts, {sub_comments} comments "
+                f"[scan] {sub}: {len(sub_posts)} posts, {sub_comments} comments "
                 f"({len(done_ids)}/{len(candidates)} trees)"
             )
 
-        for kw in cfg.scan.keyword_queries:
-            try:
-                kw_posts = ed.search_posts(
-                    kw,
-                    sort="relevance",
-                    period=cfg.scan.keyword_period,
-                    limit=cfg.scan.keyword_limit,
-                )
-            except ProviderError as exc:
-                click.echo(f"[warn] keyword '{kw}' failed: {exc}", err=True)
-                continue
-            if cfg.scan.filter_keywords_to_cohort and cohort_subs:
-                kw_posts = [p for p in kw_posts if p.subreddit.lower() in cohort_subs]
-            total_new_posts += store.upsert_posts(kw_posts)
-
-            kw_cands = sorted(
-                [
-                    p
-                    for p in kw_posts
-                    if p.permalink and p.num_comments > 0 and p.id not in fetched_ids
-                ],
-                key=lambda p: -p.num_comments,
-            )[: cfg.scan.keyword_comment_trees]
-
-            cs, done_ids, reqs = _fetch_comment_trees_concurrent(
-                kw_cands, max_workers=cfg.scan.max_workers
-            )
-            kw_comments = store.upsert_comments(cs)
-            fetched_ids.update(done_ids)
-            total_new_comments += kw_comments
-            total_requests += reqs
-            click.echo(
-                f"[keyword] '{kw}': {len(kw_posts)} cohort posts, {kw_comments} comments "
-                f"({len(done_ids)}/{len(kw_cands)} trees)"
-            )
-
-        total_requests += ed.requests_made
+        total_requests += client.requests_made
         store.record_run(
             started_utc=started,
-            provider=cfg.scan.provider,
+            provider=provider_name,
             scope=f"cohort:{cfg.project}",
             posts_ingested=total_new_posts,
             comments_ingested=total_new_comments,
             meta={
                 "subreddits": cfg.scan.subreddits,
-                "keywords": cfg.scan.keyword_queries,
                 "requests_made": total_requests,
             },
         )
