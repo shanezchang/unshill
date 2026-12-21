@@ -83,6 +83,8 @@ def _eval_regime(model: SentenceTransformer, block: dict[str, Any]) -> dict[str,
         "fusion": _metrics("Unshill + BGE-small Fusion (5-fold CV)", y_true, oof_fus.tolist(), [bool(p >= 0.5) for p in oof_fus], fus_ms),
         "oof_bge": [round(float(x), 6) for x in oof_bge],
         "oof_fusion": [round(float(x), 6) for x in oof_fus],
+        "enc_ms": round(float(enc_ms), 3),
+        "_embs": embs.astype(np.float32),
     }
 
 
@@ -94,6 +96,11 @@ def main() -> int:
         "broad": _eval_regime(model, inp["broad"]),
         "strict": _eval_regime(model, inp["strict"]),
     }
+    np.savez_compressed(
+        out_dir / "v2_cg_bge_embeddings.npz",
+        broad_embs=res["broad"].pop("_embs"),
+        strict_embs=res["strict"].pop("_embs"),
+    )
     out_path = out_dir / "v2_cg_bge_results.json"
     out_path.write_text(json.dumps(res, indent=2, ensure_ascii=True), encoding="utf-8")
     for rk in ("broad", "strict"):

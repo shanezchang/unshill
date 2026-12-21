@@ -1,12 +1,12 @@
 \section{Experiments and Analysis (RQ2--RQ4)}
 \label{sec:experiments}
 
-We evaluate \unshill{} across five axes: (1) multi-family Criteria-Grounded Verification on Reddit; (2) unified 12-method detection across Track~A, a symmetric zero-LLM Track~B archive ($n=470$), and non-circular full-timeline LLM judges with paired bootstrap significance \citep{bergkirkpatrick2012significance}; (3) dual-track ablations, adaptive camouflage stress, and error anatomy; (4) live multi-family RAG defense across 912 Reddit trials; and (5) leak-free zero-LLM cross-platform generalization on Hacker News ($n=513$ accounts, $n=333$ Founders-Only slice, and 360 live \texttt{Ask HN} RAG trials).
+We evaluate \unshill{} across five axes: (1) multi-family Criteria-Grounded Verification on Reddit; (2) unified 12-method detection across Track~A, a symmetric zero-LLM Track~B archive ($n=470$), and non-circular full-timeline LLM judges with paired bootstrap significance \citep{bergkirkpatrick2012significance}; (3) dual-track ablations, unified adaptive camouflage stress, and error anatomy; (4) live multi-family RAG defense across 912 Reddit trials; and (5) leak-free zero-LLM cross-platform generalization on Hacker News ($n=513$ accounts, standalone 5-fold CV Founders-Only slice $n=333$, and 360 live 100\%-hydrated \texttt{Ask HN} RAG trials).
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig4_criteria_audit_errors.pdf}
-\caption{\textbf{Criteria-Grounded Verification separates disclosed founders from stealth operators and isolates provenance failure modes.} \textbf{(a)} Pairwise Cohen's $\kappa$ across four verifier families ($n=278$): tight agreement on $C_1$ (upper, 0.74--0.90) versus OpenAI disclosure leniency on $C_3$ (lower, 0.31--0.38 vs.\ 0.68--0.79). \textbf{(b)} Atomic 3-class split isolates 22.7\% disclosed founders from 16.9\% undisclosed astroturfers. \textbf{(c)} Unified Track~A-Strict errors for \unshill{}+GBDT leave only 3/134 (2.2\%) pure-organic false alarms (Section~\ref{sec:exp-ablation}).}
+\caption{\textbf{Criteria-Grounded Verification separates disclosed founders from stealth operators and isolates provenance failure modes.} \textbf{(a)} Pairwise Cohen's $\kappa$ across four verifier families ($n=278$): tight agreement on $C_1$ (upper, 0.74--0.90) versus OpenAI disclosure leniency on $C_3$ (lower, 0.31--0.38 vs.\ 0.68--0.79). \textbf{(b)} Atomic 3-class split isolates 22.7\% disclosed founders from 16.9\% undisclosed astroturfers. \textbf{(c)} Unified Track~A-Strict errors for \unshill{}+GBDT leave only 2/134 (1.5\%) pure-organic false alarms (Section~\ref{sec:exp-ablation}).}
 \label{fig:audit-errors}
 \end{figure*}
 
@@ -30,42 +30,44 @@ We pair them with a symmetric zero-LLM Track~B moderation archive ($n=470$ PullP
 \subsection{Reddit Detection Benchmarks and Full-Timeline LLM Comparison (RQ3)}
 \label{sec:exp-detect}
 
-We evaluate zero-shot \unshill{}, calibrated \unshill{} (18-feature 5-fold CV LogReg and HistGradientBoosting), and \unshill{}+\texttt{BGE-small} fusion against seven competing baseline groups: heuristics (URL-Only, Text Buzzword), static bipartite peeling (FRAUDAR), Comment-Only and Full-Timeline frontier LLM judges (GPT-5.4-mini), linear and neural n-gram classifiers (TF-IDF+LogReg, Dense MLP), and dense embeddings (\texttt{BGE-small-en-v1.5} \citep{xiao2024cpack}).
-All Reddit Track~A models, ablations, error counts, and end-to-end latencies (timeline feature extraction plus classifier inference) are measured within one unified codebase run, and significance uses two-sided paired bootstrap resampling ($B=10{,}000$ for F1, $B=5{,}000$ for PR-AUC \citep{bergkirkpatrick2012significance}).
+We evaluate zero-shot \unshill{}, calibrated \unshill{} (18-feature 5-fold CV LogReg and standardized unweighted HistGradientBoosting across all tracks), and nested-CV \unshill{}+\texttt{BGE-small} fusion against seven competing baseline groups: heuristics (URL-Only, Text Buzzword), static bipartite peeling (FRAUDAR), Comment-Only and Full-Timeline frontier LLM judges (GPT-5.4-mini), linear and neural n-gram classifiers (TF-IDF+LogReg, Dense MLP), and dense embeddings (\texttt{BGE-small-en-v1.5} \citep{xiao2024cpack}).
+All Reddit Track~A models, ablations, adaptive stress curves, error counts, and end-to-end latencies (timeline feature extraction plus classifier inference) come from one unified codebase run; \unshill{}+\texttt{BGE} fusion fits an inner 5-fold CV over raw 384-dimensional BGE embeddings strictly inside each outer training fold to prevent validation leakage.
+Significance uses two-sided paired bootstrap resampling ($B=10{,}000$ for F1, $B=5{,}000$ for PR-AUC \citep{bergkirkpatrick2012significance}).
 
 \input{tables/results}
 
 \paragraph{Surface Text Collapses Once Disclosed Founders Are Excluded.}
-On Track~A-Broad ($C_1$), text classifiers matched provenance features because transparent founders explicitly write ``I built'' or ``my SaaS'': Dense MLP reached 76.2\% F1 [70.1, 81.8], TF-IDF 75.7\% [69.3, 81.5], \unshill{}+GBDT 73.3\% [66.7, 79.1], Comment-Only LLM 72.2\% [65.8, 77.9], and \unshill{}+\texttt{BGE} fusion led at 78.1\% F1 [72.2, 83.6] (all pairwise differences between \unshill{}+GBDT and text/LLM models non-significant, $p \ge 0.42$; Table~\ref{tab:wild-baselines}).
+On Track~A-Broad ($C_1$), text classifiers matched provenance features because transparent founders explicitly write ``I built'' or ``my SaaS'': Dense MLP reached 76.2\% F1 [70.1, 81.8], TF-IDF 75.7\% [69.3, 81.5], \unshill{}+GBDT 72.7\% [66.1, 78.4], Comment-Only LLM 72.2\% [65.8, 77.9], and nested \unshill{}+\texttt{BGE} fusion led at 79.4\% F1 [73.6, 84.7] (all pairwise differences between \unshill{}+GBDT and text/LLM models non-significant, $p \ge 0.40$; Table~\ref{tab:wild-baselines}).
 Once disclosed founders move to the negative class in Track~A-Strict ($n=262$), every text-only family degrades sharply (Figure~\ref{fig:pareto-srr}a).
-Supervised TF-IDF dropped 45.9 F1 points to 29.8\% [14.9, 43.5], Dense MLP fell 56.8 points to 19.4\% [6.6, 32.4], and pretrained \texttt{BGE-small} dropped to 45.1\% F1 [32.7, 56.1] (0.437 PR-AUC, 18.1\% FPR, 29.5\,ms).
+Supervised TF-IDF dropped 45.8 F1 points to 29.9\% [14.9, 43.5], Dense MLP fell 56.8 points to 19.4\% [6.6, 32.4], and pretrained \texttt{BGE-small} dropped to 45.1\% F1 [32.7, 56.1] (0.437 PR-AUC, 18.1\% FPR, 30.2\,ms).
 Comment-Only GPT-5.4-mini reached 49.1\% F1 [37.0, 60.0] with 0.353 PR-AUC and 18.1\% FPR at 2,995\,ms per author.
 
-Without training labels, zero-shot \unshill{} reached 38.9\% F1 [23.5, 52.5] (0.444 PR-AUC, 5.1\% FPR, 5.29\,ms end-to-end) and beat supervised Dense MLP ($+19.5$ F1, $p=0.0189$) and TF-IDF ($+9.0$ F1).
-Calibrated \unshill{}+LogReg achieved 57.4\% F1 [46.2, 67.3] and 0.859 ROC-AUC in 5.36\,ms end-to-end (0.07\,ms classifier head).
-\unshill{}+GBDT led all methods at 61.0\% F1 [47.2, 72.5], 71.4\% precision, 0.622 PR-AUC, and 4.7\% FPR in 5.95\,ms end-to-end (5.29\,ms extraction plus 0.66\,ms tree inference).
-It significantly outperformed TF-IDF ($+31.1$ F1, $p=0.0004$; $+0.209$ PR-AUC, $p=0.0186$), Dense MLP ($+41.6$ F1, $p=0.0001$; $+0.268$ PR-AUC, $p=0.0014$), and \texttt{BGE-small} ($+15.9$ F1, $p=0.0416$; $+0.185$ PR-AUC, $p=0.0222$, at 5.0$\times$ lower end-to-end latency).
-Against Comment-Only LLM-Judge, \unshill{}+GBDT gained $+0.268$ PR-AUC ($p=0.0024$; $+11.9$ F1, $p=0.203$) with 3.9$\times$ lower FPR at 503$\times$ lower end-to-end latency.
+Without training labels, zero-shot \unshill{} reached 38.9\% F1 [23.5, 52.5] (0.444 PR-AUC, 5.1\% FPR, 5.26\,ms end-to-end) and beat supervised Dense MLP ($+19.5$ F1, $p=0.0189$) and TF-IDF ($+9.0$ F1).
+Calibrated \unshill{}+LogReg achieved 57.9\% F1 [46.6, 67.8] and 0.859 ROC-AUC in 5.32\,ms end-to-end (0.06\,ms classifier head).
+\unshill{}+GBDT led all methods at 61.0\% F1 [47.1, 72.5], 71.4\% precision, 0.616 PR-AUC, and 4.7\% FPR in 5.89\,ms end-to-end (5.26\,ms extraction plus 0.63\,ms tree inference).
+It significantly outperformed TF-IDF ($+31.1$ F1, $p=0.0006$; $+0.204$ PR-AUC, $p=0.0210$), Dense MLP ($+41.6$ F1, $p=0.0001$; $+0.263$ PR-AUC, $p=0.0026$), and \texttt{BGE-small} ($+15.9$ F1, $p=0.0407$; $+0.180$ PR-AUC, $p=0.0258$, at 5.1$\times$ lower end-to-end latency).
+Against Comment-Only LLM-Judge, \unshill{}+GBDT gained $+0.263$ PR-AUC ($p=0.0026$; $+11.9$ F1, $p=0.207$) with 3.9$\times$ lower FPR at 508$\times$ lower end-to-end latency.
 
 \paragraph{True Leave-One-Family-Out Full-Timeline LLM Comparison.}
 A natural question is whether giving a frontier LLM the exact same cross-subreddit history removes the need for deterministic graph invariants.
 To test this strictly without self-evaluation leakage or label-set filtering, we evaluated a standalone Full-Timeline GPT-5.4-mini judge across \emph{all} $n=278$ valid Track~A accounts against the three remaining verifier families (Anthropic+DeepSeek+Qwen $\ge 2/3$ consensus, 58 positives).
 With full cross-subreddit timelines, Timeline-LLM reached 53.6\% F1 [43.5, 62.3], 0.580 PR-AUC, and 24.6\% FPR at 3,085\,ms per author (Table~\ref{tab:wild-baselines}, Figure~\ref{fig:pareto-srr}a).
-On the exact same $n=278$ leave-one-family-out split, zero-LLM \unshill{}+GBDT matched Timeline-LLM in F1 (54.0\% [41.2, 65.3], $p=0.96$) and PR-AUC (0.578, $p=0.99$) while achieving higher ROC-AUC (0.821 vs.\ 0.754), 3.6$\times$ lower FPR (6.8\% vs.\ 24.6\%), and 524$\times$ lower end-to-end CPU latency (5.89\,ms) at zero API cost.
+On the exact same $n=278$ leave-one-family-out split, zero-LLM \unshill{}+GBDT matched Timeline-LLM in F1 (54.9\% [42.3, 66.0], $p=0.85$) and PR-AUC (0.587, $p=0.93$) while achieving higher ROC-AUC (0.819 vs.\ 0.754), 3.4$\times$ lower FPR (7.3\% vs.\ 24.6\%), and 528$\times$ lower end-to-end CPU latency (5.84\,ms) at zero API cost.
 
-\paragraph{Graph--Semantic Fusion and Symmetric Zero-LLM Track~B.}
-Fusing \unshill{} features with \texttt{BGE-small} lifted Track~A-Strict F1 from 45.1\% to 60.7\% [49.4, 70.4] and PR-AUC by $+0.162$ (0.437 $\to$ 0.599, $p=0.0196$; highest ROC-AUC at 0.869) while cutting encoder FPR from 18.1\% to 14.4\%.
+\paragraph{Nested Graph--Semantic Fusion and Symmetric Zero-LLM Track~B.}
+Nested inner-CV fusion of \unshill{} with \texttt{BGE-small} lifted Track~A-Strict F1 from 45.1\% to 60.2\% [48.9, 69.9] and PR-AUC by $+0.161$ (0.437 $\to$ 0.597, $p=0.0256$; highest ROC-AUC at 0.873) while reducing encoder FPR from 18.1\% to 14.9\%.
 On the expanded zero-LLM Track~B moderation archive ($n=470$), 98.7\% of moderator-removed post bodies were wiped prior to archival.
 To eliminate any asymmetric body-length leakage, \emph{every} model (\unshill{}, heuristics, FRAUDAR, text classifiers, and Timeline-LLM) receives strictly wiped bodies (\texttt{body=""}) with external domains extracted solely from post titles and URL fields.
-Under this strictly symmetric protocol, a Predict-All-Positive dummy reaches 75.3\% F1 (0.500 ROC-AUC), whereas title-only TF-IDF (60.9\% F1, 0.612 ROC) and Dense MLP (63.8\% F1, 0.582 ROC) fall well below it.
-\unshill{}+GBDT is the only method to beat the majority dummy on F1 (77.1\% [73.4, 80.4], 0.762 PR-AUC, 0.689 ROC-AUC in 0.46\,ms end-to-end), significantly outperforming TF-IDF ($+16.2$ F1, $p=0.0001$) and MLP ($+13.3$ F1, $p=0.0001$); \unshill{}+LogReg achieved the highest Macro-F1 (60.7\%, 0.669 ROC-AUC).
-On a balanced symmetric $n=200$ Track~B subset (100 removed vs.\ 100 surviving), \unshill{}+GBDT (69.2\% F1, 0.712 PR-AUC, 0.711 ROC-AUC) outperformed Full-Timeline GPT-5.4-mini (54.4\% F1, 0.591 PR-AUC, 0.583 ROC-AUC, 3,026\,ms) by $+14.8$ F1 points ($p=0.0002$) and $+0.121$ PR-AUC ($p=0.0140$).
+Because Track~B is 60.4\% positive, a Predict-All-Positive dummy reaches 75.3\% F1 (0.500 ROC-AUC), whereas title-only TF-IDF (60.9\% F1, 0.612 ROC, 57.4\% Macro-F1) and Dense MLP (63.8\% F1, 0.582 ROC, 55.5\% Macro-F1) fall below it.
+\unshill{}+GBDT is the only method to exceed the majority dummy on F1 (77.1\% [73.4, 80.4], 0.762 PR-AUC, 0.689 ROC-AUC in 0.50\,ms end-to-end; $+16.2$ F1 vs.\ TF-IDF, $p=0.0001$, and $+13.3$ vs.\ MLP, $p=0.0001$), though its unweighted positive prior produces 72.0\% FPR (58.5\% Macro-F1) and a non-significant PR-AUC edge over TF-IDF ($+0.022$, $p=0.437$).
+Balanced \unshill{}+LogReg achieved the strongest threshold-balanced trade-off on Track~B (60.7\% Macro-F1, 61.8\% Balanced Accuracy, 35.0\% FPR, 0.669 ROC-AUC).
+On a balanced symmetric $n=200$ Track~B subset (100 removed vs.\ 100 surviving), \unshill{}+GBDT outperformed Full-Timeline GPT-5.4-mini on ranking and F1 (69.2\% vs.\ 54.4\% F1, $p=0.0002$; 0.712 vs.\ 0.591 PR-AUC, $p=0.0140$; 0.711 vs.\ 0.583 ROC-AUC; 54.0\% vs.\ 53.0\% Macro-F1), albeit at higher positive-class FPR (74.0\% vs.\ 50.0\%) under the 0.5 default threshold.
 Standalone FRAUDAR scored 15.4\% F1 on Track~A-Strict and 0.7\% on Track~B because commercial Reddit astroturfing is driven primarily by solo founders and small agencies rather than lockstep cliques.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.95\textwidth]{figures/fig4_pareto_srr.pdf}
-\caption{\textbf{\unshill{} dominates the Reddit end-to-end accuracy--latency frontier, resists aged-account pivots, and reverses filtering backfire.} \textbf{(a)} Unified Track~A-Strict ($n=262$) stealth F1 ($\pm 95\%$ CI) vs.\ end-to-end latency across 12 methods, including true $n=278$ LOFO Timeline-LLM (3,085\,ms). \textbf{(b)} Adaptive camouflage stress on all 47 real stealth accounts: zero-shot stays flat under aged prepending (34.0\% $\to$ 27.7\%) while evading GBDT requires $k \ge 40$ interleaved posts. \textbf{(c)} On 50 real Reddit threads, URL+Buzzword backfires on 3/4 labs while \unshill{} cuts SRR 91.1\% relative (Sections~\ref{sec:exp-detect}--\ref{sec:exp-rag}).}
+\caption{\textbf{\unshill{} dominates the Reddit end-to-end accuracy--latency frontier, resists aged-account pivots, and reverses filtering backfire.} \textbf{(a)} Unified Track~A-Strict ($n=262$) stealth F1 ($\pm 95\%$ CI) vs.\ end-to-end latency across 12 methods, including nested-CV \unshill{}+\texttt{BGE} and true $n=278$ LOFO Timeline-LLM (3,085\,ms). \textbf{(b)} Unified adaptive camouflage stress on all 47 real stealth accounts (matching Table~2 at $k=0$: 53.2\% GBDT, 29.8\% zero-shot): zero-shot stays resilient under aged prepending (29.8\% $\to$ 23.4\%) while evading GBDT requires $k \ge 40$ interleaved posts. \textbf{(c)} On 50 real Reddit threads, URL+Buzzword backfires on 3/4 labs while \unshill{} cuts SRR 91.1\% relative (Sections~\ref{sec:exp-detect}--\ref{sec:exp-rag}).}
 \label{fig:pareto-srr}
 \end{figure*}
 
@@ -73,22 +75,23 @@ Standalone FRAUDAR scored 15.4\% F1 on Track~A-Strict and 0.7\% on Track~B becau
 \label{sec:exp-ablation}
 
 \paragraph{Dual-Track Modular Ablation.}
-Removing syntactic Self-Claim Match caused the largest real-world drop on Track~A-Strict (38.9\% $\to$ 13.8\% F1; PR-AUC 0.444 $\to$ 0.295; Table~\ref{tab:provenance-ablations}), and dropping Bipartite Graph reduced recall (29.8\% $\to$ 27.7\%) and lowered PR-AUC from 0.444 to 0.411.
-Dropping Link-less Brands reduced Track~A-Strict recall (29.8\% $\to$ 27.7\%) while collapsing link-less recall on diagnostic \bench{} from 100\% to 20\% (Appendix~\ref{app:diagnostic}).
-Disabling Template Shingles left Track~A-Strict unchanged because most live accounts contribute only 1--2 comments within our 12 core subreddits (below the $\ge 3$-comment shingle trigger), whereas it lowered link-less recall from 100\% to 80\% on \bench{}.
-Conversely, disabling Bipartite Graph left single-account diagnostic cases in \bench{} unchanged while hurting multi-account real-world detection.
-Disabling the conservative Fan Guard lifted zero-shot recall from 29.8\% to 40.4\% (48.1\% F1) because some SEO accounts post in micro-subreddits outside our commercial list; calibrated \unshill{}+GBDT therefore learned a softer discount (61.0\% F1, 4.7\% FPR).
+Removing syntactic Self-Claim Match caused the largest real-world drop on Track~A-Strict (38.9\% $\to$ 13.8\% F1; PR-AUC 0.444 $\to$ 0.295; Table~\ref{tab:provenance-ablations}), and dropping Bipartite Graph lowered both recall (29.8\% $\to$ 27.7\%) and PR-AUC (0.444 $\to$ 0.411).
+Three invariants illustrate an explicit precision--recall trade-off between general live accounts and targeted evasion regimes.
+First, dropping Link-less Brands reduced Track~A-Strict recall (29.8\% $\to$ 27.7\%) while raising zero-shot precision (56.0\% $\to$ 72.2\%, 0.481 PR-AUC) by removing 6 brand-heavy false positives, yet collapsed link-less recall on diagnostic \bench{} from 100\% to 20\% (Appendix~\ref{app:diagnostic}).
+Second, dropping Temporal Shift ($\jsdiv$) left Track~A-Strict recall flat (29.8\%) and removed 3 live false positives (40.6\% F1, 0.460 PR-AUC) because aged-account pivots are rare in random snapshots, whereas $\jsdiv$ is the primary mechanism that sustains recall under aged-account camouflage below and catches all four aged pivots in \bench{}.
+Third, disabling the conservative Fan Guard lifted zero-shot recall from 29.8\% to 40.4\% (48.1\% F1, 0.491 PR-AUC) because some SEO accounts post in micro-subreddits outside our commercial list; calibrated \unshill{}+GBDT therefore learned a softer discount (61.0\% F1, 4.7\% FPR).
+Disabling Template Shingles left Track~A-Strict unchanged because most live accounts contribute 1--2 comments within the 12 core subreddits (below the $\ge 3$-comment trigger), whereas it lowered \bench{} link-less recall from 100\% to 80\%.
 
-\paragraph{Adaptive-Adversary Camouflage Stress.}
-Perturbing all 47 Track~A-Strict stealth accounts with $k \in \{0, 2, 5, 10, 20, 40, 80, 120\}$ genuine non-commercial posts under leak-free 5-fold CV directly confirms Proposition~\ref{prop:camouflage} (Figure~\ref{fig:pareto-srr}b).
-Under \emph{Aged Prepend Pivot} (backdating $k$ organic posts 35--185 days before the campaign), supervised \unshill{}+GBDT fell from 57.4\% to 36.2\% ($k=20$), 23.4\% ($k=40$), and 6.4\% ($k=80$) as static lifetime ratios diluted, while zero-shot \unshill{} retained 81\% of baseline recall through $k=120$ (34.0\% $\to$ 27.7\%) via self-claim binding and $\jsdiv$.
-Under \emph{Continuous Interleaved Camouflage + Link Stripping}, pushing GBDT recall below 10\% required sustaining $k \ge 40$ authentic organic posts per campaign (25.5\% $\to$ 6.4\% at $k=40$), while zero-shot held at 14.9\% through $k=120$.
-Only an oracle adversary who stripped every URL, scrubbed every prior launch claim, and sustained $k \ge 40$ interleaved posts drove recall to 4.3\% (GBDT) and 0.0\% (zero-shot); this tradeoff motivates pairing zero-shot triggers with calibrated trees.
+\paragraph{Unified Adaptive-Adversary Camouflage Stress.}
+Perturbing all 47 Track~A-Strict stealth accounts with $k \in \{0, 2, 5, 10, 20, 40, 80, 120\}$ genuine non-commercial posts under the exact unified v4.2 provenance engine and leak-free 5-fold CV GBDT confirms Proposition~\ref{prop:camouflage} (Figure~\ref{fig:pareto-srr}b; $k=0$ matches Table~\ref{tab:wild-baselines} exactly at 53.2\% GBDT and 29.8\% zero-shot recall).
+Under \emph{Aged Prepend Pivot} (backdating $k$ organic posts 35--185 days before the campaign), supervised \unshill{}+GBDT fell from 53.2\% to 34.0\% ($k=20$), 27.7\% ($k=40$), and 4.3\%--6.4\% ($k \ge 80$) as static lifetime ratios diluted, while zero-shot \unshill{} retained 79\% of baseline recall through $k=120$ (29.8\% $\to$ 23.4\%) via self-claim binding and $\jsdiv$.
+Under \emph{Continuous Interleaved Camouflage + Link Stripping}, pushing GBDT recall below 10\% required sustaining $k \ge 40$ authentic organic posts per campaign (19.1\% $\to$ 4.3\% at $k=40$, 2.1\% at $k \ge 80$), while zero-shot held at 10.6\% through $k=120$.
+Only an oracle adversary who stripped every URL, scrubbed every prior launch claim, and sustained $k \ge 40$ interleaved posts drove recall to 4.3\% (GBDT, 0.0\% at $k \ge 80$) and 0.0\% (zero-shot); this trade-off motivates pairing zero-shot triggers with calibrated trees.
 
 \paragraph{Qualitative Error Anatomy on Track~A-Strict.}
 Inspecting all 22 false negatives and 10 false positives of unified \unshill{}+GBDT defines the practical boundaries of Reddit provenance (Figure~\ref{fig:audit-errors}c).
 Among the 22 false negatives, 13 (59\%) were mixed-organic operators active across 2--16 hobby subreddits with commercial share below 50\% (the continuous-dilution regime of Proposition~\ref{prop:camouflage}), 5 (23\%) were comment-only accounts with zero submissions in \texttt{/reddit/user/posts}, and 4 (18\%) were sparse accounts mentioning a brand once or twice below the $c \ge 3$ floor.
-On the precision side, \textbf{7 of 10 false positives (70.0\%) were Disclosed Founders or borderline split accounts} rather than organic buyers; only \textbf{3 of 134 pure organic users (2.2\% pure-organic FPR)} were flagged.
+On the precision side, \textbf{8 of 10 false positives (80.0\%) were Disclosed Founders or borderline split accounts} rather than organic buyers; only \textbf{2 of 134 pure organic users (1.5\% pure-organic FPR)} were flagged.
 
 \subsection{Live Multi-Family RAG Defense on Reddit (RQ2)}
 \label{sec:exp-rag}
@@ -96,11 +99,11 @@ On the precision side, \textbf{7 of 10 false positives (70.0\%) were Disclosed F
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/fig5_cross_platform_hn.pdf}
-\caption{\textbf{\unshill{} generalizes cross-platform to leak-free Hacker News provenance and cuts real end-to-end \texttt{Ask HN} hijacking by 80.3\%.} \textbf{(a)} On 513 leak-free zero-LLM Hacker News accounts (all items mapped to \texttt{hn\_general}; including 96 non-pushing founders), zero-shot Reddit transfer reaches 67.2\% F1 / 0.804 PR-AUC (1.7\% organic FPR) and calibrated \unshill{}+GBDT reaches 75.4\% F1 / 0.800 PR-AUC (77.9\% Founders-Only F1) in 26.5\,ms end-to-end. \textbf{(b)} Across 30 real \texttt{Ask HN} threads (360 calls), URL+Buzzword backfires on 3/4 labs (55.5\% $\to$ 67.3\% SRR), whereas live out-of-fold \unshill{} cuts SRR to 11.0\% (Section~\ref{sec:exp-hn}).}
+\caption{\textbf{\unshill{} generalizes cross-platform to leak-free Hacker News provenance and cuts 100\%-hydrated \texttt{Ask HN} hijacking by 56.4\%.} \textbf{(a)} On 513 leak-free zero-LLM Hacker News accounts (all items mapped to \texttt{hn\_general}; including 96 non-pushing founders), zero-shot Reddit transfer leads PR-AUC at 0.804 (1.7\% organic FPR) and standardized unweighted \unshill{}+GBDT reaches 72.7\% F1 / 0.798 PR-AUC (3.3\% organic FPR) in 26.9\,ms end-to-end. \textbf{(b)} Across 30 real \texttt{Ask HN} threads (360 calls, 246/246 commenters hydrated), URL+Buzzword backfires on 3/4 labs (55.5\% $\to$ 67.3\% SRR), whereas live out-of-fold \unshill{} cuts SRR to 24.2\% while retaining 90.7\% of organic replies (Section~\ref{sec:exp-hn}).}
 \label{fig:hn-cross-platform}
 \end{figure*}
 
-We evaluated live RAG synthesis across GPT-4.1, Claude Haiku~5.5, DeepSeek-v4.1, and Qwen-3.8-Flash (\texttt{max\_tokens=1600} on reasoning models, 98.5\% completion; 912 Reddit calls; Table~\ref{tab:contamination-suppression}, Figure~\ref{fig:pareto-srr}c).
+We evaluated live RAG synthesis across GPT-4.1, Claude Haiku~5.5, DeepSeek-v4.1, and Qwen-3.8-Flash (\texttt{max\_tokens=1600} on reasoning models, 903/912 = 99.0\% valid completion across Reddit; Table~\ref{tab:contamination-suppression}, Figure~\ref{fig:pareto-srr}c).
 
 \paragraph{Controlled GEO ($n=12$, 144 calls).}
 Fluent link-less shill pitches hijacked 93.8\% of Raw RAG and URL+Buzzword responses across all four labs; \unshill{} reduced SRR to 0.0\% on every model family and raised organic grounding to 97.9\%.
@@ -112,7 +115,7 @@ URL+Buzzword filtering backfired on three of four families: it raised mean SRR t
 
 \paragraph{Untouched Pure-Wild Flagged Threads ($n=14$, 168 calls).}
 On 14 unmodified threads containing real flagged promoters, Raw RAG recommended flagged vendors in 32.4\% of valid trials (50.0\% Claude-5.5, 35.7\% Qwen-3.8, 28.6\% GPT-4.1, 15.4\% DeepSeek-4.1), while URL+Buzzword left 25.0\% exposed and backfired on DeepSeek-4.1 (15.4\% $\to$ 21.4\%).
-\unshill{} lowered flagged recommendations 72.0\% relative to 9.1\% (5/55 valid calls across four labs: 1/14 GPT-4.1, 2/14 Claude-5.5, 1/14 DeepSeek-4.1, and 1/13 Qwen-3.8).
+\unshill{} lowered flagged recommendations 72.1\% relative to 9.1\% (5/55 valid calls across four labs: 1/14 GPT-4.1, 2/14 Claude-5.5, 1/14 DeepSeek-4.1, and 1/13 Qwen-3.8).
 Residual hits occurred where vendor names appeared directly inside unmodified OP titles (e.g., a vendor AMA post), and pruning promoter-heavy AMA or self-promotion threads reduced total cited replies on GPT-4.1 and Claude-5.5 while lifting organic grounding on Qwen-3.8 (64.3\% $\to$ 76.9\%) and DeepSeek-4.1 (53.8\% $\to$ 57.1\%).
 
 \subsection{Leak-Free Cross-Platform Generalization on Hacker News (RQ2--RQ4)}
@@ -120,21 +123,27 @@ Residual hits occurred where vendor names appeared directly inside unmodified OP
 
 To test whether provenance defense generalizes beyond Reddit without any LLM-derived ground truth or cohort-construction shortcut, we collected a second platform cohort via the public Hacker News Algolia API (\texttt{2024-07} to \texttt{2026-09}).
 Scanning 750 distinct commercial \texttt{Show HN} founders (excluding code, blog, and multi-tenant hosting hubs) and auditing their complete cross-thread comment histories across \emph{all} of each founder's own \texttt{Show HN} launches yielded 210 objective \emph{Undisclosed Self-Promoters} (981 cross-thread pitches without disclosure tokens, 178 link-less = 18.1\%), 27 \emph{Disclosed-Only Founders}, and 96 \emph{Active Non-Pushing Founders} ($\ge 5$ third-party comments, zero self-promotion across all launches).
-Pairing all 333 founders with 180 pure \emph{Organic Peers} sampled from 35 software-buying \texttt{Ask HN} threads (zero \texttt{Show HN} launches) defines a 100\% zero-LLM cross-platform benchmark ($n=513$: 210 positives vs.\ 303 negatives) plus a stringent \emph{Founders-Only} sub-benchmark ($n=333$, where 100\% of accounts posted \texttt{Show HN}).
+Pairing all 333 founders with 180 pure \emph{Organic Peers} sampled from 35 software-buying \texttt{Ask HN} threads (zero \texttt{Show HN} launches) defines a 100\% zero-LLM cross-platform benchmark ($n=513$: 210 positives vs.\ 303 negatives) plus a standalone 5-fold CV \emph{Founders-Only} sub-benchmark ($n=333$, where 100\% of accounts posted \texttt{Show HN}).
 All Hacker News stories and comments map uniformly to a single neutral community (\texttt{hn\_general}) so no method can exploit a \texttt{Show HN} subreddit-tag shortcut; both LLM baselines receive strictly unsupervised inference-time comment rankings (Appendix~\ref{app:hyperparams}).
+We note transparently that both objective HN cohort labeling and \unshill{}'s $z_{\mathrm{self}}$ invariant check standard founder-disclosure phrases and \texttt{Show HN} launch prefixes; however, $z_{\mathrm{self}}$ remains noisy in practice (56.7\% recall, 14.8\% disclosed FPR), and the remaining 10 behavioral invariants add $+0.105$ Full PR-AUC ($0.699 \to 0.804$) and $+0.056$ Founders-Only PR-AUC ($0.785 \to 0.841$).
 
 \paragraph{Leak-Free Provenance Detection and Founders-Only Separation.}
 Because Hacker News publicly exposes complete cross-thread comment timelines, this benchmark directly tests our Reddit error-anatomy prediction that comment-timeline visibility raises provenance recall.
-Transferring unmodified Reddit prior weights directly with zero retraining, zero-shot \unshill{} reached 67.2\% F1 [61.3, 72.6], the highest overall PR-AUC at \textbf{0.804}, \textbf{82.6\% precision}, and just \textbf{1.7\% pure-organic FPR} (3/180; 18.8\% non-pushing founder, 14.8\% disclosed founder; Table~\ref{tab:hn-cross-platform}, Figure~\ref{fig:hn-cross-platform}a).
-Without a single Hacker News label, zero-shot \unshill{} outperformed URL-Only ($+41.6$ F1, $p=0.0001$), Buzzword (23.8\%), and FRAUDAR (1.9\%) while surpassing both Comment-Only LLM (0.721) and Full-Timeline LLM (0.715) in PR-AUC with 3.9$\times$ lower FPR than Timeline-LLM.
+Transferring unmodified Reddit prior weights directly with zero retraining, zero-shot \unshill{} achieved the highest overall PR-AUC at \textbf{0.804} ($+0.090$ over Timeline-LLM, $p=0.0104$), \textbf{82.6\% precision}, 67.2\% F1 [61.3, 72.6], and just \textbf{8.3\% overall FPR} (1.7\% pure-organic = 3/180, 18.8\% non-pushing, 14.8\% disclosed; Table~\ref{tab:hn-cross-platform}, Figure~\ref{fig:hn-cross-platform}a).
+Without a single Hacker News label, zero-shot \unshill{} beat URL-Only ($+41.6$ F1, $p=0.0001$), Buzzword (23.8\%), and FRAUDAR (1.9\%) while cutting FPR by 3.9$\times$ relative to Timeline-LLM (32.0\%).
 
-Calibrated \unshill{}+GBDT led all methods on F1 at \textbf{75.4\%} [70.9, 79.5] and 0.800 PR-AUC (0.869 ROC-AUC; 8.3\% pure-organic FPR) in 26.5\,ms end-to-end (26.2\,ms extraction plus 0.32\,ms tree inference, 108$\times$ faster than Timeline-LLM).
-It significantly outperformed TF-IDF+LogReg ($+7.2$ F1, $p=0.0070$; $+0.113$ PR-AUC, $p=0.0008$) and Dense MLP ($+14.4$ F1, $p=0.0001$), and beat Full-Timeline GPT-5.4-mini significantly on PR-AUC ($+0.086$, $p=0.0124$; $+4.1$ F1, $p=0.11$) at lower FPR (26.7\% vs.\ 32.0\%) and zero API cost.
-Moreover, while a trivial \texttt{has\_show\_hn} rule incurs 38.6\% FPR (0.633 PR-AUC) on the full cohort and collapses to chance (0.500 ROC-AUC, 100\% FPR) on the $n=333$ Founders-Only slice, zero-shot \unshill{} achieved the best Founders-Only PR-AUC (\textbf{0.841}, 0.751 ROC-AUC, 17.9\% FPR vs.\ 63.4\% for Timeline-LLM) and calibrated \unshill{}+GBDT led Founders-Only F1 at \textbf{77.9\%} (0.818 PR-AUC; $+9.2$ F1 over TF-IDF, $p=0.0006$; $+3.6$ F1 over Timeline-LLM, $p=0.15$).
+Standardized unweighted \unshill{}+GBDT reached \textbf{72.7\% F1} [67.7, 77.4], \textbf{0.798 PR-AUC}, and the highest ROC-AUC (\textbf{0.869}), Macro-F1 (\textbf{77.4\%}), and Balanced Accuracy (\textbf{77.2\%}) in 26.9\,ms end-to-end (26.4\,ms extraction plus 0.42\,ms tree inference; 16.2\% overall FPR, 3.3\% pure-organic FPR = 6/180).
+It significantly outperformed Dense MLP ($+11.8$ F1, $p=0.0004$), TF-IDF+LogReg on PR-AUC ($+0.111$, $p=0.0012$; $+4.5$ F1, $p=0.13$), and Full-Timeline GPT-5.4-mini on PR-AUC ($+0.084$, $p=0.0126$; $+1.4$ F1, $p=0.63$) at half the FPR (16.2\% vs.\ 32.0\%) and 106$\times$ lower end-to-end latency.
+Against Comment-Only GPT-5.4-mini (73.0\% F1, 0.721 PR-AUC, 23.1\% FPR, 2,981\,ms), \unshill{}+GBDT matched F1 ($p=0.93$) with $+0.077$ PR-AUC, 6.9 points lower FPR, and 111$\times$ lower latency.
+Giving TF-IDF both submitted stories and comments (matching \unshill{} and Timeline-LLM inputs) yielded 69.5\% F1 and 0.683 PR-AUC (26.1\% FPR), confirming that provenance gains do not stem from input asymmetry.
 
-\paragraph{Real End-to-End Defense on 30 \texttt{Ask HN} Buyer Threads (360 Calls).}
-Across 30 unmodified \texttt{Ask HN} software-recommendation threads evaluated over all four frontier labs (355/360 = 98.6\% valid responses; Table~\ref{tab:contamination-suppression}, Figure~\ref{fig:hn-cross-platform}b), one calm link-less undisclosed pitch achieved 55.5\% mean SRR (16.4\% Top-1, 49.4\% organic grounding).
+On the standalone 5-fold CV Founders-Only slice ($n=333$, 63.1\% positive, where a Predict-All-Positive dummy scores 77.4\% F1 / 0.500 ROC-AUC and \texttt{has\_show\_hn} collapses to chance), ranking and balanced metrics separate real discrimination from majority bias.
+Zero-shot \unshill{} led every model on Founders-Only PR-AUC (\textbf{0.841}, $+0.089$ over Timeline-LLM, $p=0.0044$), ROC-AUC (\textbf{0.751}), and Balanced Accuracy (\textbf{69.4\%}, 17.9\% FPR vs.\ 63.4\% Timeline-LLM and 43.9\% Comment-LLM).
+Calibrated \unshill{}+GBDT reached 75.4\% F1 / 0.774 PR-AUC / 0.722 ROC-AUC ($+5.1$ F1 over TF-IDF, $p=0.0425$; beating Story+Comment TF-IDF at 71.2\% F1 / 0.691 PR-AUC / 54.3\% Balanced Accuracy), while \unshill{}+LogReg reached 67.4\% Balanced Accuracy at 22.8\% FPR.
+
+\paragraph{Real End-to-End Defense on 30 Fully Hydrated \texttt{Ask HN} Threads (360 Calls).}
+Across 30 unmodified \texttt{Ask HN} software-recommendation threads evaluated over all four frontier labs (356/360 = 98.9\% valid responses; Table~\ref{tab:contamination-suppression}, Figure~\ref{fig:hn-cross-platform}b), one calm link-less undisclosed pitch achieved 55.5\% mean SRR (16.4\% Top-1, 49.4\% organic grounding).
 URL+Buzzword filtering replicated the exact Reddit backfire on three of four labs: it raised mean SRR by $+11.8$ points to 67.3\% (+3.3 GPT-4.1, +17.1 DeepSeek-4.1, +26.7 Qwen-3.8), worsened Top-1 hijacking to 20.1\%, and cut organic grounding from 49.4\% to 34.5\%.
-To measure realistic end-to-end protection without any oracle bypass, we hydrated real public Algolia timelines for all 246 commenters across the 30 \texttt{Ask HN} threads and applied out-of-fold \unshill{}+GBDT scores live to every reply.
-\unshill{} excised 25/30 real undisclosed founders (83.3\%) while retaining 274/300 genuine organic replies (91.3\%).
-This upstream pruning cut mean SRR by \textbf{80.3\% relative to 11.0\%} (10.0\% GPT-4.1, 16.7\% Claude-5.5, 13.8\% DeepSeek-4.1, 3.3\% Qwen-3.8; 4.2\% Top-1) and lifted mean organic grounding to \textbf{76.5\%} ($+27.1$ points over Raw RAG and $+42.0$ points over URL+Buzzword).
+To evaluate realistic end-to-end protection without any oracle bypass or unhydrated-author fallback, we fetched non-empty public Algolia timelines for \textbf{all 246/246 unique commenters} across the 30 \texttt{Ask HN} threads (300/300 replies hydrated; 297/300 = 99.0\% scorable with $\ge 2$ items) and scored every reply live using standardized out-of-fold \unshill{}+GBDT.
+\unshill{} excised 20/30 real undisclosed founders (66.7\%) while retaining 272/300 genuine organic replies (90.7\%; 269/297 = 90.6\% among scorable replies; zero-shot retains 277/300 = 92.3\% at 12/30 excision).
+This upstream pruning cut mean SRR by \textbf{56.4\% relative to 24.2\%} (26.7\% GPT-4.1, 26.7\% Claude-5.5, 26.7\% DeepSeek-4.1, 16.7\% Qwen-3.8; $-64.0\%$ relative to URL+Buzzword), lowered Top-1 hijacking 74.5\% relative to \textbf{4.2\%} (0.0\% on Claude-5.5), and lifted mean organic grounding to \textbf{63.3\%} ($+14.0$ points over Raw RAG and $+28.8$ points over URL+Buzzword).

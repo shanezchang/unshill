@@ -189,7 +189,7 @@ def build_fig1_teaser_svg() -> str:
     <!-- Track A-Strict Collapse Summary -->
     <rect x="582" y="262" width="360" height="54" rx="4" fill="#F8FAFC" stroke="#D5DCE2" stroke-width="1"/>
     <text x="594" y="280" class="sans" font-size="10.6" font-weight="700" fill="#1E242B">Surface Text Collapse on Stealth (Track A-Strict, n=262):</text>
-    <text x="594" y="298" class="sans" font-size="10.6" fill="#525C68">TF-IDF: 29.8% · MLP: 19.4% · BGE: 45.1% · LLM-Judge: 49.1% F1</text>
+    <text x="594" y="298" class="sans" font-size="10.6" fill="#525C68">TF-IDF: 29.9% · MLP: 19.4% · BGE: 45.1% · LLM-Judge: 49.1% F1</text>
     <text x="594" y="311" class="sans" font-size="9.5" fill="#85323B">(LLM-Judge requires 2,995 ms/author; 18.1% FPR)</text>
   </g>
 
@@ -238,8 +238,8 @@ def build_fig1_teaser_svg() -> str:
     <!-- Calibrated Accuracy Footer -->
     <rect x="582" y="600" width="360" height="60" rx="4" fill="#F8FAFC" stroke="#D5DCE2" stroke-width="1"/>
     <text x="594" y="619" class="sans" font-size="10.8" font-weight="700" fill="#1C544A">Unshill + GBDT (Track A-Strict, n=262):</text>
-    <text x="594" y="636" class="sans" font-size="10.8" fill="#262E38">61.0% F1 · 0.622 PR-AUC · 4.7% FPR (2.2% organic)</text>
-    <text x="594" y="652" class="sans" font-size="9.8" fill="#525C68">5.95 ms E2E CPU (0.66 ms clf) · $0 API · 503× faster than LLM</text>
+    <text x="594" y="636" class="sans" font-size="10.8" fill="#262E38">61.0% F1 · 0.616 PR-AUC · 4.7% FPR (1.5% organic)</text>
+    <text x="594" y="652" class="sans" font-size="9.8" fill="#525C68">5.89 ms E2E CPU (0.63 ms clf) · $0 API · 508× faster than LLM</text>
   </g>
 
   <!-- Connectors Zone 2 -> Zone 3 -->
@@ -541,7 +541,7 @@ def build_fig3_architecture_svg() -> str:
     <text x="908" y="198" class="sans tiny">Sub prior</text><rect x="976" y="189" width="34" height="10" rx="2" fill="#94A3B8"/>
     <text x="898" y="232" class="sans" font-size="10.0" fill="#1E242B">Lift = <tspan class="math">P</tspan>(<tspan class="math">b</tspan>*|<tspan class="math">u</tspan>) / max(0.02, <tspan class="math">P</tspan>(<tspan class="math">b</tspan>*|<tspan class="math">S</tspan><tspan font-size="7.4" dy="2.2">u</tspan><tspan dy="-2.2">))</tspan></text>
     <line x1="1008.5" y1="221.5" x2="1015.0" y2="221.5" stroke="#1E242B" stroke-width="0.9"/>
-    <text x="898" y="250" class="sans tiny">Smooth 0.45× damping with hobby subs</text>
+    <text x="898" y="250" class="sans tiny">Softened 0.45× step damping with hobby subs</text>
     <text x="898" y="265" class="sans tiny">+ Domain concentration <tspan class="math">z</tspan><tspan font-size="7.2" dy="2.0">dom</tspan><tspan dy="-2.0"> (disjoint)</tspan></text>
 
     <!-- 2C: Temporal JS Pivot Detector -->

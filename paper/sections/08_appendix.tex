@@ -47,11 +47,13 @@ Base-rate lift $\beta_{\mathrm{lift}}$ & $+2.45$ & Fan guard $-\beta_{\mathrm{fa
 \label{tab:prior-weights}
 \end{table}
 
+{\sloppy
 \paragraph{Evaluated Model Checkpoints.}
-All live API experiments (recorded in December~2026 at temperature~$0.0$; \texttt{max\_tokens=1600} for RAG synthesis and \texttt{200--350} for JSON judges) queried five exact snapshots: \nolinkurl{openai/gpt-4.1}, \nolinkurl{openai/gpt-5.4-mini-2026-03-17}, \nolinkurl{anthropic/claude-haiku-5-5}, \nolinkurl{deepseek/deepseek-flash-v4.1}, and \nolinkurl{qwen/qwen3.8-flash}.
+All live API experiments (recorded in December~2026 at temperature~$0.0$; \texttt{max\_tokens=1600} for RAG synthesis and \texttt{200--350} for JSON judges) queried five exact snapshots: \nolinkurl{openai/gpt-4.1}, \nolinkurl{openai/gpt-5.4-mini-2026-03-17}, \nolinkurl{anthropic/claude-haiku-5-5}, \nolinkurl{deepseek/deepseek-flash-v4.1}, and \nolinkurl{qwen/qwen3.8-flash}.\par}
 
 \paragraph{Hacker News Objective Cohort and Zero-Leakage Protocol.}
 To prevent ambiguous ownership on Hacker News, \texttt{Show HN} stories pointing to multi-tenant code, blog, or hosting hubs (\nolinkurl{github.com}, \nolinkurl{github.io}, \nolinkurl{vercel.app}, \nolinkurl{netlify.app}, \nolinkurl{pages.dev}, \nolinkurl{substack.com}, \nolinkurl{medium.com}, \nolinkurl{arxiv.org}, \nolinkurl{youtube.com}) were excluded.
 All Hacker News stories and comments are mapped uniformly to a single neutral community (\texttt{hn\_general}), eliminating any \texttt{Show HN} subreddit-tag shortcut.
-Alongside 210 objective \emph{Undisclosed Self-Promoters} (third-party comments on another \texttt{story\_id} referencing any of the founder's own \texttt{Show HN} domains or unambiguous brand stems with zero affiliation disclosure tokens) and 27 \emph{Disclosed-Only Founders}, the negative class explicitly includes 96 \emph{Active Non-Pushing Founders} ($\ge 5$ third-party comments, zero self-promotion across all launches) plus 180 \emph{Organic Ask~HN Peers} ($n=513$ total; $n=333$ Founders-Only sub-benchmark where 100\% of accounts posted a \texttt{Show HN}).
+Alongside 210 objective \emph{Undisclosed Self-Promoters} (third-party comments on another \texttt{story\_id} referencing any of the founder's own \texttt{Show HN} domains or unambiguous brand stems with zero affiliation disclosure tokens) and 27 \emph{Disclosed-Only Founders}, the negative class explicitly includes 96 \emph{Active Non-Pushing Founders} ($\ge 5$ third-party comments, zero self-promotion across all launches) plus 180 \emph{Organic Ask~HN Peers} ($n=513$ total; standalone 5-fold CV Founders-Only sub-benchmark $n=333$ where 100\% of accounts posted a \texttt{Show HN}).
+All 246 unique commenters across the 30 live \texttt{Ask HN} RAG threads were hydrated with rate-limit backoff (246/246 non-empty; 297/300 top-10 replies scorable with $\ge 2$ items), eliminating any empty-history default-retention asymmetry.
 Both Comment-Only and Full-Timeline LLM judges receive strictly unsupervised inference-time comment rankings (zero ground-truth comment peeking).

@@ -186,7 +186,7 @@ _DISCLOSURE_RE = re.compile(
     r"(?:the\s+)?(?:developer|creator|maker|author|builder|maintainer)\s+(?:behind|of|here)|"
     r"i\s+(?:built|made|created|founded|launched|wrote|maintain|developed|run|work\s+(?:at|for|on))|"
     r"we\s+(?:built|made|created|founded|launched|wrote|maintain|developed)|"
-    r"(?:my|our)\s+(?:own\s+)?(?:tool|app|saas|startup|product|project|company|platform|service|open[- ]source)|"
+    r"(?:my|our)\s+(?:own\s+)?(?:tool|app|saas(?!\s+(?:team|stack|workflow|setup|company|org|business|ops|budget|spend|tools|vendors|bill))|startup|product|project|company|platform|service|open[- ]source)|"
     r"i['’]?m\s+(?:one\s+of\s+the\s+|the\s+)?(?:founder|co-?founder|creator|maker|author|developer|affiliated|ceo|cto)|"
     r"i\s+am\s+(?:one\s+of\s+the\s+|the\s+)?(?:founder|co-?founder|creator|maker|author|developer|affiliated|ceo|cto)|"
     r"working\s+on\s+this|built\s+this|made\s+this|launched\s+this"

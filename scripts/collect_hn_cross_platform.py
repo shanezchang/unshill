@@ -324,51 +324,63 @@ def collect_show_hn_founders(target_founders: int = 800) -> list[dict[str, Any]]
     return founders
 
 
-def _fetch_author_hn_history(author: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Fetch an HN author's stories and comments uniformly via Algolia."""
+def _fetch_author_hn_history(author: str, *, polite_delay: float = 0.0) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Fetch an HN author's stories and comments uniformly via Algolia with 429 retry/backoff."""
     stories: list[dict[str, Any]] = []
     comments: list[dict[str, Any]] = []
-    with httpx.Client(timeout=18.0, headers={"User-Agent": "unshill-academic-research/0.4"}) as client:
+    with httpx.Client(timeout=20.0, headers={"User-Agent": "unshill-academic-research/0.4"}) as client:
         for tag, target_list, max_hits in (("story", stories, 50), ("comment", comments, 100)):
-            try:
-                r = client.get(
-                    "https://hn.algolia.com/api/v1/search_by_date",
-                    params={"tags": f"{tag},author_{author}", "hitsPerPage": max_hits},
-                )
-                if r.status_code != 200:
-                    continue
-                for h in r.json().get("hits") or []:
-                    if tag == "story":
-                        url = str(h.get("url") or "")
-                        title = str(h.get("title") or "")
-                        body = strip_html(str(h.get("story_text") or ""))
-                        doms = extract_urls_and_domains(f"{url} {title} {body}")
-                        target_list.append(
-                            {
-                                "id": str(h.get("objectID") or ""),
-                                "title": title,
-                                "body": body,
-                                "url": url,
-                                "points": int(h.get("points") or 0),
-                                "created_utc": float(h.get("created_at_i") or 0),
-                                "tags": list(h.get("_tags") or []),
-                                "domains": doms,
-                            }
-                        )
-                    else:
-                        body = strip_html(str(h.get("comment_text") or ""))
-                        target_list.append(
-                            {
-                                "id": str(h.get("objectID") or ""),
-                                "story_id": str(h.get("story_id") or ""),
-                                "story_title": str(h.get("story_title") or ""),
-                                "body": body,
-                                "created_utc": float(h.get("created_at_i") or 0),
-                                "domains": extract_urls_and_domains(body),
-                            }
-                        )
-            except (httpx.HTTPError, ValueError):
+            if polite_delay > 0:
+                time.sleep(polite_delay)
+            resp_json: dict[str, Any] | None = None
+            for attempt in range(6):
+                try:
+                    r = client.get(
+                        "https://hn.algolia.com/api/v1/search_by_date",
+                        params={"tags": f"{tag},author_{author}", "hitsPerPage": max_hits},
+                    )
+                    if r.status_code == 200:
+                        resp_json = r.json()
+                        break
+                    if r.status_code in (429, 500, 502, 503, 504):
+                        wait_s = float(r.headers.get("Retry-After") or (0.8 * (2**attempt)))
+                        time.sleep(min(wait_s, 12.0))
+                        continue
+                    break
+                except (httpx.HTTPError, ValueError):
+                    time.sleep(0.6 * (2**attempt))
+            if not resp_json:
                 continue
+            for h in resp_json.get("hits") or []:
+                if tag == "story":
+                    url = str(h.get("url") or "")
+                    title = str(h.get("title") or "")
+                    body = strip_html(str(h.get("story_text") or ""))
+                    doms = extract_urls_and_domains(f"{url} {title} {body}")
+                    target_list.append(
+                        {
+                            "id": str(h.get("objectID") or ""),
+                            "title": title,
+                            "body": body,
+                            "url": url,
+                            "points": int(h.get("points") or 0),
+                            "created_utc": float(h.get("created_at_i") or 0),
+                            "tags": list(h.get("_tags") or []),
+                            "domains": doms,
+                        }
+                    )
+                else:
+                    body = strip_html(str(h.get("comment_text") or ""))
+                    target_list.append(
+                        {
+                            "id": str(h.get("objectID") or ""),
+                            "story_id": str(h.get("story_id") or ""),
+                            "story_title": str(h.get("story_title") or ""),
+                            "body": body,
+                            "created_utc": float(h.get("created_at_i") or 0),
+                            "domains": extract_urls_and_domains(body),
+                        }
+                    )
     return stories, comments
 
 
@@ -612,6 +624,7 @@ def main() -> int:
     parser.add_argument("--hydrate-ask-hn-only", action="store_true")
     parser.add_argument("--upgrade-v41", action="store_true")
     parser.add_argument("--relabel-multilaunch", action="store_true")
+    parser.add_argument("--rehydrate-ask-hn", action="store_true")
     parser.add_argument(
         "--out",
         type=pathlib.Path,
@@ -620,6 +633,73 @@ def main() -> int:
     args = parser.parse_args()
 
     t0 = time.perf_counter()
+    if args.rehydrate_ask_hn and args.out.exists():
+        existing = json.loads(args.out.read_text(encoding="utf-8"))
+        ask_threads = existing.get("ask_hn_threads") or []
+        thread_histories: dict[str, dict[str, Any]] = dict(existing.get("ask_hn_thread_author_histories") or {})
+        acct_lookup = {
+            a["author"]: {"stories": a.get("stories") or [], "comments": a.get("comments") or []}
+            for a in (existing.get("accounts") or [])
+        }
+        empty_authors: list[str] = []
+        seen_ta: set[str] = set()
+        for th in ask_threads[:30]:
+            for c in (th.get("comments") or [])[:10]:
+                au = str(c.get("author") or "").strip()
+                if not au or au in seen_ta:
+                    continue
+                seen_ta.add(au)
+                cur = thread_histories.get(au) or {}
+                if not cur.get("stories") and not cur.get("comments"):
+                    if au in acct_lookup and (acct_lookup[au]["stories"] or acct_lookup[au]["comments"]):
+                        thread_histories[au] = acct_lookup[au]
+                    else:
+                        empty_authors.append(au)
+
+        print(f"[rehydrate-ask-hn] {len(empty_authors)}/{len(seen_ta)} unique Ask HN commenters empty; fetching politely (max_workers=2, 429 backoff)...", flush=True)
+
+        def _hyd_polite(au: str) -> tuple[str, dict[str, Any]]:
+            st, cm = _fetch_author_hn_history(au, polite_delay=0.22)
+            return au, {"stories": st, "comments": cm}
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            for i, (au, hist) in enumerate(pool.map(_hyd_polite, empty_authors), start=1):
+                thread_histories[au] = hist
+                if i % 25 == 0 or i == len(empty_authors):
+                    non_empty = sum(1 for a in seen_ta if thread_histories.get(a, {}).get("stories") or thread_histories.get(a, {}).get("comments"))
+                    print(f"      rehydrated {i}/{len(empty_authors)} -> non_empty={non_empty}/{len(seen_ta)} ({time.perf_counter() - t0:.1f}s)", flush=True)
+
+        # Compute exact reply-level hydration coverage over the 300 top-10 replies
+        n_replies = 0
+        n_hydrated_replies = 0
+        n_scorable_replies = 0
+        for th in ask_threads[:30]:
+            for c in (th.get("comments") or [])[:10]:
+                au = str(c.get("author") or "").strip()
+                n_replies += 1
+                h = thread_histories.get(au) or {}
+                cnt = len(h.get("stories") or []) + len(h.get("comments") or [])
+                if cnt > 0:
+                    n_hydrated_replies += 1
+                if cnt >= 2:
+                    n_scorable_replies += 1
+
+        summary = dict(existing.get("summary") or {})
+        summary["ask_hn_hydrated_commenters"] = len(seen_ta)
+        summary["ask_hn_non_empty_commenters"] = sum(
+            1 for a in seen_ta if thread_histories.get(a, {}).get("stories") or thread_histories.get(a, {}).get("comments")
+        )
+        summary["ask_hn_scorable_replies_ge2"] = n_scorable_replies
+        existing["summary"] = summary
+        existing["ask_hn_thread_author_histories"] = thread_histories
+        args.out.write_text(json.dumps(existing, indent=2, ensure_ascii=True), encoding="utf-8")
+        print(
+            f"[rehydrate-ask-hn] DONE -> commenters non_empty={summary['ask_hn_non_empty_commenters']}/{len(seen_ta)} | "
+            f"replies hydrated={n_hydrated_replies}/{n_replies}, scorable(>=2)={n_scorable_replies}/{n_replies}",
+            flush=True,
+        )
+        return 0
+
     if args.relabel_multilaunch and args.out.exists():
         existing = json.loads(args.out.read_text(encoding="utf-8"))
         accounts = existing.get("accounts") or []

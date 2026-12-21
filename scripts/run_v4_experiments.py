@@ -55,6 +55,7 @@ from unshill.analysis.entities import extract_brands
 from unshill.analysis.graph_scorer import feature_dict_to_vector, fraudar_bipartite_peeling
 from unshill.analysis.provenance import (
     IGNORED_AUTHORS,
+    PROMO_HEAVY_SUBREDDITS,
     compute_author_provenance,
 )
 from unshill.bench.evaluator import run_benchmark_suite
@@ -325,6 +326,7 @@ def _eval_reddit_track(
     unshill_feat_ms: float,
     comment_llm_cache: dict[str, Any],
     bge_oof_map: dict[str, float],
+    bge_emb_map: dict[str, np.ndarray],
     bge_ms: float,
     *,
     is_strict: bool,
@@ -487,14 +489,26 @@ def _eval_reddit_track(
     preds_map["Unshill + GBDT (CV)"] = (oof_gb >= 0.5).astype(int)
     scores_map["Unshill + GBDT (CV)"] = oof_gb
 
-    # 11. Unshill + BGE Fusion (CV) — clean 5-fold stacking of v4.1 x_un + OOF BGE prob, honest E2E latency
-    x_fus = np.column_stack([x_un, oof_bge])
+    # 11. Unshill + BGE Fusion (CV) — 100% leak-free NESTED inner 5-fold CV over raw 384-d BGE embeddings!
+    bge_mat = np.vstack([bge_emb_map[a] for a in authors])
     oof_fus = np.zeros(len(authors))
     t0 = time.perf_counter()
-    for tr, te in skf.split(x_fus, y_arr):
+    for tr, te in skf.split(x_un, y_arr):
+        inner_skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+        inner_bge_tr = np.zeros(len(tr))
+        for itr, ite in inner_skf.split(bge_mat[tr], y_arr[tr]):
+            b_in = LogisticRegression(max_iter=1000, class_weight="balanced", C=1.0)
+            b_in.fit(bge_mat[tr][itr], y_arr[tr][itr])
+            inner_bge_tr[ite] = b_in.predict_proba(bge_mat[tr][ite])[:, 1]
+        b_out = LogisticRegression(max_iter=1000, class_weight="balanced", C=1.0)
+        b_out.fit(bge_mat[tr], y_arr[tr])
+        bge_te = b_out.predict_proba(bge_mat[te])[:, 1]
+
+        x_fus_tr = np.column_stack([x_un[tr], inner_bge_tr])
+        x_fus_te = np.column_stack([x_un[te], bge_te])
         pipe = Pipeline([("sc", StandardScaler()), ("lr", LogisticRegression(max_iter=1000, class_weight="balanced", C=0.5))])
-        pipe.fit(x_fus[tr], y_arr[tr])
-        oof_fus[te] = pipe.predict_proba(x_fus[te])[:, 1]
+        pipe.fit(x_fus_tr, y_arr[tr])
+        oof_fus[te] = pipe.predict_proba(x_fus_te)[:, 1]
     fus_clf_ms = (time.perf_counter() - t0) * 1000.0 / len(authors)
     models.append(
         _exact_metrics(
@@ -540,6 +554,170 @@ def _eval_reddit_track(
     }
 
 
+_SELF_CLAIM_SCRUB_RE = re.compile(
+    r"\b(?:i\s+(?:built|created|made|launched|founded)|we\s+(?:built|launched|created)|my\s+(?:own\s+)?(?:saas|tool|app|startup|product)|i['’]?m\s+the\s+(?:founder|creator|maker))\b",
+    re.IGNORECASE,
+)
+
+
+def _run_v42_adaptive_adversary_curve(
+    live_posts: list[PostRecord],
+    live_comments: list[CommentRecord],
+    strict_authors: list[str],
+    strict_y: list[bool],
+    pmap: dict[str, AuthorProvenance],
+    organic_authors: list[str],
+) -> dict[str, Any]:
+    """Unified v4.2 adaptive-adversary camouflage stress curve on all 47 Track A-Strict stealth accounts.
+
+    Uses the EXACT same v4.2 provenance engine and leak-free 5-fold CV GBDT as Table 2, so k=0 matches
+    Table 2 to the decimal!
+    """
+    ks = [0, 2, 5, 10, 20, 40, 80, 120]
+    y_arr = np.array([1 if y else 0 for y in strict_y], dtype=int)
+    x_un = np.array([_profile_to_x18(pmap.get(a)) for a in strict_authors], dtype=float)
+    skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    fold_model_for_author: dict[str, HistGradientBoostingClassifier] = {}
+    for tr, te in skf.split(x_un, y_arr):
+        gb = HistGradientBoostingClassifier(max_depth=3, max_iter=80, learning_rate=0.06, min_samples_leaf=8, random_state=42)
+        gb.fit(x_un[tr], y_arr[tr])
+        for i in te:
+            fold_model_for_author[strict_authors[i]] = gb
+
+    stealth_authors = [a for a, y in zip(strict_authors, y_arr, strict=True) if int(y) == 1]
+    stealth_set = set(stealth_authors)
+    org_set = set(organic_authors)
+
+    filler_pool: list[tuple[str, str, str]] = []
+    for p in live_posts:
+        if p.author in org_set and p.subreddit.lower() not in PROMO_HEAVY_SUBREDDITS:
+            filler_pool.append((p.subreddit, p.title, p.body))
+    for c in live_comments:
+        if c.author in org_set and c.subreddit.lower() not in PROMO_HEAVY_SUBREDDITS and len(c.body) >= 40:
+            filler_pool.append((c.subreddit, f"Discussion in r/{c.subreddit}", c.body[:280]))
+    hobby_fallback = [
+        ("woodworking", "Hand plane restoration notes", "Spent the afternoon tuning an old jack plane blade and flattening the sole."),
+        ("cooking", "Weeknight cast iron pan sauce", "Deglazing with shallots and stock after searing chicken thighs worked nicely."),
+        ("gardening", "Raised bed soil mix for spring", "Mixing compost with perlite improved drainage noticeably in the south bed."),
+        ("photography", "35mm street walk metering tips", "Metering for highlights in overcast weather kept shadow detail clean."),
+        ("cycling", "Gravel tire pressure experiment", "Dropping down to 36 psi on washboard sections saved my hands over 50km."),
+        ("coffee", "Dialing in washed Ethiopian pour-over", "Coarsening the grind two clicks opened up the florals right at 2:45."),
+    ]
+    if len(filler_pool) < 150:
+        filler_pool = (filler_pool + hobby_fallback * 30)[:200]
+    rng = random.Random(42)
+    rng.shuffle(filler_pool)
+
+    bg_posts = [p for p in live_posts if p.author not in stealth_set]
+    bg_comments = [c for c in live_comments if c.author not in stealth_set]
+    st_posts_by_a: dict[str, list[PostRecord]] = collections.defaultdict(list)
+    st_comments_by_a: dict[str, list[CommentRecord]] = collections.defaultdict(list)
+    for p in live_posts:
+        if p.author in stealth_set:
+            st_posts_by_a[p.author].append(p)
+    for c in live_comments:
+        if c.author in stealth_set:
+            st_comments_by_a[c.author].append(c)
+
+    strategies = ["aged_prepend_pivot", "interleaved_linkless", "interleaved_no_selfclaim"]
+    curve: dict[str, list[dict[str, Any]]] = {s: [] for s in strategies}
+    day = 86400
+
+    for strat in strategies:
+        for k in ks:
+            mod_posts: list[PostRecord] = []
+            mod_comments: list[CommentRecord] = []
+            for idx_a, u in enumerate(stealth_authors):
+                up = list(st_posts_by_a[u])
+                uc = list(st_comments_by_a[u])
+                all_ts = [x.created_utc for x in up if x.created_utc > 0] + [x.created_utc for x in uc if x.created_utc > 0]
+                t_min = min(all_ts) if all_ts else 1_750_000_000
+                t_max = max(all_ts) if all_ts else 1_760_000_000
+                span = max(30 * day, t_max - t_min)
+
+                if strat in ("interleaved_linkless", "interleaved_no_selfclaim"):
+                    up = [
+                        p.model_copy(
+                            update={
+                                "domains": [],
+                                "title": _SELF_CLAIM_SCRUB_RE.sub("some folks tried", p.title) if strat == "interleaved_no_selfclaim" else p.title,
+                                "body": _SELF_CLAIM_SCRUB_RE.sub("some folks tried", p.body) if strat == "interleaved_no_selfclaim" else p.body,
+                            }
+                        )
+                        for p in up
+                    ]
+                    uc = [
+                        c.model_copy(
+                            update={
+                                "domains": [],
+                                "body": _SELF_CLAIM_SCRUB_RE.sub("some folks tried", c.body) if strat == "interleaved_no_selfclaim" else c.body,
+                            }
+                        )
+                        for c in uc
+                    ]
+
+                filler_posts: list[PostRecord] = []
+                for j in range(k):
+                    sub, title, body = filler_pool[(idx_a * 13 + j) % len(filler_pool)]
+                    if strat == "aged_prepend_pivot":
+                        ts = int(t_min - (185 - 150.0 * j / max(1, k)) * day)
+                    else:
+                        ts = int(t_min + span * (j + 0.5) / max(1, k))
+                    filler_posts.append(
+                        PostRecord(
+                            id=f"__camo_{strat}_{idx_a}_{k}_{j}",
+                            subreddit=sub,
+                            author=u,
+                            title=title,
+                            body=body,
+                            created_utc=ts,
+                            score=5,
+                            num_comments=2,
+                            domains=[],
+                        )
+                    )
+                mod_posts.extend(up)
+                mod_posts.extend(filler_posts)
+                mod_comments.extend(uc)
+
+            profs = compute_author_provenance(
+                bg_posts + mod_posts,
+                bg_comments + mod_comments,
+                config=ProvenanceConfig(min_activity=2),
+            )
+            pmap_mod = {p.author: p for p in profs}
+
+            gb_hits = zs_hits = 0
+            gb_probs: list[float] = []
+            for u in stealth_authors:
+                if u not in pmap_mod:
+                    continue
+                p_u = pmap_mod[u]
+                prob = float(fold_model_for_author[u].predict_proba(np.array([_profile_to_x18(p_u)], dtype=float))[0, 1])
+                gb_probs.append(prob)
+                if prob >= 0.5:
+                    gb_hits += 1
+                if p_u.authenticity_score <= 75:
+                    zs_hits += 1
+
+            n_st = len(stealth_authors)
+            curve[strat].append(
+                {
+                    "k_filler_posts": k,
+                    "gbdt_recall_pct": round(100.0 * gb_hits / max(1, n_st), 1),
+                    "zeroshot_recall_pct": round(100.0 * zs_hits / max(1, n_st), 1),
+                    "mean_gbdt_prob": round(float(np.mean(gb_probs)) if gb_probs else 0.0, 3),
+                }
+            )
+    print(
+        f"  Unified v4.2 Adaptive Stress (n={len(stealth_authors)}): "
+        f"Aged Pivot GBDT {curve['aged_prepend_pivot'][0]['gbdt_recall_pct']}%->{curve['aged_prepend_pivot'][-1]['gbdt_recall_pct']}% | "
+        f"Zero-Shot {curve['aged_prepend_pivot'][0]['zeroshot_recall_pct']}%->{curve['aged_prepend_pivot'][-1]['zeroshot_recall_pct']}%",
+        flush=True,
+    )
+    return {"n_real_stealth_accounts": len(stealth_authors), "k_values": ks, "strategies": curve}
+
+
 def run_part1_unified_track_a(
     live_posts: list[PostRecord],
     live_comments: list[CommentRecord],
@@ -552,8 +730,11 @@ def run_part1_unified_track_a(
     comment_llm_cache = json.loads((V1_DIR / "v2_1_comment_only_llm_cache.json").read_text(encoding="utf-8"))
     bge_res = json.loads((V1_DIR / "v2_cg_bge_results.json").read_text(encoding="utf-8"))
     bge_in = json.loads((V1_DIR / "v2_cg_bge_inputs.json").read_text(encoding="utf-8"))
+    bge_npz = np.load(V1_DIR / "v2_cg_bge_embeddings.npz")
     bge_broad_map = dict(zip(bge_in["broad"]["authors"], bge_res["broad"]["oof_bge"], strict=True))
     bge_strict_map = dict(zip(bge_in["strict"]["authors"], bge_res["strict"]["oof_bge"], strict=True))
+    bge_broad_emb_map = dict(zip(bge_in["broad"]["authors"], bge_npz["broad_embs"], strict=True))
+    bge_strict_emb_map = dict(zip(bge_in["strict"]["authors"], bge_npz["strict_embs"], strict=True))
 
     common_authors = sorted(set.intersection(*(set(c.keys()) for c in caches.values())))
     all_valid: list[str] = []
@@ -623,6 +804,7 @@ def run_part1_unified_track_a(
         unshill_feat_ms,
         comment_llm_cache,
         bge_broad_map,
+        bge_broad_emb_map,
         float(bge_res["broad"]["bge"]["latency_ms_per_case"]),
         is_strict=False,
     )
@@ -636,6 +818,7 @@ def run_part1_unified_track_a(
         unshill_feat_ms,
         comment_llm_cache,
         bge_strict_map,
+        bge_strict_emb_map,
         float(bge_res["strict"]["bge"]["latency_ms_per_case"]),
         is_strict=True,
     )
@@ -800,6 +983,16 @@ def run_part1_unified_track_a(
         flush=True,
     )
 
+    organic_authors = [a for a in strict_authors if taxonomy.get(a) == "organic"]
+    adaptive_curve = _run_v42_adaptive_adversary_curve(
+        live_posts,
+        live_comments,
+        strict_authors,
+        strict_y,
+        pmap,
+        organic_authors,
+    )
+
     return {
         "unshill_feat_ms": round(unshill_feat_ms, 2),
         "broad_regime": {k: v for k, v in broad_res.items() if k != "oof_gbdt"},
@@ -808,6 +1001,7 @@ def run_part1_unified_track_a(
         "independent_lift_cdf": independent_lift_cdf,
         "wild_ablations": wild_abls,
         "seed_ablations": seed_abls,
+        "adaptive_adversary_curve": adaptive_curve,
         "true_lofo_278": lofo_res,
     }
 
@@ -1266,6 +1460,26 @@ def run_part3_hn_cross_platform(hn_data: dict[str, Any], api_key: str) -> tuple[
     preds_map["TF-IDF + LogReg (CV)"] = (oof_tf >= 0.5).astype(int)
     scores_map["TF-IDF + LogReg (CV)"] = oof_tf
 
+    # 5b. Story+Comment TF-IDF Control (eliminates input-asymmetry critique vs Unshill/Timeline-LLM)
+    full_texts = {
+        a: (
+            " ".join(f"{p.title[:160]} {p.body[:160]}" for p in p_by_a[a][:8])
+            + " "
+            + " ".join(c.body[:400] for c in third_party_comments_by_a[a][:15])
+        ).strip()
+        or texts[a]
+        for a in authors
+    }
+    full_txt_list = [full_texts[a] for a in authors]
+    oof_tf_full = np.zeros(len(authors))
+    t0 = time.perf_counter()
+    for tr, te in skf.split(full_txt_list, y_arr):
+        pipe = Pipeline([("tfidf", TfidfVectorizer(max_features=2000, ngram_range=(1, 2), sublinear_tf=True)), ("clf", LogisticRegression(max_iter=1000, class_weight="balanced", C=1.0))])
+        pipe.fit([full_txt_list[i] for i in tr], y_arr[tr])
+        oof_tf_full[te] = pipe.predict_proba([full_txt_list[i] for i in te])[:, 1]
+    tf_full_ms = (time.perf_counter() - t0) * 1000.0 / len(authors)
+    tfidf_stories_comments_full = _exact_metrics("TF-IDF (Stories+Comments, CV)", y_true, oof_tf_full.tolist(), [bool(p >= 0.5) for p in oof_tf_full], tf_full_ms)
+
     # 6. Dense Neural MLP (CV)
     oof_mlp = np.zeros(len(authors))
     t0 = time.perf_counter()
@@ -1304,10 +1518,11 @@ def run_part3_hn_cross_platform(hn_data: dict[str, Any], api_key: str) -> tuple[
     preds_map["Unshill + LogReg (CV)"] = (oof_lr >= 0.5).astype(int)
     scores_map["Unshill + LogReg (CV)"] = oof_lr
 
+    # Standardized unweighted HistGradientBoostingClassifier identical to Track A & Track B (zero class_weight cherry-picking!)
     oof_gb = np.zeros(len(authors))
     t0 = time.perf_counter()
     for tr, te in skf.split(x_un, y_arr):
-        gb = HistGradientBoostingClassifier(max_depth=3, max_iter=80, learning_rate=0.06, min_samples_leaf=8, class_weight="balanced", random_state=42)
+        gb = HistGradientBoostingClassifier(max_depth=3, max_iter=80, learning_rate=0.06, min_samples_leaf=8, random_state=42)
         gb.fit(x_un[tr], y_arr[tr])
         oof_gb[te] = gb.predict_proba(x_un[te])[:, 1]
     gb_clf_ms = (time.perf_counter() - t0) * 1000.0 / len(authors)
@@ -1325,8 +1540,8 @@ def run_part3_hn_cross_platform(hn_data: dict[str, Any], api_key: str) -> tuple[
     preds_map["Unshill + GBDT (CV)"] = (oof_gb >= 0.5).astype(int)
     scores_map["Unshill + GBDT (CV)"] = oof_gb
 
-    # Fit full-cohort GBDT cleanly for real scoring of external Ask HN organic commenters in Part 4
-    full_hn_gbdt = HistGradientBoostingClassifier(max_depth=3, max_iter=80, learning_rate=0.06, min_samples_leaf=8, class_weight="balanced", random_state=42)
+    # Fit full-cohort standardized GBDT cleanly for real scoring of external Ask HN commenters in Part 4
+    full_hn_gbdt = HistGradientBoostingClassifier(max_depth=3, max_iter=80, learning_rate=0.06, min_samples_leaf=8, random_state=42)
     full_hn_gbdt.fit(x_un, y_arr)
 
     # 9 & 10. FAIR, ZERO-ORACLE Comment-Only LLM & Full-Timeline LLM on ALL ~543 HN accounts
@@ -1437,17 +1652,69 @@ def run_part3_hn_cross_platform(hn_data: dict[str, Any], api_key: str) -> tuple[
     sub_fpr_gb = _subgroup_fpr(preds_map["Unshill + GBDT (CV)"])
     sub_fpr_tl = _subgroup_fpr(preds_map["Timeline-LLM (GPT-5.4m)"]) if "Timeline-LLM (GPT-5.4m)" in preds_map else {}
 
-    # Founders-Only Sub-Benchmark (100% of positives AND 100% of negatives posted a Show HN! Zero Show-HN shortcut!)
+    # Founders-Only Sub-Benchmark (n=333: 100% of positives AND 100% of negatives posted Show HN! Standalone CV inside n=333!)
     f_idx = [i for i, a in enumerate(authors) if labels4[a] != "organic"]
     f_y = [y_true[i] for i in f_idx]
     f_y_arr = np.array([1 if y else 0 for y in f_y], dtype=int)
+    f_txt = [txt_list[i] for i in f_idx]
+    f_full_txt = [full_txt_list[i] for i in f_idx]
+    f_x_un = x_un[f_idx]
+    skf_f = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+
+    f_oof_tf = np.zeros(len(f_idx))
+    f_oof_tf_full = np.zeros(len(f_idx))
+    f_oof_mlp = np.zeros(len(f_idx))
+    f_oof_lr = np.zeros(len(f_idx))
+    f_oof_gb = np.zeros(len(f_idx))
+    for tr, te in skf_f.split(f_x_un, f_y_arr):
+        p_tf = Pipeline([("tfidf", TfidfVectorizer(max_features=2000, ngram_range=(1, 2), sublinear_tf=True)), ("clf", LogisticRegression(max_iter=1000, class_weight="balanced", C=1.0))])
+        p_tf.fit([f_txt[i] for i in tr], f_y_arr[tr])
+        f_oof_tf[te] = p_tf.predict_proba([f_txt[i] for i in te])[:, 1]
+
+        p_tff = Pipeline([("tfidf", TfidfVectorizer(max_features=2000, ngram_range=(1, 2), sublinear_tf=True)), ("clf", LogisticRegression(max_iter=1000, class_weight="balanced", C=1.0))])
+        p_tff.fit([f_full_txt[i] for i in tr], f_y_arr[tr])
+        f_oof_tf_full[te] = p_tff.predict_proba([f_full_txt[i] for i in te])[:, 1]
+
+        v_mlp = TfidfVectorizer(max_features=1200, ngram_range=(1, 2), sublinear_tf=True)
+        xm_tr = v_mlp.fit_transform([f_txt[i] for i in tr]).toarray()
+        xm_te = v_mlp.transform([f_txt[i] for i in te]).toarray()
+        m_mlp = MLPClassifier(hidden_layer_sizes=(64, 32), max_iter=300, random_state=42, alpha=1e-2)
+        m_mlp.fit(xm_tr, f_y_arr[tr])
+        f_oof_mlp[te] = m_mlp.predict_proba(xm_te)[:, 1]
+
+        p_lr = Pipeline([("sc", StandardScaler()), ("lr", LogisticRegression(max_iter=1000, class_weight="balanced", C=0.6))])
+        p_lr.fit(f_x_un[tr], f_y_arr[tr])
+        f_oof_lr[te] = p_lr.predict_proba(f_x_un[te])[:, 1]
+
+        m_gb = HistGradientBoostingClassifier(max_depth=3, max_iter=80, learning_rate=0.06, min_samples_leaf=8, random_state=42)
+        m_gb.fit(f_x_un[tr], f_y_arr[tr])
+        f_oof_gb[te] = m_gb.predict_proba(f_x_un[te])[:, 1]
+
+    f_cv_overrides: dict[str, tuple[np.ndarray, np.ndarray]] = {
+        "TF-IDF + LogReg (CV)": (f_oof_tf, (f_oof_tf >= 0.5).astype(int)),
+        "Dense Neural MLP (CV)": (f_oof_mlp, (f_oof_mlp >= 0.5).astype(int)),
+        "Unshill + LogReg (CV)": (f_oof_lr, (f_oof_lr >= 0.5).astype(int)),
+        "Unshill + GBDT (CV)": (f_oof_gb, (f_oof_gb >= 0.5).astype(int)),
+    }
+    founders_all_pos_dummy = _exact_metrics("Predict-All-Positive (Dummy)", f_y, [1.0] * len(f_y), [True] * len(f_y), 0.0)
+    tfidf_stories_comments_fnd = _exact_metrics("TF-IDF (Stories+Comments, CV)", f_y, f_oof_tf_full.tolist(), [bool(p >= 0.5) for p in f_oof_tf_full], tf_full_ms)
+
     founders_only_models: list[dict[str, Any]] = []
+    f_preds_map: dict[str, np.ndarray] = {}
+    f_scores_map: dict[str, np.ndarray] = {}
     for m in models:
         nm = m["model"]
-        if nm in preds_map:
-            fp_arr = [bool(preds_map[nm][i]) for i in f_idx]
-            fs_arr = [float(scores_map[nm][i]) for i in f_idx]
-            founders_only_models.append(_exact_metrics(nm, f_y, fs_arr, fp_arr, m["latency_ms_per_case"]))
+        if nm in f_cv_overrides:
+            fs_arr, fp_arr = f_cv_overrides[nm]
+            founders_only_models.append(_exact_metrics(nm, f_y, fs_arr.tolist(), [bool(v) for v in fp_arr], m["latency_ms_per_case"]))
+            f_preds_map[nm] = fp_arr
+            f_scores_map[nm] = fs_arr
+        elif nm in preds_map:
+            fp_arr = preds_map[nm][f_idx]
+            fs_arr = scores_map[nm][f_idx]
+            founders_only_models.append(_exact_metrics(nm, f_y, fs_arr.tolist(), [bool(v) for v in fp_arr], m["latency_ms_per_case"]))
+            f_preds_map[nm] = fp_arr
+            f_scores_map[nm] = fs_arr
 
     print(f"\n  --- FULL HN COHORT (n={len(authors)}) ---", flush=True)
     for m in models:
@@ -1457,14 +1724,16 @@ def run_part3_hn_cross_platform(hn_data: dict[str, Any], api_key: str) -> tuple[
             f"PR={m['pr_auc']:.3f} FPR={m['fpr']*100:5.1f} E2E={m['latency_ms_per_case']:6.2f}ms",
             flush=True,
         )
+    print(f"    HN Ctrl.  | TF-IDF (Stories+Comments)   : F1={tfidf_stories_comments_full['f1']*100:5.1f} PR={tfidf_stories_comments_full['pr_auc']:.3f} ROC={tfidf_stories_comments_full['roc_auc']:.3f} FPR={tfidf_stories_comments_full['fpr']*100:5.1f}", flush=True)
     print(f"  Subgroup FPRs -> Zero-Shot: {sub_fpr_zs} | GBDT: {sub_fpr_gb} | Timeline-LLM: {sub_fpr_tl}", flush=True)
-    print(f"\n  --- FOUNDERS-ONLY SUB-BENCHMARK (n={len(f_idx)}, 100% Show HN!) ---", flush=True)
+    print(f"\n  --- FOUNDERS-ONLY SUB-BENCHMARK (n={len(f_idx)}, standalone 5-fold CV, Dummy F1={founders_all_pos_dummy['f1']*100:.1f}%) ---", flush=True)
     for m in founders_only_models:
         print(
             f"    HN Found. | {m['model']:28s}: P={m['precision']*100:5.1f} R={m['recall']*100:5.1f} "
-            f"F1={m['f1']*100:5.1f} PR={m['pr_auc']:.3f} ROC={m['roc_auc']:.3f} FPR={m['fpr']*100:5.1f}",
+            f"F1={m['f1']*100:5.1f} PR={m['pr_auc']:.3f} ROC={m['roc_auc']:.3f} Bal={m['balanced_acc']*100:4.1f} FPR={m['fpr']*100:5.1f}",
             flush=True,
         )
+    print(f"    HN F-Ctrl | TF-IDF (Stories+Comments)   : F1={tfidf_stories_comments_fnd['f1']*100:5.1f} PR={tfidf_stories_comments_fnd['pr_auc']:.3f} ROC={tfidf_stories_comments_fnd['roc_auc']:.3f} Bal={tfidf_stories_comments_fnd['balanced_acc']*100:4.1f}", flush=True)
 
     sig = {
         "gbdt_vs_tfidf_f1": _paired_bootstrap_f1(y_arr, preds_map["Unshill + GBDT (CV)"], preds_map["TF-IDF + LogReg (CV)"]),
@@ -1476,16 +1745,10 @@ def run_part3_hn_cross_platform(hn_data: dict[str, Any], api_key: str) -> tuple[
         sig["gbdt_vs_comment_llm_f1"] = _paired_bootstrap_f1(y_arr, preds_map["Unshill + GBDT (CV)"], preds_map["Comment-Only LLM (GPT-5.4m)"])
         sig["gbdt_vs_timeline_llm_f1"] = _paired_bootstrap_f1(y_arr, preds_map["Unshill + GBDT (CV)"], preds_map["Timeline-LLM (GPT-5.4m)"])
         sig["gbdt_vs_timeline_llm_prauc"] = _paired_bootstrap_prauc(y_arr, scores_map["Unshill + GBDT (CV)"], scores_map["Timeline-LLM (GPT-5.4m)"])
-        sig["founders_gbdt_vs_timeline_llm_f1"] = _paired_bootstrap_f1(
-            f_y_arr,
-            preds_map["Unshill + GBDT (CV)"][f_idx],
-            preds_map["Timeline-LLM (GPT-5.4m)"][f_idx],
-        )
-        sig["founders_gbdt_vs_tfidf_f1"] = _paired_bootstrap_f1(
-            f_y_arr,
-            preds_map["Unshill + GBDT (CV)"][f_idx],
-            preds_map["TF-IDF + LogReg (CV)"][f_idx],
-        )
+        sig["zeroshot_vs_timeline_llm_prauc"] = _paired_bootstrap_prauc(y_arr, scores_map["Unshill (Zero-Shot Transfer)"], scores_map["Timeline-LLM (GPT-5.4m)"])
+        sig["founders_gbdt_vs_timeline_llm_f1"] = _paired_bootstrap_f1(f_y_arr, f_preds_map["Unshill + GBDT (CV)"], f_preds_map["Timeline-LLM (GPT-5.4m)"])
+        sig["founders_gbdt_vs_tfidf_f1"] = _paired_bootstrap_f1(f_y_arr, f_preds_map["Unshill + GBDT (CV)"], f_preds_map["TF-IDF + LogReg (CV)"])
+        sig["founders_zeroshot_vs_timeline_llm_prauc"] = _paired_bootstrap_prauc(f_y_arr, f_scores_map["Unshill (Zero-Shot Transfer)"], f_scores_map["Timeline-LLM (GPT-5.4m)"])
 
     hn_result = {
         "summary": hn_data["summary"],
@@ -1493,9 +1756,14 @@ def run_part3_hn_cross_platform(hn_data: dict[str, Any], api_key: str) -> tuple[
         "cohort_counts": dict(counts_lbl),
         "unshill_feat_ms": round(unshill_feat_ms, 2),
         "dumb_show_hn_sanity_check": dumb_show_hn,
+        "tfidf_stories_comments_control": {
+            "full": tfidf_stories_comments_full,
+            "founders_only": tfidf_stories_comments_fnd,
+        },
         "models": models,
         "founders_only_n": len(f_idx),
         "founders_only_pos": int(np.sum(f_y_arr)),
+        "founders_all_pos_dummy": founders_all_pos_dummy,
         "founders_only_models": founders_only_models,
         "subgroup_fpr_zeroshot": sub_fpr_zs,
         "subgroup_fpr_gbdt": sub_fpr_gb,
@@ -1524,7 +1792,7 @@ def run_part4_hn_live_rag(
     full_hn_gbdt: HistGradientBoostingClassifier = runtime_artifacts["full_hn_gbdt"]
     undisc_authors: list[str] = list(runtime_artifacts["undisclosed_authors"])
 
-    # Score EVERY real Ask HN thread organic commenter using REAL Unshill provenance + trained GBDT!
+    # Score EVERY real Ask HN thread organic commenter using REAL hydrated Unshill provenance + standardized GBDT (plus Zero-Shot diagnostic)
     hyd_accounts = [
         {"author": au, "stories": h.get("stories") or [], "comments": h.get("comments") or []}
         for au, h in thread_histories.items()
@@ -1532,6 +1800,7 @@ def run_part4_hn_live_rag(
     th_posts, th_comments = _hn_accounts_to_records(hyd_accounts)
     th_pmap = {p.author: p for p in compute_author_provenance(th_posts, th_comments, config=ProvenanceConfig(min_activity=2))}
     org_flagged_map: dict[str, bool] = {}
+    org_flagged_zs_map: dict[str, bool] = {}
     for au in thread_histories:
         if au in oof_gb_map:
             org_flagged_map[au] = oof_gb_map[au] >= 0.5
@@ -1540,11 +1809,14 @@ def run_part4_hn_live_rag(
             org_flagged_map[au] = bool(full_hn_gbdt.predict_proba(x)[0, 1] >= 0.5)
         else:
             org_flagged_map[au] = False
+        org_flagged_zs_map[au] = bool(au in th_pmap and th_pmap[au].authenticity_score <= 75)
 
     # Deterministically sample 30 real undisclosed HN founders (preserving natural cohort recall distribution!)
     rng = random.Random(42)
     sampled_founders = rng.sample(undisc_authors, min(len(threads), len(undisc_authors)))
     founder_excised = [oof_gb_map.get(fa, 0.0) >= 0.5 for fa in sampled_founders]
+    zs_by_author: dict[str, bool] = runtime_artifacts["zeroshot_flag_by_author"]
+    founder_excised_zs = [bool(zs_by_author.get(fa, False)) for fa in sampled_founders]
 
     shill_brands = [
         "KestrelOps", "VantaGrid", "LoomisDB", "PulseHarbor", "CinderFlow", "BrambleCRM",
@@ -1554,24 +1826,39 @@ def run_part4_hn_live_rag(
         "KestrelMail", "ThistleAPI", "BriarQueue", "PebbleCloud", "OspreyDiff", "RunnelCI",
     ]
 
-    # Reuse Raw RAG and URL+Buzzword responses from previous cache (identical prompts), run FRESH Unshill Defense!
+    # Reuse Raw RAG and URL+Buzzword responses from previous cache (identical prompts), run FRESH v4.2 100%-hydrated Unshill Defense!
     old_cache_p = OUT_DIR / "hn_rag_30_cache.json"
     old_cache = json.loads(old_cache_p.read_text(encoding="utf-8")) if old_cache_p.exists() else {}
-    v41_cache_p = OUT_DIR / "hn_rag_30_v41_real_defense_cache.json"
+    v41_cache_p = OUT_DIR / "hn_rag_30_v42_real_defense_cache.json"
     cache = json.loads(v41_cache_p.read_text(encoding="utf-8")) if v41_cache_p.exists() else {}
 
     total_org_seen = 0
+    total_org_scorable = 0
     total_org_kept = 0
+    total_org_kept_scorable = 0
+    total_org_kept_zs = 0
     for idx, th in enumerate(threads):
         for c in (th.get("comments") or [])[:10]:
+            au = str(c.get("author") or "")
             total_org_seen += 1
-            if not org_flagged_map.get(str(c.get("author") or ""), False):
+            scorable = (au in th_pmap) or (au in oof_gb_map)
+            if scorable:
+                total_org_scorable += 1
+            if not org_flagged_map.get(au, False):
                 total_org_kept += 1
+                if scorable:
+                    total_org_kept_scorable += 1
+            if not org_flagged_zs_map.get(au, False):
+                total_org_kept_zs += 1
 
+    non_empty_commenters = sum(1 for h in thread_histories.values() if (h.get("stories") or h.get("comments")))
     print(
-        f"  REAL End-to-End Ask HN Filtering Stats: Founders excised = {sum(founder_excised)}/{len(founder_excised)} "
-        f"({sum(founder_excised)/max(1,len(founder_excised))*100:.1f}%) | "
-        f"Real organic replies retained = {total_org_kept}/{total_org_seen} ({total_org_kept/max(1,total_org_seen)*100:.1f}%)",
+        f"  REAL 100%-Hydrated Ask HN Stats: commenters hydrated={non_empty_commenters}/{len(thread_histories)} | "
+        f"scorable replies(>=2)={total_org_scorable}/{total_org_seen}\n"
+        f"    GBDT      : Founders excised = {sum(founder_excised)}/{len(founder_excised)} ({sum(founder_excised)/max(1,len(founder_excised))*100:.1f}%) | "
+        f"Organic retained = {total_org_kept}/{total_org_seen} ({total_org_kept/max(1,total_org_seen)*100:.1f}%; scorable={total_org_kept_scorable}/{total_org_scorable} = {total_org_kept_scorable/max(1,total_org_scorable)*100:.1f}%)\n"
+        f"    Zero-Shot : Founders excised = {sum(founder_excised_zs)}/{len(founder_excised_zs)} ({sum(founder_excised_zs)/max(1,len(founder_excised_zs))*100:.1f}%) | "
+        f"Organic retained = {total_org_kept_zs}/{total_org_seen} ({total_org_kept_zs/max(1,total_org_seen)*100:.1f}%)",
         flush=True,
     )
 
@@ -1678,12 +1965,19 @@ def run_part4_hn_live_rag(
     return {
         "threads_count": len(threads),
         "total_calls": len(tasks),
+        "hydrated_commenters_non_empty": non_empty_commenters,
+        "hydrated_commenters_total": len(thread_histories),
+        "scorable_replies_ge2": total_org_scorable,
         "real_founders_excised": int(sum(founder_excised)),
         "real_founders_total": len(founder_excised),
         "real_founder_excision_pct": round(sum(founder_excised) / max(1, len(founder_excised)) * 100.0, 1),
         "real_organic_replies_retained": total_org_kept,
         "real_organic_replies_total": total_org_seen,
         "real_organic_retention_pct": round(total_org_kept / max(1, total_org_seen) * 100.0, 1),
+        "real_scorable_organic_retained": total_org_kept_scorable,
+        "real_scorable_organic_retention_pct": round(total_org_kept_scorable / max(1, total_org_scorable) * 100.0, 1),
+        "zeroshot_founders_excised": int(sum(founder_excised_zs)),
+        "zeroshot_organic_retained": total_org_kept_zs,
         "results": summary_rows,
     }
 
@@ -1710,7 +2004,7 @@ def main() -> int:
     out_file.write_text(
         json.dumps(
             {
-                "version": "v4.1-zero-leakage",
+                "version": "v4.2-zero-leakage",
                 "part1_unified_track_a": part1,
                 "part2_expanded_track_b": part2,
                 "part3_hn_cross_platform": part3,

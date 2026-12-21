@@ -36,9 +36,9 @@ We define community-normalized lift as
 \lift(u, b^*) = \frac{P(b^* \mid u)}{\max\!\big(0.02,\; \bar{P}(b^* \mid S_u)\big)}.
 \label{eq:lift}
 \end{equation}
-Explicit domain advocacy defines $z_{\mathrm{dom}}(u)$ when a single external domain accounts for $\ge 35\%$ of activity ($c \ge 2$), damped by $0.45\times$ whenever non-promotional community history exists.
+Explicit domain advocacy defines $z_{\mathrm{dom}}(u)$ when a single external domain accounts for $\ge 35\%$ of activity ($c \ge 3$), damped by $0.45\times$ whenever non-promotional community history exists.
 To avoid double-counting linked brands, link-less concentration $z_{\mathrm{lift}}(u)$ activates when $z_{\mathrm{dom}}(u) = 0$, $c_{u,b^*} \ge 3$, $P(b^* \mid u) \ge 0.35$, $\lift(u, b^*) \ge 5.0$, and $\bar{P}(b^* \mid S_u) < 0.12$:
-$z_{\mathrm{lift}}(u) = \lambda_u \min\!\big(1,\, \log(1 + \lift(u, b^*)) / \log(1 + 45)\big)$, with identical smooth damping $\lambda_u = 1.0$ if $u$ has zero non-promotional communities and $\lambda_u = 0.45$ otherwise (eliminating any single-post dilution cliff while preserving loyal multi-community fans via $z_{\mathrm{fan}}$).
+$z_{\mathrm{lift}}(u) = \lambda_u \min\!\big(1,\, \log(1 + \lift(u, b^*)) / \log(1 + 45)\big)$, with identical softened step damping $\lambda_u = 1.0$ if $u$ has zero non-promotional communities and $\lambda_u = 0.45$ otherwise (softening single-post dilution while preserving loyal multi-community fans via $z_{\mathrm{fan}}$).
 
 \paragraph{3. Log-Lift Bipartite Peeling ($z_{\mathrm{bip}}$).}
 Adapting column-weighted camouflage resistance from FRAUDAR \citep{hooi2016fraudar}, we build the weighted user--entity bipartite graph $B = (\users, \entities, W)$.
@@ -86,16 +86,19 @@ For supervised deployment, a calibrated linear or shallow gradient-boosted model
 
 \begin{proposition}[Camouflage--Visibility Cost Bound]
 \label{prop:camouflage}
-Suppose an undisclosed promoter operates an account $u$ with $c_{u,b} \ge 3$ link-less pitches of niche brand $b$ (community prior $\bar{P}(b \mid s) \le \pi_0 < 0.12$).
-To keep both single-brand lift below threshold ($\lift(u, b) < \Lambda$, default $\Lambda = 5$) and regime-shift detection inactive ($z_{\mathrm{js}}(u) = 0$), the adversary must either:
-(i) dilute total activity on $u$ to $n_u \ge \lfloor c_{u,b} / (\Lambda \max(0.02, \pi_0)) \rfloor + 1$, interleaving at least $\lfloor c_{u,b} / (\Lambda \max(0.02, \pi_0)) \rfloor + 1 - c_{u,b}$ non-promotional posts so that recent-window commercial share stays below $0.80$ or $\jsdiv < 0.85$; or
-(ii) cap each account at $c_{u,b} \le 2$ mentions to stay below the $c \ge 3$ concentration floor, which forces operating at least $\lceil c_{u,b} / 2 \rceil$ distinct accounts satisfying community posting eligibility (age and karma gates).
+Suppose an undisclosed promoter operates an account $u$ with $c_{u,b} \ge 3$ link-less pitches of niche brand $b$ (community prior $\bar{P}(b \mid s) \le \pi_0 < 0.12$), and let $\theta_b = \max\!\big(0.35,\; \Lambda \max(0.02, \pi_0)\big)$ denote the active concentration threshold ($\Lambda = 5$).
+To keep single-brand concentration inactive ($z_{\mathrm{lift}}(u) = 0$), the adversary must either:
+(i) dilute total activity on $u$ to $n_u \ge \lfloor c_{u,b} / \theta_b \rfloor + 1$ (contributing at least $\lfloor c_{u,b} / \theta_b \rfloor + 1 - c_{u,b}$ non-$b$ filler posts); or
+(ii) cap each account at $c_{u,b} \le 2$ mentions below the $c \ge 3$ floor, forcing at least $\lceil c_{u,b} / 2 \rceil$ distinct accounts satisfying community posting eligibility (age and karma gates).
+Furthermore, if the adversary uses an aged hobby account ($\ge 30$-day span, early commercial share $\le 0.15$) to supply all filler posts prior to concentrating $c_{u,b}$ novel brand pitches in the recent 25\% tail (commercial share $\ge 0.80$), regime-shift detection ($z_{\mathrm{js}}$) fires unless filler posts are interleaved across the campaign window or placed inside commercial subreddits (which raises $z_{\mathrm{iso}}$).
 Marginal operational cost per unflagged pitch therefore grows linearly with campaign visibility.
 \end{proposition}
 \begin{proof}[Proof Sketch]
-For (i), avoiding $\lift(u,b) \ge \Lambda$ at $c_{u,b} \ge 3$ in Eq.~\eqref{eq:lift} requires $c_{u,b}/n_u < \Lambda \max(0.02, \pi_0)$, i.e., $n_u > c_{u,b} / (\Lambda \max(0.02, \pi_0))$, whose tight integer lower bound is $\lfloor c_{u,b} / (\Lambda \max(0.02, \pi_0)) \rfloor + 1$.
-If all filler posts are prepended into $W_{\mathrm{early}}$ prior to concentrating promotional pitches in $\promoSubs$ during $W_{\mathrm{recent}}$, the disjoint community supports drive $\jsdiv \to 1 \ge 0.85$ and recent commercial share $\ge 0.80$ in Eq.~\eqref{eq:js}, firing $z_{\mathrm{js}}$ on the first novel entity drop; evading both checks on one account thus requires continuous interleaving.
-For (ii), keeping every account below the $c \ge 3$ trigger floor limits each account to at most $2$ mentions of $b$, requiring at least $\lceil c_{u,b}/2 \rceil$ distinct eligible accounts to achieve total visibility $c_{u,b}$.
+For (i), avoiding $z_{\mathrm{lift}}(u) > 0$ at $c_{u,b} \ge 3$ requires failing either the share floor $P(b \mid u) \ge 0.35$ or the lift floor $\lift(u, b) \ge \Lambda$ in Eq.~\eqref{eq:lift}, i.e., $c_{u,b}/n_u < \theta_b = \max(0.35, \Lambda \max(0.02, \pi_0))$, whose tight integer lower bound is $n_u \ge \lfloor c_{u,b}/\theta_b \rfloor + 1$.
+For niche brands with $\pi_0 \le 0.07$, the $0.35$ share floor binds first ($n_u \ge \lfloor c_{u,b}/0.35 \rfloor + 1$), though bipartite co-advocacy edges in Eq.~\eqref{eq:bipartite} still activate down to $\lift \ge 2$.
+When all non-commercial filler posts are prepended into $W_{\mathrm{early}}$ (earliest 75\%, span $\ge 30$ days) ahead of concentrated commercial pitches in $W_{\mathrm{recent}}$ (most recent 25\%, share $\ge 0.80$) introducing a brand absent from $W_{\mathrm{early}}$, disjoint community supports drive $\jsdiv \to 1 \ge 0.85$ in Eq.~\eqref{eq:js} and trigger $z_{\mathrm{js}}$.
+Evading $z_{\mathrm{js}}$ on an aged hobby account therefore requires interleaving filler across time or diluting inside $\promoSubs$ (keeping early commercial share above $0.15$).
+For (ii), staying below the $c \ge 3$ floor limits each account to at most $2$ mentions of $b$, requiring at least $\lceil c_{u,b}/2 \rceil$ distinct eligible accounts.
 \end{proof}
 
 \subsection{Comment-Tree Signal Mining and Purification}

@@ -6,7 +6,7 @@
   <a href="https://github.com/shanezchang/unshill/actions/workflows/ci.yml"><img src="https://github.com/shanezchang/unshill/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="https://unshill-web.pages.dev"><img src="https://img.shields.io/badge/live%20demo-unshill--web.pages.dev-BC5215?style=flat" alt="Live Demo" /></a>
   <a href="https://unshill-api.shanechang.workers.dev/mcp"><img src="https://img.shields.io/badge/MCP-2025--03--26%20HTTP-24837B?style=flat" alt="Remote MCP 2025-03-26" /></a>
-  <a href="paper/Unshill_Preprint_v4.1.pdf"><img src="https://img.shields.io/badge/preprint-v4.1%20PDF-3A648C?style=flat" alt="Preprint v4.1 PDF" /></a>
+  <a href="paper/Unshill_Preprint_v4.2.pdf"><img src="https://img.shields.io/badge/preprint-v4.2%20PDF-3A648C?style=flat" alt="Preprint v4.2 PDF" /></a>
   <img src="https://img.shields.io/badge/python-3.13%2B-111315?style=flat" alt="Python 3.13+" />
   <img src="https://img.shields.io/badge/storage-PostgreSQL%2017%20%7C%20SQLite-111315?style=flat" alt="PostgreSQL 17 or SQLite" />
   <img src="https://img.shields.io/badge/managed%20by-uv-111315?style=flat" alt="uv" />
@@ -17,12 +17,12 @@
 
 **Unshill** is a deterministic, zero-GPU, zero-LLM upstream provenance defense and interactive auditing workbench for **detecting undisclosed Reddit astroturfing and purifying buyer discussions** before they contaminate search-augmented LLMs or autonomous market-research agents.
 
-## Paper Overview & Abstract (v4.1)
+## Paper Overview & Abstract (v4.2)
 
 **Unshill: Defending Search-Augmented LLMs Against Link-less Astroturfing via Cross-Community Provenance**  
-*Shuai Zhang* — [Live Demo](https://unshill-web.pages.dev) · [Preprint PDF (v4.1)](paper/Unshill_Preprint_v4.1.pdf) · [LaTeX Source](paper/main.tex) · [Layered SVG Figures](paper/figures/) · [Experimental Protocol](docs/EXPERIMENTS.md)
+*Shuai Zhang* — [Live Demo](https://unshill-web.pages.dev) · [Preprint PDF (v4.2)](paper/Unshill_Preprint_v4.2.pdf) · [LaTeX Source](paper/main.tex) · [Layered SVG Figures](paper/figures/) · [Experimental Protocol](docs/EXPERIMENTS.md)
 
-> Search-augmented language models rely heavily on Reddit and Hacker News threads to synthesize software recommendations. Because automated moderation strips external links, undisclosed commercial promotion has shifted toward fluent, *link-less* brand mentions that bypass URL blocklists, keyword rules, and surface text detectors. Across five homogeneous Reddit archival windows (2024–2026), outbound URLs fell 47.5% while plain-text brand mentions rose 31.9% and overtook URLs. In 1,272 live multi-family RAG trials, naive URL and keyword filtering actively *backfires* on three of four frontier model families across both platforms. Regex rules discard link-bearing organic replies while sparing calm link-less pitches. This distortion raises mean shill recommendation rates on both Reddit (78.5% to 82.7%) and Hacker News (55.5% to 67.3%). We present **Unshill**, a deterministic, zero-LLM upstream provenance gate that scores cross-community account behavior before prompt assembly via syntactic ownership binding, base-rate lift, bipartite peeling, and temporal shift detection. Across Criteria-Grounded Reddit verification, a symmetric zero-LLM moderation archive, and a leak-free Hacker News benchmark, Unshill outperforms surface text and neural baselines in milliseconds of end-to-end CPU time. It matches or exceeds full-timeline frontier LLM judges at sharply lower false-positive rates and cuts live RAG hijacking by 91.1% on Reddit and 80.3% on Hacker News.
+> Search-augmented language models rely heavily on Reddit and Hacker News threads to synthesize software recommendations. Because automated moderation strips external links, undisclosed commercial promotion has shifted toward fluent, *link-less* brand mentions that bypass URL blocklists, keyword rules, and surface text detectors. Across five homogeneous Reddit archival windows (2024–2026), outbound URLs fell 47.5% while plain-text brand mentions rose 31.9% and overtook URLs. In 1,272 live multi-family RAG trials, naive URL and keyword filtering actively *backfires* on three of four frontier model families across both platforms. Regex rules discard link-bearing organic replies while sparing calm link-less pitches. This distortion raises mean shill recommendation rates on both Reddit (78.5% to 82.7%) and Hacker News (55.5% to 67.3%). We present **Unshill**, a deterministic, zero-LLM upstream provenance gate that scores cross-community account behavior before prompt assembly via syntactic ownership binding, base-rate lift, bipartite peeling, and temporal shift detection. Across Criteria-Grounded Reddit verification, a symmetric zero-LLM moderation archive, and a leak-free Hacker News benchmark, Unshill outperforms surface text and neural baselines in milliseconds of end-to-end CPU time. It matches full-timeline frontier LLM judges on F1 while beating them on PR-AUC and false-positive rate on Reddit and Hacker News, and cuts live RAG hijacking by 91.1% on Reddit and 56.4% on 100%-hydrated `Ask HN` threads.
 
 <p align="center">
   <img src="paper/figures/fig1_teaser_backfire.png" alt="Figure 1: Link-less astroturfing, the filtering backfire effect, and Unshill upstream provenance defense" width="100%" />
@@ -30,15 +30,15 @@
 
 *Figure 1 — Overview of link-less astroturfing, the URL+Buzzword filtering backfire effect (78.5% to 82.7% Shill Recommendation Rate across three of four frontier LLM families), and Unshill upstream provenance quarantine (-91.1% relative SRR).*
 
-### Key Empirical Highlights (v4.1 Zero-Leakage & End-to-End CPU Latency)
+### Key Empirical Highlights (v4.2 Zero-Leakage, Nested CV & 100%-Hydrated End-to-End Defense)
 
 | Evaluation Axis | Surface / Neural / LLM Baselines | Unshill (Zero-GPU / Zero-LLM) | Takeaway |
 | :--- | :--- | :--- | :--- |
-| **Reddit Track A-Strict** (4-family Criteria-Grounded, *n* = 262) | TF-IDF 29.8% · MLP 19.4% · BGE 45.1% · Comment-LLM 49.1% (2,995 ms) | **61.0% F1 · 0.622 PR-AUC · 2.2% pure-organic FPR** (5.95 ms E2E) | Beats TF-IDF (*p* = 0.0004), MLP (*p* = 0.0001), BGE (*p* = 0.0416), and Comment-LLM (+0.268 PR-AUC, *p* = 0.0024, 503x faster) |
-| **True LOFO Timeline-LLM** (all *n* = 278 valid Track A accounts) | Full-Timeline GPT-5.4m: 53.6% F1 · 0.580 PR · 24.6% FPR (3,085 ms) | **54.0% F1 · 0.578 PR · 0.821 ROC · 6.8% FPR** (5.89 ms E2E) | Matches Full-Timeline frontier LLM in F1/PR (*p* = 0.96) with **3.6x lower FPR**, higher ROC, and **524x lower E2E latency** at $0 API |
-| **Reddit Track B Archive** (symmetric title-only zero-LLM, *n* = 470) | Majority Dummy 75.3% · TF-IDF 60.9% · MLP 63.8% · Timeline-LLM 54.4% (*n* = 200) | **77.1% F1 · 0.762 PR · 0.689 ROC** (0.46 ms E2E) | Only model beating the 75.3% majority dummy; beats TF-IDF (+16.2 F1, *p* = 0.0001) and Timeline-LLM (+14.8 F1, *p* = 0.0002) |
-| **Leak-Free Hacker News** (zero-LLM Show HN, *n* = 513; Founders *n* = 333) | URL-Only 25.6% · TF-IDF 68.2% · Comment-LLM 73.0% · Timeline-LLM 71.3% (2,856 ms) | **Zero-Shot 0.804 PR (1.7% org FPR) · GBDT 75.4% F1 / 77.9% Fnd. F1** (26.5 ms E2E) | Zero `Show HN` tag shortcut; beats TF-IDF (*p* = 0.0070) and Timeline-LLM PR-AUC (+0.086, *p* = 0.0124, 108x faster); Zero-Shot hits 0.841 Founders-Only PR-AUC |
-| **Live 4-Family RAG Defense** (1,272 calls: 912 Reddit + 360 Ask HN) | URL+Buzzword backfires on 3/4 labs on Reddit (**78.5% -> 82.7%**) and Ask HN (**55.5% -> 67.3%**) | **7.0% Reddit SRR (-91.1%) · 11.0% Real Ask HN SRR (-80.3%)** | Live out-of-fold Ask HN scoring excises 25/30 real founders while retaining 91.3% (274/300) organic replies and lifting grounding to 76.5% |
+| **Reddit Track A-Strict** (4-family Criteria-Grounded, *n* = 262) | TF-IDF 29.9% · MLP 19.4% · BGE 45.1% · Comment-LLM 49.1% (2,995 ms) | **61.0% F1 · 0.616 PR-AUC · 1.5% pure-organic FPR** (5.89 ms E2E) | Beats TF-IDF (*p* = 0.0006), MLP (*p* = 0.0001), BGE (*p* = 0.0407), and Comment-LLM (+0.263 PR-AUC, *p* = 0.0026, 508x faster); nested-CV BGE fusion reaches 79.4% Broad / 60.2% Strict |
+| **True LOFO Timeline-LLM** (all *n* = 278 valid Track A accounts) | Full-Timeline GPT-5.4m: 53.6% F1 · 0.580 PR · 24.6% FPR (3,085 ms) | **54.9% F1 · 0.587 PR · 0.819 ROC · 7.3% FPR** (5.84 ms E2E) | Matches Full-Timeline frontier LLM in F1/PR (*p* = 0.85) with **3.4x lower FPR**, higher ROC, and **528x lower E2E latency** at $0 API |
+| **Reddit Track B Archive** (symmetric title-only zero-LLM, *n* = 470) | Majority Dummy 75.3% · TF-IDF 60.9% · MLP 63.8% · Timeline-LLM 54.4% (*n* = 200) | **77.1% F1 · 0.762 PR · 0.689 ROC** (0.50 ms E2E); LogReg **60.7% Macro-F1** | Only model beating the 75.3% majority dummy on F1; beats TF-IDF (+16.2 F1, *p* = 0.0001) and Timeline-LLM on *n* = 200 (+14.8 F1, *p* = 0.0002; +0.121 PR, *p* = 0.014) |
+| **Leak-Free Hacker News** (zero-LLM Show HN, *n* = 513; standalone CV Founders *n* = 333) | URL-Only 25.6% · TF-IDF 68.2% (Stories+Comments 69.5%) · Comment-LLM 73.0% · Timeline-LLM 71.3% (2,856 ms) | **Zero-Shot 0.804 PR / 0.841 Fnd. PR (1.7% org FPR) · GBDT 72.7% F1 / 0.869 ROC (3.3% org FPR)** (26.9 ms E2E) | Zero `Show HN` tag shortcut & standardized unweighted GBDT; beats Timeline-LLM PR-AUC on Full (*p* = 0.0104 / 0.0126) & Founders-Only (*p* = 0.0044) at half the FPR and 106x lower latency |
+| **Live 4-Family RAG Defense** (1,272 calls: 912 Reddit + 360 Ask HN) | URL+Buzzword backfires on 3/4 labs on Reddit (**78.5% -> 82.7%**) and Ask HN (**55.5% -> 67.3%**) | **7.0% Reddit SRR (-91.1%) · 24.2% Real Ask HN SRR (-56.4% vs Raw / -64.0% vs URL+Buzz)** | 100% hydrated Ask HN timelines (246/246 commenters, 297/300 scorable replies) excise 20/30 real founders while retaining 90.7% (272/300) organic replies and lifting grounding to 63.3% |
 
 ## Upstream Provenance Architecture & Detection Frontier
 
@@ -58,7 +58,7 @@
   <img src="paper/figures/fig5_cross_platform_hn.png" alt="Figure 6: Zero-LLM Hacker News cross-platform provenance transfer and live Ask HN filtering backfire replication" width="100%" />
 </p>
 
-*Figure 6 — Leak-free cross-platform generalization on Hacker News: (a) on 513 objective zero-LLM accounts (including 96 non-pushing `Show HN` founders and zero subreddit-tag shortcut), zero-shot Reddit transfer reaches 67.2% F1 / 0.804 PR-AUC (1.7% organic FPR) and calibrated GBDT reaches 75.4% F1 (77.9% Founders-Only F1) in 26.5 ms end-to-end; (b) URL+Buzzword filtering backfires identically on 30 real `Ask HN` threads (55.5% to 67.3% SRR), while live out-of-fold Unshill cuts SRR by 80.3% relative to 11.0%.*
+*Figure 6 — Leak-free cross-platform generalization on Hacker News: (a) on 513 objective zero-LLM accounts (including 96 non-pushing `Show HN` founders and zero subreddit-tag shortcut), zero-shot Reddit transfer leads PR-AUC at 0.804 (0.841 Founders-Only, 1.7% organic FPR) and standardized unweighted GBDT reaches 72.7% F1 / 0.869 ROC (3.3% organic FPR) in 26.9 ms end-to-end; (b) URL+Buzzword filtering backfires identically on 30 real `Ask HN` threads (55.5% to 67.3% SRR), while 100%-hydrated live out-of-fold Unshill cuts SRR 56.4% relative to 24.2% (-64.0% vs. URL+Buzzword) while retaining 90.7% of organic replies.*
 
 <details>
 <summary><strong>Additional Paper Figures: 2024–2026 Homogeneous Archival Crossover (Fig. 2) &amp; 4-Family Audit / Error Anatomy (Fig. 4)</strong></summary>
@@ -73,7 +73,7 @@
   <img src="paper/figures/fig4_criteria_audit_errors.png" alt="Figure 4: Four-family Criteria-Grounded kappa matrix, 3-class taxonomy separation, and Track A-Strict error anatomy" width="100%" />
 </p>
 
-*Figure 4 — (a) Dual-triangle 4x4 pairwise Cohen's kappa across four verifier families (`C1` upper 0.74–0.90; `C3` lower isolating OpenAI disclosure leniency vs. Anthropic/DeepSeek/Qwen consensus); (b) deterministic 3-class taxonomy separation; (c) unified 22 FN / 10 FP error anatomy on Track A-Strict (only 3/134 = 2.2% pure-organic false alarms).*
+*Figure 4 — (a) Dual-triangle 4x4 pairwise Cohen's kappa across four verifier families (`C1` upper 0.74–0.90; `C3` lower isolating OpenAI disclosure leniency vs. Anthropic/DeepSeek/Qwen consensus); (b) deterministic 3-class taxonomy separation; (c) unified 22 FN / 10 FP error anatomy on Track A-Strict (only 2/134 = 1.5% pure-organic false alarms).*
 
 </details>
 
@@ -125,7 +125,7 @@ unshill/
 ├── benchmarks/     # Versioned, de-identified UnshillBench & SignalBench JSONL suites
 ├── configs/        # Declarative YAML cohort scan configs
 ├── docs/           # Research proposal, architecture, experiments, and UI design spec
-├── paper/          # v4.1 Preprint PDF, modular ACL/EMNLP/WWW LaTeX source, layered SVG/PDF figures & tables
+├── paper/          # v4.2 Preprint PDF, modular ACL/EMNLP/WWW LaTeX source, layered SVG/PDF figures & tables
 ├── scripts/        # Cohort ingestion, benchmark runners, SVG figure generator & editable paper exporter
 ├── src/unshill/    # providers/, storage/, analysis/, bench/, reporting/, api.py, web/, cli.py
 └── tests/          # Provenance, benchmark, API, PostgreSQL, LaTeX integrity, and English-only tests
@@ -147,7 +147,7 @@ unshill/
 Passive observation and defensive context purification only — Unshill never automates posting, voting, or outbound marketing, and applies deterministic salted hashing to ordinary usernames and small vendor domains in public exports.
 
 - [Live Interactive Demo & Remote MCP (`unshill-web.pages.dev`)](https://unshill-web.pages.dev)
-- [Preprint PDF (v4.1)](paper/Unshill_Preprint_v4.1.pdf)
+- [Preprint PDF (v4.2)](paper/Unshill_Preprint_v4.2.pdf)
 - [LaTeX Manuscript (`paper/main.tex`)](paper/main.tex)
 - [Research Proposal & Paper Blueprint](docs/RESEARCH_PROPOSAL.md)
 - [Experimental Protocol & Results](docs/EXPERIMENTS.md)
