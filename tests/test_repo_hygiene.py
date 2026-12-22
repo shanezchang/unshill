@@ -58,9 +58,11 @@ def test_latex_manuscript_integrity() -> None:
         # Strip LaTeX comments before checking environments and references.
         cleaned = re.sub(r"(?<!\\)%.*", "", text)
 
+        tex_root = paper_dir / "usenix_sec27" if "usenix_sec27" in tf.parts else paper_dir
         for inc in re.findall(r"\\input\{([^}]+)\}", cleaned):
-            target = paper_dir / (inc if inc.endswith(".tex") else f"{inc}.tex")
-            assert target.exists(), f"Missing LaTeX \\input target: {inc} (from {tf.name})"
+            rel = inc if inc.endswith(".tex") else f"{inc}.tex"
+            target = (tex_root / rel).resolve()
+            assert target.exists(), f"Missing LaTeX \\input target: {inc} (from {tf.relative_to(root)})"
 
         all_labels.update(re.findall(r"\\label\{([^}]+)\}", cleaned))
         all_refs.update(re.findall(r"\\(?:eq)?ref\{([^}]+)\}", cleaned))

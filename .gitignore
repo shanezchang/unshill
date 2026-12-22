@@ -16,6 +16,7 @@ build/
 # Local datasets, archives & war-room outputs (never commit raw scraped user data!)
 data/
 outputs/
+paper/usenix_sec27/
 *.db
 *.db-wal
 *.db-shm
