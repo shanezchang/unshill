@@ -142,6 +142,24 @@ def test_paper_tables_and_prose_match_v5_audit_zero_drift() -> None:
     assert (AUDIT_DIR / "hn_pure_text_wild24_strong_baselines_v52_rag_logs.json").exists()
     assert (AUDIT_DIR / "hn_clean_utility30_v52_rag_logs.json").exists()
 
+    # 8. Zero draft version-jargon & Table 2 cross-prevalence footnote guard
+    assert "v5.1 protocol" not in app_tex and "v5.1 protocol" not in appendix_prose and "v5.1 protocol" not in exp_tex
+    assert "$^\\ddagger$" in tab_tex, "Table 2 Track B Timeline-LLM n=200 slice must carry \\ddagger footnote"
+
+    # 9. Mirror core anti-drift checks on local double-blind USENIX draft when present (gitignored in public CI)
+    usenix_root = ROOT / "paper" / "usenix_sec27"
+    if (usenix_root / "main.tex").exists():
+        u_tab = (usenix_root / "tables" / "results.tex").read_text(encoding="utf-8")
+        u_abs = (usenix_root / "sections" / "00_abstract.tex").read_text(encoding="utf-8")
+        u_exp = (usenix_root / "sections" / "06_experiments.tex").read_text(encoding="utf-8")
+        u_app = (usenix_root / "sections" / "11_appendix.tex").read_text(encoding="utf-8")
+        assert "75.0\\%" in u_exp and "75.1\\%" not in u_exp
+        assert gb_pr_str in u_tab and gb_pr_str in u_exp and gb_pr_str in u_abs
+        assert s_pr_str in u_tab and s_pr_str in u_exp
+        assert f"{pt_drop}\\%" in u_abs and f"{pt_drop}\\%" in u_exp
+        assert "$^\\ddagger$" in u_tab, "USENIX Table 2 Track B Timeline-LLM n=200 slice must carry \\ddagger footnote"
+        assert "v5.1 protocol" not in u_app and "v5.1 protocol" not in u_exp
+
 
 def test_blinded_human_calibration_locked_across_both_papers() -> None:
     hum_path = AUDIT_DIR / "human_calibration_60_summary.json"

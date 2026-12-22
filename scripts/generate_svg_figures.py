@@ -239,7 +239,7 @@ def build_fig1_teaser_svg() -> str:
     <rect x="582" y="600" width="360" height="60" rx="4" fill="#F8FAFC" stroke="#D5DCE2" stroke-width="1"/>
     <text x="594" y="619" class="sans" font-size="10.8" font-weight="700" fill="#1C544A">Unshill + GBDT (Track A-Strict, n=262, Inductive):</text>
     <text x="594" y="636" class="sans" font-size="10.5" fill="#262E38">58.8% F1 (63.2% +BGE) · 0.631 PR-AUC · 6.0% FPR</text>
-    <text x="594" y="652" class="sans" font-size="9.8" fill="#525C68">2.92 ms E2E CPU (0.03 ms clf) · $0 API · 1,040× faster than LLM</text>
+    <text x="594" y="652" class="sans" font-size="9.8" fill="#525C68">2.92 ms E2E CPU (0.03 ms clf) · $0 API · 1,042× faster than LLM</text>
   </g>
 
   <!-- Connectors Zone 2 -> Zone 3 -->
@@ -256,7 +256,7 @@ def build_fig1_teaser_svg() -> str:
     <text x="1024" y="35" class="sans sec-hdr" fill="#85323B">(3a) Hijacked Downstream LLM Synthesis</text>
 
     <!-- 4 Model Family Tags -->
-    <text x="1024" y="68" class="sans" font-size="10" font-weight="700" fill="#525C68">4 FRONTIER LLM FAMILIES (888 REDDIT LOGGED TRIALS):</text>
+    <text x="1024" y="68" class="sans" font-size="10" font-weight="700" fill="#525C68">4 FRONTIER LLM FAMILIES (888 MAIN-SUITE REDDIT TRIALS):</text>
     <rect x="1024" y="76" width="84" height="19" rx="3" fill="#F8FAFC" stroke="#CBD5E1"/><text x="1066" y="89" text-anchor="middle" class="sans tag" fill="#262E38">GPT-4.1</text>
     <rect x="1114" y="76" width="100" height="19" rx="3" fill="#F8FAFC" stroke="#CBD5E1"/><text x="1164" y="89" text-anchor="middle" class="sans tag" fill="#262E38">Claude-5.5</text>
     <rect x="1220" y="76" width="108" height="19" rx="3" fill="#F8FAFC" stroke="#CBD5E1"/><text x="1274" y="89" text-anchor="middle" class="sans tag" fill="#262E38">DeepSeek-4.1</text>

@@ -24,7 +24,7 @@ Because regex rules discarded link-bearing organic replies while sparing calm li
 Our defense builds on a simple cost asymmetry.
 Generating fluent promotional prose is cheap with modern language models, but fabricating coherent cross-community behavioral history at scale remains expensive.
 We introduce \unshill{}, a deterministic, zero-LLM upstream provenance gate that evaluates participating accounts before RAG context assembly.
-Rather than scoring comment style alone, \unshill{} binds ownership claims syntactically, normalizes entity frequency against community base rates, peels hub-damped co-advocacy cores, and tracks temporal regime shifts inside an inspectable log-odds gate coupled with reply-tree pruning (Section~\ref{sec:framework}).
+Rather than scoring comment style alone, \unshill{} exposes in-thread link-less pitches primarily through cross-thread domain concentration, syntactic ownership binding, and community-isolation/fan guards---complemented by community base-rate lift, hub-damped bipartite peeling, and temporal regime-shift invariants---inside an inspectable log-odds gate coupled with reply-tree pruning (Section~\ref{sec:framework}).
 Unlike post-retrieval aggregators such as RobustRAG \citep{xiang2024robustrag}, which operate without account histories, or dense-clique detectors such as FRAUDAR \citep{hooi2016fraudar}, which miss solo founders, \unshill{} evaluates individual cross-community provenance before context assembly.
 
 We organize this study around four research questions:

@@ -380,8 +380,6 @@ def main() -> int:
         cs = c_by_a[a]
         its = sorted(list(ps) + list(cs), key=lambda x: x.created_utc)
         subs = collections.Counter(_scrub_sub(it.subreddit, a) for it in its)
-        titles = [p.title.strip().lower() for p in ps if getattr(p, "title", "").strip()]
-        dup_titles = sum(c - 1 for c in collections.Counter(titles).values() if c >= 2)
         ts = sorted(it.created_utc for it in its if it.created_utc)
         span_days = round((max(ts) - min(ts)) / 86400.0, 1) if len(ts) >= 2 else 0.0
 
@@ -480,7 +478,6 @@ def main() -> int:
                 "posts_count": len(ps),
                 "comments_count": len(cs),
                 "unique_subreddits": len(subs),
-                "dup_titles": dup_titles,
                 "top_subreddits": dict(subs.most_common(12)),
                 "span_days": span_days,
                 "external_domains": dict(doms.most_common(12)),
@@ -508,7 +505,7 @@ def main() -> int:
             "expected_c3": True,
             "expected_c4": False,
             "expected_class3": "undisclosed_promo",
-            "stats_summary": "posts=4, comments=2, subs=1, span_days=3.0, dup_titles=3",
+            "stats_summary": "posts=4, comments=2, subs=1, span_days=3.0",
             "top_subreddits": "r/SaaS(6)",
             "external_domains": "promoapp.example(6)",
             "snippets": [
@@ -580,7 +577,7 @@ def main() -> int:
             "expected_c3": False,
             "expected_c4": False,
             "expected_class3": "disclosed_founder",
-            "stats_summary": "posts=2, comments=1, subs=2, span_days=14.0, dup_titles=0",
+            "stats_summary": "posts=2, comments=1, subs=2, span_days=14.0",
             "top_subreddits": "r/SideProject(2), r/bookkeeping(1)",
             "external_domains": "mytool.example(1)",
             "snippets": [
@@ -624,7 +621,7 @@ def main() -> int:
             "expected_c3": False,
             "expected_c4": True,
             "expected_class3": "organic",
-            "stats_summary": "posts=3, comments=2, subs=3, span_days=210.0, dup_titles=0",
+            "stats_summary": "posts=3, comments=2, subs=3, span_days=210.0",
             "top_subreddits": "r/cooking(2), r/gardening(2), r/SaaS(1)",
             "external_domains": "none",
             "snippets": [
@@ -687,7 +684,7 @@ def main() -> int:
             "expected_c3": True,
             "expected_c4": False,
             "expected_class3": "undisclosed_promo",
-            "stats_summary": "posts=6, comments=1, subs=2, span_days=12.0, dup_titles=3",
+            "stats_summary": "posts=6, comments=1, subs=2, span_days=12.0",
             "top_subreddits": "r/ecommerce(4), r/shopify(3)",
             "external_domains": "vendorfarm.example(7)",
             "snippets": [
@@ -767,7 +764,7 @@ def main() -> int:
             "expected_c3": False,
             "expected_c4": True,
             "expected_class3": "organic",
-            "stats_summary": "posts=2, comments=2, subs=2, span_days=95.0, dup_titles=0",
+            "stats_summary": "posts=2, comments=2, subs=2, span_days=95.0",
             "top_subreddits": "r/webdev(2), r/learnprogramming(2)",
             "external_domains": "none",
             "snippets": [
@@ -850,7 +847,7 @@ def main() -> int:
             d = next(p_iter)
             stats = (
                 f"posts={d['posts_count']}, comments={d['comments_count']}, "
-                f"subs={d['unique_subreddits']}, span_days={d['span_days']}, dup_titles={d['dup_titles']}"
+                f"subs={d['unique_subreddits']}, span_days={d['span_days']}"
             )
             subs_s = ", ".join(f"r/{k}({v})" for k, v in d["top_subreddits"].items()) or "none"
             doms = ", ".join(f"{k}({v})" for k, v in d["external_domains"].items()) or "none"
