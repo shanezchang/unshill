@@ -605,7 +605,7 @@ def build_fig3_architecture_svg() -> str:
     <!-- Deployment Modes (Structural Descriptions Only) -->
     <rect x="944" y="518" width="180" height="53" rx="4" fill="#FAF0F1" stroke="#B5525C" stroke-width="1"/>
     <text x="954" y="536" class="sans" font-size="10.2" font-weight="700" fill="#85323B">Mode 1: Zero-Shot Gate</text>
-    <text x="954" y="551" class="sans tiny">Fixed prior weights (Table A.1)</text>
+    <text x="954" y="551" class="sans tiny">Fixed prior weights (Appendix)</text>
     <text x="954" y="564" class="sans tiny">Zero labels · direct HN transfer</text>
 
     <rect x="944" y="581" width="180" height="53" rx="4" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1.1"/>

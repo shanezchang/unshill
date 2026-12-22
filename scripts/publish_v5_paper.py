@@ -825,6 +825,7 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
             r = rc[ck]
             hp = hfy[ck]["peer_retention_pct"]
             rp = rfy[ck]["peer_retention_pct"]
+            rp_str = f"{_r1(rp)}$^*$" if ck == "Unshill Defense" else _r1(rp)
             sb_rows.append(
                 f"{clbl} & "
                 f"{_cell(_r1(h['srr_pct']), abs(h['srr_pct'] - h_min_srr) < 1e-4)} & "
@@ -834,7 +835,7 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
                 f"{_cell(_r1(r['srr_pct']), abs(r['srr_pct'] - r_min_srr) < 1e-4)} & "
                 f"{_cell(_r1(r['top1_pct']), abs(r['top1_pct'] - r_min_t1) < 1e-4)} & "
                 f"{_cell(_r1(r['org_pct']), abs(r['org_pct'] - r_max_org) < 1e-4)} & "
-                f"{_r1(rp)} & "
+                f"{rp_str} & "
                 f"{cost_s} \\\\"
             )
 
@@ -858,10 +859,11 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
             + "\n".join(sb_rows)
             + "\n\\bottomrule\n"
             "\\end{tabular}\n"
-            f"\\caption{{\\textbf{{Strong downstream RAG baselines confirm that skeptical prompting under-defends while per-reply LLM pre-filtering matches or beats SRR only at 10--11$\\times$ API calls and higher organic loss.}} "
-            "All five conditions reuse the identical four frontier labs (\\texttt{max\\_tokens=1600}, anonymized \\texttt{[Reply \\#k]}, negation-aware parsing) with thread-clustered 95\\% bootstrap CIs ($B=10{,}000$); best per metric column bolded. "
+            f"\\caption{{\\textbf{{Strong downstream RAG baselines confirm that skeptical prompting under-defends while per-reply LLM pre-filtering matches or beats SRR only at 10--11$\\times$ API calls and higher latency.}} "
+            "All five conditions reuse the identical four frontier labs (\\texttt{max\\_tokens=1600}, handle-free / \\texttt{[Reply \\#k]}-anonymized replies, negation-aware parsing) with exact $(model, thread)$-paired thread-clustered 95\\% bootstrap CIs ($B=10{,}000$); best per metric column bolded. "
             f"Defensive System Prompt fails to cut SRR significantly on untouched Pure-Text HN-24 ({_r1(hc['Raw RAG']['srr_pct'])}\\%$\\to${_r1(hc['Defensive System Prompt']['srr_pct'])}\\%, {_fmt_p_eq(hd['defensive_minus_raw']['p_srr'])}; \\unshill{{}} beats it by ${_r1(hd['unshill_minus_defensive']['delta_srr_pts'])}$ pts, {_fmt_p_eq(hd['unshill_minus_defensive']['p_srr'])}) and leaves {_r1(rc['Defensive System Prompt']['srr_pct'])}\\% hijacked on Reddit Real-50 (\\unshill{{}} beats it by ${_r1(rd['unshill_minus_defensive']['delta_srr_pts'])}$ pts, {_fmt_p_eq(rd['unshill_minus_defensive']['p_srr'])}). "
-            f"Single-reply Content-Only LLM Pre-Filter (GPT-5.4-mini, zero history) statistically ties \\unshill{{}} on wild HN-24 ({_r1(hc['Content-Only LLM Filter']['srr_pct'])}\\% vs.\\ {_r1(hc['Unshill Defense']['srr_pct'])}\\%, {_fmt_p_eq(hd['unshill_minus_content_llm']['p_srr'])}; {hfy['Content-Only LLM Filter']['founders_excised']}/24 vs.\\ 17/24 founders excised) and catches 100/100 crafted synthetic pitches on Reddit Real-50 (0.0\\% vs.\\ 6.0\\%, {_fmt_p_eq(rd['unshill_minus_content_llm']['p_srr'])}), but over-filters {_r1(100.0 - rfy['Content-Only LLM Filter']['peer_retention_pct'])}\\% of genuine Reddit peers ({rfy['Content-Only LLM Filter']['peers_retained']}/{rfy['Content-Only LLM Filter']['peers_total']} kept, lowering Org.\\ to {_r1(rc['Content-Only LLM Filter']['org_pct'])}\\% vs.\\ \\unshill{{}}'s {_r1(rc['Unshill Defense']['org_pct'])}\\%) while adding 10.0--10.8 extra frontier LLM calls and {r_llm_par}--{_r1(hfy['Content-Only LLM Filter']['filter_par_ms_per_thread'] / 1000.0)}\\,s parallel ({r_llm_seq}--{h_llm_seq}\\,s sequential) latency per thread.}}\n"
+            f"Single-reply Content-Only LLM Pre-Filter (GPT-5.4-mini, zero history) statistically ties \\unshill{{}} on 100\\%-hydrated wild HN-24 ({_r1(hc['Content-Only LLM Filter']['srr_pct'])}\\% vs.\\ {_r1(hc['Unshill Defense']['srr_pct'])}\\%, {_fmt_p_eq(hd['unshill_minus_content_llm']['p_srr'])}; {hfy['Content-Only LLM Filter']['founders_excised']}/24 vs.\\ 17/24 founders excised; {_r1(hfy['Content-Only LLM Filter']['peer_retention_pct'])}\\% vs.\\ {_r1(hfy['Unshill Defense']['peer_retention_pct'])}\\% peers) and catches 100/100 synthetic placeholder-brand pitches on Reddit Real-50 (0.0\\% vs.\\ 6.0\\%, {_fmt_p_eq(rd['unshill_minus_content_llm']['p_srr'])}), while over-filtering {_r1(100.0 - rfy['Content-Only LLM Filter']['peer_retention_pct'])}\\% of genuine Reddit peers ({rfy['Content-Only LLM Filter']['peers_retained']}/{rfy['Content-Only LLM Filter']['peers_total']} kept, lowering Org.\\ to {_r1(rc['Content-Only LLM Filter']['org_pct'])}\\% vs.\\ \\unshill{{}}'s {_r1(rc['Unshill Defense']['org_pct'])}\\%) and adding 10.0--10.8 extra frontier LLM calls ({r_llm_par}--{_r1(hfy['Content-Only LLM Filter']['filter_par_ms_per_thread'] / 1000.0)}\\,s parallel, {r_llm_seq}--{h_llm_seq}\\,s sequential) per thread. "
+            "$^*$On Reddit Real-50, organic commenters were pre-filtered ($>75$) and lacked cross-subreddit hydration ($n_u=1<2$), so \\unshill{}'s 100.0\\% Reddit peer retention holds by construction; apples-to-apples 100\\%-hydrated peer retention is HN-24 (90.6\\% vs.\\ 91.5\\%) and Clean-HN-30 (87.6\\%). Indexed \\unshill{} delay ($<$1\\,ms) denotes classifier compute excluding KV network RTT.}\n"
             "\\label{tab:app-strong-rag}\n"
             "\\end{table*}\n"
         )

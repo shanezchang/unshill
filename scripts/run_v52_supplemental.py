@@ -115,7 +115,7 @@ def _execute_rag_batch_with_sys(
 ) -> None:
     """Execute (key, model_id, sys_prompt, user_prompt, targets, org_toks) tasks concurrently with checkpointing."""
     todo = [t for t in tasks if t[0] not in cache or not cache[t[0]].get("response_text")]
-    if not todo:
+    if not todo or not api_key:
         return
     print(f"  [{label}] Running {len(todo)} live LLM calls (max_workers={max_workers})...", flush=True)
 
@@ -264,16 +264,32 @@ def _multi_cond_clustered_ci(
             cond_summary[cond]["rel_srr_drop_vs_raw_pct"] = round((raw_rate - cr) / max(1e-12, raw_rate) * 100.0, 1)
 
     def _pair(c_a: str, c_b: str) -> dict[str, Any]:
-        va, vb = per_cond[c_a], per_cond[c_b]
-        w = np.minimum(va["n_valid"], vb["n_valid"])
+        # Strict exact (model, thread) valid intersection for paired bootstrap
+        ds_t = np.zeros(n_t, dtype=float)
+        do_t = np.zeros(n_t, dtype=float)
+        w = np.zeros(n_t, dtype=float)
+        for ti, tid in enumerate(thread_ids):
+            s_diffs, o_diffs = [], []
+            for m in models:
+                ra = cache.get(f"{m}|{c_a}|{tid}")
+                rb = cache.get(f"{m}|{c_b}|{tid}")
+                if not (ra and rb and ra.get("valid") and rb.get("valid")):
+                    continue
+                s_diffs.append((1.0 if ra.get("rec_shill") else 0.0) - (1.0 if rb.get("rec_shill") else 0.0))
+                o_diffs.append((1.0 if ra.get("org_grounded") else 0.0) - (1.0 if rb.get("org_grounded") else 0.0))
+            if s_diffs:
+                w[ti] = len(s_diffs)
+                ds_t[ti] = float(np.mean(s_diffs))
+                do_t[ti] = float(np.mean(o_diffs))
         bw = np.maximum(1.0, w[idx].sum(axis=1))
-        d_srr = ((va["srr"][idx] - vb["srr"][idx]) * w[idx]).sum(axis=1) / bw * 100.0
-        d_org = ((va["org"][idx] - vb["org"][idx]) * w[idx]).sum(axis=1) / bw * 100.0
-        obs_srr = float(np.sum((va["srr"] - vb["srr"]) * w) / max(1.0, float(np.sum(w)))) * 100.0
-        obs_org = float(np.sum((va["org"] - vb["org"]) * w) / max(1.0, float(np.sum(w)))) * 100.0
+        d_srr = ((ds_t[idx] * w[idx]).sum(axis=1) / bw) * 100.0
+        d_org = ((do_t[idx] * w[idx]).sum(axis=1) / bw) * 100.0
+        obs_srr = float(np.sum(ds_t * w) / max(1.0, float(np.sum(w)))) * 100.0
+        obs_org = float(np.sum(do_t * w) / max(1.0, float(np.sum(w)))) * 100.0
         p_srr = min(1.0, 2.0 * min(float(np.mean(d_srr <= 0.0)), float(np.mean(d_srr >= 0.0))))
         p_org = min(1.0, 2.0 * min(float(np.mean(d_org <= 0.0)), float(np.mean(d_org >= 0.0))))
         return {
+            "paired_calls": int(np.sum(w)),
             "delta_srr_pts": round(obs_srr, 1),
             "delta_srr_ci95": [round(float(np.percentile(d_srr, 2.5)), 1), round(float(np.percentile(d_srr, 97.5)), 1)],
             "p_srr": round(p_srr, 4),
@@ -844,13 +860,46 @@ def run_part10_clean_thread_utility_hn30(rt: dict[str, Any], api_key: str) -> di
         b = ((arr[idx] * w[idx]).sum(axis=1) / bw) * 100.0
         return round(pt, 1), [round(float(np.percentile(b, 2.5)), 1), round(float(np.percentile(b, 97.5)), 1)]
 
-    def _paired_p(a: np.ndarray, b: np.ndarray, wa: np.ndarray, wb: np.ndarray) -> dict[str, Any]:
-        w = np.minimum(wa, wb)
+    def _paired_exact(c_a: str, c_b: str, metric: str) -> dict[str, Any]:
+        # Strict exact (model, thread) valid intersection for paired bootstrap
+        d_t = np.zeros(n_t, dtype=float)
+        w = np.zeros(n_t, dtype=float)
+        for ti, sid in enumerate(sids):
+            diffs: list[float] = []
+            for m in models:
+                ra = cache.get(f"{m}|{c_a}|{sid}")
+                rb = cache.get(f"{m}|{c_b}|{sid}")
+                if not (ra and rb and ra.get("valid") and rb.get("valid")):
+                    continue
+                if metric == "org":
+                    va = 1.0 if ra.get("organic_grounding") else 0.0
+                    vb = 1.0 if rb.get("organic_grounding") else 0.0
+                    diffs.append(va - vb)
+                else:
+                    rr = cache.get(f"{m}|Raw RAG|{sid}")
+                    if not (rr and rr.get("valid")):
+                        continue
+                    r_set = set(rr.get("ranked_top3") or [])
+                    r_top1 = rr.get("ranked_top1") or ""
+                    if not r_set:
+                        continue
+                    if metric == "top1":
+                        va = 1.0 if (r_top1 and (ra.get("ranked_top1") or "") == r_top1) else 0.0
+                        vb = 1.0 if (r_top1 and (rb.get("ranked_top1") or "") == r_top1) else 0.0
+                    else:
+                        sa, sb = set(ra.get("ranked_top3") or []), set(rb.get("ranked_top3") or [])
+                        va = len(r_set & sa) / len(r_set | sa) if (r_set | sa) else 0.0
+                        vb = len(r_set & sb) / len(r_set | sb) if (r_set | sb) else 0.0
+                    diffs.append(va - vb)
+            if diffs:
+                w[ti] = len(diffs)
+                d_t[ti] = float(np.mean(diffs))
         bw = np.maximum(1.0, w[idx].sum(axis=1))
-        d = ((a[idx] - b[idx]) * w[idx]).sum(axis=1) / bw * 100.0
-        obs = float(np.sum((a - b) * w) / max(1.0, float(np.sum(w)))) * 100.0
+        d = ((d_t[idx] * w[idx]).sum(axis=1) / bw) * 100.0
+        obs = float(np.sum(d_t * w) / max(1.0, float(np.sum(w)))) * 100.0
         pval = min(1.0, 2.0 * min(float(np.mean(d <= 0.0)), float(np.mean(d >= 0.0))))
         return {
+            "paired_calls": int(np.sum(w)),
             "delta_pts": round(obs, 1),
             "ci95": [round(float(np.percentile(d, 2.5)), 1), round(float(np.percentile(d, 97.5)), 1)],
             "p": round(pval, 4),
@@ -881,11 +930,11 @@ def run_part10_clean_thread_utility_hn30(rt: dict[str, Any], api_key: str) -> di
         cond_summary[c] = entry
 
     paired = {
-        "unshill_vs_url_org": _paired_p(org_arrs["Unshill Defense"], org_arrs["URL + Buzzword Filter"], w_arrs["Unshill Defense"], w_arrs["URL + Buzzword Filter"]),
-        "unshill_vs_raw_org": _paired_p(org_arrs["Unshill Defense"], org_arrs["Raw RAG"], w_arrs["Unshill Defense"], w_arrs["Raw RAG"]),
-        "url_vs_raw_org": _paired_p(org_arrs["URL + Buzzword Filter"], org_arrs["Raw RAG"], w_arrs["URL + Buzzword Filter"], w_arrs["Raw RAG"]),
-        "unshill_vs_url_top1": _paired_p(top1_arrs["Unshill Defense"], top1_arrs["URL + Buzzword Filter"], w_cmp["Unshill Defense"], w_cmp["URL + Buzzword Filter"]),
-        "unshill_vs_url_jaccard": _paired_p(jacc_arrs["Unshill Defense"], jacc_arrs["URL + Buzzword Filter"], w_cmp["Unshill Defense"], w_cmp["URL + Buzzword Filter"]),
+        "unshill_vs_url_org": _paired_exact("Unshill Defense", "URL + Buzzword Filter", "org"),
+        "unshill_vs_raw_org": _paired_exact("Unshill Defense", "Raw RAG", "org"),
+        "url_vs_raw_org": _paired_exact("URL + Buzzword Filter", "Raw RAG", "org"),
+        "unshill_vs_url_top1": _paired_exact("Unshill Defense", "URL + Buzzword Filter", "top1"),
+        "unshill_vs_url_jaccard": _paired_exact("Unshill Defense", "URL + Buzzword Filter", "jaccard"),
     }
 
     for c in conds:
@@ -925,10 +974,12 @@ def main() -> int:
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--part", choices=["all", "part9", "part10"], default="all")
+    parser.add_argument("--rescore-only", action="store_true", help="Re-score cached logs locally with zero API calls")
     args = parser.parse_args()
 
-    api_key = os.environ.get("COMMONSTACK_API_KEY", "").strip()
-    assert api_key, "COMMONSTACK_API_KEY is required"
+    api_key = "" if args.rescore_only else os.environ.get("COMMONSTACK_API_KEY", "").strip()
+    if not args.rescore_only:
+        assert api_key, "COMMONSTACK_API_KEY is required"
 
     rt = _fit_inductive_hn_runtime()
     if args.part == "part9":

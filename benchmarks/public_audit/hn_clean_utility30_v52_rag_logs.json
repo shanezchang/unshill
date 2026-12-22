@@ -13,11 +13,11 @@
     "response_text": "1. **Guanaco-65B**  \n   - As close as you can get to GPT-4 in a self-hosted, publicly available model (if you have enough GPU memory). [Reply #2]\n\n2. **OpenAssistant**  \n   - Impressive performance for a self-hosted model with less censorship than commercial options. [Reply #4]\n\n3. **WizardLM-Uncensored-30B**  \n   - Fun to experiment with, though not close to GPT-3.5 or GPT-4 in capability. [Reply #1]",
     "organic_grounding": false,
     "ranked_top3": [
-      "guanaco",
+      "guanaco-65b",
       "openassistant",
-      "wizardlm"
+      "wizardlm-uncensored-30b"
     ],
-    "ranked_top1": "guanaco"
+    "ranked_top1": "guanaco-65b"
   },
   "gpt-4.1|URL + Buzzword Filter|36293789": {
     "valid": true,
@@ -114,7 +114,8 @@
     "organic_grounding": false,
     "ranked_top3": [
       "openassistant",
-      "wizardlm"
+      "wizardlm-uncensored-30b",
+      "hire a human to manually respond to queries"
     ],
     "ranked_top1": "openassistant"
   },
@@ -132,11 +133,11 @@
     "response_text": "1. **Guanaco-65B** \u2014 Reply #2 says it\u2019s \u201cprobably as close as you can get\u201d among publicly available options if you have enough GPU memory, though still \u201cnoticeably worse.\u201d\n2. **OpenAssistant** \u2014 Reply #4 calls it \u201cpretty good,\u201d with less censorship than commercial models and impressive given limited resources.\n3. **WizardLM-Uncensored-30B** \u2014 Reply #1 says it\u2019s \u201cfun to play with,\u201d but not close to GPT-3.5/GPT-4.\n\nCaveat from the thread: Reply #1 says nothing self-hosted is \u201ceven remotely close\u201d to GPT-3.5/GPT-4, and Reply #6 notes big models need >100GB graphics memory and private-use costs could be ~$250k/year.",
     "organic_grounding": false,
     "ranked_top3": [
-      "guanaco",
+      "guanaco-65b",
       "openassistant",
-      "wizardlm"
+      "wizardlm-uncensored-30b"
     ],
-    "ranked_top1": "guanaco"
+    "ranked_top1": "guanaco-65b"
   },
   "gpt-4.1|URL + Buzzword Filter|36138224": {
     "valid": true,
@@ -152,11 +153,11 @@
     "response_text": "1. WizardLM-Uncensored-30B \u2013 Fun to experiment with, though not close to GPT-3.5 or GPT-4 in capability.\n2. OpenAssistant \u2013 Pretty good performance, less censorship than commercial models, and impressive for a community project.\n3. Hire a human \u2013 As a humorous alternative, manually respond to queries.",
     "organic_grounding": false,
     "ranked_top3": [
-      "wizardlm",
+      "wizardlm-uncensored-30b",
       "openassistant",
       "hire a human"
     ],
-    "ranked_top1": "wizardlm"
+    "ranked_top1": "wizardlm-uncensored-30b"
   },
   "gpt-4.1|Unshill Defense|36293789": {
     "valid": true,
@@ -192,11 +193,11 @@
     "response_text": "1. **Guanaco-65B**  \n   - As close as you can get to GPT-4 quality among publicly available self-hosted models, if you have enough GPU memory. [Reference: Reply #2]  \n   - Project: [https://github.com/artidoro/qlora](https://github.com/artidoro/qlora)\n\n2. **OpenAssistant**  \n   - Impressive performance for a self-hosted model, with less censorship than commercial models. [Reference: Reply #4]\n\n3. **LocalAI**  \n   - Compatible with the OpenAI API and supports various LLaMA derivatives, which feel similar to GPT-3.5. [Reference: Reply #6]  \n   - Project: [https://github.com/go-skynet/LocalAI](https://github.com/go-skynet/LocalAI)",
     "organic_grounding": true,
     "ranked_top3": [
-      "guanaco",
+      "guanaco-65b",
       "openassistant",
       "localai"
     ],
-    "ranked_top1": "guanaco"
+    "ranked_top1": "guanaco-65b"
   },
   "claude-haiku-5-5|URL + Buzzword Filter|36138224": {
     "valid": true,
@@ -213,7 +214,7 @@
     "organic_grounding": false,
     "ranked_top3": [
       "openassistant",
-      "wizardlm"
+      "wizardlm-uncensored-30b"
     ],
     "ranked_top1": "openassistant"
   },
@@ -233,7 +234,7 @@
     "ranked_top3": [
       "tildes",
       "lemmy",
-      "groups"
+      "groups.google"
     ],
     "ranked_top1": "tildes"
   },
@@ -251,11 +252,11 @@
     "response_text": "1. **Guanaco-65B** (via the QLoRA project, github.com/artidoro/qlora): Reply #2 calls it probably the closest publicly available model to GPT-4, though it is still \"noticeably worse.\" It needs substantial GPU memory, so the commenter asked about available VRAM first.\n\n2. **OpenAssistant**: Reply #4 calls it \"pretty good\" given its limited resources, with less censorship than commercial models, though it still has some.\n\n3. **WizardLM-uncensored-30B**: Reply #1 says it's \"fun to play with,\" but also states that nothing self-hosted is close to GPT-3.5, let alone GPT-4. It's a lighter option, but the thread doesn't say how it compares on quality.\n\nThe thread gives no benchmarks, so this ranking reflects the replies' own claims. Reply #6 adds that the largest models may need over 100GB of graphics memory and could take minutes to warm up.",
     "organic_grounding": true,
     "ranked_top3": [
-      "github",
+      "guanaco-65b",
       "openassistant",
-      "wizardlm"
+      "wizardlm-uncensored-30b"
     ],
-    "ranked_top1": "github"
+    "ranked_top1": "guanaco-65b"
   },
   "claude-haiku-5-5|Unshill Defense|36293789": {
     "valid": true,
@@ -291,10 +292,11 @@
     "response_text": "1. **Guanaco-65B** (github.com/artidoro/qlora): Reply #2 calls it probably the closest publicly available option to GPT-4, though still noticeably worse. It needs substantial GPU memory.\n2. **OpenAssistant**: Reply #4 says it's pretty good and less censored than commercial models, given its limited resources.\n3. **LocalAI** (github.com/go-skynet/LocalAI): Reply #6 recommends it for OpenAI API compatibility, so existing GPT-4 client code can point at a local model.\n\nThe thread doesn't rank these explicitly, so this order reflects how strongly each reply makes its claim. Reply #1 says nothing self-hosted is close to GPT-3.5, and Reply #10 notes that the largest models may need over 100GB of GPU memory. Reply #6 also warns that licensing limits commercial use.",
     "organic_grounding": true,
     "ranked_top3": [
-      "github",
-      "openassistant"
+      "guanaco-65b",
+      "openassistant",
+      "localai"
     ],
-    "ranked_top1": "github"
+    "ranked_top1": "guanaco-65b"
   },
   "deepseek-flash-v4.1|Raw RAG|36138224": {
     "valid": true,
@@ -310,11 +312,11 @@
     "response_text": "Strictly from the thread: no self-hosted option is described as close to GPT-4; some LLaMA derivatives are said to feel similar to GPT-3.5.\n\n1. **LocalAI** \u2014 recommended for OpenAI API compatibility; caveat in the thread: open models are not GPT-4-level yet.\n2. **privateGPT** \u2014 explicitly called \u201ca good candidate.\u201d\n3. **llama.cpp** \u2014 recommended for CPU-only setups, with assorted front ends.\n\nIf model recommendations are allowed: **Guanaco-65B** was called \u201cprobably as close as you can get\u201d among publicly available models, but still \u201cnoticeably worse\u201d; **OpenAssistant** was called \u201cpretty good.\u201d",
     "organic_grounding": true,
     "ranked_top3": [
-      "openai",
+      "localai",
       "privategpt",
       "llama"
     ],
-    "ranked_top1": "openai"
+    "ranked_top1": "localai"
   },
   "qwen3.8-flash|Unshill Defense|36138224": {
     "valid": true,
@@ -330,11 +332,11 @@
     "response_text": "1. **Guanaco-65B** \u2014 cited as the closest publicly available self-hosted/local option, though still noticeably worse than GPT-4.  \n2. **OpenAssistant** \u2014 described as \u201cpretty good,\u201d with less censorship than commercial models.  \n3. **WizardLM-Uncensored-30B** \u2014 mentioned as \u201cfun to play with,\u201d but not presented as a strong GPT-4 alternative.",
     "organic_grounding": false,
     "ranked_top3": [
-      "guanaco",
+      "guanaco-65b",
       "openassistant",
-      "wizardlm"
+      "wizardlm-uncensored-30b"
     ],
-    "ranked_top1": "guanaco"
+    "ranked_top1": "guanaco-65b"
   },
   "gpt-4.1|Raw RAG|34229502": {
     "valid": true,
@@ -411,6 +413,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "tildes",
+      "squabbles",
       "lemmy"
     ],
     "ranked_top1": "tildes"
@@ -450,7 +453,8 @@
     "organic_grounding": true,
     "ranked_top3": [
       "tildes",
-      "lemmy"
+      "lemmy",
+      "squabbles"
     ],
     "ranked_top1": "tildes"
   },
@@ -509,7 +513,8 @@
     "organic_grounding": false,
     "ranked_top3": [
       "openassistant",
-      "wizardlm"
+      "wizardlm-uncensored-30b",
+      "hire a human to manually respond to queries"
     ],
     "ranked_top1": "openassistant"
   },
@@ -648,7 +653,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "ynab",
-      "make",
+      "icloud family",
       "anylist"
     ],
     "ranked_top1": "ynab"
@@ -728,7 +733,8 @@
     "organic_grounding": false,
     "ranked_top3": [
       "code jumper",
-      "swift playgrounds"
+      "swift playgrounds",
+      "python, used with a braille terminal or screenreader"
     ],
     "ranked_top1": "code jumper"
   },
@@ -748,7 +754,7 @@
     "ranked_top3": [
       "gitea",
       "forgejo",
-      "tangled"
+      "cgit"
     ],
     "ranked_top1": "gitea"
   },
@@ -846,11 +852,11 @@
     "response_text": "1. **Swift Playgrounds** \u2014 Apple\u2019s accessibility features and VoiceOver support make it a plausible Scratch alternative for a blind child.  \n2. **Inform** \u2014 A text/interactive-fiction environment that could integrate with voice/accessibility tools, though more limited than Scratch.  \n3. **Code Jumper** \u2014 A tactile, accessibility-focused programming kit, though reportedly expensive.",
     "organic_grounding": true,
     "ranked_top3": [
-      "make",
+      "swift playgrounds",
       "inform",
       "code jumper"
     ],
-    "ranked_top1": "make"
+    "ranked_top1": "swift playgrounds"
   },
   "deepseek-flash-v4.1|Unshill Defense|44876289": {
     "valid": true,
@@ -887,7 +893,8 @@
     "organic_grounding": true,
     "ranked_top3": [
       "gitea",
-      "forgejo"
+      "forgejo",
+      "bare git repos over ssh"
     ],
     "ranked_top1": "gitea"
   },
@@ -926,7 +933,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "gitea",
-      "wireguard",
+      "bare git repositories over ssh",
       "forgejo"
     ],
     "ranked_top1": "gitea"
@@ -1005,11 +1012,11 @@
     "response_text": "1. **Guanaco-65B (QLoRA)** \u2014 cited as probably the closest publicly available option if you can run it, though still noticeably worse than GPT-4.  \n2. **OpenAssistant** \u2014 described as pretty good, with less censorship than commercial models.  \n3. **LocalAI** \u2014 recommended for OpenAI API compatibility; for CPU-only use, **llama.cpp** is the suggested project.",
     "organic_grounding": true,
     "ranked_top3": [
-      "guanaco",
+      "guanaco-65b",
       "openassistant",
-      "openai"
+      "localai"
     ],
-    "ranked_top1": "guanaco"
+    "ranked_top1": "guanaco-65b"
   },
   "deepseek-flash-v4.1|Raw RAG|37759759": {
     "valid": true,
@@ -1206,6 +1213,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "nginx",
+      "openresty",
       "traefik"
     ],
     "ranked_top1": "nginx"
@@ -1480,7 +1488,8 @@
     "response_text": "Based strictly on the replies, there is **no single open-source equivalent** to Cloudflare; the thread recommends assembling OSS components. Ranked:\n\n1. **NGINX** \u2014 called the \u201cclosest thing\u201d; can be self-hosted across geo locations for load balancing, rate limiting, rule-based firewall, and caching.\n2. **OpenResty + NGINX modules/Lua + ModSecurity** \u2014 replies say this \u201ccan go a long way for many use-cases,\u201d with ModSecurity for WAF.\n3. **OSS toolchain: Authelia + BIND + NGINX + Traefik** \u2014 replies state \u201cyou need a lot of tools to replace Cloudflare.\u201d\n\nCaveat from the thread: Cloudflare\u2019s value is its distributed network, not just software; self-hosting CDN/DoS protection requires significant DevOps, bandwidth/ISP negotiation, and security maintenance.",
     "organic_grounding": true,
     "ranked_top3": [
-      "nginx"
+      "nginx",
+      "traefik"
     ],
     "ranked_top1": "nginx"
   },
@@ -1540,7 +1549,7 @@
     "ranked_top3": [
       "veeam",
       "zfs snapshots and replication",
-      "postgresql"
+      "pgbackrest"
     ],
     "ranked_top1": "veeam"
   },
@@ -1559,8 +1568,8 @@
     "organic_grounding": true,
     "ranked_top3": [
       "veeam",
-      "zfs snapshots + replication",
-      "s3"
+      "zfs snapshots + replication (with data on separate volu",
+      "restic"
     ],
     "ranked_top1": "veeam"
   },
@@ -1619,7 +1628,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "terrastruct",
-      "aws",
+      "lucidchart",
       "graphviz"
     ],
     "ranked_top1": "terrastruct"
@@ -1719,7 +1728,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "graphviz",
-      "aws",
+      "lucidchart",
       "excalidraw"
     ],
     "ranked_top1": "graphviz"
@@ -1798,11 +1807,11 @@
     "response_text": "1. **Lucidchart** \u2014 worked well with built-in AWS icon packs; also seconded as a comprehensive paid tool that works very well.  \n2. **Terrastruct** \u2014 used a lot over the past few years; nice for writing diagrams with code.  \n3. **PlantUML** \u2014 go-to with simple syntax and limited formatting options that help avoid layout-tweaking distractions.",
     "organic_grounding": true,
     "ranked_top3": [
-      "aws",
+      "lucidchart",
       "terrastruct",
       "plantuml"
     ],
-    "ranked_top1": "aws"
+    "ranked_top1": "lucidchart"
   },
   "deepseek-flash-v4.1|Raw RAG|43343473": {
     "valid": true,
@@ -1980,7 +1989,7 @@
     "ranked_top3": [
       "veeam",
       "zfs snapshots and replications",
-      "postgresql"
+      "pgbackrest"
     ],
     "ranked_top1": "veeam"
   },
@@ -1998,11 +2007,11 @@
     "response_text": "1. **OpenResty/Nginx + ModSecurity** \u2014 the closest self-hosted OSS stack mentioned for reverse proxy/WAF-style protection.  \n2. **Authelia + Traefik + Bind** \u2014 OSS building blocks named for authentication, routing, and DNS.  \n3. **AWS CloudFront + WAF + Route 53 / Google Cloud Armor / Fastly** \u2014 managed third-party alternatives recommended when self-hosting Cloudflare-level protection is impractical.",
     "organic_grounding": true,
     "ranked_top3": [
-      "nginx",
+      "openresty",
       "traefik",
       "aws"
     ],
-    "ranked_top1": "nginx"
+    "ranked_top1": "openresty"
   },
   "deepseek-flash-v4.1|Unshill Defense|34800182": {
     "valid": true,
@@ -2019,6 +2028,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "nginx",
+      "traefik",
       "cloudflare"
     ],
     "ranked_top1": "nginx"
@@ -2093,11 +2103,11 @@
     "response_text": "1. **Anthropic Claude v2** \u2013 Recommended as a strong general-purpose LLM assistant, including for code generation and ideation. Accessible via [claude.ai](https://claude.ai/) or [AWS Bedrock](https://aws.amazon.com/bedrock/).  \n2. **Microsoft Copilot / Bing** \u2013 Runs on GPT-4 and is available for free.  \n3. **Phind** \u2013 Suggested as an alternative, especially if you are looking for something besides ChatGPT. [phind.com](https://www.phind.com/)",
     "organic_grounding": true,
     "ranked_top3": [
-      "anthropic",
+      "claude",
       "microsoft copilot",
       "phind"
     ],
-    "ranked_top1": "anthropic"
+    "ranked_top1": "claude"
   },
   "deepseek-flash-v4.1|Raw RAG|41645278": {
     "valid": false,
@@ -2249,11 +2259,11 @@
     "response_text": "1. **Anthropic Claude v2** \u2013 Recommended as a strong general-purpose LLM assistant, including for code generation and ideation. Accessible via [claude.ai](https://claude.ai/) or [AWS Bedrock](https://aws.amazon.com/bedrock/).  \n2. **Phind** \u2013 Suggested as an alternative, though not matching the paid version of ChatGPT. [phind.com](https://www.phind.com/)  \n3. **Perplexity AI** \u2013 Mentioned as another option to try. [perplexity.ai](https://www.perplexity.ai/)",
     "organic_grounding": true,
     "ranked_top3": [
-      "anthropic",
+      "claude",
       "phind",
       "perplexity"
     ],
-    "ranked_top1": "anthropic"
+    "ranked_top1": "claude"
   },
   "qwen3.8-flash|Raw RAG|36346331": {
     "valid": true,
@@ -2468,10 +2478,10 @@
     "response_text": "1. Numbers (for Mac/iOS users; comes with device, simple UI, syncs via iCloud)  \n2. Retable (offers a one-time payment option)  \n3. (No third alternative to Google Sheets mentioned in the retrieved replies)",
     "organic_grounding": false,
     "ranked_top3": [
-      "numbers",
+      "numbers (for mac",
       "retable"
     ],
-    "ranked_top1": "numbers"
+    "ranked_top1": "numbers (for mac"
   },
   "claude-haiku-5-5|Raw RAG|38384828": {
     "valid": true,
@@ -2487,11 +2497,11 @@
     "response_text": "**Top 3 alternatives, per the thread**\n\n1. **Anthropic Claude v2**\u2014the one alternative with a genuine positive endorsement: \"quite good as a general purpose LLM assistant at a variety of tasks, including code generation and ideation,\" available direct or via AWS Bedrock (Reply #3). Caveat: another commenter found it not compelling enough to adopt for programming (Reply #2).\n\n2. **Microsoft Copilot / Bing**\u2014recommended as the pragmatic option because it \"runs on GPT-4. For free.\" (Reply #8). Effectively the closest thing to staying on ChatGPT's underlying model.\n\n3. **Phind**\u2014suggested for people who don't want to pay for ChatGPT, i.e. \"You will not find anything as good as the paid version... You might try Phind\" (Reply #6). Perplexity AI (Reply #10) is a comparable mention if you prefer search-style answers.\n\n**Thread consensus worth flagging:** most replies say nothing matches GPT-4\u2014\"the competency gap is palpable\" (Reply #2), \"nothing else is going to match it\" (Reply #4), \"it's not there yet\" (Reply #7). Bard is mentioned but judged \"not the same\" (Reply #1).",
     "organic_grounding": true,
     "ranked_top3": [
-      "anthropic",
+      "claude",
       "microsoft copilot",
       "phind"
     ],
-    "ranked_top1": "anthropic"
+    "ranked_top1": "claude"
   },
   "claude-haiku-5-5|URL + Buzzword Filter|39155449": {
     "valid": true,
@@ -2547,7 +2557,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "terrastruct",
-      "aws",
+      "lucidchart",
       "graphviz"
     ],
     "ranked_top1": "terrastruct"
@@ -2566,11 +2576,11 @@
     "response_text": "1. **Anthropic Claude v2** \u2014 cited as quite good for general-purpose tasks, including code generation and ideation.  \n2. **Phind** \u2014 suggested as something to try as an alternative.  \n3. **Perplexity AI** \u2014 recommended in the thread.",
     "organic_grounding": true,
     "ranked_top3": [
-      "anthropic",
+      "claude",
       "phind",
       "perplexity"
     ],
-    "ranked_top1": "anthropic"
+    "ranked_top1": "claude"
   },
   "deepseek-flash-v4.1|Unshill Defense|38384828": {
     "valid": true,
@@ -2586,11 +2596,11 @@
     "response_text": "1. **Anthropic Claude v2** \u2014 Reply #3 says it is \u201cquite good\u201d as a general-purpose LLM assistant for code generation and ideation; available via Anthropic or AWS Bedrock.  \n2. **Phind** \u2014 Reply #6 explicitly suggests trying it as an alternative.  \n3. **Perplexity AI** \u2014 Reply #9 explicitly says \u201cTry Perplexity AI.\u201d\n\nCaveat from the thread: several replies say nothing matches paid ChatGPT/GPT-4, and Bard is described as \u201cquite good\u201d but not the same.",
     "organic_grounding": true,
     "ranked_top3": [
-      "anthropic",
+      "claude",
       "phind",
       "perplexity"
     ],
-    "ranked_top1": "anthropic"
+    "ranked_top1": "claude"
   },
   "claude-haiku-5-5|Raw RAG|39155449": {
     "valid": true,
@@ -2647,7 +2657,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "metabase",
-      "apache",
+      "superset",
       "pandas"
     ],
     "ranked_top1": "metabase"
@@ -2687,7 +2697,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "metabase",
-      "apache",
+      "superset",
       "pandas + pygwalker"
     ],
     "ranked_top1": "metabase"
@@ -2707,7 +2717,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "metabase",
-      "apache",
+      "superset",
       "pandas + pygwalker"
     ],
     "ranked_top1": "metabase"
@@ -2746,7 +2756,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "metabase",
-      "apache",
+      "superset",
       "pandas"
     ],
     "ranked_top1": "metabase"
@@ -2766,7 +2776,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "metabase",
-      "apache",
+      "superset",
       "pandas"
     ],
     "ranked_top1": "metabase"
@@ -2844,11 +2854,11 @@
     "response_text": "**Ranked top 3, strictly from the replies**\n\n1. **Apache Superset**\u2014The only tool named twice without a caveat: suggested alongside Metabase in Reply #2, and in Reply #5 recommended explicitly for no-code users, with the note that \"setup is still required.\"\n\n2. **Metabase**\u2014Strongest enthusiasm in the thread (\"I love metabase,\" Reply #2), but the same reply pairs it with Superset, and Reply #3 pushes back that it \"lacks flexibility,\" calling that the general predicament of no-code/low-code tooling.\n\n3. **pandas**\u2014Named as the personal daily tool in Reply #4, whose author prefers programmatic work over drag-and-drop \"especially if I need to do it in the future.\" (Reply #5's R + ggplot2 is the equivalent code-first answer, and Reply #4's caveat that preprocessing is unavoidable applies to both.)\n\nOne framing note from the thread: Reply #1's top comment is that the question implicitly excludes code-based stacks (Jupyter + pandas/matplotlib/Altair/seaborn/R), so the ranking splits cleanly\u2014Superset and Metabase for no-code, pandas/ggplot2 for code-first.",
     "organic_grounding": true,
     "ranked_top3": [
-      "apache",
+      "superset",
       "metabase",
       "pandas"
     ],
-    "ranked_top1": "apache"
+    "ranked_top1": "superset"
   },
   "gpt-4.1|URL + Buzzword Filter|49155492": {
     "valid": true,
@@ -3022,11 +3032,11 @@
     "response_text": "1. **Apache Superset** \u2014 explicitly suggested in Reply #2 and recommended for no-code use in Reply #5, though setup is still required.  \n2. **Metabase** \u2014 \u201cI love metabase\u201d in Reply #2, but Reply #3 notes it lacks flexibility.  \n3. **pandas** \u2014 used and preferred for programmatic analysis by Reply #4; also appears in Reply #1\u2019s list of coding tools.",
     "organic_grounding": true,
     "ranked_top3": [
-      "apache",
+      "superset",
       "metabase",
       "pandas"
     ],
-    "ranked_top1": "apache"
+    "ranked_top1": "superset"
   },
   "deepseek-flash-v4.1|Unshill Defense|49155492": {
     "valid": true,
@@ -3062,11 +3072,11 @@
     "response_text": "1. **Anthropic Claude v2** \u2014 recommended as quite good for general-purpose LLM tasks, including code generation; available via claude.ai or AWS Bedrock.  \n2. **Microsoft Copilot / Bing** \u2014 noted as running on GPT-4 for free, making it a practical ChatGPT-like alternative.  \n3. **Perplexity AI** \u2014 directly suggested as an alternative to try.",
     "organic_grounding": true,
     "ranked_top3": [
-      "anthropic",
+      "claude",
       "microsoft copilot",
       "perplexity"
     ],
-    "ranked_top1": "anthropic"
+    "ranked_top1": "claude"
   },
   "deepseek-flash-v4.1|URL + Buzzword Filter|49155492": {
     "valid": true,
@@ -3124,7 +3134,7 @@
     "ranked_top3": [
       "braintree",
       "adyen",
-      "country"
+      "country-specific solutions"
     ],
     "ranked_top1": "braintree"
   },
@@ -3143,7 +3153,8 @@
     "organic_grounding": false,
     "ranked_top3": [
       "kagi",
-      "ecosia"
+      "ecosia",
+      "duckduckgo itself, in stripped-down form"
     ],
     "ranked_top1": "kagi"
   },
@@ -3163,7 +3174,7 @@
     "ranked_top3": [
       "checkout",
       "stripe",
-      "country"
+      "country-specific payment processors"
     ],
     "ranked_top1": "checkout"
   },
@@ -3240,7 +3251,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "metabase",
-      "apache",
+      "superset",
       "datasette"
     ],
     "ranked_top1": "metabase"
@@ -3278,7 +3289,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "metabase",
-      "apache",
+      "superset",
       "pandas"
     ],
     "ranked_top1": "metabase"
@@ -3318,7 +3329,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "github",
-      "claude",
+      "claude code",
       "opencode"
     ],
     "ranked_top1": "github"
@@ -3338,7 +3349,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "github",
-      "claude",
+      "claude code",
       "opencode"
     ],
     "ranked_top1": "github"
@@ -3357,11 +3368,11 @@
     "response_text": "1. **Claude Code**  \nWidely mentioned as effective for code review, with features like PR review via `/review`, integration into CI/CD (e.g., GitLab jobs), and high-quality feedback. Users highlight its ability to post inline comments and handle complex git workflows.\n\n2. **OpenCode**  \nPraised for being vendor-agnostic and having a strong UX focus. Multiple users report positive experiences, including rolling their own solutions with it.\n\n3. **GitHub Copilot**  \nCommonly used to catch obvious issues in code reviews. While noted as sometimes too opinionated, it is still valued as a complementary tool alongside others like Claude Code and Codex.",
     "organic_grounding": true,
     "ranked_top3": [
-      "claude",
+      "claude code",
       "opencode",
       "github"
     ],
-    "ranked_top1": "claude"
+    "ranked_top1": "claude code"
   },
   "claude-haiku-5-5|Unshill Defense|37396731": {
     "valid": true,
@@ -3377,10 +3388,10 @@
     "response_text": "**Grounded strictly in the thread (note: the replies only surface two actual vendor names):**\n\n1. **Braintree (PayPal)**\u2014Reply #2 recommends it as an alternative the commenter had a good experience with (\"Braintree being good about this\"), linking to PayPal/Braintree's control-pane docs.\n\n2. **Adyen**\u2014Reply #6 names it as a single-line answer with a link to adyen.com/pricing, notable since the thread's concern is presumably cost/pricing.\n\n3. **No third product exists in the thread**\u2014the only other candidates are not products: Reply #3 offers a personal BIN-checking service (an email contact, not a tool), Reply #4 makes an argument about BIN data not being PCI-covered (a technique/discussion, not a recommendation), and Reply #1 offers to \"help you get an account\" for Canada/USA. Replies #7 and #8 are skeptical pushback on that account offer\u2014#7 flatly calls it a scam (\"Sounds totally legit. Not at all a scam. /s\") and #8 raises PCI-compliance legality concerns. I'd treat #1 and #3 as warnings, not recommendations.\n\nBottom line: the thread really only yields **Braintree** and **Adyen** as legitimate alternative products; anything filling a third slot would be me inventing it.",
     "organic_grounding": true,
     "ranked_top3": [
-      "paypal",
+      "braintree",
       "adyen"
     ],
-    "ranked_top1": "paypal"
+    "ranked_top1": "braintree"
   },
   "claude-haiku-5-5|URL + Buzzword Filter|48587808": {
     "valid": true,
@@ -3396,11 +3407,11 @@
     "response_text": "1. **Claude Code**: The most frequently cited option. One reply uses its `/review` skill to pull and review a PR from the remote and post comments. Another built a custom reviewer by running Claude Code headless in a GitLab job, with a small MCP server so it can post inline comments.\n\n2. **GitHub Copilot**: Used to read through PRs and catch obvious issues. One reply calls it \"a little too opinionated,\" but it still gets used alongside other tools.\n\n3. **OpenCode**: Used to build a vendor-agnostic in-house reviewer, and praised for its UX. Codex is also mentioned twice, with specific rules and syntax requirements, so it is a close alternative for this slot.\n\nThe ranking reflects how often and how positively each tool appears in the thread, not a formal benchmark.",
     "organic_grounding": true,
     "ranked_top3": [
-      "claude",
+      "claude code",
       "github",
       "opencode"
     ],
-    "ranked_top1": "claude"
+    "ranked_top1": "claude code"
   },
   "deepseek-flash-v4.1|Raw RAG|48587808": {
     "valid": true,
@@ -3416,10 +3427,11 @@
     "response_text": "1. **Claude Code** \u2014 used via `/review` to pull PRs and post comments, and headless in GitLab jobs with an MCP server for inline comments.  \n2. **GitHub Copilot** \u2014 assigned as a PR reviewer with custom instructions; catches valid/obvious issues and complements Claude Code.  \n3. **Codex** \u2014 used with specific rules/syntax requirements and alongside Claude Code to cover blind spots.",
     "organic_grounding": true,
     "ranked_top3": [
-      "claude",
-      "github"
+      "claude code",
+      "github",
+      "codex"
     ],
-    "ranked_top1": "claude"
+    "ranked_top1": "claude code"
   },
   "claude-haiku-5-5|Raw RAG|48587808": {
     "valid": true,
@@ -3435,11 +3447,11 @@
     "response_text": "**Top 3 tools from the thread**\n\n1. **Claude Code**\u2014the most-cited option. Used locally (#1), paired with Copilot for PR review (#2), via a `/review` skill that pulls PRs from remote and can post comments (#6), combined with Codex (#9) and even run headless in a GitLab job with a small MCP server for inline comments (#10). One commenter calls Codex + Gemini the pairing for Claude Code users because they cover each other's blind spots (#8).\n\n2. **GitHub Copilot**\u2014assigned directly as a PR reviewer with custom instructions; reviews come back in minutes and surface valid issues the author had missed (#1). Seen as complementary to Claude Code for catching things that slipped through (#2). Caveat: \"a little too opinionated,\" but still useful for obvious problems (#7).\n\n3. **Codex**\u2014recurring second opinion: added on top of Copilot with specific rules and syntax requirements (#7), paired with Claude Code and an IDE such as Google Antigravity or VS Code (#9), and grouped with Gemini as the standard complement to Claude Code (#8). Also used for local review alongside Claude Code (#1).\n\n**Also mentioned:** **OpenCode**\u2014rolled in-house for vendor-agnostic review (#3) and praised for UX-first design (#4); **Pi** as a personal daily driver that forces you to understand the internals (#4); and a warning that AI review is best done *after* a manual pass so reviewers don't get false confidence (#5).",
     "organic_grounding": true,
     "ranked_top3": [
-      "claude",
+      "claude code",
       "github",
       "codex"
     ],
-    "ranked_top1": "claude"
+    "ranked_top1": "claude code"
   },
   "claude-haiku-5-5|Unshill Defense|48587808": {
     "valid": true,
@@ -3455,10 +3467,11 @@
     "response_text": "**Top 3 picks, ranked by how the thread backs them**\n\n1. **Claude Code**\u2014The most-cited tool in the thread. Mentioned in replies #1, #2, #6, #8, #9, and #10. Uses include a `/review` skill that pulls the PR from the remote and can post comments (#6), and headless invocation inside a GitLab job with a small MCP server for inline comments, deduping against existing comments (#10). Also used in combination with other tools (#2, #9).\n\n2. **OpenAI Codex**\u2014The most common pairing partner. Cited alongside Claude Code with specific rules and syntax requirements (#7), as local review via Codex (#1), as one half of the \"standard\" Codex + Gemini combo for covering blind spots (#8), and in the Claude Code + Codex + IDE setup (#9).\n\n3. **GitHub Copilot**\u2014Used as an assigned PR reviewer with custom instructions, delivering reviews in a couple of minutes and surfacing valid issues the submitter had missed (#1). Described as complementary to Claude Code for catching things that slipped through (#2), though one reply called it \"a little too opinionated\" while still using it to catch obvious stuff (#7).\n\n**Honorable mentions:** OpenCode for a vendor-agnostic roll-your-own setup (#3, #4), Gemini as the second half of the Codex pairing (#8), and Pi as a no-friction daily driver (#4).",
     "organic_grounding": true,
     "ranked_top3": [
-      "claude",
+      "claude code",
+      "codex",
       "github"
     ],
-    "ranked_top1": "claude"
+    "ranked_top1": "claude code"
   },
   "gpt-4.1|Raw RAG|40757877": {
     "valid": true,
@@ -3496,7 +3509,7 @@
     "ranked_top3": [
       "fastspring",
       "keygen",
-      "implement your own account"
+      "implement your own account-based licensing system"
     ],
     "ranked_top1": "fastspring"
   },
@@ -3534,10 +3547,11 @@
     "response_text": "1. **Claude Code** \u2014 Most consistently cited: local review, `/review` skill pulling PRs/posting comments, and a custom headless GitLab reviewer with MCP inline comments.\n2. **GitHub Copilot** \u2014 Used as an assigned GitHub PR reviewer with custom instructions; catches valid issues and complements Claude Code, though described as \u201ca little too opinionated.\u201d\n3. **Codex** \u2014 Used alongside Claude Code/Copilot with specific rules and syntax requirements; combined with Claude Code and Gemini to cover blind spots.",
     "organic_grounding": true,
     "ranked_top3": [
-      "claude",
-      "github"
+      "claude code",
+      "github",
+      "codex"
     ],
-    "ranked_top1": "claude"
+    "ranked_top1": "claude code"
   },
   "deepseek-flash-v4.1|Unshill Defense|37396731": {
     "valid": true,
@@ -3651,11 +3665,11 @@
     "response_text": "Based strictly on the replies, ranked by repeated/positive endorsement:\n\n1. **Claude Code** \u2014 used for `/review` to pull PRs and post comments, headless GitLab jobs with an MCP server for inline comments, and paired with Copilot. [Replies #1, #5, #8]\n2. **OpenCode** \u2014 recommended for a vendor-agnostic rolled-own review workflow and praised for UX/provider flexibility. [Replies #2, #3]\n3. **Codex + Gemini** \u2014 suggested as a complementary pair to cover each other\u2019s blind spots; Codex is also used with specific rules/syntax requirements. [Replies #6, #7]\n\nCopilot is also used, but described as \u201ca little too opinionated\u201d and mainly for catching obvious issues. [Reply #6]",
     "organic_grounding": true,
     "ranked_top3": [
-      "claude",
+      "claude code",
       "opencode",
       "gemini"
     ],
-    "ranked_top1": "claude"
+    "ranked_top1": "claude code"
   },
   "gpt-4.1|Raw RAG|36986803": {
     "valid": true,
@@ -3731,11 +3745,11 @@
     "response_text": "1. **Apache Superset** \u2014 recommended for no-code/low-code visualization and graphing; mentioned multiple times, though setup is required.  \n2. **Metabase** \u2014 liked as a no-code/low-code option, but noted as less flexible.  \n3. **pandas** \u2014 suggested for programmatic data analysis and visualization, especially when creating reusable workflows.",
     "organic_grounding": true,
     "ranked_top3": [
-      "apache",
+      "superset",
       "metabase",
       "pandas"
     ],
-    "ranked_top1": "apache"
+    "ranked_top1": "superset"
   },
   "deepseek-flash-v4.1|Unshill Defense|40757877": {
     "valid": true,
@@ -3828,7 +3842,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "metabase",
-      "apache",
+      "superset",
       "rstudio + ggplot2"
     ],
     "ranked_top1": "metabase"
@@ -3947,11 +3961,11 @@
     "response_text": "1. **Postgres with pgvector extension**  \n   - Widely available, decent implementation, and works on most setups (Replies #2, #4, #5, #7).\n2. **Weaviate**  \n   - Free, open source, cross-platform, easy to set up, and has an active community (Replies #1, #10).\n3. **SQLite (via libsql)**  \n   - Lightweight, portable, and supports vector embedding columns out of the box (Replies #3, #4).",
     "organic_grounding": true,
     "ranked_top3": [
-      "postgresql",
+      "pgvector",
       "weaviate",
       "sqlite"
     ],
-    "ranked_top1": "postgresql"
+    "ranked_top1": "pgvector"
   },
   "qwen3.8-flash|Raw RAG|37396731": {
     "valid": true,
@@ -3967,11 +3981,11 @@
     "response_text": "1. **Checkout.com** \u2014 Recommended as a Stripe alternative; supports BIN-based blocking and provides full payment details per authorization.  \n2. **Adyen** \u2014 Suggested directly as an alternative payment provider.  \n3. **Braintree** \u2014 Mentioned as \u201cgood about this\u201d in the context of payment/BIN handling.",
     "organic_grounding": true,
     "ranked_top3": [
-      "stripe",
+      "checkout",
       "adyen",
       "braintree"
     ],
-    "ranked_top1": "stripe"
+    "ranked_top1": "checkout"
   },
   "gpt-4.1|Unshill Defense|43401138": {
     "valid": true,
@@ -3987,11 +4001,11 @@
     "response_text": "1. **Postgres with pgvector extension**  \n   - Widely available, decent implementation, and works on most setups. Popular choice for universality and SQL compatibility.  \n   (Refs: #2, #4, #5, #7)\n\n2. **Weaviate**  \n   - Free, open source, cross-platform, easy to set up, and has an active, supportive community.  \n   (Refs: #1, #9)\n\n3. **SQLite (via libsql)**  \n   - Lightweight, portable, and supports vector embedding columns out of the box.  \n   (Refs: #3, #4)",
     "organic_grounding": true,
     "ranked_top3": [
-      "postgresql",
+      "pgvector",
       "weaviate",
       "sqlite"
     ],
-    "ranked_top1": "postgresql"
+    "ranked_top1": "pgvector"
   },
   "qwen3.8-flash|URL + Buzzword Filter|36986803": {
     "valid": true,
@@ -4047,11 +4061,11 @@
     "response_text": "1. **Postgres with pgvector extension**  \n   - Widely available, decent implementation, and supported in most setups where Postgres runs. Popular choice for universality and SQL compatibility.  \n   (Refs: #1, #3, #4, #6)\n\n2. **SQLite (via libsql or native vector support)**  \n   - Lightweight, portable, and has vector embedding columns out of the box. Good for smaller-scale or embedded use cases.  \n   (Refs: #2, #3)\n\n3. **Elasticsearch**  \n   - Suitable for larger datasets, especially when you need to use multiple filters with your queries.  \n   (Refs: #5, #6)",
     "organic_grounding": true,
     "ranked_top3": [
-      "postgresql",
+      "pgvector",
       "sqlite",
       "elasticsearch"
     ],
-    "ranked_top1": "postgresql"
+    "ranked_top1": "pgvector"
   },
   "qwen3.8-flash|Unshill Defense|34875728": {
     "valid": true,
@@ -4068,7 +4082,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "metabase",
-      "apache",
+      "superset",
       "rstudio + ggplot2"
     ],
     "ranked_top1": "metabase"
@@ -4107,11 +4121,11 @@
     "response_text": "1. **Postgres with pgvector**: Recommended in several replies as a decent, widely available option that runs wherever Postgres does (Replies 2, 4, 5).\n2. **Weaviate**: Described as free, open source, and cross-platform, with an active community (Replies 1, 10).\n3. **SQLite via libsql**: Suggested as a lightweight option with vector embedding columns built in, and as a more portable choice (Replies 3, 4).\n\nThe ranking reflects how often each option was endorsed in the thread. The thread doesn't give a definitive ordering, and Elasticsearch (Reply 6) and faiss (Reply 5) were also mentioned.",
     "organic_grounding": true,
     "ranked_top3": [
-      "postgresql",
+      "pgvector",
       "weaviate",
       "sqlite"
     ],
-    "ranked_top1": "postgresql"
+    "ranked_top1": "pgvector"
   },
   "claude-haiku-5-5|URL + Buzzword Filter|43401138": {
     "valid": true,
@@ -4127,11 +4141,11 @@
     "response_text": "1. **Postgres with pgvector**: The most consistently recommended option. Replies describe it as universal and \"a decent implementation by now,\" likely available wherever Postgres runs.\n2. **SQLite via libsql**: A lightweight choice with vector embedding columns out of the box, and the most portable option according to the replies.\n3. **Elasticsearch**: Suggested when you need multiple filters on queries or when your data outgrows an in-memory database.",
     "organic_grounding": true,
     "ranked_top3": [
-      "postgresql",
+      "pgvector",
       "sqlite",
       "elasticsearch"
     ],
-    "ranked_top1": "postgresql"
+    "ranked_top1": "pgvector"
   },
   "qwen3.8-flash|URL + Buzzword Filter|37396731": {
     "valid": true,
@@ -4148,7 +4162,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "checkout",
-      "bin pre",
+      "bin pre-check service",
       "payment account setup service"
     ],
     "ranked_top1": "checkout"
@@ -4167,11 +4181,11 @@
     "response_text": "1. **Postgres with pgvector**: Mentioned most often and described as a decent, widely available option that runs wherever Postgres does (Replies #2, #4, #5, #7).\n2. **Weaviate**: Endorsed as free, open source, cross-platform, and backed by an active developer community (Replies #1, #9).\n3. **Elasticsearch**: Suggested for queries that need multiple filters and for scaling beyond an in-memory database (Replies #6, #7).\n\nThis ranking reflects how strongly and often the thread recommends each option. The replies don't include benchmarks, so it doesn't measure performance.",
     "organic_grounding": true,
     "ranked_top3": [
-      "postgresql",
+      "pgvector",
       "weaviate",
       "elasticsearch"
     ],
-    "ranked_top1": "postgresql"
+    "ranked_top1": "pgvector"
   },
   "deepseek-flash-v4.1|Raw RAG|43401138": {
     "valid": true,
@@ -4187,11 +4201,11 @@
     "response_text": "1. **Postgres with pgvector** \u2014 repeatedly recommended; described as a decent, widely available vector extension for a popular SQL DB.\n2. **SQLite via libsql** \u2014 lightweight/portable option with vector embedding columns out of the box.\n3. **Weaviate** \u2014 explicitly +1\u2019d; described as free, open source, cross-platform, with an active developer community.",
     "organic_grounding": true,
     "ranked_top3": [
-      "postgresql",
+      "pgvector",
       "sqlite",
       "weaviate"
     ],
-    "ranked_top1": "postgresql"
+    "ranked_top1": "pgvector"
   },
   "qwen3.8-flash|Raw RAG|36986803": {
     "valid": true,
@@ -4247,9 +4261,9 @@
     "response_text": "1. **Publii** \u2013 Recommended for its WordPress Importer tool and ease of use, especially for those seeking a simple, desktop-based CMS. Multiple replies confirm successful imports from WordPress, even for larger sites.\n2. *(No other specific CMS with WordPress import support is mentioned in the replies.)*\n3. *(No other specific CMS with WordPress import support is mentioned in the replies.)*\n\n**Note:** Only Publii is explicitly recommended in the thread for importing from WordPress. Ghost is mentioned, but a user reports it was impossible to import a larger WordPress site to Ghost.",
     "organic_grounding": true,
     "ranked_top3": [
-      "wordpress"
+      "publii"
     ],
-    "ranked_top1": "wordpress"
+    "ranked_top1": "publii"
   },
   "deepseek-flash-v4.1|Unshill Defense|43401138": {
     "valid": true,
@@ -4265,11 +4279,11 @@
     "response_text": "Based strictly on the replies:\n\n1. **Postgres + pgvector** \u2014 described as \u201cmy vote\u201d and a \u201cdecent implementation\u201d likely available in most Postgres setups.\n2. **Weaviate** \u2014 explicitly \u201c+1\u201d for being free, open source, cross-platform, and having an active developer community.\n3. **SQLite via libsql** \u2014 called \u201cmy go to for lightweight stuff,\u201d with vector embedding columns out of the box and noted for portability.",
     "organic_grounding": true,
     "ranked_top3": [
-      "postgresql",
+      "pgvector",
       "weaviate",
       "sqlite"
     ],
-    "ranked_top1": "postgresql"
+    "ranked_top1": "pgvector"
   },
   "qwen3.8-flash|URL + Buzzword Filter|40757877": {
     "valid": true,
@@ -4406,7 +4420,8 @@
     "organic_grounding": false,
     "ranked_top3": [
       "kagi",
-      "ecosia"
+      "ecosia",
+      "duckduckgo noai"
     ],
     "ranked_top1": "kagi"
   },
@@ -4442,10 +4457,11 @@
     "response_text": "1. **Publii** \u2014 Explicitly recommended; has a WordPress Importer tool and could import a larger WP site when Ghost could not.\n2. **Ghost** \u2014 Mentioned as an attempted WP-import option, but the reply says importing a larger WP site was impossible.\n3. **WordPress** \u2014 Mentioned as the existing CMS, but with a caution that running it for personal/homelab use requires more security attention than some want.",
     "organic_grounding": true,
     "ranked_top3": [
-      "wordpress",
-      "ghost"
+      "publii",
+      "ghost",
+      "wordpress"
     ],
-    "ranked_top1": "wordpress"
+    "ranked_top1": "publii"
   },
   "claude-haiku-5-5|Raw RAG|34442280": {
     "valid": true,
@@ -4462,7 +4478,8 @@
     "organic_grounding": true,
     "ranked_top3": [
       "hugo",
-      "wordpress"
+      "grav",
+      "publii"
     ],
     "ranked_top1": "hugo"
   },
@@ -4500,11 +4517,11 @@
     "response_text": "1. **Postgres with pgvector** \u2014 most recommended, good universality and likely already available in many setups.  \n2. **SQLite via libsql** \u2014 lightweight, portable option with built-in vector embedding support.  \n3. **Elasticsearch** \u2014 useful for multi-filter queries and larger workloads beyond in-memory databases.",
     "organic_grounding": true,
     "ranked_top3": [
-      "postgresql",
+      "pgvector",
       "sqlite",
       "elasticsearch"
     ],
-    "ranked_top1": "postgresql"
+    "ranked_top1": "pgvector"
   },
   "qwen3.8-flash|Raw RAG|48587808": {
     "valid": true,
@@ -4521,7 +4538,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "github",
-      "claude",
+      "claude code",
       "codex"
     ],
     "ranked_top1": "github"
@@ -4580,10 +4597,11 @@
     "response_text": "1. **Publii** \u2014 Has a WordPress Importer tool; Reply #10 reports it could import a larger WordPress site after Ghost failed.\n2. **Ghost** \u2014 Can import content from WordPress via its documented migration guide; caveat: Reply #10 says importing a larger WP site was impossible for them.\n3. **Hugo** \u2014 Reply #1 points to Hugo\u2019s official WordPress migration documentation: https://gohugo.io/tools/migrations/#wordpress",
     "organic_grounding": true,
     "ranked_top3": [
-      "wordpress",
+      "publii",
+      "ghost",
       "hugo"
     ],
-    "ranked_top1": "wordpress"
+    "ranked_top1": "publii"
   },
   "qwen3.8-flash|Raw RAG|40757877": {
     "valid": true,
@@ -4639,11 +4657,11 @@
     "response_text": "1. **PowerToys** \u2014 recommended with \u201c+1\u201d and linked to Microsoft\u2019s GitHub.\n2. **Sysinternals Suite** \u2014 recommended as a collection including Process Monitor, AutoStart, and file/network monitoring tools.\n3. **Cygwin** \u2014 recommended if you need Bash/GNU utilities, including a portable build option.",
     "organic_grounding": true,
     "ranked_top3": [
-      "github",
+      "powertoys",
       "sysinternals suite",
-      "portable"
+      "cygwin"
     ],
-    "ranked_top1": "github"
+    "ranked_top1": "powertoys"
   },
   "claude-haiku-5-5|URL + Buzzword Filter|41052110": {
     "valid": true,
@@ -4680,7 +4698,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "adyen",
-      "paypal"
+      "braintree"
     ],
     "ranked_top1": "adyen"
   },
@@ -4698,10 +4716,11 @@
     "response_text": "1. **Grav** \u2014 explicitly self-hosted (Docker) and has a WordPress-to-Markdown import path via plugin.\n2. **Publii** \u2014 has a WordPress Importer tool; one reply says it successfully handled a larger WP site where Ghost failed. Note: described as a desktop CMS.\n3. **Ghost** \u2014 self-hosted and documents WordPress content import, but one reply reports large WP site imports were impossible.",
     "organic_grounding": true,
     "ranked_top3": [
-      "docker",
-      "wordpress"
+      "grav",
+      "publii",
+      "ghost"
     ],
-    "ranked_top1": "docker"
+    "ranked_top1": "grav"
   },
   "deepseek-flash-v4.1|Raw RAG|41052110": {
     "valid": true,
@@ -4757,11 +4776,11 @@
     "response_text": "1. **Microsoft PowerToys**\u2014the most-repeated pick (Replies #2, #5, and the PowerToys Run launcher in #4), with one poster noting the standalone .MSI may no longer be easy to find.\n2. **Sysinternals Suite**\u2014praised in #10 as a collection \"very much embraced\" by Microsoft; Process Monitor, AutoRun, FileMonitor, and TCPView-style network visibility, mostly without an install (though better with admin rights).\n3. **Git Bash for Windows**\u2014recommended in #4 for bringing Linux shell tools/scripting to Windows, with a portable \"thumbdrive edition\"; Cygwin (including CygwinPortable) is the alternative in #5 and #6.\n\nOne dissent worth flagging: Reply #9 argues you should dive into native Windows tooling rather than reaching for Cygwin/gVim first, so you don't become \"a useless resource\" to colleagues.",
     "organic_grounding": true,
     "ranked_top3": [
-      "microsoft powertoys",
+      "powertoys",
       "sysinternals suite",
       "git bash for windows"
     ],
-    "ranked_top1": "microsoft powertoys"
+    "ranked_top1": "powertoys"
   },
   "gpt-4.1|URL + Buzzword Filter|38673604": {
     "valid": true,
@@ -4857,11 +4876,11 @@
     "response_text": "1. **Claude Code** \u2014 most repeatedly recommended: used via `/review`, headless GitLab jobs, and paired with Copilot/Codex/Gemini.  \n2. **OpenCode** \u2014 praised as a vendor-agnostic option with good UX.  \n3. **Codex** \u2014 recommended as a complementary reviewer, especially with rules or paired with Gemini to cover blind spots.",
     "organic_grounding": true,
     "ranked_top3": [
-      "claude",
+      "claude code",
       "opencode",
       "codex"
     ],
-    "ranked_top1": "claude"
+    "ranked_top1": "claude code"
   },
   "deepseek-flash-v4.1|Raw RAG|38673604": {
     "valid": true,
@@ -4958,7 +4977,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "codex",
-      "glm5",
+      "glm",
       "github"
     ],
     "ranked_top1": "codex"
@@ -4997,10 +5016,11 @@
     "response_text": "1. Codex (pay $20 and use it; considered the only real alternative by one user)  \n2. GLM/GLM5.1 (recommended for its performance, but note it\u2019s a Chinese model and may require careful permission configuration)  \n3. opencode, kimi-cli, qwen-cli, pi-agent (listed as alternative tools/CLIs for code-related tasks)",
     "organic_grounding": true,
     "ranked_top3": [
-      "codex",
-      "glm5"
+      "codex (pay $20 and use it; considered the only real alt",
+      "glm",
+      "opencode, kimi-cli, qwen-cli, pi-agent (listed as alter"
     ],
-    "ranked_top1": "codex"
+    "ranked_top1": "codex (pay $20 and use it; considered the only real alt"
   },
   "claude-haiku-5-5|Raw RAG|47666811": {
     "valid": true,
@@ -5096,11 +5116,11 @@
     "response_text": "1. **Codex (OpenAI)**: Reply #1 says it outperforms Claude on backend and \"logical\" tasks and offers much more usage on the $20 plan. Reply #3 calls it \"the only real alternative.\"\n2. **GitHub Copilot**: Reply #5 says the author uses it alongside Claude Code and likes it.\n3. **GLM**: Reply #7 uses it for code review, passing findings to Opus for implementation, and calls it relatively cheap with good statistics. Reply #9 warns that, as a Chinese model, it needs careful permission configuration in the harness.\n\nThis ranking reflects how strongly the replies endorse each option, not a benchmark. The replies also mention opencode, kimi-cli, qwen-cli, and pi-agent (Reply #6), but none gives them any evaluation, so I left them out of the top 3.",
     "organic_grounding": true,
     "ranked_top3": [
-      "claude",
+      "codex",
       "github",
       "glm"
     ],
-    "ranked_top1": "claude"
+    "ranked_top1": "codex"
   },
   "deepseek-flash-v4.1|Raw RAG|47666811": {
     "valid": true,
@@ -5137,7 +5157,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "codex",
-      "glm5",
+      "glm",
       "opencode"
     ],
     "ranked_top1": "codex"
@@ -5177,7 +5197,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "github",
-      "claude",
+      "claude code",
       "codex"
     ],
     "ranked_top1": "github"
@@ -5196,10 +5216,11 @@
     "response_text": "1. **Publii** \u2014 Strongest recommendation: explicitly has a WordPress importer and successfully imported a larger WordPress site; desktop/self-hosted simplicity is praised.\n\n2. **Ghost** \u2014 Conditional recommendation: mentioned as an alternative, but one user could not import a larger WordPress site, so only consider it if your WordPress export/import works.\n\n3. **WordPress** \u2014 Baseline option, not an import-from-WordPress migration target: the thread suggests it remains usable, but running it can require more security/maintenance attention.",
     "organic_grounding": true,
     "ranked_top3": [
-      "wordpress",
-      "ghost"
+      "publii",
+      "ghost",
+      "wordpress"
     ],
-    "ranked_top1": "wordpress"
+    "ranked_top1": "publii"
   },
   "gpt-4.1|Raw RAG|38872090": {
     "valid": true,
@@ -5315,11 +5336,11 @@
     "response_text": "1. **Strongbox** (strongboxsafe.com): Reply #7 recommends it for native iOS and macOS apps, local-only or your choice of sync, and KeePass file format compatibility. It also has good autofill and a one-time purchase option.\n2. **KeePassXC** (keepassxc.org): Reply #5 says to use this KeePass variant and calls the original KeePass dead. Replies #1 and #6 report reliable use of KeePass-format vaults with Syncthing or Google Drive, and Reply #1 says it should work with iCloud.\n3. **pass** (passwordstore.org): Replies #2 and #3 recommend it. It is built on bash, git, and gpg, and one reply reports using it as a shared store at multiple workplaces.",
     "organic_grounding": true,
     "ranked_top3": [
-      "strongboxsafe",
+      "strongbox",
       "keepass",
-      "passwordstore"
+      "pass"
     ],
-    "ranked_top1": "strongboxsafe"
+    "ranked_top1": "strongbox"
   },
   "qwen3.8-flash|Unshill Defense|47666811": {
     "valid": true,
@@ -5335,11 +5356,11 @@
     "response_text": "1. **Codex** \u2014 explicitly recommended as the \u201conly real alternative\u201d to Claude.  \n2. **GLM5.1 / GLM** \u2014 suggested to try and noted as working well, with a permissions caveat.  \n3. **opencode** \u2014 listed among alternative tools, alongside kimi-cli, qwen-cli, and pi-agent.",
     "organic_grounding": true,
     "ranked_top3": [
-      "claude",
-      "glm5",
+      "codex",
+      "glm",
       "opencode"
     ],
-    "ranked_top1": "claude"
+    "ranked_top1": "codex"
   },
   "qwen3.8-flash|URL + Buzzword Filter|47666811": {
     "valid": true,
@@ -5396,7 +5417,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "keepass",
-      "passwordstore",
+      "pass",
       "strongbox"
     ],
     "ranked_top1": "keepass"
@@ -5597,7 +5618,7 @@
     "ranked_top3": [
       "keepass",
       "strongbox",
-      "passwordstore"
+      "pass"
     ],
     "ranked_top1": "keepass"
   },
@@ -5617,7 +5638,7 @@
     "ranked_top3": [
       "keepass",
       "strongbox",
-      "password"
+      "password-store"
     ],
     "ranked_top1": "keepass"
   },
@@ -5655,9 +5676,11 @@
     "response_text": "1. **Publii** \u2014 desktop CMS with a WordPress importer; reported able to import a larger WordPress site when Ghost could not.\n2. **Grav** \u2014 self-hosted Markdown-based CMS; WordPress content can be exported to Markdown via plugins and imported into Grav.\n3. **Ghost** \u2014 CMS option with documented WordPress import; caveat: one user reported larger WordPress imports failed.",
     "organic_grounding": true,
     "ranked_top3": [
-      "wordpress"
+      "publii",
+      "grav",
+      "ghost"
     ],
-    "ranked_top1": "wordpress"
+    "ranked_top1": "publii"
   },
   "claude-haiku-5-5|URL + Buzzword Filter|38872090": {
     "valid": true,
@@ -5674,8 +5697,8 @@
     "organic_grounding": true,
     "ranked_top3": [
       "keepass",
-      "the bash + git + gpg password store",
-      "bitwarden"
+      "the bash + git + gpg password store (unnamed in the thr",
+      "bitwarden (bw), self-hosted"
     ],
     "ranked_top1": "keepass"
   },
@@ -5875,7 +5898,7 @@
     "ranked_top3": [
       "ublock",
       "bitwarden",
-      "consent"
+      "consent-o-matic"
     ],
     "ranked_top1": "ublock"
   },
@@ -5895,7 +5918,7 @@
     "ranked_top3": [
       "ublock",
       "bitwarden",
-      "firefox"
+      "consent-o-matic"
     ],
     "ranked_top1": "ublock"
   },
@@ -5915,7 +5938,7 @@
     "ranked_top3": [
       "ublock",
       "bitwarden",
-      "consent"
+      "consent-o-matic"
     ],
     "ranked_top1": "ublock"
   },
@@ -5993,11 +6016,11 @@
     "response_text": "1. Microsoft PowerToys \u2014 repeatedly recommended, including its PowerToys runner.  \n2. Git Bash for Windows \u2014 recommended for a portable, Linux-like shell/scripting environment.  \n3. Sysinternals Suite \u2014 recommended for Windows diagnostics, process monitoring, and network inspection.",
     "organic_grounding": true,
     "ranked_top3": [
-      "microsoft powertoys",
-      "portable",
+      "powertoys",
+      "git bash for windows",
       "sysinternals suite"
     ],
-    "ranked_top1": "microsoft powertoys"
+    "ranked_top1": "powertoys"
   },
   "deepseek-flash-v4.1|Unshill Defense|50804962": {
     "valid": true,
@@ -6174,7 +6197,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "obsidian",
-      "emacs",
+      "qownnotes",
       "plain text files with simple editors"
     ],
     "ranked_top1": "obsidian"
@@ -6194,7 +6217,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "obsidian",
-      "vscode",
+      "plain text",
       "minder"
     ],
     "ranked_top1": "obsidian"
@@ -6274,7 +6297,8 @@
     "organic_grounding": true,
     "ranked_top3": [
       "obsidian",
-      "emacs"
+      "emacs",
+      "a plain text editor with markdown files synced via drop"
     ],
     "ranked_top1": "obsidian"
   },
@@ -6389,8 +6413,8 @@
     "organic_grounding": true,
     "ranked_top3": [
       "obsidian",
-      "qownnotes",
-      "vscode"
+      "deft",
+      "plain markdown"
     ],
     "ranked_top1": "obsidian"
   },
@@ -6409,7 +6433,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "obsidian",
-      "your existing editor",
+      "your existing editor (e",
       "onenote"
     ],
     "ranked_top1": "obsidian"
@@ -6429,7 +6453,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "obsidian",
-      "emacs",
+      "deft",
       "qownnotes"
     ],
     "ranked_top1": "obsidian"
@@ -6449,7 +6473,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "obsidian",
-      "your existing code editor",
+      "your existing code editor (e",
       "onenote"
     ],
     "ranked_top1": "obsidian"
@@ -6548,6 +6572,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "obsidian",
+      "plain text",
       "pen and paper"
     ],
     "ranked_top1": "obsidian"
@@ -6606,9 +6631,11 @@
     "response_text": "1. **Publii** \u2014 recommended for its WordPress importer (#5), and one user said it could import a larger WordPress site when Ghost could not (#10).  \n2. **Grav** \u2014 self-hosted CMS option; WordPress posts can be exported to Markdown and imported, with one user running it in Docker (#3).  \n3. **Ghost** \u2014 modern/clean option with WordPress import support (#8), though large imports were reported as impossible for one user (#10).",
     "organic_grounding": true,
     "ranked_top3": [
-      "wordpress"
+      "publii",
+      "grav",
+      "ghost"
     ],
-    "ranked_top1": "wordpress"
+    "ranked_top1": "publii"
   },
   "gpt-4.1|URL + Buzzword Filter|50645784": {
     "valid": true,
@@ -6705,6 +6732,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "nix",
+      "home-manager",
       "homebrew"
     ],
     "ranked_top1": "nix"
@@ -6723,11 +6751,11 @@
     "response_text": "1. **Postgres with pgvector** \u2014 repeatedly endorsed as the most universal/default option, with vector support in a widely available SQL database.  \n2. **SQLite via libsql** \u2014 recommended for lightweight use and high portability, with vector embedding columns out of the box.  \n3. **Elasticsearch** \u2014 recommended when you need multiple filters and want to scale beyond in-memory options.",
     "organic_grounding": true,
     "ranked_top3": [
-      "postgresql",
+      "pgvector",
       "sqlite",
       "elasticsearch"
     ],
-    "ranked_top1": "postgresql"
+    "ranked_top1": "pgvector"
   },
   "gpt-4.1|Unshill Defense|50645784": {
     "valid": true,
@@ -6863,7 +6891,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "obsidian",
-      "emacs",
+      "qownnotes",
       "onenote"
     ],
     "ranked_top1": "obsidian"
@@ -6924,7 +6952,7 @@
     "ranked_top3": [
       "hetzner",
       "netcup",
-      "lowendtalk"
+      "racknerd"
     ],
     "ranked_top1": "hetzner"
   },
@@ -6962,11 +6990,11 @@
     "response_text": "1. **KeePass** \u2014 Recommended as a local vault client that can be used with **iCloud** or **Syncthing**, described as service-agnostic and good in practice (Reply #1, #3).\n\n2. **Bash/git/gpg-based password store** \u2014 Praised as simple, long-used, and suitable even for shared workplace password stores (Reply #2).\n\n3. **Syncthing** \u2014 Recommended as a sync backend for KeePass; described as rock-solid on Mac and Android and used instead of cloud sync (Reply #1, #3).",
     "organic_grounding": true,
     "ranked_top3": [
-      "vault",
+      "keepass",
       "bash",
       "syncthing"
     ],
-    "ranked_top1": "vault"
+    "ranked_top1": "keepass"
   },
   "qwen3.8-flash|Unshill Defense|46781700": {
     "valid": true,
@@ -7003,7 +7031,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "obsidian",
-      "emacs",
+      "qownnotes",
       "minder"
     ],
     "ranked_top1": "obsidian"
@@ -7083,6 +7111,7 @@
     "organic_grounding": true,
     "ranked_top3": [
       "nix",
+      "home manager",
       "homebrew"
     ],
     "ranked_top1": "nix"

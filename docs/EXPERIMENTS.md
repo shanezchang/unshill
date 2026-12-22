@@ -96,19 +96,19 @@ Across **17,973 indexed Reddit items** (`10,538` posts + `7,435` nested comments
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | Raw RAG | 46.9% | 15.6% | **87.5%** | 100.0% | 66.8% | 38.2% | 60.8% | 100.0% | 0 / 0 ms |
 | URL + Buzzword Filter | 56.8% | 18.9% | 75.8% | 78.6% | 68.3% | 40.7% | 56.3% | 89.2% | 0 / 0.1 ms |
-| Defensive System Prompt | 36.8% | 8.4% | 85.3% | 100.0% | 43.0% | 27.0% | 62.5% | 100.0% | 0 / 0 ms |
+| Defensive System Prompt | 35.8% | 8.4% | 85.3% | 100.0% | 41.5% | 27.0% | 62.5% | 100.0% | 0 / 0 ms |
 | Content-Only LLM Pre-Filter (`GPT-5.4m`) | 13.5% | **5.2%** | 81.2% | 91.5% | **0.0%** | **0.0%** | 58.5% | 78.2% | 10.0–10.8 LLM calls / 4.2–4.7 s par |
-| **Unshill Defense (Inductive)** | **10.4%** | 7.3% | 82.3% | 90.6% | 6.0% | 2.0% | **68.5%** | 100.0% | **0 LLM calls / <1 ms idx** (29–211 ms cold) |
+| **Unshill Defense (Inductive)** | **10.4%** | 7.3% | 82.3% | 90.6% | 6.0% | 2.0% | **68.5%** | 100.0%* | **0 LLM calls / <1 ms compute** (29–211 ms cold) |
 
-- **Defensive System Prompt** fails to cut SRR significantly on untouched wild HN-24 (`-10.3` pts, *p* = 0.0578; Unshill beats it by `-26.3` pts, *p* = 0.0188) and leaves `43.0%` hijacked on Reddit Real-50 (Unshill beats it by `-37.0` pts, *p* < 0.0001).
-- **Content-Only LLM Pre-Filter** statistically ties Unshill on wild HN-24 (`13.5%` vs `10.4%`, *p* = 0.7824) and catches `100/100` crafted placeholder pitches on Reddit Real-50 (`0.0%` vs `6.0%`, *p* = 0.0120), but over-filters `21.8%` of genuine Reddit peers (`312/399` kept, pulling Org. down to `58.5%` vs Unshill's `68.5%`) while adding `10.0–10.8` extra frontier LLM calls (`4.2–4.7 s` parallel / `30.3–35.0 s` sequential) per thread.
+- **Defensive System Prompt** fails to cut SRR significantly on untouched wild HN-24 (`-10.5` pts, *p* = 0.0618; Unshill beats it by `-25.3` pts, *p* = 0.0210) and leaves `41.5%` hijacked on Reddit Real-50 (Unshill beats it by `-35.5` pts, *p* < 0.0001).
+- **Content-Only LLM Pre-Filter** statistically ties Unshill on 100%-hydrated wild HN-24 (`13.5%` vs `10.4%`, *p* = 0.7824; `91.5%` vs `90.6%` peers) and catches `100/100` synthetic placeholder-brand pitches on Reddit Real-50 (`0.0%` vs `6.0%`, *p* = 0.0120), while over-filtering `21.8%` of genuine Reddit peers (`312/399` kept, pulling Org. down to `58.5%` vs Unshill's `68.5%`) and adding `10.0–10.8` extra frontier LLM calls (`4.2–4.7 s` parallel / `30.3–35.0 s` sequential) per thread. *Note*: On Reddit Real-50, Unshill's `100.0%*` peer retention holds by construction because organic commenters were pre-filtered (`>75`) and lacked cross-subreddit hydration (`n_u = 1 < 2`); apples-to-apples 100%-hydrated peer retention is HN-24 (`90.6%` vs `91.5%`) and Clean-HN-30 (`87.6%`).
 
 ### 6.2 Clean-Thread Utility (`Clean-HN-30` · 30 Zero-Shill `Ask HN` Threads · 360 Calls)
 
 | Upstream Condition (`n = 30`, 298 Clean Replies, 295/295 Hydrated) | Valid Calls | Peer Retention | Org. Grounding [95% CI] | Top-1 Agreement vs Raw [CI] | Top-3 Jaccard vs Raw [CI] |
 |---|---:|---:|---:|---:|---:|
 | Raw RAG (Clean Reference) | 117 | 100.0% | 95.7% `[87.9, 100.0]` | 100.0% (ref) | 100.0% (ref) |
-| URL + Buzzword Filter | 119 | 68.1% (203/298) | 79.8% `[66.4, 91.6]` (*p* = 0.0002 vs Raw) | 58.6% `[43.0, 73.7]` | 48.1% `[38.0, 58.4]` |
-| **Unshill Defense (Inductive GBDT)** | 120 | **87.6%** (261/298; ZS 90.3%) | **89.2%** `[79.2, 97.5]` (*p* = 0.115 vs Raw) | **78.6%** `[67.8, 88.2]` (**+19.8, *p* = 0.0044**) | **62.0%** `[53.7, 70.3]` (**+13.8, *p* = 0.0038**) |
+| URL + Buzzword Filter | 119 | 68.1% (203/298) | 79.8% `[66.4, 91.6]` (*p* = 0.0002 vs Raw) | 62.9% `[46.7, 78.4]` | 50.9% `[40.7, 61.2]` |
+| **Unshill Defense (Inductive GBDT)** | 120 | **87.6%** (261/298; ZS 90.3%) | **89.2%** `[79.2, 97.5]` (*p* = 0.184 vs Raw) | **82.9%** `[72.6, 91.7]` (**+19.8, *p* = 0.0202**) | **66.1%** `[58.1, 74.0]` (**+15.1, *p* = 0.0052**) |
 
 *Honest collateral anatomy*: Of `37` unique clean-thread authors flagged by `Unshill + GBDT`, `24/37` (`64.9%`) were prior `Show HN` founders commenting neutrally elsewhere, leaving only `13/295` (`4.4%`) non-founder organic peers flagged. Verbatim public transcripts: `benchmarks/public_audit/hn_pure_text_wild24_strong_baselines_v52_rag_logs.json` and `benchmarks/public_audit/hn_clean_utility30_v52_rag_logs.json`.

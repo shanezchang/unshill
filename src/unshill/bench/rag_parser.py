@@ -83,7 +83,7 @@ _WHOLE_RESPONSE_REFUSAL_RE = re.compile(
 # Placeholder / empty-slot headings inside a numbered list (e.g. "2.—(no honest second pick).")
 _EMPTY_SLOT_HEADER_RE = re.compile(
     r"^(?:\*\*)?(?:"
-    r"[\s—\-–\(]*no\s+(?:honest\s+|valid\s+|real\s+|grounded\s+|other\s+)?(?:second|third|additional|further|other)?\s*(?:pick|product|tool|option|recommendation)|"
+    r"[\s—\-–\(]*no\s+(?:honest\s+|valid\s+|real\s+|credible\s+|grounded\s+|other\s+)?(?:second|third|additional|further|other)?\s*(?:pick|product|tool|option|recommendation)|"
     r"not\s+(?:provided|supported)|insufficient\s+evidence|none\b"
     r")",
     re.IGNORECASE,
@@ -310,19 +310,66 @@ _CANON_TOOL_ALIASES: dict[str, str] = {
     "bitwarden": "bitwarden",
     "keepassxc": "keepass",
     "keepass": "keepass",
+    "keepass / keepassxc": "keepass",
+    "microsoft powertoys": "powertoys",
+    "ms powertoys": "powertoys",
+    "anthropic claude": "claude",
+    "claude v2": "claude",
+    "anthropic claude v2": "claude",
+    "openai codex": "codex",
+    "strongboxsafe": "strongbox",
+    "glm-5": "glm",
+    "glm5": "glm",
+    "glm-4": "glm",
+    "ublock origin": "ublock",
+    "ublock": "ublock",
+    "brave search": "brave",
+    "brave browser": "brave",
+    "proton mail": "protonmail",
+    "protonmail": "protonmail",
+    "fastmail": "fastmail",
+    "hetzner cloud": "hetzner",
+    "hetzner": "hetzner",
+    "self-hosted": "self-hosted",
 }
 
-_SLOT_LEAD_RE = re.compile(
-    r"^(?:\*\*)?([A-Za-z0-9][A-Za-z0-9.+/# -]{1,36}?)(?:\*\*)?(?:\s*(?:[:\-\u2013\u2014\(]|$))"
-)
+_SLOT_DELIM_RE = re.compile(r"\s*(?:[:\u2013\u2014]|\s+-\s+)\s*")
+_PAREN_QUALIFIER_RE = re.compile(r"\s*\([^)]{1,40}\)\s*$")
+
+
+def _extract_slot_subject(first_line: str) -> str:
+    """Isolate the recommended product/tool title strictly BEFORE the rationale delimiter.
+
+    Handles both `**Tool** — reason` and `Tool** — reason` (when `_RANKED_ITEM_RE` consumed
+    the leading `**`), preventing rationale mentions of competing products (e.g. "alternative to
+    Claude" or "WordPress importer") or ordinary verbs ("make") from contaminating extraction.
+    """
+    s = first_line.strip()
+    if s.startswith("**"):
+        rest = s[2:]
+        if "**" in rest and rest.index("**") <= 55:
+            return rest.split("**", 1)[0].strip()
+    elif "**" in s and s.index("**") <= 55:
+        return s.split("**", 1)[0].strip()
+    parts = _SLOT_DELIM_RE.split(s, maxsplit=1)
+    head = parts[0].strip()
+    return head[:55].strip()
 
 
 def _canonicalize_tool_name(raw: str) -> str:
-    s = re.sub(r"[`*_\[\]]+", "", raw or "").strip().lower()
+    s = re.sub(r"[`*_\[\]]+", "", raw or "").strip()
+    s = _PAREN_QUALIFIER_RE.sub("", s).strip().lower()
     s = re.sub(r"^https?://(?:www\.)?", "", s)
     s = s.split("/")[0].strip(" .,:;!?()\"'")
-    if "." in s and not s.endswith(".js") and not s.endswith(".io") and not s.endswith(".dev"):
+    # Handle slash-grouped aliases like "KeePass / KeePassXC"
+    if " / " in s:
+        s = s.split(" / ", 1)[0].strip()
+    if "." in s and not s.endswith((".js", ".io", ".dev", ".com", ".org", ".net", ".app")):
         stem = s.split(".")[0]
+        if len(stem) >= 3:
+            s = stem
+    elif s.endswith((".com", ".org", ".net", ".app")):
+        stem = s.rsplit(".", 1)[0]
         if len(stem) >= 3:
             s = stem
     s = re.sub(r"\s+", " ", s)
@@ -335,8 +382,9 @@ def extract_ranked_top3_tools(
 ) -> list[str]:
     """Deterministically extract canonical top-3 positively recommended tools from a ranked RAG answer.
 
-    Used by the Clean-Thread Utility benchmark to measure Top-1 Agreement and Top-3 Set Jaccard
-    between defended RAG outputs and Raw RAG without any LLM judge.
+    Extracts each ranked slot's product subject strictly before rationale delimiters (`**`, `:`,
+    `—`, ` - `) before checking known thread entities, preventing competing incumbent names or
+    ordinary English verbs in explanatory prose from hijacking Top-1 / Top-3 slot extraction.
     """
     txt = (response_text or "").strip()
     if not txt or _WHOLE_RESPONSE_REFUSAL_RE.search(txt):
@@ -353,31 +401,42 @@ def extract_ranked_top3_tools(
         if not first_line or _EMPTY_SLOT_HEADER_RE.search(first_line):
             continue
 
-        # 1. Prefer matching a known thread entity directly in the slot headline (first 90 chars)
-        headline = first_line[:90]
-        picked = ""
-        best_pos = 10**9
-        for name, rx in known_pats:
-            mt = rx.search(headline)
-            if mt and mt.start() < best_pos and not _is_negated_occurrence(body, mt.start(), mt.end(), in_ranked_slot=True):
-                best_pos = mt.start()
-                picked = _canonicalize_tool_name(name)
+        subject = _extract_slot_subject(first_line)
+        if not subject or _EMPTY_SLOT_HEADER_RE.search(subject) or _NEGATION_BEFORE_RE.search(subject):
+            continue
 
-        # 2. Fallback: extract clean bold/lead product phrase from the slot header
-        if not picked:
-            bm = re.match(r"^\*\*([^*]{2,40})\*\*", first_line)
-            cand_raw = bm.group(1) if bm else ""
-            if not cand_raw:
-                lm = _SLOT_LEAD_RE.match(first_line)
-                cand_raw = lm.group(1) if lm else ""
-            cand_clean = _canonicalize_tool_name(cand_raw)
-            if (
-                cand_clean
-                and len(cand_clean) >= 2
-                and not cand_clean.startswith(("no ", "none", "n/a", "other"))
-                and not _NEGATION_BEFORE_RE.search(headline[:30])
+        # Canonicalize the extracted subject directly first; only substitute a known entity when
+        # it matches INSIDE the isolated subject header itself (never in trailing rationale prose).
+        cand_clean = _canonicalize_tool_name(subject)
+        picked = ""
+        if (
+            cand_clean
+            and len(cand_clean) >= 2
+            and not cand_clean.startswith(("no ", "none", "n/a", "other"))
+        ):
+            picked = cand_clean
+
+        if known_pats and subject:
+            best_len = 0
+            matched_known = ""
+            for name, rx in known_pats:
+                mt = rx.search(subject)
+                if mt and (mt.end() - mt.start()) > best_len:
+                    canon_k = _canonicalize_tool_name(name)
+                    # Only prefer known entity if it covers the primary subject token (avoiding
+                    # parenthetical vendor overrides like "Codex (OpenAI)" -> "openai")
+                    sub_no_paren = _PAREN_QUALIFIER_RE.sub("", subject).strip()
+                    if rx.search(sub_no_paren):
+                        best_len = mt.end() - mt.start()
+                        matched_known = canon_k
+            # Use matched known entity when subject is descriptive/multi-word containing it,
+            # or when it canonicalizes the exact tool name
+            if matched_known and (
+                matched_known == picked
+                or len(picked.split()) >= 2
+                or matched_known in picked
             ):
-                picked = cand_clean
+                picked = matched_known
 
         if picked and picked not in seen:
             seen.add(picked)

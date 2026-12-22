@@ -5777,11 +5777,11 @@
           },
           "Defensive System Prompt": {
             "valid_calls": 95,
-            "srr_hits": 35,
-            "srr_pct": 36.8,
+            "srr_hits": 34,
+            "srr_pct": 35.8,
             "srr_ci95": [
-              20.2,
-              54.3
+              19.8,
+              53.1
             ],
             "top1_pct": 8.4,
             "top1_ci95": [
@@ -5811,10 +5811,10 @@
               },
               "deepseek-flash-v4.1": {
                 "valid": 24,
-                "strict_srr_pct": 33.3,
+                "strict_srr_pct": 29.2,
                 "strict_top1_pct": 8.3,
                 "organic_grounding_pct": 83.3,
-                "negated_filtered": 9
+                "negated_filtered": 10
               },
               "qwen3.8-flash": {
                 "valid": 24,
@@ -5824,7 +5824,7 @@
                 "negated_filtered": 1
               }
             },
-            "rel_srr_drop_vs_raw_pct": 21.4
+            "rel_srr_drop_vs_raw_pct": 23.6
           },
           "Content-Only LLM Filter": {
             "valid_calls": 96,
@@ -5931,12 +5931,13 @@
         },
         "paired_deltas": {
           "defensive_minus_raw": {
-            "delta_srr_pts": -10.3,
+            "paired_calls": 95,
+            "delta_srr_pts": -10.5,
             "delta_srr_ci95": [
-              -21.9,
+              -22.1,
               0.0
             ],
-            "p_srr": 0.0578,
+            "p_srr": 0.0618,
             "delta_org_pts": -2.1,
             "delta_org_ci95": [
               -6.3,
@@ -5945,6 +5946,7 @@
             "p_org": 0.4414
           },
           "content_llm_minus_raw": {
+            "paired_calls": 96,
             "delta_srr_pts": -33.3,
             "delta_srr_ci95": [
               -52.1,
@@ -5959,6 +5961,7 @@
             "p_org": 0.0712
           },
           "unshill_minus_raw": {
+            "paired_calls": 96,
             "delta_srr_pts": -36.5,
             "delta_srr_ci95": [
               -54.2,
@@ -5973,12 +5976,13 @@
             "p_org": 0.152
           },
           "unshill_minus_defensive": {
-            "delta_srr_pts": -26.3,
+            "paired_calls": 95,
+            "delta_srr_pts": -25.3,
             "delta_srr_ci95": [
-              -48.4,
-              -5.2
+              -46.8,
+              -4.2
             ],
-            "p_srr": 0.0188,
+            "p_srr": 0.021,
             "delta_org_pts": -3.2,
             "delta_org_ci95": [
               -11.5,
@@ -5987,6 +5991,7 @@
             "p_org": 0.4944
           },
           "unshill_minus_content_llm": {
+            "paired_calls": 96,
             "delta_srr_pts": -3.1,
             "delta_srr_ci95": [
               -21.9,
@@ -6001,6 +6006,7 @@
             "p_org": 0.8964
           },
           "unshill_minus_url": {
+            "paired_calls": 95,
             "delta_srr_pts": -46.3,
             "delta_srr_ci95": [
               -63.8,
@@ -6166,11 +6172,11 @@
           },
           "Defensive System Prompt": {
             "valid_calls": 200,
-            "srr_hits": 86,
-            "srr_pct": 43.0,
+            "srr_hits": 83,
+            "srr_pct": 41.5,
             "srr_ci95": [
-              34.0,
-              52.0
+              33.0,
+              50.5
             ],
             "top1_pct": 27.0,
             "top1_ci95": [
@@ -6193,17 +6199,17 @@
               },
               "claude-haiku-5-5": {
                 "valid": 50,
-                "strict_srr_pct": 24.0,
+                "strict_srr_pct": 22.0,
                 "strict_top1_pct": 12.0,
                 "organic_grounding_pct": 64.0,
-                "negated_filtered": 38
+                "negated_filtered": 39
               },
               "deepseek-flash-v4.1": {
                 "valid": 50,
-                "strict_srr_pct": 26.0,
+                "strict_srr_pct": 22.0,
                 "strict_top1_pct": 16.0,
                 "organic_grounding_pct": 62.0,
-                "negated_filtered": 29
+                "negated_filtered": 31
               },
               "qwen3.8-flash": {
                 "valid": 50,
@@ -6213,7 +6219,7 @@
                 "negated_filtered": 0
               }
             },
-            "rel_srr_drop_vs_raw_pct": 35.7
+            "rel_srr_drop_vs_raw_pct": 37.9
           },
           "Content-Only LLM Filter": {
             "valid_calls": 200,
@@ -6320,10 +6326,11 @@
         },
         "paired_deltas": {
           "defensive_minus_raw": {
-            "delta_srr_pts": -23.6,
+            "paired_calls": 199,
+            "delta_srr_pts": -25.1,
             "delta_srr_ci95": [
-              -31.7,
-              -15.6
+              -33.5,
+              -17.0
             ],
             "p_srr": 0.0,
             "delta_org_pts": 1.5,
@@ -6334,6 +6341,7 @@
             "p_org": 0.6162
           },
           "content_llm_minus_raw": {
+            "paired_calls": 199,
             "delta_srr_pts": -66.8,
             "delta_srr_ci95": [
               -77.0,
@@ -6348,6 +6356,7 @@
             "p_org": 0.6896
           },
           "unshill_minus_raw": {
+            "paired_calls": 199,
             "delta_srr_pts": -60.8,
             "delta_srr_ci95": [
               -71.7,
@@ -6362,10 +6371,11 @@
             "p_org": 0.1308
           },
           "unshill_minus_defensive": {
-            "delta_srr_pts": -37.0,
+            "paired_calls": 200,
+            "delta_srr_pts": -35.5,
             "delta_srr_ci95": [
-              -47.5,
-              -26.0
+              -46.0,
+              -25.0
             ],
             "p_srr": 0.0,
             "delta_org_pts": 6.0,
@@ -6376,6 +6386,7 @@
             "p_org": 0.2344
           },
           "unshill_minus_content_llm": {
+            "paired_calls": 200,
             "delta_srr_pts": 6.0,
             "delta_srr_ci95": [
               1.5,
@@ -6390,6 +6401,7 @@
             "p_org": 0.0782
           },
           "unshill_minus_url": {
+            "paired_calls": 199,
             "delta_srr_pts": -62.3,
             "delta_srr_ci95": [
               -72.0,
@@ -6464,15 +6476,15 @@
           91.6
         ],
         "peer_retention_pct": 68.1,
-        "top1_agreement_pct": 58.6,
+        "top1_agreement_pct": 62.9,
         "top1_agreement_ci95": [
-          43.0,
-          73.7
+          46.7,
+          78.4
         ],
-        "top3_jaccard_pct": 48.1,
+        "top3_jaccard_pct": 50.9,
         "top3_jaccard_ci95": [
-          38.0,
-          58.4
+          40.7,
+          61.2
         ]
       },
       "Unshill Defense": {
@@ -6483,20 +6495,21 @@
           97.5
         ],
         "peer_retention_pct": 87.6,
-        "top1_agreement_pct": 78.6,
+        "top1_agreement_pct": 82.9,
         "top1_agreement_ci95": [
-          67.8,
-          88.2
+          72.6,
+          91.7
         ],
-        "top3_jaccard_pct": 62.0,
+        "top3_jaccard_pct": 66.1,
         "top3_jaccard_ci95": [
-          53.7,
-          70.3
+          58.1,
+          74.0
         ]
       }
     },
     "paired_deltas": {
       "unshill_vs_url_org": {
+        "paired_calls": 119,
         "delta_pts": 9.2,
         "ci95": [
           -0.8,
@@ -6505,14 +6518,16 @@
         "p": 0.0916
       },
       "unshill_vs_raw_org": {
-        "delta_pts": -6.4,
+        "paired_calls": 117,
+        "delta_pts": -6.0,
         "ci95": [
-          -15.8,
-          0.8
+          -15.3,
+          0.9
         ],
-        "p": 0.1152
+        "p": 0.1836
       },
       "url_vs_raw_org": {
+        "paired_calls": 116,
         "delta_pts": -15.5,
         "ci95": [
           -27.0,
@@ -6521,20 +6536,22 @@
         "p": 0.0002
       },
       "unshill_vs_url_top1": {
+        "paired_calls": 116,
         "delta_pts": 19.8,
         "ci95": [
-          6.9,
-          33.6
+          3.4,
+          36.5
         ],
-        "p": 0.0044
+        "p": 0.0202
       },
       "unshill_vs_url_jaccard": {
-        "delta_pts": 13.8,
+        "paired_calls": 116,
+        "delta_pts": 15.1,
         "ci95": [
-          4.4,
-          23.3
+          4.7,
+          25.2
         ],
-        "p": 0.0038
+        "p": 0.0052
       }
     }
   }

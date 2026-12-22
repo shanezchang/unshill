@@ -78,17 +78,25 @@ def _binary_subset_metrics(y_true: list[int], scores: list[float], preds: list[i
     f1 = 2 * prec * rec / (prec + rec) if (prec + rec) > 0 else 0.0
     fpr = fp / (fp + tn) if (fp + tn) > 0 else 0.0
 
-    # Exact step-wise Average Precision (PR-AUC) without requiring heavy imports
-    order = sorted(range(len(y_true)), key=lambda i: -scores[i])
+    # Exact grouped-threshold step-wise Average Precision (bit-identical to sklearn average_precision_score,
+    # completely invariant to tied-score ordering).
     n_pos = sum(y_true)
     pr_auc = 0.0
     if n_pos > 0:
+        by_score: dict[float, list[int]] = collections.defaultdict(list)
+        for s_val, y_val in zip(scores, y_true, strict=True):
+            by_score[float(s_val)].append(int(y_val))
         cum_tp = 0
-        for rank, i in enumerate(order, start=1):
-            if y_true[i] == 1:
-                cum_tp += 1
-                pr_auc += cum_tp / rank
-        pr_auc /= n_pos
+        cum_n = 0
+        prev_rec = 0.0
+        for s_val in sorted(by_score.keys(), reverse=True):
+            grp = by_score[s_val]
+            cum_tp += sum(grp)
+            cum_n += len(grp)
+            rec_k = cum_tp / n_pos
+            prec_k = cum_tp / cum_n
+            pr_auc += (rec_k - prev_rec) * prec_k
+            prev_rec = rec_k
 
     return {
         "n": len(y_true),
@@ -213,8 +221,7 @@ def main() -> int:
         c2 = sum(1 for _, r in accepted if r[tid]["c2"]) * 2 >= n
         c3 = sum(1 for _, r in accepted if r[tid]["c3"]) * 2 >= n
         c4 = sum(1 for _, r in accepted if r[tid]["c4"]) * 2 >= n
-        c3_votes = collections.Counter(_derive_class3(r[tid]["c1"], r[tid]["c3"]) for _, r in accepted)
-        hum_maj[tid] = {"c1": c1, "c2": c2, "c3": c3, "c4": c4, "class3": c3_votes.most_common(1)[0][0]}
+        hum_maj[tid] = {"c1": c1, "c2": c2, "c3": c3, "c4": c4, "class3": _derive_class3(c1, c3)}
 
     vs_llm: dict[str, Any] = {}
     for k in ("c1", "c2", "c3", "c4", "class3"):

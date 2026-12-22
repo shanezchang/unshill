@@ -118,3 +118,18 @@ def test_prolific_grader_filters_failed_attention_and_computes_kappas(tmp_path: 
     assert rep["human_subset_detection_recheck"]["Unshill + GBDT (CV)"]["strict_undisclosed"]["f1_pct"] == 100.0
     assert rep["human_subset_detection_recheck"]["TF-IDF + LogReg (CV)"]["strict_undisclosed"]["recall_pct"] == 50.0
     assert "Inter-Rater Fleiss" in rep["latex_table_snippet"]
+
+
+def test_prolific_grader_tied_score_pr_auc_invariant_to_order() -> None:
+    import importlib.util
+
+    script = pathlib.Path(__file__).resolve().parents[1] / "scripts" / "grade_prolific_human_audit.py"
+    spec = importlib.util.spec_from_file_location("grade_prolific_human_audit", script)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    m1 = mod._binary_subset_metrics([1, 1, 0, 0], [0.5, 0.5, 0.5, 0.5], [1, 1, 1, 1])
+    m2 = mod._binary_subset_metrics([0, 0, 1, 1], [0.5, 0.5, 0.5, 0.5], [1, 1, 1, 1])
+    assert m1["pr_auc"] == 0.5
+    assert m2["pr_auc"] == 0.5
