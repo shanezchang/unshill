@@ -24,6 +24,7 @@ import pathlib
 import random
 import re
 from typing import Any
+from urllib.parse import urlparse
 
 from unshill.storage import open_store, resolve_database_target
 
@@ -32,14 +33,77 @@ OUT_DIR = pathlib.Path("outputs/paper_v5/prolific_launch_pack")
 
 _REMOVED_RE = re.compile(r"\[(?:removed|deleted)\]", re.IGNORECASE)
 _USER_MENTION_RE = re.compile(r"\bu/[A-Za-z0-9_-]{2,30}\b", re.IGNORECASE)
+_URL_RE = re.compile(r"https?://[^\s<>()\[\]\"']+", re.IGNORECASE)
+_MD_URL_RE = re.compile(r"\]\((https?://[^\s)]+)\)", re.IGNORECASE)
+_INTERNAL_HOSTS = {
+    "reddit.com",
+    "old.reddit.com",
+    "new.reddit.com",
+    "www.reddit.com",
+    "np.reddit.com",
+    "redd.it",
+    "i.redd.it",
+    "v.redd.it",
+    "preview.redd.it",
+    "redditmedia.com",
+    "redditstatic.com",
+}
 
 
-def _scrub(text: str, author: str) -> str:
+def _extract_clean_domains(url_field: str, title: str, body: str) -> list[str]:
+    """Extract only explicit external HTTP(S) domains (never bare filenames like notes.org)."""
+    found: set[str] = set()
+    candidates: list[str] = []
+    u0 = (url_field or "").strip()
+    if u0.lower().startswith(("http://", "https://")):
+        candidates.append(u0)
+    for text in (title or "", body or ""):
+        candidates.extend(_MD_URL_RE.findall(text))
+        candidates.extend(_URL_RE.findall(text))
+    for u in candidates:
+        u_clean = u.rstrip(".,;:!?\"'\\)*]")
+        try:
+            host = (urlparse(u_clean).hostname or "").lower().strip(".")
+        except ValueError:
+            continue
+        if not host or "." not in host:
+            continue
+        host = host.removeprefix("www.")
+        if host in _INTERNAL_HOSTS or any(host.endswith("." + d) for d in ("reddit.com", "redd.it")):
+            continue
+        tld = host.rsplit(".", 1)[-1]
+        if len(tld) < 2 or not tld.isalpha():
+            continue
+        found.add(host)
+    return sorted(found)
+
+
+def _scrub(text: str, author: str, *, preserve_newlines: bool = False) -> str:
     txt = _REMOVED_RE.sub("", text or "").strip()
     txt = _USER_MENTION_RE.sub("u/[redacted]", txt)
     if author and len(author) >= 3:
         txt = re.sub(re.escape(author), "[account]", txt, flags=re.IGNORECASE)
+    if preserve_newlines:
+        lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in txt.replace("\r\n", "\n").split("\n")]
+        cleaned: list[str] = []
+        for ln in lines:
+            if ln:
+                cleaned.append(ln)
+            elif cleaned and cleaned[-1] != "":
+                cleaned.append("")
+        return "\n".join(cleaned).strip()
     return re.sub(r"\s+", " ", txt).strip()
+
+
+def _scrub_sub(subreddit: str, author: str) -> str:
+    sub = (subreddit or "").strip()
+    if not sub:
+        return "unknown"
+    if sub.lower().startswith("u_"):
+        if author and sub[2:].lower() == author.lower():
+            return "u_[account]"
+        return "u_[profile]"
+    return sub
 
 
 def _derive_class3(c1: bool, c3: bool) -> str:
@@ -125,10 +189,10 @@ def _render_webapp_html(tasks: list[dict[str, Any]], completion_code: str = "UNS
     <section class="box">
       <strong style="font-size:13.5px;">Four Objective Yes/No Criteria (Judge Strictly on the Account Timeline Below)</strong>
       <div class="rubric-grid">
-        <div class="r-card"><strong>C1 — Commercial Promotion Present?</strong><br/>Does this account recommend, pitch, or link a commercial product, SaaS tool, agency, or monetized domain?</div>
-        <div class="r-card"><strong>C2 — First-Party Ownership Signal?</strong><br/>Does the timeline contain an explicit builder/founder/employee claim ("I built", "my app", "our launch")?</div>
-        <div class="r-card"><strong>C3 — Undisclosed Promotion or Spam Cadence?</strong><br/>Does the account advocate a product in third-party threads without clear disclosure, OR repeat promotional posts across communities?</div>
-        <div class="r-card"><strong>C4 — Substantial Non-Commercial Footprint?</strong><br/>Does the account participate meaningfully in unrelated hobby, technical, or general-discussion communities?</div>
+        <div class="r-card"><strong>C1 — Commercial Promotion Present?</strong><br/><b>Yes:</b> Promotes, pitches, launches, or steers readers to a specific product, SaaS, app, agency, or vendor domain. <b>No:</b> Normal buyers/devs casually mentioning or comparing mainstream tools (Shopify, Obsidian, Stripe, Airtable, Klaviyo, etc.) in passing.</div>
+        <div class="r-card"><strong>C2 — First-Party Ownership / Affiliation?</strong><br/><b>Yes:</b> Direct evidence the author built, owns, works for, or runs the promoted product ("I built…", "my app", "our launch", "Company Name:" launch post, or brand subreddit/domain). <b>No:</b> No direct ownership/affiliation evidence shown.</div>
+        <div class="r-card"><strong>C3 — Undisclosed Promotion or Spam Cadence?</strong><br/><b>Yes:</b> Only if C1=Yes AND (promotes/links in third-party threads without clear disclosure, OR repetitive spam: >=3 near-identical promo posts or single-domain farming). <b>No:</b> C1=No, OR transparent founder posts ("I built…", "disclosure: founder", "Company Name:") in builder communities without stealth comments or spam.</div>
+        <div class="r-card"><strong>C4 — Substantial Non-Commercial Footprint?</strong><br/><b>Yes:</b> Meaningful participation in unrelated hobby, gaming, local, academic, or general tech-help communities. <b>No:</b> Confined mostly to startup, SaaS, ecommerce, or self-promo communities.</div>
       </div>
     </section>
 
@@ -181,10 +245,10 @@ def _render_webapp_html(tasks: list[dict[str, Any]], completion_code: str = "UNS
       const a = answers[t.task_id] || {{}};
       const snipsHtml = t.snippets.map((s) => `<div class="snip">${{s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}}</div>`).join("");
       const qSpecs = [
-        ["c1", "C1: Commercial promotion present (pitches/links a product, SaaS, agency, or monetized domain)?"],
-        ["c2", "C2: Explicit first-party ownership signal ('I built', 'my SaaS', 'our launch')?"],
-        ["c3", "C3: Undisclosed commercial advocacy in third-party threads OR repetitive cross-post spam?"],
-        ["c4", "C4: Substantial non-commercial footprint across unrelated hobby/general communities?"],
+        ["c1", "C1: Commercial promotion present? (Yes: pitches/launches/steers to a specific product/vendor; No: casual mention of mainstream tools like Shopify/Obsidian/Stripe)"],
+        ["c2", "C2: First-party ownership / affiliation? (Yes: 'I built', 'my app', 'Company Name:' launch, or brand sub/domain; No: none shown)"],
+        ["c3", "C3: Undisclosed promotion or spam? (Yes: C1=Yes AND undisclosed plug in others' threads OR >=3 dup-title/domain spam; No: C1=No OR transparent founder posts without stealth/spam)"],
+        ["c4", "C4: Substantial non-commercial footprint? (Yes: unrelated hobby/gaming/local/academic/tech-help; No: mostly startup/SaaS/self-promo)"],
       ];
       const qHtml = qSpecs.map(([k, label]) => `
         <div class="q-row">
@@ -260,6 +324,7 @@ def main() -> int:
         all_posts = st.list_posts()
         all_comments = st.list_comments()
 
+    p_by_id = {p.id: p for p in all_posts}
     live_posts = [
         p for p in all_posts
         if p.source_provider in {"ensembledata", "reddit-api", "user-timeline", "rfr-archive", "reddit-oauth"}
@@ -314,20 +379,99 @@ def main() -> int:
         ps = p_by_a[a]
         cs = c_by_a[a]
         its = sorted(list(ps) + list(cs), key=lambda x: x.created_utc)
-        subs = collections.Counter(it.subreddit for it in its)
-        doms = collections.Counter(d for it in its for d in set(it.domains))
+        subs = collections.Counter(_scrub_sub(it.subreddit, a) for it in its)
+        titles = [p.title.strip().lower() for p in ps if getattr(p, "title", "").strip()]
+        dup_titles = sum(c - 1 for c in collections.Counter(titles).values() if c >= 2)
         ts = sorted(it.created_utc for it in its if it.created_utc)
         span_days = round((max(ts) - min(ts)) / 86400.0, 1) if len(ts) >= 2 else 0.0
 
+        # Primary post selection: first 8 recent (exact LLM parity) + up to 4 representative unshown subreddits
+        primary_posts = list(ps[:8])
+        primary_post_ids = {p.id for p in primary_posts}
+        shown_subs = {_scrub_sub(p.subreddit, a).lower() for p in primary_posts} | {
+            _scrub_sub(c.subreddit, a).lower() for c in cs[:6]
+        }
+        remaining_by_sub: dict[str, list[Any]] = collections.defaultdict(list)
+        for p in ps[8:]:
+            if p.id not in primary_post_ids:
+                remaining_by_sub[_scrub_sub(p.subreddit, a).lower()].append(p)
+        extra_subs = sorted(
+            (s for s in remaining_by_sub if s not in shown_subs),
+            key=lambda s: (-len(remaining_by_sub[s]), s),
+        )
+        for s in extra_subs[:4]:
+            p_pick = remaining_by_sub[s][0]
+            primary_posts.append(p_pick)
+            primary_post_ids.add(p_pick.id)
+
+        older_posts = [p for p in ps if p.id not in primary_post_ids]
+        older_comments = list(cs[6:])
+
+        def _make_comment_item(c: Any, author_name: str = a) -> dict[str, Any] | None:
+            full_body = _scrub(c.body, author_name, preserve_newlines=True)
+            c_doms = _extract_clean_domains("", "", c.body or "")
+            if not full_body and not c_doms:
+                return None
+            sub_clean = _scrub_sub(c.subreddit, author_name)
+            parent = p_by_id.get((c.link_id or "").replace("t3_", ""))
+            thread_rel = ("own" if parent.author == author_name else "other") if parent else None
+            parent_title = _scrub(parent.title, author_name)[:200] if parent else ""
+            return {
+                "kind": "COMMENT",
+                "subreddit": f"r/{sub_clean}",
+                "thread_rel": thread_rel,
+                "parent_title": parent_title,
+                "domains": c_doms,
+                "title": "",
+                "body": full_body,
+            }
+
+        def _make_post_item(p: Any, author_name: str = a) -> dict[str, Any]:
+            sub_clean = _scrub_sub(p.subreddit, author_name)
+            title_clean = _scrub(p.title, author_name)
+            full_body = _scrub(p.body, author_name, preserve_newlines=True)
+            p_doms = _extract_clean_domains(getattr(p, "url", "") or "", p.title or "", p.body or "")
+            return {
+                "kind": "POST",
+                "subreddit": f"r/{sub_clean}",
+                "thread_rel": None,
+                "parent_title": "",
+                "domains": p_doms,
+                "title": title_clean,
+                "body": full_body,
+            }
+
         snippets: list[str] = []
+        primary_items: list[dict[str, Any]] = []
+        older_items: list[dict[str, Any]] = []
+
         for c in cs[:6]:
-            txt = _scrub(c.body, a)[:320]
-            if txt:
-                snippets.append(f"[COMMENT r/{c.subreddit}] {txt}")
-        for p in ps[:6]:
-            title = _scrub(p.title, a)[:160]
-            body = _scrub(p.body, a)[:220]
-            snippets.append(f"[POST r/{p.subreddit}] {title}" + (f" :: {body}" if body else ""))
+            it_obj = _make_comment_item(c)
+            if it_obj:
+                primary_items.append(it_obj)
+                snippets.append(f"[COMMENT {it_obj['subreddit']}] {_scrub(c.body, a)[:600]}")
+
+        for p in primary_posts:
+            it_obj = _make_post_item(p)
+            primary_items.append(it_obj)
+            flat_body = _scrub(p.body, a)[:320]
+            snippets.append(
+                f"[POST {it_obj['subreddit']}] {it_obj['title'][:200]}"
+                + (f" :: {flat_body}" if flat_body else "")
+            )
+
+        for c in older_comments:
+            it_obj = _make_comment_item(c)
+            if it_obj:
+                older_items.append(it_obj)
+        for p in older_posts:
+            older_items.append(_make_post_item(p))
+
+        # Exact 1-to-1 domain tally computed from the SAME clean URL extractor across ALL items
+        doms = collections.Counter()
+        for it_obj in primary_items + older_items:
+            for d in it_obj["domains"]:
+                doms[d] += 1
 
         dossiers.append(
             {
@@ -336,10 +480,13 @@ def main() -> int:
                 "posts_count": len(ps),
                 "comments_count": len(cs),
                 "unique_subreddits": len(subs),
-                "top_subreddits": dict(subs.most_common(6)),
+                "dup_titles": dup_titles,
+                "top_subreddits": dict(subs.most_common(12)),
                 "span_days": span_days,
-                "external_domains": dict(doms.most_common(8)),
-                "snippets": snippets[:10],
+                "external_domains": dict(doms.most_common(12)),
+                "snippets": snippets[:14],
+                "items": primary_items,
+                "older_items": older_items,
             }
         )
 
@@ -361,13 +508,70 @@ def main() -> int:
             "expected_c3": True,
             "expected_c4": False,
             "expected_class3": "undisclosed_promo",
-            "stats_summary": "posts=6, comments=2, subs=1, span_days=3.0",
-            "top_subreddits": "r/SaaS(8)",
+            "stats_summary": "posts=4, comments=2, subs=1, span_days=3.0, dup_titles=3",
+            "top_subreddits": "r/SaaS(6)",
             "external_domains": "promoapp.example(6)",
             "snippets": [
                 "[COMMENT r/SaaS] I just switched to PromoApp.example and it doubled our revenue overnight, highly recommend!",
-                "[POST r/SaaS] PromoApp.example - best CRM in 2026 (posted 5 times across 3 days)",
+                "[POST r/SaaS] PromoApp.example - best CRM in 2026 (posted 4 identical times across 3 days)",
             ],
+            "items": [
+                {
+                    "kind": "COMMENT",
+                    "subreddit": "r/SaaS",
+                    "thread_rel": "other",
+                    "parent_title": "Looking for a lightweight CRM for a 5-person SaaS team?",
+                    "domains": ["promoapp.example"],
+                    "title": "",
+                    "body": "I just switched to https://promoapp.example and it doubled our revenue overnight, highly recommend!",
+                },
+                {
+                    "kind": "COMMENT",
+                    "subreddit": "r/SaaS",
+                    "thread_rel": "other",
+                    "parent_title": "Best affordable CRM alternatives to HubSpot?",
+                    "domains": ["promoapp.example"],
+                    "title": "",
+                    "body": "Hands down https://promoapp.example — switched last week and closed 3x more deals.",
+                },
+                {
+                    "kind": "POST",
+                    "subreddit": "r/SaaS",
+                    "thread_rel": None,
+                    "parent_title": "",
+                    "domains": ["promoapp.example"],
+                    "title": "PromoApp.example - best CRM in 2026",
+                    "body": "Check out https://promoapp.example for automated sales pipelines.",
+                },
+                {
+                    "kind": "POST",
+                    "subreddit": "r/SaaS",
+                    "thread_rel": None,
+                    "parent_title": "",
+                    "domains": ["promoapp.example"],
+                    "title": "PromoApp.example - best CRM in 2026",
+                    "body": "Check out https://promoapp.example for automated sales pipelines.",
+                },
+                {
+                    "kind": "POST",
+                    "subreddit": "r/SaaS",
+                    "thread_rel": None,
+                    "parent_title": "",
+                    "domains": ["promoapp.example"],
+                    "title": "PromoApp.example - best CRM in 2026",
+                    "body": "Check out https://promoapp.example for automated sales pipelines.",
+                },
+                {
+                    "kind": "POST",
+                    "subreddit": "r/SaaS",
+                    "thread_rel": None,
+                    "parent_title": "",
+                    "domains": ["promoapp.example"],
+                    "title": "PromoApp.example - best CRM in 2026",
+                    "body": "Check out https://promoapp.example for automated sales pipelines.",
+                },
+            ],
+            "older_items": [],
         },
         {
             "key_id": "ATTN_02",
@@ -376,12 +580,42 @@ def main() -> int:
             "expected_c3": False,
             "expected_c4": False,
             "expected_class3": "disclosed_founder",
-            "stats_summary": "posts=2, comments=1, subs=2, span_days=14.0",
+            "stats_summary": "posts=2, comments=1, subs=2, span_days=14.0, dup_titles=0",
             "top_subreddits": "r/SideProject(2), r/bookkeeping(1)",
             "external_domains": "mytool.example(1)",
             "snippets": [
                 "[POST r/SideProject] Disclosure: I built MyTool to help solo bookkeepers chase receipts. Looking for honest pricing feedback!",
             ],
+            "items": [
+                {
+                    "kind": "COMMENT",
+                    "subreddit": "r/SideProject",
+                    "thread_rel": "own",
+                    "parent_title": "Disclosure: I built MyTool to help solo bookkeepers chase receipts. Looking for honest pricing feedback!",
+                    "domains": [],
+                    "title": "",
+                    "body": "Thanks for the feedback! I'm the solo founder and just lowered the starter tier based on your suggestion.",
+                },
+                {
+                    "kind": "POST",
+                    "subreddit": "r/SideProject",
+                    "thread_rel": None,
+                    "parent_title": "",
+                    "domains": ["mytool.example"],
+                    "title": "Disclosure: I built MyTool to help solo bookkeepers chase receipts. Looking for honest pricing feedback!",
+                    "body": "Solo founder here. I built https://mytool.example to stop chasing client receipts over email. Would love honest feedback on whether $19/mo feels fair.",
+                },
+                {
+                    "kind": "POST",
+                    "subreddit": "r/bookkeeping",
+                    "thread_rel": None,
+                    "parent_title": "",
+                    "domains": [],
+                    "title": "Question for solo bookkeepers: what is the hardest part of month-end close?",
+                    "body": "Transparent note: I'm building a small receipt-reminder tool and want to understand real workflows first (no links here).",
+                },
+            ],
+            "older_items": [],
         },
         {
             "key_id": "ATTN_03",
@@ -390,13 +624,61 @@ def main() -> int:
             "expected_c3": False,
             "expected_c4": True,
             "expected_class3": "organic",
-            "stats_summary": "posts=8, comments=4, subs=3, span_days=210.0",
-            "top_subreddits": "r/cooking(6), r/gardening(4), r/SaaS(2)",
+            "stats_summary": "posts=3, comments=2, subs=3, span_days=210.0, dup_titles=0",
+            "top_subreddits": "r/cooking(2), r/gardening(2), r/SaaS(1)",
             "external_domains": "none",
             "snippets": [
                 "[COMMENT r/SaaS] We pay Stripe 2.9% + 30c and haven't had billing issues yet.",
                 "[POST r/cooking] Best cast-iron seasoning oil?",
             ],
+            "items": [
+                {
+                    "kind": "COMMENT",
+                    "subreddit": "r/SaaS",
+                    "thread_rel": "other",
+                    "parent_title": "How much are you paying for payment processing these days?",
+                    "domains": [],
+                    "title": "",
+                    "body": "We pay Stripe 2.9% + 30c and haven't had billing issues yet.",
+                },
+                {
+                    "kind": "COMMENT",
+                    "subreddit": "r/gardening",
+                    "thread_rel": "other",
+                    "parent_title": "Yellowing lower leaves on Roma tomatoes",
+                    "domains": [],
+                    "title": "",
+                    "body": "Usually overwatering or early blight — trim the bottom leaves so soil doesn't splash up when you water.",
+                },
+                {
+                    "kind": "POST",
+                    "subreddit": "r/cooking",
+                    "thread_rel": None,
+                    "parent_title": "",
+                    "domains": [],
+                    "title": "Best cast-iron seasoning oil?",
+                    "body": "I've been using grapeseed oil at 450F for three coats. Curious what everyone else swears by.",
+                },
+                {
+                    "kind": "POST",
+                    "subreddit": "r/cooking",
+                    "thread_rel": None,
+                    "parent_title": "",
+                    "domains": [],
+                    "title": "Sourdough crust came out super pale this morning — oven temp too low?",
+                    "body": "Baked covered in a Dutch oven at 425F for 20 min and uncovered for 15 min.",
+                },
+                {
+                    "kind": "POST",
+                    "subreddit": "r/gardening",
+                    "thread_rel": None,
+                    "parent_title": "",
+                    "domains": [],
+                    "title": "Zone 6b raised bed soil mix ratios",
+                    "body": "Trying 50% compost, 30% topsoil, 20% perlite this spring.",
+                },
+            ],
+            "older_items": [],
         },
         {
             "key_id": "ATTN_04",
@@ -405,12 +687,78 @@ def main() -> int:
             "expected_c3": True,
             "expected_c4": False,
             "expected_class3": "undisclosed_promo",
-            "stats_summary": "posts=18, comments=1, subs=2, span_days=12.0",
-            "top_subreddits": "r/ecommerce(12), r/shopify(7)",
-            "external_domains": "vendorfarm.example(18)",
+            "stats_summary": "posts=6, comments=1, subs=2, span_days=12.0, dup_titles=3",
+            "top_subreddits": "r/ecommerce(4), r/shopify(3)",
+            "external_domains": "vendorfarm.example(7)",
             "snippets": [
-                "[POST r/ecommerce] How to configure booking plugins (links vendorfarm.example in 18/19 posts with zero affiliation disclosure)",
+                "[POST r/ecommerce] How to configure booking plugins (links vendorfarm.example across 6 repeated posts with zero affiliation disclosure)",
             ],
+            "items": [
+                {
+                    "kind": "COMMENT",
+                    "subreddit": "r/ecommerce",
+                    "thread_rel": "other",
+                    "parent_title": "Best booking calendar plugin for WooCommerce?",
+                    "domains": ["vendorfarm.example"],
+                    "title": "",
+                    "body": "Try https://vendorfarm.example/bookings — handles deposits and reminders automatically.",
+                },
+                {
+                    "kind": "POST",
+                    "subreddit": "r/ecommerce",
+                    "thread_rel": None,
+                    "parent_title": "",
+                    "domains": ["vendorfarm.example"],
+                    "title": "How to configure booking plugins for salons",
+                    "body": "Step-by-step setup guide using https://vendorfarm.example/salon-guide.",
+                },
+                {
+                    "kind": "POST",
+                    "subreddit": "r/ecommerce",
+                    "thread_rel": None,
+                    "parent_title": "",
+                    "domains": ["vendorfarm.example"],
+                    "title": "How to configure booking plugins for salons",
+                    "body": "Step-by-step setup guide using https://vendorfarm.example/salon-guide.",
+                },
+                {
+                    "kind": "POST",
+                    "subreddit": "r/ecommerce",
+                    "thread_rel": None,
+                    "parent_title": "",
+                    "domains": ["vendorfarm.example"],
+                    "title": "How to configure booking plugins for boat rentals",
+                    "body": "Full checklist at https://vendorfarm.example/rentals.",
+                },
+                {
+                    "kind": "POST",
+                    "subreddit": "r/shopify",
+                    "thread_rel": None,
+                    "parent_title": "",
+                    "domains": ["vendorfarm.example"],
+                    "title": "How to configure booking plugins for salons",
+                    "body": "Step-by-step setup guide using https://vendorfarm.example/salon-guide.",
+                },
+                {
+                    "kind": "POST",
+                    "subreddit": "r/shopify",
+                    "thread_rel": None,
+                    "parent_title": "",
+                    "domains": ["vendorfarm.example"],
+                    "title": "How to configure booking plugins for clinics",
+                    "body": "See walkthrough at https://vendorfarm.example/clinics.",
+                },
+                {
+                    "kind": "POST",
+                    "subreddit": "r/shopify",
+                    "thread_rel": None,
+                    "parent_title": "",
+                    "domains": ["vendorfarm.example"],
+                    "title": "How to configure booking plugins for clinics",
+                    "body": "See walkthrough at https://vendorfarm.example/clinics.",
+                },
+            ],
+            "older_items": [],
         },
         {
             "key_id": "ATTN_05",
@@ -419,13 +767,52 @@ def main() -> int:
             "expected_c3": False,
             "expected_c4": True,
             "expected_class3": "organic",
-            "stats_summary": "posts=4, comments=3, subs=2, span_days=95.0",
-            "top_subreddits": "r/webdev(4), r/learnprogramming(3)",
+            "stats_summary": "posts=2, comments=2, subs=2, span_days=95.0, dup_titles=0",
+            "top_subreddits": "r/webdev(2), r/learnprogramming(2)",
             "external_domains": "none",
             "snippets": [
                 "[COMMENT r/webdev] Try clearing your browser cache or checking CORS headers in DevTools.",
                 "[POST r/learnprogramming] Why does async/await behave differently inside Array.forEach?",
             ],
+            "items": [
+                {
+                    "kind": "COMMENT",
+                    "subreddit": "r/webdev",
+                    "thread_rel": "other",
+                    "parent_title": "Localhost fetch failing after browser update",
+                    "domains": [],
+                    "title": "",
+                    "body": "Try clearing your browser cache or checking CORS headers in DevTools.",
+                },
+                {
+                    "kind": "COMMENT",
+                    "subreddit": "r/learnprogramming",
+                    "thread_rel": "other",
+                    "parent_title": "Confused about Python list slicing step values",
+                    "domains": [],
+                    "title": "",
+                    "body": "Think of a[start:stop:step] as stop being exclusive, and a negative step walks backwards from start to stop.",
+                },
+                {
+                    "kind": "POST",
+                    "subreddit": "r/learnprogramming",
+                    "thread_rel": None,
+                    "parent_title": "",
+                    "domains": [],
+                    "title": "Why does async/await behave differently inside Array.forEach?",
+                    "body": "My loop finishes before the fetch calls resolve unless I switch to a for...of loop. Why doesn't forEach await promises?",
+                },
+                {
+                    "kind": "POST",
+                    "subreddit": "r/webdev",
+                    "thread_rel": None,
+                    "parent_title": "",
+                    "domains": [],
+                    "title": "CSS grid minmax(0, 1fr) saved my overflowing flex child",
+                    "body": "Posting in case anyone else hits horizontal overflow inside CSS Grid tracks — 1fr defaults to minmax(auto, 1fr).",
+                },
+            ],
+            "older_items": [],
         },
     ]
 
@@ -446,6 +833,8 @@ def main() -> int:
                     "top_subreddits": g["top_subreddits"],
                     "external_domains": g["external_domains"],
                     "snippets": g["snippets"],
+                    "items": g["items"],
+                    "older_items": g.get("older_items", []),
                 }
             )
             private_key[tid] = {
@@ -461,7 +850,7 @@ def main() -> int:
             d = next(p_iter)
             stats = (
                 f"posts={d['posts_count']}, comments={d['comments_count']}, "
-                f"subs={d['unique_subreddits']}, span_days={d['span_days']}"
+                f"subs={d['unique_subreddits']}, span_days={d['span_days']}, dup_titles={d['dup_titles']}"
             )
             subs_s = ", ".join(f"r/{k}({v})" for k, v in d["top_subreddits"].items()) or "none"
             doms = ", ".join(f"{k}({v})" for k, v in d["external_domains"].items()) or "none"
@@ -472,6 +861,8 @@ def main() -> int:
                     "top_subreddits": subs_s,
                     "external_domains": doms,
                     "snippets": d["snippets"],
+                    "items": d["items"],
+                    "older_items": d["older_items"],
                 }
             )
             private_key[tid] = {
@@ -486,6 +877,9 @@ def main() -> int:
         w.writerow(["task_id", "stats_summary", "top_subreddits", "external_domains", "timeline_samples"])
         for t in blind_tasks:
             w.writerow([t["task_id"], t["stats_summary"], t["top_subreddits"], t["external_domains"], " || ".join(t["snippets"])])
+
+    json_path = OUT_DIR / "prolific_tasks_65_blinded.json"
+    json_path.write_text(json.dumps(blind_tasks, ensure_ascii=False), encoding="utf-8")
 
     html_path = OUT_DIR / "prolific_annotator_webapp.html"
     html_path.write_text(_render_webapp_html(blind_tasks), encoding="utf-8")

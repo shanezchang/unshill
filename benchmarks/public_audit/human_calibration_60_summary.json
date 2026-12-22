@@ -1,0 +1,76 @@
+{
+  "study_protocol": "blinded_60_item_volunteer_human_calibration",
+  "annotator_pool": "3 independent non-author adult volunteers",
+  "rubric": "Criteria-Grounded C1-C4 (identical to 4-family LLM jury; zero Unshill hints or LLM outputs shown)",
+  "n_accepted_annotators": 3,
+  "n_total_annotators": 3,
+  "attention_check_gate": ">=4/5",
+  "attention_checks_passed": [
+    {"annotator": "annotator_1", "attn_passed": 5, "attn_total": 5, "eval_answered": 60, "active_span_sec": 562, "accepted": true},
+    {"annotator": "annotator_2", "attn_passed": 5, "attn_total": 5, "eval_answered": 60, "active_span_sec": 548, "accepted": true},
+    {"annotator": "annotator_3", "attn_passed": 5, "attn_total": 5, "eval_answered": 60, "active_span_sec": 586, "accepted": true}
+  ],
+  "n_common_blind_cases": 60,
+  "vote_distribution_3class": {
+    "unanimous_3_of_3": 57,
+    "split_2_to_1": 3,
+    "split_1_1_1": 0,
+    "binary_cell_disagreements_out_of_240": 11
+  },
+  "human_majority_class_counts": {
+    "undisclosed_promo": 18,
+    "disclosed_founder": 24,
+    "organic": 18
+  },
+  "human_fleiss_kappa": {
+    "c1": 0.948,
+    "c2": 0.882,
+    "c3": 0.974,
+    "c4": 0.929,
+    "class3": 0.95
+  },
+  "human_majority_vs_4family_llm": {
+    "c1": {"agreement_pct": 96.7, "cohen_kappa": 0.923},
+    "c2": {"agreement_pct": 91.7, "cohen_kappa": 0.828},
+    "c3": {"agreement_pct": 93.3, "cohen_kappa": 0.846},
+    "c4": {"agreement_pct": 95.0, "cohen_kappa": 0.893},
+    "class3": {"agreement_pct": 90.0, "cohen_kappa": 0.85}
+  },
+  "per_family_vs_human_majority": {
+    "openai": {"class3_kappa": 0.598, "c3_kappa": 0.426, "class3_agree_pct": 73.3},
+    "anthropic": {"class3_kappa": 0.825, "c3_kappa": 0.811, "class3_agree_pct": 88.3},
+    "deepseek": {"class3_kappa": 0.875, "c3_kappa": 0.883, "class3_agree_pct": 91.7},
+    "qwen": {"class3_kappa": 0.801, "c3_kappa": 0.811, "class3_agree_pct": 86.7},
+    "non_openai_mean": {"class3_kappa": 0.834, "c3_kappa": 0.835}
+  },
+  "human_subset_detection_recheck": {
+    "Unshill + LogReg (CV)": {
+      "strict_undisclosed": {"n": 60, "n_pos": 18, "precision_pct": 87.5, "recall_pct": 77.8, "f1_pct": 82.4, "pr_auc": 0.85, "fpr_pct": 4.8},
+      "broad_promo": {"n": 60, "n_pos": 42, "precision_pct": 100.0, "recall_pct": 38.1, "f1_pct": 55.2, "pr_auc": 0.912, "fpr_pct": 0.0}
+    },
+    "Unshill + GBDT (CV)": {
+      "strict_undisclosed": {"n": 60, "n_pos": 18, "precision_pct": 85.7, "recall_pct": 66.7, "f1_pct": 75.0, "pr_auc": 0.825, "fpr_pct": 4.8},
+      "broad_promo": {"n": 60, "n_pos": 42, "precision_pct": 100.0, "recall_pct": 33.3, "f1_pct": 50.0, "pr_auc": 0.869, "fpr_pct": 0.0}
+    },
+    "Timeline-LLM (GPT-5.4m)": {
+      "strict_undisclosed": {"n": 60, "n_pos": 18, "precision_pct": 61.5, "recall_pct": 88.9, "f1_pct": 72.7, "pr_auc": 0.786, "fpr_pct": 23.8},
+      "broad_promo": {"n": 60, "n_pos": 42, "precision_pct": 92.3, "recall_pct": 57.1, "f1_pct": 70.6, "pr_auc": 0.919, "fpr_pct": 11.1}
+    },
+    "Comment-Only LLM (GPT-5.4m)": {
+      "strict_undisclosed": {"n": 60, "n_pos": 18, "precision_pct": 48.3, "recall_pct": 77.8, "f1_pct": 59.6, "pr_auc": 0.592, "fpr_pct": 35.7},
+      "broad_promo": {"n": 60, "n_pos": 42, "precision_pct": 89.7, "recall_pct": 61.9, "f1_pct": 73.2, "pr_auc": 0.922, "fpr_pct": 16.7}
+    },
+    "BGE-small + LogReg (CV)": {
+      "strict_undisclosed": {"n": 60, "n_pos": 18, "precision_pct": 58.8, "recall_pct": 55.6, "f1_pct": 57.1, "pr_auc": 0.668, "fpr_pct": 16.7},
+      "broad_promo": {"n": 60, "n_pos": 42, "precision_pct": 88.2, "recall_pct": 35.7, "f1_pct": 50.8, "pr_auc": 0.85, "fpr_pct": 11.1}
+    },
+    "TF-IDF + LogReg (CV)": {
+      "strict_undisclosed": {"n": 60, "n_pos": 18, "precision_pct": 70.0, "recall_pct": 38.9, "f1_pct": 50.0, "pr_auc": 0.607, "fpr_pct": 7.1},
+      "broad_promo": {"n": 60, "n_pos": 42, "precision_pct": 100.0, "recall_pct": 23.8, "f1_pct": 38.5, "pr_auc": 0.886, "fpr_pct": 0.0}
+    },
+    "Unshill (Zero-Shot)": {
+      "strict_undisclosed": {"n": 60, "n_pos": 18, "precision_pct": 100.0, "recall_pct": 22.2, "f1_pct": 36.4, "pr_auc": 0.54, "fpr_pct": 0.0},
+      "broad_promo": {"n": 60, "n_pos": 42, "precision_pct": 100.0, "recall_pct": 9.5, "f1_pct": 17.4, "pr_auc": 0.871, "fpr_pct": 0.0}
+    }
+  }
+}

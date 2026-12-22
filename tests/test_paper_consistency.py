@@ -143,6 +143,47 @@ def test_paper_tables_and_prose_match_v5_audit_zero_drift() -> None:
     assert (AUDIT_DIR / "hn_clean_utility30_v52_rag_logs.json").exists()
 
 
+def test_blinded_human_calibration_locked_across_both_papers() -> None:
+    hum_path = AUDIT_DIR / "human_calibration_60_summary.json"
+    assert hum_path.exists(), f"Missing aggregate human calibration JSON: {hum_path}"
+    hum = json.loads(hum_path.read_text(encoding="utf-8"))
+    assert hum["n_accepted_annotators"] == 3
+    assert hum["n_common_blind_cases"] == 60
+
+    fk = hum["human_fleiss_kappa"]
+    vs = hum["human_majority_vs_4family_llm"]
+    pf = hum["per_family_vs_human_majority"]
+    sub = hum["human_subset_detection_recheck"]
+    expected_tokens = (
+        _r3(fk["c1"]),
+        _r3(fk["c2"]),
+        _r3(fk["c3"]),
+        _r3(fk["c4"]),
+        _r3(fk["class3"]),
+        _r3(vs["class3"]["cohen_kappa"]),
+        f"{_r1(vs['class3']['agreement_pct'])}\\%",
+        _r3(pf["openai"]["c3_kappa"]),
+        _r3(pf["non_openai_mean"]["c3_kappa"]),
+        _r1(sub["Unshill + LogReg (CV)"]["strict_undisclosed"]["f1_pct"]),
+        _r1(sub["Unshill + GBDT (CV)"]["strict_undisclosed"]["f1_pct"]),
+        _r1(sub["Timeline-LLM (GPT-5.4m)"]["strict_undisclosed"]["f1_pct"]),
+    )
+
+    preprint_all = "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "paper" / "sections").glob("*.tex")))
+    usenix_all = "\n".join(
+        p.read_text(encoding="utf-8") for p in sorted((ROOT / "paper" / "usenix_sec27" / "sections").glob("*.tex"))
+    )
+    usenix_main = (ROOT / "paper" / "usenix_sec27" / "main.tex").read_text(encoding="utf-8")
+
+    for name, corpus in (("preprint", preprint_all), ("usenix_sec27", usenix_all)):
+        for tok in expected_tokens:
+            assert tok in corpus, f"Human calibration metric {tok} missing from {name}"
+        assert "\\pendinghuman" not in corpus, f"Leftover \\pendinghuman found in {name}"
+        assert "Planned Prolific" not in corpus, f"Stale Planned Prolific text in {name}"
+        assert "Reserved Slot" not in corpus, f"Stale Reserved Slot text in {name}"
+    assert "\\pendinghuman" not in usenix_main
+
+
 def test_public_audit_has_zero_reddit_pii_or_raw_text() -> None:
     for p in sorted(AUDIT_DIR.glob("*.json")):
         raw_text = p.read_text(encoding="utf-8")

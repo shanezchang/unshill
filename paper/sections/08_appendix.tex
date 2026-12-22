@@ -1,4 +1,4 @@
-\section{Criteria-Grounded Verification Schema and Pairwise Reliability}
+\section{Criteria-Grounded Verification Schema and Blinded Human Calibration}
 \label{app:criteria}
 
 To prevent subjective boundary drift in Reddit Track~A labeling, four frontier verifier families (OpenAI GPT-5.4-mini, Anthropic Claude Haiku~5.5, DeepSeek-v4.1, and Alibaba Qwen-3.8-Flash) evaluated every uniform cross-Reddit timeline independently against four quote-backed boolean predicates:
@@ -11,8 +11,44 @@ To prevent subjective boundary drift in Reddit Track~A labeling, four frontier v
 Three operational labels follow deterministically: \emph{Undisclosed Astroturf} ($C_1 \wedge C_3$), \emph{Disclosed Founder} ($C_1 \wedge \neg C_3$), and \emph{Organic} ($\neg C_1$).
 Across all $n=278$ all-4-valid accounts, pairwise agreement on $C_1$ ranged from 87.1\% ($\kappa=0.742$, OpenAI vs.\ Anthropic) to 95.0\% ($\kappa=0.899$, Anthropic vs.\ DeepSeek).
 On $C_3$, Anthropic, DeepSeek, and Qwen reached 88.8\%--92.8\% agreement ($\kappa=0.676$--$0.792$). OpenAI flagged fewer accounts as undisclosed (42 vs.\ 59--64), which accounts for the lower-triangle asymmetry in Figure~\ref{fig:audit-errors}(a).
+\paragraph{Blinded Human Calibration Protocol and Results ($n=60$).}
 {\sloppy
-To support independent human spot-checks, we release a turnkey blinded Prolific evaluation kit (\nolinkurl{benchmarks/prolific_human_audit/} and \nolinkurl{scripts/build_prolific_pack.py}) that generates a local pack of 60 stratified, handle-scrubbed timelines plus 5 interspersed gold attention checks under the identical Criteria-Grounded $C_1$--$C_4$ rubric \citep{shi2026peoplesearchbench} (strictly stripped of any pre-computed \unshill{} features or flags), together with a standalone HTML annotator interface, frozen inductive Track~A-Strict out-of-fold score export (\nolinkurl{scripts/export_prolific_oof_scores.py}), and an automated grader (\nolinkurl{scripts/grade_prolific_human_audit.py}) that computes inter-human Fleiss' $\kappa$, human--jury Cohen's $\kappa$, and human-majority-subset detection metrics (F1, PR-AUC, FPR) with ready-to-paste LaTeX table rows once genuine human responses return.\par}
+To validate the four-family LLM jury against independent human judgment, we built a blinded 65-item evaluation portal (\nolinkurl{benchmarks/prolific_human_audit/}, \nolinkurl{scripts/build_prolific_pack.py}, \nolinkurl{scripts/export_prolific_oof_scores.py}, \nolinkurl{scripts/grade_prolific_human_audit.py}) presenting 60 stratified, handle-scrubbed Reddit timelines (20 jury-consensus undisclosed astroturf, 20 disclosed founders, 20 organic) plus 5 interspersed unambiguous gold attention checks under the identical Criteria-Grounded $C_1$--$C_4$ rubric \citep{shi2026peoplesearchbench}, strictly stripped of all \unshill{} features, flags, and LLM outputs.
+Three independent non-author volunteer annotators completed all 65 cases (3/3 passed 5/5 attention checks; active annotation span 9.1--9.8\,min, median 6.5--8.0\,s/case).
+Table~\ref{tab:app-human-cal} reports inter-human Fleiss' $\kappa$, human-majority alignment against the four-family jury and individual model families, and frozen inductive out-of-fold Track~A-Strict detection performance re-evaluated strictly on human-majority labels ($n=60$, 18 undisclosed, 24 disclosed, 18 organic).
+High inter-human Fleiss' $\kappa$ (0.950 3-class; 57/60 unanimous, 3/60 split 2:1; 11/240 binary cell disagreements) reflects the observable, quote-grounded binary checklist design rather than subjective Likert scales.
+Across the 6/60 human-majority vs.\ jury disagreements, three stemmed from explicit own-thread founder replies or transparent directory invitations that humans judged disclosed rather than stealth, one captured an undisclosed cross-thread extension recommendation missed by the jury, and two were 2:1 organic/disclosed edge cases.\par}
+
+\begin{table}[h]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Alignment Metric ($n=60$ Blinded)} & \textbf{$C_1$} & \textbf{$C_2$} & \textbf{$C_3$} & \textbf{$C_4$} & \textbf{3-Class} \\
+\midrule
+3-Human Inter-Rater Fleiss' $\kappa$ & 0.948 & 0.882 & 0.974 & 0.929 & 0.950 \\
+Human Maj.\ vs.\ 4-Family Jury ($\kappa$) & 0.923 & 0.828 & 0.846 & 0.893 & 0.850 \\
+Human Maj.\ vs.\ 4-Family Jury (\% Agr.) & 96.7\% & 91.7\% & 93.3\% & 95.0\% & 90.0\% \\
+Human Maj.\ vs.\ OpenAI GPT-5.4m ($\kappa$) & -- & -- & 0.426 & -- & 0.598 \\
+Human Maj.\ vs.\ Anth./DS/Qwen Mean ($\kappa$) & -- & -- & 0.835 & -- & 0.834 \\
+\midrule
+\multicolumn{6}{l}{\textbf{Human-Majority Detection Re-Check ($n=60$, $n_{\mathrm{pos}}=18$, OOF)}} \\
+\midrule
+\textbf{Detector} & \textbf{P\%} & \textbf{R\%} & \textbf{F1\%} & \textbf{PR} & \textbf{FPR$\downarrow$} \\
+\midrule
+\textbf{Unshill + LogReg (CV)} & 87.5 & 77.8 & \textbf{82.4} & \textbf{0.850} & \textbf{4.8\%} \\
+\textbf{Unshill + GBDT (CV)} & 85.7 & 66.7 & 75.0 & 0.825 & \textbf{4.8\%} \\
+Timeline-LLM (GPT-5.4m) & 61.5 & 88.9 & 72.7 & 0.786 & 23.8\% \\
+Comment-Only LLM (GPT-5.4m) & 48.3 & 77.8 & 59.6 & 0.592 & 35.7\% \\
+BGE-small + LogReg (CV) & 58.8 & 55.6 & 57.1 & 0.668 & 16.7\% \\
+TF-IDF + LogReg (CV) & 70.0 & 38.9 & 50.0 & 0.607 & 7.1\% \\
+Unshill (Zero-Shot) & 100.0 & 22.2 & 36.4 & 0.540 & 0.0\% \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Blinded 60-item human calibration confirms 4-family jury validity ($\kappa=0.850$), OpenAI's $C_3$ leniency ($\kappa=0.426$ vs.\ 0.835), and \unshill{}'s detection lead on pure human-majority labels.} Three independent non-author volunteers passed 5/5 attention checks; individual non-OpenAI families reached $\kappa=0.825$ (Anthropic), $0.875$ (DeepSeek), and $0.801$ (Qwen) on 3-class ($0.811$/$0.883$/$0.811$ on $C_3$). Frozen inductive Track~A-Strict OOF scores preserve the exact detector ranking with 5.0$\times$ lower FPR than Timeline-LLM.}
+\label{tab:app-human-cal}
+\end{table}
 
 \section{Diagnostic Stress Suites (\bench{} and \signalbench{})}
 \label{app:diagnostic}
