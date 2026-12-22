@@ -208,6 +208,58 @@ def fraudar_bipartite_peeling(
     return best_u, best_e, user_scores
 
 
+def fit_bipartite_reference(
+    user_entity_weights: dict[str, dict[str, float]],
+) -> tuple[dict[str, int], set[str], float, dict[str, float]]:
+    """Fit frozen training-graph statistics for leak-free inductive bipartite scoring.
+
+    Returns ``(entity_degrees, core_entities, max_u_deg, train_user_scores)`` computed strictly
+    over the training/reference bipartite graph so unseen authors can be scored inductively
+    without transductive CV leakage or online batch-size scaling shift.
+    """
+    users = {u for u, ents in user_entity_weights.items() if ents}
+    if not users:
+        return {}, set(), 1.0, {}
+
+    e_deg: collections.Counter[str] = collections.Counter()
+    for ents in user_entity_weights.values():
+        for e, w in ents.items():
+            if w > 0:
+                e_deg[e] += 1
+
+    u_wdeg: dict[str, float] = {}
+    for u, ents in user_entity_weights.items():
+        s = sum(raw_w / math.log2(2.0 + e_deg[e]) for e, raw_w in ents.items() if raw_w > 0)
+        if s > 0:
+            u_wdeg[u] = s
+    max_u_deg = max(u_wdeg.values()) if u_wdeg else 1.0
+
+    best_u, best_e, train_scores = fraudar_bipartite_peeling(user_entity_weights)
+    # Only retain core entities when the peeled core satisfied FRAUDAR's density gate
+    core_entities = set(best_e) if (len(best_u) >= 2 and any(train_scores.get(u, 0.0) >= 0.55 for u in best_u)) else set()
+    return dict(e_deg), core_entities, max_u_deg, train_scores
+
+
+def score_inductive_bipartite_author(
+    u_edges: dict[str, float],
+    entity_degrees: dict[str, int],
+    core_entities: set[str] | frozenset[str],
+    max_u_deg: float,
+) -> float:
+    """Inductively score one unseen author against frozen training-graph statistics."""
+    if not u_edges:
+        return 0.0
+    u_wdeg = 0.0
+    for e, raw_w in u_edges.items():
+        if raw_w <= 0:
+            continue
+        deg_e = entity_degrees.get(e, 0) + 1
+        u_wdeg += raw_w / math.log2(2.0 + deg_e)
+    base_score = min(1.0, u_wdeg / max(1e-9, max_u_deg))
+    in_core = 1.0 if (core_entities and (set(u_edges) & core_entities)) else 0.0
+    return round(max(0.0, min(1.0, 0.55 * in_core + 0.45 * base_score)), 4)
+
+
 def compute_log_odds_trust(features: dict[str, float]) -> tuple[int, float]:
     """Principled smooth logistic scoring over dimensionless normalized features in [0, 1].
 

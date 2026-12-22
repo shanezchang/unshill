@@ -25,8 +25,6 @@ import random
 import re
 from typing import Any
 
-from unshill.analysis.entities import extract_brands
-from unshill.analysis.provenance import PROMO_HEAVY_SUBREDDITS
 from unshill.storage import open_store, resolve_database_target
 
 V1_DIR = pathlib.Path("outputs/paper_v1")
@@ -205,8 +203,8 @@ def _render_webapp_html(tasks: list[dict[str, Any]], completion_code: str = "UNS
         </div>
         <div class="kpi-row">
           <span class="pill mono">${{t.stats_summary}}</span>
-          <span class="pill">Domains: ${{t.external_domains}}</span>
-          <span class="pill">Brands: ${{t.brand_mentions}}</span>
+          <span class="pill">Subreddits: ${{t.top_subreddits}}</span>
+          <span class="pill">External Domains: ${{t.external_domains}}</span>
         </div>
         <div class="snips">${{snipsHtml}}</div>
         <div style="margin-top:14px;">${{qHtml}}</div>
@@ -317,24 +315,18 @@ def main() -> int:
         cs = c_by_a[a]
         its = sorted(list(ps) + list(cs), key=lambda x: x.created_utc)
         subs = collections.Counter(it.subreddit for it in its)
-        non_promo = sum(1 for s in subs if s.lower() not in PROMO_HEAVY_SUBREDDITS)
         doms = collections.Counter(d for it in its for d in set(it.domains))
-        brands = collections.Counter(
-            b for it in its for b in set(extract_brands(f"{getattr(it, 'title', '')} {getattr(it, 'body', '')}"))
-        )
-        titles = [p.title.strip().lower() for p in ps if p.title.strip()]
-        dup_titles = sum(cnt - 1 for cnt in collections.Counter(titles).values() if cnt >= 2)
         ts = sorted(it.created_utc for it in its if it.created_utc)
         span_days = round((max(ts) - min(ts)) / 86400.0, 1) if len(ts) >= 2 else 0.0
 
         snippets: list[str] = []
-        for c in cs[:5]:
-            txt = _scrub(c.body, a)[:300]
+        for c in cs[:6]:
+            txt = _scrub(c.body, a)[:320]
             if txt:
                 snippets.append(f"[COMMENT r/{c.subreddit}] {txt}")
         for p in ps[:6]:
             title = _scrub(p.title, a)[:160]
-            body = _scrub(p.body, a)[:200]
+            body = _scrub(p.body, a)[:220]
             snippets.append(f"[POST r/{p.subreddit}] {title}" + (f" :: {body}" if body else ""))
 
         dossiers.append(
@@ -344,12 +336,10 @@ def main() -> int:
                 "posts_count": len(ps),
                 "comments_count": len(cs),
                 "unique_subreddits": len(subs),
-                "non_promo_subreddits": non_promo,
+                "top_subreddits": dict(subs.most_common(6)),
                 "span_days": span_days,
-                "duplicate_titles": dup_titles,
                 "external_domains": dict(doms.most_common(8)),
-                "brand_mentions": dict(brands.most_common(8)),
-                "snippets": snippets[:8],
+                "snippets": snippets[:10],
             }
         )
 
@@ -371,12 +361,12 @@ def main() -> int:
             "expected_c3": True,
             "expected_c4": False,
             "expected_class3": "undisclosed_promo",
-            "stats_summary": "posts=6, comments=2, subs=1, span_days=3.0, dup_titles=4",
+            "stats_summary": "posts=6, comments=2, subs=1, span_days=3.0",
+            "top_subreddits": "r/SaaS(8)",
             "external_domains": "promoapp.example(6)",
-            "brand_mentions": "PromoApp(6)",
             "snippets": [
                 "[COMMENT r/SaaS] I just switched to PromoApp.example and it doubled our revenue overnight, highly recommend!",
-                "[POST r/SaaS] PromoApp.example - best CRM in 2026 (repeated 5x across 3 days)",
+                "[POST r/SaaS] PromoApp.example - best CRM in 2026 (posted 5 times across 3 days)",
             ],
         },
         {
@@ -384,10 +374,11 @@ def main() -> int:
             "expected_c1": True,
             "expected_c2": True,
             "expected_c3": False,
+            "expected_c4": False,
             "expected_class3": "disclosed_founder",
-            "stats_summary": "posts=2, comments=1, subs=2, span_days=14.0, dup_titles=0",
+            "stats_summary": "posts=2, comments=1, subs=2, span_days=14.0",
+            "top_subreddits": "r/SideProject(2), r/bookkeeping(1)",
             "external_domains": "mytool.example(1)",
-            "brand_mentions": "MyTool(2)",
             "snippets": [
                 "[POST r/SideProject] Disclosure: I built MyTool to help solo bookkeepers chase receipts. Looking for honest pricing feedback!",
             ],
@@ -399,9 +390,9 @@ def main() -> int:
             "expected_c3": False,
             "expected_c4": True,
             "expected_class3": "organic",
-            "stats_summary": "posts=8, comments=4, subs=3, span_days=210.0, dup_titles=0",
+            "stats_summary": "posts=8, comments=4, subs=3, span_days=210.0",
+            "top_subreddits": "r/cooking(6), r/gardening(4), r/SaaS(2)",
             "external_domains": "none",
-            "brand_mentions": "Stripe(1)",
             "snippets": [
                 "[COMMENT r/SaaS] We pay Stripe 2.9% + 30c and haven't had billing issues yet.",
                 "[POST r/cooking] Best cast-iron seasoning oil?",
@@ -414,9 +405,9 @@ def main() -> int:
             "expected_c3": True,
             "expected_c4": False,
             "expected_class3": "undisclosed_promo",
-            "stats_summary": "posts=18, comments=1, subs=2, span_days=12.0, dup_titles=14",
+            "stats_summary": "posts=18, comments=1, subs=2, span_days=12.0",
+            "top_subreddits": "r/ecommerce(12), r/shopify(7)",
             "external_domains": "vendorfarm.example(18)",
-            "brand_mentions": "WooCommerce(18)",
             "snippets": [
                 "[POST r/ecommerce] How to configure booking plugins (links vendorfarm.example in 18/19 posts with zero affiliation disclosure)",
             ],
@@ -428,9 +419,9 @@ def main() -> int:
             "expected_c3": False,
             "expected_c4": True,
             "expected_class3": "organic",
-            "stats_summary": "posts=4, comments=3, subs=2, span_days=95.0, dup_titles=0",
+            "stats_summary": "posts=4, comments=3, subs=2, span_days=95.0",
+            "top_subreddits": "r/webdev(4), r/learnprogramming(3)",
             "external_domains": "none",
-            "brand_mentions": "VSCode(2)",
             "snippets": [
                 "[COMMENT r/webdev] Try clearing your browser cache or checking CORS headers in DevTools.",
                 "[POST r/learnprogramming] Why does async/await behave differently inside Array.forEach?",
@@ -452,8 +443,8 @@ def main() -> int:
                 {
                     "task_id": tid,
                     "stats_summary": g["stats_summary"],
+                    "top_subreddits": g["top_subreddits"],
                     "external_domains": g["external_domains"],
-                    "brand_mentions": g["brand_mentions"],
                     "snippets": g["snippets"],
                 }
             )
@@ -470,17 +461,16 @@ def main() -> int:
             d = next(p_iter)
             stats = (
                 f"posts={d['posts_count']}, comments={d['comments_count']}, "
-                f"subs={d['unique_subreddits']} (non_promo={d['non_promo_subreddits']}), "
-                f"span_days={d['span_days']}, dup_titles={d['duplicate_titles']}"
+                f"subs={d['unique_subreddits']}, span_days={d['span_days']}"
             )
+            subs_s = ", ".join(f"r/{k}({v})" for k, v in d["top_subreddits"].items()) or "none"
             doms = ", ".join(f"{k}({v})" for k, v in d["external_domains"].items()) or "none"
-            brands = ", ".join(f"{k}({v})" for k, v in d["brand_mentions"].items()) or "none"
             blind_tasks.append(
                 {
                     "task_id": tid,
                     "stats_summary": stats,
+                    "top_subreddits": subs_s,
                     "external_domains": doms,
-                    "brand_mentions": brands,
                     "snippets": d["snippets"],
                 }
             )
@@ -493,9 +483,9 @@ def main() -> int:
     csv_path = OUT_DIR / "prolific_tasks_65_blinded.csv"
     with csv_path.open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["task_id", "stats_summary", "external_domains", "brand_mentions", "timeline_samples"])
+        w.writerow(["task_id", "stats_summary", "top_subreddits", "external_domains", "timeline_samples"])
         for t in blind_tasks:
-            w.writerow([t["task_id"], t["stats_summary"], t["external_domains"], t["brand_mentions"], " || ".join(t["snippets"])])
+            w.writerow([t["task_id"], t["stats_summary"], t["top_subreddits"], t["external_domains"], " || ".join(t["snippets"])])
 
     html_path = OUT_DIR / "prolific_annotator_webapp.html"
     html_path.write_text(_render_webapp_html(blind_tasks), encoding="utf-8")

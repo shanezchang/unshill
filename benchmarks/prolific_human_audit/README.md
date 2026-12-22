@@ -11,7 +11,7 @@ uv run python scripts/build_prolific_pack.py
 ```
 
 This writes three local gitignored files under `outputs/paper_v5/prolific_launch_pack/`:
-- `prolific_tasks_65_blinded.csv` — 60 stratified blinded timelines (20 Undisclosed Astroturf, 20 Disclosed Founder, 20 Organic) with 5 unambiguous gold attention checks interspersed at positions #7, #19, #33, #47, and #59 (all Reddit handles scrubbed).
+- `prolific_tasks_65_blinded.csv` — 60 stratified blinded timelines (20 Undisclosed Astroturf, 20 Disclosed Founder, 20 Organic) with 5 unambiguous gold attention checks interspersed at positions #7, #19, #33, #47, and #59 (all Reddit handles scrubbed; zero Unshill-derived feature hints such as promo-subreddit tags, brand-lexicon counts, or duplicate-title counts are shown so human labels remain strictly independent).
 - `prolific_annotator_webapp.html` — standalone single-file HTML annotation app accepting Prolific query parameters (`?PROLIFIC_PID={{%PROLIFIC_PID%}}&STUDY_ID={{%STUDY_ID%}}&SESSION_ID={{%SESSION_ID%}}`), collecting atomic Yes/No responses for `C1`–`C4` with local auto-save, JSON export, and completion code `UNSHILL_V5_DONE`.
 - `prolific_private_key.json` — private local scoring key mapping `T01`–`T65` to salted IDs, all four LLM verifier families, and gold attention check answers.
 

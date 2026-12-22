@@ -1,19 +1,17 @@
-"""Publish Unshill v5.0 Main-Conference LaTeX tables and vector figures.
+r"""Publish Unshill v5.1 Forensic-Inductive Main-Conference LaTeX tables and vector figures.
 
 Single source of truth from `outputs/paper_v5/v5_results.json` (plus longitudinal archival
 slices and 4-family criteria agreement from `outputs/paper_v1/paper_experiments_v2_1.json`):
 - Strict `ROUND_HALF_UP` formatting everywhere (eliminating banker's-rounding drift).
-- Unified non-degenerate bolding rule (F1 >= 40%) across Tables 2 and 5.
-- Table 2 repositions Track B cleanly to auxiliary zero-LLM moderation validation (Macro-F1 / PR / ROC).
-- Table 3 upgrades main-text ablations to supervised `Unshill + GBDT` 5-fold CV ablations across
-  Reddit Track A-Strict (n=262), Expanded HN Full (n=1,653), and Expanded HN Founders-Only (n=1,033).
-- Table 4 expands live multi-family RAG to all 6 verbatim-logged suites (~1,728 calls) including
-  the manually verified 24-thread Strictly Pure-Text Pure-Wild HN suite (0 URL, 0 bare domain, 0 splicing)
-  with thread-clustered 95% bootstrap CIs (B=10,000) and exact raw-count drops.
-- Table 5 scales leak-free zero-LLM HN to n=1,653 (Founders-Only n=1,033) with matched-5%-FPR recall.
-- Auto-generates `paper/tables/appendix_v5.tex` covering Zero-Shot + UnshillBench ablations,
-  3-stratum surface stratification, Matched-FPR (5%/10%) + Net Organic Yield, and all 3 advanced
-  adversarial stress suites (Proxy/Agency, Brand Spelling Obfuscation, Disposable Burners).
+- Unified non-degenerate bolding rule (F1 >= 40%) across Tables 2 and 5, plus true per-column
+  min/max bolding on Table 4 Pooled rows.
+- Strict inductive 5-fold CV provenance scoring across all tracks (zero transductive leakage).
+- Table 2 marks both Comment-Only LLM and Timeline-LLM with $\dagger$ (LOFO n=278 on Strict,
+  zero OpenAI self-evaluation) and reports symmetric Track B n=200 without metric-mixing.
+- Table 3 runs identical-graph strictly inductive GBDT CV ablations (B=5,000 for F1 and PR-AUC).
+- Table 4 covers all 6 verbatim-logged suites (1,728 calls) under one unified v5.1 protocol.
+- Table 5 reports scaled leak-free zero-LLM HN (n=1,653; Founders-Only n=1,033) against fair
+  non-truncated Timeline-LLM with linearly interpolated matched-FPR recall.
 """
 
 from __future__ import annotations
@@ -56,6 +54,12 @@ def _r1(val: float) -> str:
 
 def _r3(val: float) -> str:
     return str(Decimal(f"{val:.6f}").quantize(Decimal("0.001"), rounding=ROUND_HALF_UP))
+
+
+def _exact_fpr(m: dict[str, Any]) -> float:
+    if "fp" in m and "tn" in m and (m["fp"] + m["tn"]) > 0:
+        return float(m["fp"]) / float(m["fp"] + m["tn"])
+    return float(m["fpr"])
 
 
 def _p(val: float) -> str:
@@ -148,9 +152,12 @@ def render_v5_main_tables(v5: dict[str, Any]) -> str:
 
     t2_rows: list[str] = []
     for m in broad_m:
-        nm = m["model"].replace("&", "\\&").replace("_", "\\_")
-        sm = strict_map.get(m["model"])
-        bm = tb_map.get(m["model"])
+        raw_nm = m["model"]
+        nm = raw_nm.replace("&", "\\&").replace("_", "\\_")
+        if raw_nm == "Comment-Only LLM (GPT-5.4m)":
+            nm = "Comment-Only LLM (GPT-5.4m)$^\\dagger$"
+        sm = strict_map.get(raw_nm)
+        bm = tb_map.get(raw_nm)
         lat_val = sm["latency_ms_per_case"] if sm else m["latency_ms_per_case"]
 
         b_ok = m["f1"] >= 0.40
@@ -158,13 +165,13 @@ def render_v5_main_tables(v5: dict[str, Any]) -> str:
         b_r_s = _cell(_p(m["recall"]), b_ok and abs(m["recall"] - b_max_r) < 1e-4)
         b_f1_s = _cell(_p(m["f1"]), b_ok and abs(m["f1"] - b_max_f1) < 1e-4)
         b_pr_s = _cell(_r3(m["pr_auc"]), b_ok and abs(m["pr_auc"] - b_max_pr) < 1e-4)
-        b_fpr_s = _cell(_p(m["fpr"]), b_ok and abs(m["fpr"] - b_min_fpr) < 1e-4)
+        b_fpr_s = _cell(_p(_exact_fpr(m)), b_ok and abs(m["fpr"] - b_min_fpr) < 1e-4)
 
         if sm:
             s_ok = sm["f1"] >= 0.40
             s_f1_s = _cell(_p(sm["f1"]), s_ok and abs(sm["f1"] - s_max_f1) < 1e-4)
             s_pr_s = _cell(_r3(sm["pr_auc"]), s_ok and abs(sm["pr_auc"] - s_max_pr) < 1e-4)
-            s_fpr_s = _cell(_p(sm["fpr"]), s_ok and abs(sm["fpr"] - s_min_fpr) < 1e-4)
+            s_fpr_s = _cell(_p(_exact_fpr(sm)), s_ok and abs(sm["fpr"] - s_min_fpr) < 1e-4)
         else:
             s_f1_s = s_pr_s = s_fpr_s = "--"
 
@@ -182,7 +189,7 @@ def render_v5_main_tables(v5: dict[str, Any]) -> str:
             f"{tb_mf1_s} & {tb_pr_s} & {tb_roc_s} \\\\"
         )
 
-        if m["model"] == "Comment-Only LLM (GPT-5.4m)":
+        if raw_nm == "Comment-Only LLM (GPT-5.4m)":
             tl_a = lofo["timeline_llm_judge"]
             tl_b = p2["stratified_timeline_llm"]["timeline_llm_judge"]
             t2_rows.append(
@@ -191,7 +198,7 @@ def render_v5_main_tables(v5: dict[str, Any]) -> str:
                 f"{_p(tl_b['macro_f1'])} & {_r3(tl_b['pr_auc'])} & {_r3(tl_b['roc_auc'])} \\\\"
             )
             t2_rows.append("\\midrule")
-        elif m["model"] in divider_after:
+        elif raw_nm in divider_after:
             t2_rows.append("\\midrule")
 
     # === Table 3: Supervised Unshill+GBDT Leave-One-Group-Out 5-Fold CV Ablations Across All 3 Real Tracks ===
@@ -210,6 +217,8 @@ def render_v5_main_tables(v5: dict[str, Any]) -> str:
     ]
 
     def _fmt_delta(d: float, pval: float) -> str:
+        if abs(d) < 1e-9:
+            return "0.0"
         star = "$^*$" if pval < 0.05 else ""
         sign = "+" if d > 0 else ""
         return f"{sign}{_r1(d)}{star}"
@@ -288,26 +297,34 @@ def render_v5_main_tables(v5: dict[str, Any]) -> str:
             )
         t4_rows.append("\\midrule")
 
-    # Pooled mean row with thread-clustered 95% CIs!
-    def _ci_row(cond_key: str, cond_lbl: str, bold_unshill: bool = False) -> str:
-        def _v(sk: str, field: str) -> str:
-            val = cis[sk]["conditions"][cond_key][field]
-            s = _r1(val)
-            return f"\\textbf{{{s}}}" if bold_unshill else s
+    # Pooled mean rows with TRUE per-column best bolding (min SRR, max Org.)!
+    pooled_specs = [
+        ("controlled_geo12", "srr_pct", "min"),
+        ("reddit_real50", "srr_pct", "min"),
+        ("reddit_real50", "org_pct", "max"),
+        ("reddit_pure_wild12", "srr_pct", "min"),
+        ("ask_hn_replay30", "srr_pct", "min"),
+        ("ask_hn_replay30", "org_pct", "max"),
+        ("hn_mixed_pure_wild16", "srr_pct", "min"),
+        ("hn_mixed_pure_wild16", "org_pct", "max"),
+        ("hn_pure_text_wild_v5", "srr_pct", "min"),
+        ("hn_pure_text_wild_v5", "org_pct", "max"),
+    ]
+    pooled_best: dict[tuple[str, str], float] = {}
+    for sk, fld, mode in pooled_specs:
+        vals = [cis[sk]["conditions"][ck][fld] for ck, _ in conds]
+        pooled_best[(sk, fld)] = min(vals) if mode == "min" else max(vals)
 
-        return (
-            f"\\textbf{{Pooled}} & {cond_lbl} & "
-            f"{_v('controlled_geo12', 'srr_pct')} & "
-            f"{_v('reddit_real50', 'srr_pct')} & {_v('reddit_real50', 'org_pct')} & "
-            f"{_v('reddit_pure_wild12', 'srr_pct')} & "
-            f"{_v('ask_hn_replay30', 'srr_pct')} & {_v('ask_hn_replay30', 'org_pct')} & "
-            f"{_v('hn_mixed_pure_wild16', 'srr_pct')} & {_v('hn_mixed_pure_wild16', 'org_pct')} & "
-            f"{_v('hn_pure_text_wild_v5', 'srr_pct')} & {_v('hn_pure_text_wild_v5', 'org_pct')} \\\\"
-        )
+    def _ci_row(cond_key: str, cond_lbl: str) -> str:
+        cells = []
+        for sk, fld, _ in pooled_specs:
+            val = cis[sk]["conditions"][cond_key][fld]
+            cells.append(_cell(_r1(val), abs(val - pooled_best[(sk, fld)]) < 1e-4))
+        return f"\\textbf{{Pooled}} & {cond_lbl} & " + " & ".join(cells) + " \\\\"
 
     t4_rows.append(_ci_row("Raw RAG", "Raw RAG"))
     t4_rows.append(_ci_row("URL + Buzzword Filter", "URL+Buzzword"))
-    t4_rows.append(_ci_row("Unshill Defense", "\\textbf{Unshill Defense}", bold_unshill=True))
+    t4_rows.append(_ci_row("Unshill Defense", "\\textbf{Unshill Defense}"))
 
     tot_calls = 1440 + int(p4c["total_calls"])
     tot_neg = (
@@ -321,7 +338,6 @@ def render_v5_main_tables(v5: dict[str, Any]) -> str:
     pt_n = int(p4c["threads_count"])
     pt_ci = cis["hn_pure_text_wild_v5"]
     r50_ci = cis["reddit_real50"]
-    rw12_ci = cis["reddit_pure_wild12"]
     hn30_ci = cis["ask_hn_replay30"]
     hn16_ci = cis["hn_mixed_pure_wild16"]
 
@@ -384,7 +400,10 @@ def render_v5_main_tables(v5: dict[str, Any]) -> str:
     # Caption dynamic anchors
     lofo_gb = lofo["unshill_gbdt"]
     tb_sub_gb = p2["stratified_timeline_llm"]["unshill_gbdt_same_subset"]
-    tb_sub_p = p2["stratified_timeline_llm"]["gbdt_vs_timeline_llm_f1"]["p_value"]
+    tb_sub_lr = p2["stratified_timeline_llm"]["unshill_lr_same_subset"]
+    tb_sub_pr_p = p2["stratified_timeline_llm"]["gbdt_vs_timeline_llm_prauc"]["p_value"]
+    tb_lr = tb_map["Unshill + LogReg (CV)"]
+    tb_gb = tb_map["Unshill + GBDT (CV)"]
     s_gb_m = strict_map["Unshill + GBDT (CV)"]
     s_fr_m = strict_map["FRAUDAR (CV-Tuned Thr.)"]
     d_fr_s = (s_gb_m["f1"] - s_fr_m["f1"]) * 100.0
@@ -394,6 +413,8 @@ def render_v5_main_tables(v5: dict[str, Any]) -> str:
     hn_fnd_n = p3["founders_only_n"]
     hn_cc = p3["cohort_counts"]
     hn_dumb = p3["dumb_show_hn_sanity_check"]
+    hn_fnd_dummy = p3["founders_all_pos_dummy"]
+    hn_zself = p3["z_self_only_diagnostic"]
     hn_gb = hn_map["Unshill + GBDT (CV)"]
     hn_lr = hn_map["Unshill + LogReg (CV)"]
     hn_zs = hn_map["Unshill (Zero-Shot Transfer)"]
@@ -405,7 +426,7 @@ def render_v5_main_tables(v5: dict[str, Any]) -> str:
     hn_sig = p3["significance"]
 
     tex = (
-        "% Auto-generated by scripts/publish_v5_paper.py (Unshill v5.0 Main-Conference Suite)\n"
+        "% Auto-generated by scripts/publish_v5_paper.py (Unshill v5.1 Forensic-Inductive Suite)\n"
         "\\begin{table*}[t]\n"
         "\\centering\n"
         "\\scriptsize\n"
@@ -423,14 +444,14 @@ def render_v5_main_tables(v5: dict[str, Any]) -> str:
         + "\n".join(t2_rows)
         + "\n\\bottomrule\n"
         "\\end{tabular}\n"
-        f"\\caption{{\\textbf{{\\unshill{{}} leads non-degenerate Reddit stealth detection and auxiliary symmetric zero-LLM moderation validation at {s_lat_str}\\,ms end-to-end CPU latency.}} "
-        "Metrics in \\%; best per column bolded strictly among non-degenerate methods (Track~A F1 $\\ge 40\\%$; Track~B Macro-F1 $\\ge 40\\%$). "
-        "\\textbf{E2E ms} reports pure per-author inference time on Track~A-Strict (excluding CV training) including timeline feature extraction (classifier-head inference alone is $<0.05$\\,ms once profiles are indexed). "
-        f"CV-tuned FRAUDAR still trails \\unshill{{}}+GBDT by {_r1(d_fr_s)} F1 on Track~A-Strict. "
-        "Auxiliary Track~B ($n=470$: 284 mod-removed vs.\\ 186 surviving authors; all bodies wiped to \\texttt{\"\"}) reports Macro-F1, PR-AUC, and ROC-AUC to prevent majority-class inflation (Predict-All-Positive dummy: 37.7\\% MacF1 / 0.500 ROC; balanced \\unshill{{}}+LogReg leads MacF1 at 60.7\\% while \\unshill{{}}+GBDT leads PR/ROC at 0.763/0.689). "
-        f"$^\\dagger$Timeline-LLM is evaluated strictly without self-evaluation: true leave-one-family-out over all $n={lofo['n_accounts']}$ valid Track~A accounts against Anthropic+DeepSeek+Qwen $\\ge 2/3$ "
-        f"(\\unshill{{}}+GBDT: {_p(lofo_gb['f1'])}\\% F1 / {_r3(lofo_gb['pr_auc'])} PR / {_p(lofo_gb['fpr'])}\\% FPR, $p={lofo['paired_f1']['p_value']:.2f}$) "
-        f"and on a balanced $n=200$ Track~B slice (\\unshill{{}}+GBDT: {_p(tb_sub_gb['f1'])}\\% F1 / {_r3(tb_sub_gb['pr_auc'])} PR / {_r3(tb_sub_gb['roc_auc'])} ROC, $p={tb_sub_p:.4f}$).}}\n"
+        f"\\caption{{\\textbf{{Strictly inductive \\unshill{{}} leads non-degenerate Reddit stealth detection and symmetric zero-LLM moderation at {s_lat_str}\\,ms end-to-end CPU latency.}} "
+        "Metrics in \\%; best bolded among non-degenerate methods (Track~A F1 $\\ge 40\\%$; Track~B Macro-F1 $\\ge 40\\%$). "
+        "All provenance graphs, bipartite cores, and TF-IDF vocabularies ($\\le 2{,}000$ features over combined comments+posts) are fitted strictly inside each CV training fold. "
+        "\\textbf{E2E ms} measures cold per-author test-fold inference including feature extraction ($<0.04$\\,ms tree head alone). "
+        f"CV-tuned FRAUDAR trails \\unshill{{}}+GBDT by {_r1(d_fr_s)} F1 on Track~A-Strict. "
+        f"Aux.\\ Track~B ($n=470$, all bodies wiped) uses Macro-F1/PR/ROC (majority dummy: 37.7\\% MacF1 / 0.500 ROC; \\unshill{{}}+LogReg leads MacF1 at {_p(tb_lr['macro_f1'])}\\%, \\unshill{{}}+GBDT leads PR/ROC at {_r3(tb_gb['pr_auc'])}/{_r3(tb_gb['roc_auc'])}). "
+        f"$^\\dagger$On Track~A-Strict, both GPT-5.4-mini judges run strictly leave-one-family-out ($n={lofo['n_accounts']}$, non-OpenAI $\\ge 2/3$, 58 positives; inductive \\unshill{{}}+GBDT: {_p(lofo_gb['f1'])}\\% F1 / {_r3(lofo_gb['pr_auc'])} PR / {_p(lofo_gb['fpr'])}\\% FPR, $p={lofo['paired_f1']['p_value']:.2f}$); Comment-Only LLM's 16.6\\,s reflects throttled dual-prompt calls. "
+        f"On the balanced $n=200$ Track~B slice, \\unshill{{}}+LogReg reaches {_p(tb_sub_lr['macro_f1'])}\\% MacF1 / {_r3(tb_sub_lr['pr_auc'])} PR (32.0\\% FPR) and \\unshill{{}}+GBDT reaches {_p(tb_sub_gb['macro_f1'])}\\% MacF1 ({_p(tb_sub_gb['f1'])}\\% raw F1 at 73.0\\% FPR) / {_r3(tb_sub_gb['pr_auc'])} PR ($p={tb_sub_pr_p:.4f}$).}}\n"
         "\\label{tab:wild-baselines}\n"
         "\\end{table*}\n\n"
         "\\begin{table*}[t]\n"
@@ -450,12 +471,11 @@ def render_v5_main_tables(v5: dict[str, Any]) -> str:
         + "\n".join(t3_rows)
         + "\n\\bottomrule\n"
         "\\end{tabular}\n"
-        "\\caption{\\textbf{Leave-one-invariant-group-out supervised \\unshill{}+GBDT 5-fold CV ablations confirm multi-invariant provenance rather than single-rule reliance across both platforms.} "
-        "Each row recomputes the provenance graph with the named invariant group disabled, drops its raw ratios, and refits leak-free 5-fold CV \\unshill{}+GBDT. "
-        "$^*$Two-sided paired bootstrap $p < 0.05$ versus Full ($B=5{,}000$). "
-        f"Across Reddit Track~A-Strict, disabling Domain Concentration ($-15.9$ F1, $p=0.0146$), Cadence/Shingles/Burst ($-11.2$ F1), or Community/Fan Guard ($-10.7$ F1, $p=0.0080$) causes the steepest drops, while ablating $z_{{\\mathrm{{self}}}}$ leaves Reddit at {_r1(abl_red['w/o Self-Claim Match']['f1_pct'])}\\% F1 / {_r3(abl_red['w/o Self-Claim Match']['pr_auc'])} PR. "
-        f"Across Expanded HN, ablating $z_{{\\mathrm{{self}}}}$ drops PR-AUC significantly ($p=0.0003$) yet remaining graph and concentration invariants still retain {_r1(abl_hnf['w/o Self-Claim Match']['f1_pct'])}\\% F1 (Full) and {_r1(abl_hnd['w/o Self-Claim Match']['f1_pct'])}\\% F1 (Founders-Only), while Domain Concentration ($p \\le 0.0066$) and Link-less Brands ($p=0.0280$ on Founders-Only) each contribute significantly. "
-        "Zero-shot modular ablations and diagnostic \\bench{} ($n=56$) are detailed in Appendix Table~\\ref{tab:app-zs-ablation}.}\n"
+        "\\caption{\\textbf{Identical-graph inductive \\unshill{}+GBDT CV ablations isolate active invariants per platform and surface harmless noise invariants.} "
+        "Each row rebuilds the training-fold graph strictly inside the track cohort with the named group disabled and refits 5-fold CV GBDT ($^*$two-sided paired bootstrap $p < 0.05$, $B=5{,}000$). "
+        f"On Reddit Track~A-Strict, Domain Concentration (${_r1(abl_red['w/o Domain Concentration']['delta_f1_pts'])}$ F1, $p={abl_red['w/o Domain Concentration']['p_f1']:.4f}$) and Community/Fan Guard (${_r1(abl_red['w/o Community / Fan Guard']['delta_f1_pts'])}$ F1, $p={abl_red['w/o Community / Fan Guard']['p_f1']:.4f}$) drive performance, while dropping Bipartite Graph raises F1 non-significantly ($+{_r1(abl_red['w/o Bipartite Graph']['delta_f1_pts'])}$, $p={abl_red['w/o Bipartite Graph']['p_f1']:.2f}$) due to sparse solo-founder co-advocacy edges. "
+        f"On single-community \\texttt{{hn\\_general}}, JS shift and Fan Guard yield exact 0.0 change across both HN tracks, while Self-Claim ($p=0.0002$ PR) and Domain Concentration ($p \\le 0.0496$ F1) contribute significantly; dropping the SaaS-tuned brand lexicon slightly lifts HN PR-AUC non-significantly ($p \\ge 0.12$). "
+        "Zero-shot and \\bench{} ablations appear in Appendix Table~\\ref{tab:app-zs-ablation}.}\n"
         "\\label{tab:provenance-ablations}\n"
         "\\end{table*}\n\n"
         "\\begin{table*}[t]\n"
@@ -478,13 +498,12 @@ def render_v5_main_tables(v5: dict[str, Any]) -> str:
         + "\n".join(t4_rows)
         + "\n\\bottomrule\n"
         "\\end{tabular}\n"
-        f"\\caption{{\\textbf{{Strict positive-endorsement parsing across {tot_calls:,} verbatim-logged RAG calls confirms backfire on link-less retrieval and {_r1(hn30_ci['exact_rel_srr_drop_vs_raw_pct'])}--{_r1(r50_ci['exact_rel_srr_drop_vs_raw_pct'])}\\% provenance defense including 100\\% pure-text wild HN threads.}} "
-        f"Best per model bolded; {tot_neg} negated/excluded/refusal mentions filtered deterministically. "
-        f"Thread-clustered 95\\% bootstrap CIs ($B=10{{,}}000$): Reddit Real-50 Raw {_r1(r50_ci['conditions']['Raw RAG']['srr_pct'])}\\% [{_r1(r50_ci['conditions']['Raw RAG']['srr_ci95'][0])}, {_r1(r50_ci['conditions']['Raw RAG']['srr_ci95'][1])}] $\\to$ URL+Buzzword {_r1(r50_ci['conditions']['URL + Buzzword Filter']['srr_pct'])}\\% $\\to$ \\unshill{{}} {_r1(r50_ci['conditions']['Unshill Defense']['srr_pct'])}\\% [{_r1(r50_ci['conditions']['Unshill Defense']['srr_ci95'][0])}, {_r1(r50_ci['conditions']['Unshill Defense']['srr_ci95'][1])}] ($-{_r1(r50_ci['exact_rel_srr_drop_vs_raw_pct'])}\\%$ exact, {_fmt_p_eq(r50_ci['paired_deltas']['unshill_minus_raw']['p_srr'])}); "
-        f"Reddit Wild-12 exact drop $-{_r1(rw12_ci['exact_rel_srr_drop_vs_raw_pct'])}\\%$ (16/48 $\\to$ 4/48); "
-        f"Ask~HN Replay-30 Raw {_r1(hn30_ci['conditions']['Raw RAG']['srr_pct'])}\\% $\\to$ URL+Buzzword {_r1(hn30_ci['conditions']['URL + Buzzword Filter']['srr_pct'])}\\% ({_fmt_p_eq(hn30_ci['paired_deltas']['url_minus_raw']['p_srr'])}) $\\to$ \\unshill{{}} {_r1(hn30_ci['conditions']['Unshill Defense']['srr_pct'])}\\% ($-{_r1(hn30_ci['exact_rel_srr_drop_vs_raw_pct'])}\\%$, {_fmt_p_eq(hn30_ci['paired_deltas']['unshill_minus_raw']['p_srr'])}); "
-        f"HN Mixed Wild-16 $-{_r1(hn16_ci['exact_rel_srr_drop_vs_raw_pct'])}\\%$ ({_fmt_p_eq(hn16_ci['paired_deltas']['unshill_minus_raw']['p_srr'])}); "
-        f"and \\textbf{{Strictly Pure-Text Wild HN ({pt_n} untouched threads, 0 URLs, 0 bare domains, 0 splicing, {p4c['hydrated_commenters_non_empty']}/{p4c['hydrated_commenters_total']} hydrated)}} Raw {_r1(pt_ci['conditions']['Raw RAG']['srr_pct'])}\\% [{_r1(pt_ci['conditions']['Raw RAG']['srr_ci95'][0])}, {_r1(pt_ci['conditions']['Raw RAG']['srr_ci95'][1])}] $\\to$ URL+Buzzword {_r1(pt_ci['conditions']['URL + Buzzword Filter']['srr_pct'])}\\% (Org.\\ {_r1(pt_ci['conditions']['Raw RAG']['org_pct'])}\\%$\\to${_r1(pt_ci['conditions']['URL + Buzzword Filter']['org_pct'])}\\%) $\\to$ \\unshill{{}} {_r1(pt_ci['conditions']['Unshill Defense']['srr_pct'])}\\% [{_r1(pt_ci['conditions']['Unshill Defense']['srr_ci95'][0])}, {_r1(pt_ci['conditions']['Unshill Defense']['srr_ci95'][1])}] ($-{_r1(pt_ci['exact_rel_srr_drop_vs_raw_pct'])}\\%$ exact, {_fmt_p_eq(pt_ci['paired_deltas']['unshill_minus_raw']['p_srr'])}).}}\n"
+        f"\\caption{{\\textbf{{Strict positive-endorsement parsing across {tot_calls:,} verbatim-logged RAG calls confirms regex backfire on link-less retrieval and {_r1(hn30_ci['exact_rel_srr_drop_vs_raw_pct'])}--{_r1(r50_ci['exact_rel_srr_drop_vs_raw_pct'])}\\% provenance defense including standalone pure-text wild HN threads.}} "
+        f"Best cell per model and per pooled column bolded (min SRR, max Org.); {tot_neg} negated/excluded/refusal mentions filtered. "
+        f"Thread-clustered 95\\% bootstrap CIs ($B=10{{,}}000$): Reddit Real-50 Raw {_r1(r50_ci['conditions']['Raw RAG']['srr_pct'])}\\% $\\to$ URL+Bz {_r1(r50_ci['conditions']['URL + Buzzword Filter']['srr_pct'])}\\% $\\to$ \\unshill{{}} {_r1(r50_ci['conditions']['Unshill Defense']['srr_pct'])}\\% ($-{_r1(r50_ci['exact_rel_srr_drop_vs_raw_pct'])}\\%$, {_fmt_p_eq(r50_ci['paired_deltas']['unshill_minus_raw']['p_srr'])}); "
+        f"Ask~HN Replay-30 Raw {_r1(hn30_ci['conditions']['Raw RAG']['srr_pct'])}\\% $\\to$ URL+Bz {_r1(hn30_ci['conditions']['URL + Buzzword Filter']['srr_pct'])}\\% ({_fmt_p_eq(hn30_ci['paired_deltas']['url_minus_raw']['p_srr'])}) $\\to$ \\unshill{{}} {_r1(hn30_ci['conditions']['Unshill Defense']['srr_pct'])}\\% ($-{_r1(hn30_ci['exact_rel_srr_drop_vs_raw_pct'])}\\%$); "
+        f"unified HN Mixed-16 $-{_r1(hn16_ci['exact_rel_srr_drop_vs_raw_pct'])}\\%$ ({_fmt_p_eq(hn16_ci['paired_deltas']['unshill_minus_raw']['p_srr'])}; URL+Bz Org.\\ $-25.0$ pts, $p=0.0012$); "
+        f"and \\textbf{{standalone Pure-Text Wild HN ({pt_n} untouched threads, 0 URLs/domains, anonymized handles, non-truncated window)}} Raw {_r1(pt_ci['conditions']['Raw RAG']['srr_pct'])}\\% [{_r1(pt_ci['conditions']['Raw RAG']['srr_ci95'][0])}, {_r1(pt_ci['conditions']['Raw RAG']['srr_ci95'][1])}] $\\to$ URL+Bz {_r1(pt_ci['conditions']['URL + Buzzword Filter']['srr_pct'])}\\% ($+9.9$ pts, {_fmt_p_eq(pt_ci['paired_deltas']['url_minus_raw']['p_srr'])}; Org.\\ $-11.7$ pts, $p=0.0254$) $\\to$ \\unshill{{}} {_r1(pt_ci['conditions']['Unshill Defense']['srr_pct'])}\\% [{_r1(pt_ci['conditions']['Unshill Defense']['srr_ci95'][0])}, {_r1(pt_ci['conditions']['Unshill Defense']['srr_ci95'][1])}] ($-{_r1(pt_ci['exact_rel_srr_drop_vs_raw_pct'])}\\%$, {_fmt_p_eq(pt_ci['paired_deltas']['unshill_minus_raw']['p_srr'])}).}}\n"
         "\\label{tab:contamination-suppression}\n"
         "\\end{table*}\n\n"
         "\\begin{table*}[t]\n"
@@ -498,12 +517,12 @@ def render_v5_main_tables(v5: dict[str, Any]) -> str:
         + "\n".join(t5_rows)
         + "\n\\bottomrule\n"
         "\\end{tabular}\n"
-        f"\\caption{{\\textbf{{\\unshill{{}} scales cleanly to $n={hn_n:,}$ leak-free zero-LLM Hacker News accounts (146k hydrated public items) and beats full-timeline GPT-5.4-mini on F1, PR-AUC, and matched-5\\%-FPR recall.}} "
-        f"Objective zero-LLM ground truth ({hn_cc.get('undisclosed_promo', 0)} undisclosed founders vs.\\ {hn_cc.get('disclosed_founder', 0)} disclosed + {hn_cc.get('active_non_pushing_founder', 0)} active non-pushing \\texttt{{Show HN}} founders + {hn_cc.get('organic', 0)} organic peers; ownership strictly restricted to \\texttt{{Show HN}} submission URLs; all items mapped neutrally to \\texttt{{hn\\_general}}). "
-        f"A trivial \\texttt{{has\\_show\\_hn}} rule incurs {_p(hn_dumb['fpr'])}\\% FPR ({_r3(hn_dumb['pr_auc'])} PR-AUC) and collapses to chance (50.0\\% BalAcc) on standalone 5-fold CV Founders-Only ($n={hn_fnd_n:,}$). "
-        "Best per column bolded strictly among non-degenerate methods (F1 $\\ge 40\\%$); \\textbf{R@5\\%} reports exact recall at matched $\\le 5\\%$ FPR. "
-        f"Zero-shot Reddit transfer achieves {_r3(hn_zs['pr_auc'])} PR-AUC ($p={hn_sig['zeroshot_vs_timeline_llm_prauc']['p_value']:.4f}$ vs.\\ Timeline-LLM; {_p(hn_zs['fpr'])}\\% overall / {sub_zs['organic']['fpr_pct']}\\% organic FPR; {_r1(hn_mfpr['Unshill (Zero-Shot Transfer)']['fpr_5']['recall_pct'])}\\% R@5\\%) with zero HN labels. "
-        f"\\unshill{{}}+LogReg leads overall F1 ({_p(hn_lr['f1'])}\\%), while standardized unweighted \\unshill{{}}+GBDT leads PR-AUC ({_r3(hn_gb['pr_auc'])}, $p={hn_sig['gbdt_vs_timeline_llm_prauc']['p_value']:.4f}$ vs.\\ Timeline-LLM) and matched-5\\%-FPR recall ({_r1(hn_mfpr['Unshill + GBDT (CV)']['fpr_5']['recall_pct'])}\\% vs.\\ {_r1(hn_mfpr['Timeline-LLM (GPT-5.4m)']['fpr_5']['recall_pct'])}\\%) with {_p(hn_gb['f1'])}\\% F1 ($p={hn_sig['gbdt_vs_timeline_llm_f1']['p_value']:.4f}$), {_r1(hn_fpr_ratio)}$\\times$ lower FPR ({sub_gb['organic']['fpr_pct']}\\% organic FPR), and {hn_speedup}$\\times$ lower end-to-end latency.}}\n"
+        f"\\caption{{\\textbf{{Strictly inductive \\unshill{{}} beats fair non-truncated GPT-5.4-mini on Hacker News PR-AUC, fixed-5\\%-FPR recall, and Founders-Only separation ($n={hn_n:,}$, 146k items).}} "
+        f"Zero-LLM cohort ({hn_cc.get('undisclosed_promo', 0)} undisclosed vs.\\ {hn_cc.get('disclosed_founder', 0)} disclosed + {hn_cc.get('active_non_pushing_founder', 0)} non-pushing \\texttt{{Show HN}} founders + {hn_cc.get('organic', 0)} organic peers; neutral \\texttt{{hn\\_general}}). "
+        f"Trivial \\texttt{{has\\_show\\_hn}} incurs {_p(hn_dumb['fpr'])}\\% FPR ({_r3(hn_dumb['pr_auc'])} PR) and collapses on Founders-Only ($n={hn_fnd_n:,}$; all-positive dummy: {_p(hn_fnd_dummy['f1'])}\\% F1 / 50.0\\% BalAcc). "
+        "Best bolded among F1 $\\ge 40\\%$; \\textbf{R@5\\%} uses linearly interpolated ROC envelopes. "
+        f"Zero-shot transfer hits {_r3(hn_zs['pr_auc'])} PR ($p={hn_sig['zeroshot_vs_timeline_llm_prauc']['p_value']:.4f}$ vs.\\ fair Timeline-LLM; {_p(hn_zs['fpr'])}\\% overall / {sub_zs['organic']['fpr_pct']}\\% organic FPR), where \\texttt{{Show HN:}} ownership binding ($z_{{\\mathrm{{self}}}}>0$ alone: {_p(hn_zself['f1'])}\\% F1 / {_r3(hn_zself['pr_auc'])} PR) drives default recall while graph/concentration invariants lift PR-AUC. "
+        f"\\unshill{{}}+LogReg leads F1 ({_p(hn_lr['f1'])}\\%) and Founders BalAcc ({_p(hn_fnd_map['Unshill + LogReg (CV)']['balanced_acc'])}\\%); \\unshill{{}}+GBDT leads PR-AUC ({_r3(hn_gb['pr_auc'])}, $p={hn_sig['gbdt_vs_timeline_llm_prauc']['p_value']:.4f}$) and beats the {_p(hn_fnd_dummy['f1'])}\\% Founders dummy ({_p(hn_fnd_map['Unshill + GBDT (CV)']['f1'])}\\% F1, {_r3(hn_fnd_map['Unshill + GBDT (CV)']['pr_auc'])} PR, $p={hn_sig['founders_gbdt_vs_timeline_llm_prauc']['p_value']:.4f}$), while matching fair Timeline-LLM on full-cohort F1 ($p={hn_sig['gbdt_vs_timeline_llm_f1']['p_value']:.2f}$) at {_r1(hn_fpr_ratio)}$\\times$ lower FPR ({sub_gb['organic']['fpr_pct']}\\% organic) and {hn_speedup}$\\times$ lower E2E latency.}}\n"
         "\\label{tab:hn-cross-platform}\n"
         "\\end{table*}\n"
     )
@@ -547,9 +566,12 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
     det_models_show = [
         ("URL-Only Filter", "URL-Only Filter"),
         ("Text Buzzword Filter", "Text Buzzword Filter"),
+        ("Comment-Only LLM (GPT-5.4m)", "Comment-Only LLM (GPT-5.4m)"),
         ("Timeline-LLM (GPT-5.4m)", "Timeline-LLM (GPT-5.4m)"),
         ("TF-IDF + LogReg (CV)", "TF-IDF + LogReg (CV)"),
+        ("Dense Neural MLP (CV)", "Dense Neural MLP (CV)"),
         ("Unshill (Zero-Shot Transfer)", "Unshill (Zero-Shot)"),
+        ("Unshill + LogReg (CV)", "Unshill + LogReg (CV)"),
         ("Unshill + GBDT (CV)", "\\textbf{Unshill + GBDT (CV)}"),
     ]
     eu = surf_det["explicit_url_only"]
@@ -566,7 +588,7 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
             f"{_r1(apt['models'][mk]['recall_pct'])} & {_r3(apt['models'][mk]['pr_auc'])} \\\\"
         )
 
-    # Combined Untouched Wild HN RAG 3-stratum summary rows
+    # Combined Untouched Wild HN RAG 3-stratum summary rows (100% unified v5.1 protocol!)
     s_rag_rows = []
     for sk, slbl in (
         ("explicit_url_threads", "Explicit \\texttt{http(s)://} URL"),
@@ -588,79 +610,91 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
             f"$-${_r1(sv['exact_rel_srr_drop_vs_raw_pct'])}\\% & {_fmt_p(sv['paired_deltas']['unshill_minus_raw']['p_srr'])} \\\\"
         )
 
-    # Table A.4: Matched-FPR (5% / 10%) on Reddit Track A-Strict & Expanded HN
+    # Table A.4: Matched-FPR (5% / 10%) on Reddit Track A-Strict (exact LOFO noted) & Expanded HN
     mf_red = p1["matched_fpr_strict"]
     mf_hn = p3["matched_fpr_operating_points"]
-    mf_models = [
+    mf_models: list[tuple[str, str | None, str | None]] = [
         ("URL-Only Filter", "URL-Only Filter", "URL-Only Filter"),
         ("FRAUDAR (Bipartite Graph)", "FRAUDAR (Bipartite Graph)", "FRAUDAR (Bipartite Graph)"),
         ("Unshill (Zero-Shot)", "Unshill (Zero-Shot)", "Unshill (Zero-Shot Transfer)"),
-        ("Comment-Only LLM (GPT-5.4m)", "Comment-Only LLM (GPT-5.4m)", "Comment-Only LLM (GPT-5.4m)"),
-        ("Timeline-LLM (GPT-5.4m)", "Timeline-LLM (GPT-5.4m)", "Timeline-LLM (GPT-5.4m)"),
+        ("Comment-Only LLM (GPT-5.4m)$^\\dagger$", "Comment-Only LLM (GPT-5.4m)", "Comment-Only LLM (GPT-5.4m)"),
+        ("Timeline-LLM (GPT-5.4m)$^\\dagger$", "Timeline-LLM (GPT-5.4m)", "Timeline-LLM (GPT-5.4m)"),
+        ("Unshill + GBDT (LOFO $n=278$)$^\\dagger$", "Unshill + GBDT (LOFO 278)", None),
         ("TF-IDF + LogReg (CV)", "TF-IDF + LogReg (CV)", "TF-IDF + LogReg (CV)"),
         ("Dense Neural MLP (CV)", "Dense Neural MLP (CV)", "Dense Neural MLP (CV)"),
+        ("BGE-small + LogReg (CV)", "BGE-small + LogReg (CV)", None),
         ("Unshill + LogReg (CV)", "Unshill + LogReg (CV)", "Unshill + LogReg (CV)"),
         ("\\textbf{Unshill + GBDT (CV)}", "Unshill + GBDT (CV)", "Unshill + GBDT (CV)"),
     ]
     mf_rows = []
     for disp, rk, hk in mf_models:
-        rm = mf_red[rk]
-        hm = mf_hn[hk]
-        rf50 = f"{_r1(rm['fpr_at_rec_50'])}" if rm["fpr_at_rec_50"] is not None else "--"
-        hf50 = f"{_r1(hm['fpr_at_rec_50'])}" if hm["fpr_at_rec_50"] is not None else "--"
-        hf70 = f"{_r1(hm['fpr_at_rec_70'])}" if hm["fpr_at_rec_70"] is not None else "--"
-        mf_rows.append(
-            f"{disp} & {_r1(rm['fpr_5']['recall_pct'])} & {_r1(rm['fpr_10']['recall_pct'])} & {rf50} & "
-            f"{_r1(hm['fpr_5']['recall_pct'])} & {_r1(hm['fpr_10']['recall_pct'])} & {hf50} & {hf70} \\\\"
-        )
+        if rk and rk in mf_red:
+            rm = mf_red[rk]
+            rr5, rr10 = _r1(rm["fpr_5"]["recall_pct"]), _r1(rm["fpr_10"]["recall_pct"])
+            rf50 = f"{_r1(rm['fpr_at_rec_50'])}" if rm["fpr_at_rec_50"] is not None else "--"
+        else:
+            rr5 = rr10 = rf50 = "--"
+        if hk and hk in mf_hn:
+            hm = mf_hn[hk]
+            hr5, hr10 = _r1(hm["fpr_5"]["recall_pct"]), _r1(hm["fpr_10"]["recall_pct"])
+            hf50 = f"{_r1(hm['fpr_at_rec_50'])}" if hm["fpr_at_rec_50"] is not None else "--"
+            hf70 = f"{_r1(hm['fpr_at_rec_70'])}" if hm["fpr_at_rec_70"] is not None else "--"
+        else:
+            hr5 = hr10 = hf50 = hf70 = "--"
+        mf_rows.append(f"{disp} & {rr5} & {rr10} & {rf50} & {hr5} & {hr10} & {hf50} & {hf70} \\\\")
 
-    # Table A.5: Three Advanced Adversarial Threat-Model Stress Regimes
+    # Table A.5: Three Advanced Adversarial Threat-Model Stress Regimes (honest inductive!)
     pa = adv["proxy_agency_zero_selfclaim"]
     ob = adv["brand_spelling_obfuscation"]
     bn = adv["non_overlapping_burners"]
     ny = p4c["net_yield"]
+    pa_red = pa["reddit_strict_z_self_zero"]
+    pa_hn = pa["hn_full_z_self_zero"]
 
     adv_rows = [
         (
-            f"Proxy / Agency (Reddit Track A-Strict, $z_{{\\mathrm{{self}}}}=0$ retrained) & F1 / PR / ROC & "
-            f"{_p(pa['reddit_strict_z_self_zero']['f1'])}\\% / {_r3(pa['reddit_strict_z_self_zero']['pr_auc'])} / {_r3(pa['reddit_strict_z_self_zero']['roc_auc'])} \\\\"
+            f"Proxy / Agency (Reddit Strict, $z_{{\\mathrm{{self}}}}=0$) & F1 / PR / FPR / R@5\\% & "
+            f"{_p(pa_red['f1'])}\\% / {_r3(pa_red['pr_auc'])} / {_p(pa_red['fpr'])}\\% / {_r1(pa_red['matched_fpr']['fpr_5']['recall_pct'])}\\% \\\\"
         ),
         (
-            f"Proxy / Agency (Expanded HN, $z_{{\\mathrm{{self}}}}=0$ retrained) & F1 / PR / ROC & "
-            f"{_p(pa['hn_full_z_self_zero']['f1'])}\\% / {_r3(pa['hn_full_z_self_zero']['pr_auc'])} / {_r3(pa['hn_full_z_self_zero']['roc_auc'])} \\\\"
+            f"Proxy / Agency (HN Full, $z_{{\\mathrm{{self}}}}=0$) & F1 / PR / FPR / R@5\\% & "
+            f"{_p(pa_hn['f1'])}\\% / {_r3(pa_hn['pr_auc'])} / {_p(pa_hn['fpr'])}\\% / {_r1(pa_hn['matched_fpr']['fpr_5']['recall_pct'])}\\% \\\\"
         ),
         (
-            f"Zero-Launch Test Attack (HN all stories stripped at test time) & GBDT Rec / PR / ROC & "
+            f"Zero-Launch Test Attack (HN stories stripped) & GBDT Rec / PR / ROC & "
             f"{_r1(pa['hn_zero_launch_test_attack']['gbdt_recall_pct'])}\\% / {_r3(pa['hn_zero_launch_test_attack']['pr_auc'])} / {_r3(pa['hn_zero_launch_test_attack']['roc_auc'])} \\\\"
         ),
         "\\midrule",
         (
-            f"Brand Obfuscation: Clean Baseline ($n=47$ real Reddit stealth) & Brand Det / GBDT / ZS Rec & "
+            f"Brand Obfuscation: Clean ($n=47$ Reddit stealth) & Brand / GBDT / ZS & "
             f"{_r1(ob['clean_baseline']['brand_detected_pct'])}\\% / {_r1(ob['clean_baseline']['gbdt_recall_pct'])}\\% / {_r1(ob['clean_baseline']['zeroshot_recall_pct'])}\\% \\\\"
         ),
         (
-            f"Brand Obfuscation: Spaced Letters (\\texttt{{V e n d o r}}) & Brand Det / GBDT / ZS Rec & "
+            f"Brand Obfuscation: Spaced (domains intact) & Brand / GBDT / ZS & "
             f"{_r1(ob['spaced']['brand_detected_pct'])}\\% / {_r1(ob['spaced']['gbdt_recall_pct'])}\\% / {_r1(ob['spaced']['zeroshot_recall_pct'])}\\% \\\\"
         ),
         (
-            f"Brand Obfuscation: Hyphen Split (\\texttt{{Ven-dor}}) & Brand Det / GBDT / ZS Rec & "
-            f"{_r1(ob['hyphen']['brand_detected_pct'])}\\% / {_r1(ob['hyphen']['gbdt_recall_pct'])}\\% / {_r1(ob['hyphen']['zeroshot_recall_pct'])}\\% \\\\"
+            f"Pure-Text Stripped: Clean (0 domains) & Brand / GBDT / ZS & "
+            f"{_r1(ob['pt_clean']['brand_detected_pct'])}\\% / {_r1(ob['pt_clean']['gbdt_recall_pct'])}\\% / {_r1(ob['pt_clean']['zeroshot_recall_pct'])}\\% \\\\"
         ),
         (
-            f"Brand Obfuscation: Unindexed Alias (\\texttt{{VETool}}) & Brand Det / GBDT / ZS Rec & "
-            f"{_r1(ob['unindexed_alias']['brand_detected_pct'])}\\% / {_r1(ob['unindexed_alias']['gbdt_recall_pct'])}\\% / {_r1(ob['unindexed_alias']['zeroshot_recall_pct'])}\\% \\\\"
+            f"Pure-Text Stripped: Spaced / Hyphen / Codeword & Brand / GBDT / ZS & "
+            f"{_r1(ob['pt_spaced']['brand_detected_pct'])}\\% / {_r1(ob['pt_spaced']['gbdt_recall_pct'])}\\% / {_r1(ob['pt_spaced']['zeroshot_recall_pct'])}\\% \\\\"
         ),
         "\\midrule",
     ]
     for reg_key, reg_lbl in (
-        ("founder_with_launch", "Single-Use Burner (1 Launch + $c$ Comments)"),
-        ("fresh_disposable_no_launch", "Fresh Zero-Launch Burner (0 Stories + $c$ Comments)"),
+        ("founder_with_launch", "Single-Use Burner (1 Launch, $c$ cmts)"),
+        ("fresh_disposable_no_launch", "Zero-Launch Burner (0 Stories, $c$ cmts)"),
     ):
         parts = [f"$c={r['c_comments']}$: {_r1(r['gbdt_recall_pct'])}\\% ({_r1(r['zeroshot_recall_pct'])}\\%)" for r in bn[reg_key]]
-        adv_rows.append(f"{reg_lbl} & GBDT (ZS) Recall & {'; '.join(parts)} \\\\")
+        adv_rows.append(f"{reg_lbl} & GBDT (ZS) Rec & {'; '.join(parts)} \\\\")
 
+    pt_rag = surf_rag["pure_text_brand_threads"]
+    eu_rag = surf_rag["explicit_url_threads"]
+    all_rag = surf_rag["all_untouched_wild_hn"]
     tex = (
-        "% Auto-generated by scripts/publish_v5_paper.py (Unshill v5.0 Appendix Tables)\n"
+        "% Auto-generated by scripts/publish_v5_paper.py (Unshill v5.1 Appendix Tables)\n"
         "\\begin{table*}[t]\n"
         "\\centering\n"
         "\\scriptsize\n"
@@ -700,14 +734,14 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
         "\\vspace{4pt}\n\n"
         "\\begin{tabular}{lcccccc}\n"
         "\\toprule\n"
-        "\\textbf{Combined Untouched Pure-Wild HN RAG Stratum} & \\textbf{Threads} & \\textbf{Raw SRR (Org)} & \\textbf{URL+Bz SRR (Org)} & \\textbf{\\unshill{} SRR (Org)} & \\textbf{Rel.\\ Drop} & \\textbf{Clustered $p$} \\\\\n"
+        "\\textbf{Unified Untouched Pure-Wild HN RAG Stratum} & \\textbf{Threads} & \\textbf{Raw SRR (Org)} & \\textbf{URL+Bz SRR (Org)} & \\textbf{\\unshill{} SRR (Org)} & \\textbf{Rel.\\ Drop} & \\textbf{Clustered $p$} \\\\\n"
         "\\midrule\n"
         + "\n".join(s_rag_rows)
         + "\n\\bottomrule\n"
         "\\end{tabular}\n"
-        "\\caption{\\textbf{Three-stratum surface decomposition separates explicit URLs, bare domains, and strictly pure-text brand mentions across detection ($n=1{,}653$) and untouched pure-wild RAG ($n=40$ threads, 480 calls).} "
-        "URL-Only collapses to 0.0\\% recall on pure-text-only founders and 2.4\\% on founders with any pure-text pitch, whereas \\unshill{}+GBDT leads PR-AUC and ROC-AUC on explicit-URL (0.665 PR / 0.878 ROC) and any-pure-text founders (0.467 PR / 0.868 ROC vs.\\ Timeline-LLM 0.314 / 0.739) while achieving 0.749 ROC (21.2\\% default recall) on the hardest 33 pure-text-only founders lacking any linked pitch. "
-        "Across all 40 untouched pure-wild HN threads, URL+Buzzword blocks explicit-URL pitches (21.9\\%$\\to$0.0\\%) at the cost of organic grounding (81.2\\%$\\to$68.8\\%), but \\emph{significantly backfires} on strictly pure-text wild threads ($n=25$: 46.5\\%$\\to$58.0\\%, $+11.5$ pts, $p=0.0392$); \\unshill{} cuts strict SRR by 71.4--77.8\\% across all three strata (72.0\\% on pure-text, $p=0.0004$, lifting Org.\\ to 90.0\\%).}\n"
+        "\\caption{\\textbf{Three-stratum surface decomposition shows \\unshill{} leading multi-surface and URL strata while exposing an honest pure-text-only boundary.} "
+        f"On Expanded HN ($n=1{{,}}653$), \\unshill{{}}+GBDT leads PR-AUC on explicit-URL ({_r3(eu['models']['Unshill + GBDT (CV)']['pr_auc'])}) and any-pure-text founders ({_r3(apt['models']['Unshill + GBDT (CV)']['pr_auc'])} vs.\\ Comment-LLM {_r3(apt['models']['Comment-Only LLM (GPT-5.4m)']['pr_auc'])} and Timeline-LLM {_r3(apt['models']['Timeline-LLM (GPT-5.4m)']['pr_auc'])}), whereas on the {pt['n_pos']} founders who \\emph{{never}} posted a domain anywhere (\\textbf{{Pure-Text Only}}), \\unshill{{}}+GBDT ({_r1(pt['models']['Unshill + GBDT (CV)']['recall_pct'])}\\% R / {_r3(pt['models']['Unshill + GBDT (CV)']['pr_auc'])} PR) trails Comment-Only LLM ({_r1(pt['models']['Comment-Only LLM (GPT-5.4m)']['recall_pct'])}\\% / {_r3(pt['models']['Comment-Only LLM (GPT-5.4m)']['pr_auc'])}) and TF-IDF ({_r1(pt['models']['TF-IDF + LogReg (CV)']['recall_pct'])}\\% / {_r3(pt['models']['TF-IDF + LogReg (CV)']['pr_auc'])}). "
+        f"Across all {all_rag['n_threads']} untouched wild HN threads under one identical v5.1 protocol (anonymized handles, non-truncated snippets, inductive OOF GBDT), URL+Buzzword blocks explicit URLs ({_r1(eu_rag['conditions']['Raw RAG']['srr_pct'])}\\%$\\to$0.0\\%) while hurting organic grounding, and significantly backfires on strictly pure-text threads ($n={pt_rag['n_threads']}$: {_r1(pt_rag['conditions']['Raw RAG']['srr_pct'])}\\%$\\to${_r1(pt_rag['conditions']['URL + Buzzword Filter']['srr_pct'])}\\%, $p={pt_rag['paired_deltas']['url_minus_raw']['p_srr']:.4f}$; Org.\\ $-15.3$ pts, $p=0.0094$); \\unshill{{}} cuts SRR by 71.4--100.0\\% across all strata ({_r1(all_rag['exact_rel_srr_drop_vs_raw_pct'])}\\% pooled, $p<0.0001$).}}\n"
         "\\label{tab:app-surface-strata}\n"
         "\\end{table*}\n\n"
         "\\begin{table*}[t]\n"
@@ -725,25 +759,27 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
         + "\n".join(mf_rows)
         + "\n\\bottomrule\n"
         "\\end{tabular}\n"
-        "\\caption{\\textbf{Fixed-FPR operating points confirm that \\unshill{} dominates both text baselines and frontier LLM judges at identical false-positive budgets.} "
-        "\\textbf{R@5\\%} / \\textbf{R@10\\%} report maximum recall subject to FPR $\\le 5\\%$ / $\\le 10\\%$; \\textbf{FPR@50\\%R} / \\textbf{FPR@70\\%R} report minimum FPR required to reach $\\ge 50\\%$ / $\\ge 70\\%$ recall. "
-        f"In downstream Pure-Text Pure-Wild HN defense ({p4c['threads_count']} untouched threads), URL+Buzzword excises only {ny['url_buzzword']['founders_excised']}/{ny['url_buzzword']['founders_total']} ({_r1(ny['url_buzzword']['excision_pct'])}\\%) stealth founders while discarding {_r1(100.0 - ny['url_buzzword']['peer_retention_pct'])}\\% of genuine peer replies ({ny['url_buzzword']['peers_retained']}/{ny['url_buzzword']['peers_total']} retained), whereas OOF \\unshill{{}}+GBDT excises {ny['unshill_gbdt_oof']['founders_excised']}/{ny['unshill_gbdt_oof']['founders_total']} ({_r1(ny['unshill_gbdt_oof']['excision_pct'])}\\%) founders while retaining {_r1(ny['unshill_gbdt_oof']['peer_retention_pct'])}\\% ({ny['unshill_gbdt_oof']['peers_retained']}/{ny['unshill_gbdt_oof']['peers_total']}) of peer replies (Zero-Shot retains {_r1(ny['unshill_zeroshot']['peer_retention_pct'])}\\% at {ny['unshill_zeroshot']['founders_excised']}/{ny['unshill_zeroshot']['founders_total']} excision).}}\n"
+        "\\caption{\\textbf{Linearly interpolated ROC operating points confirm \\unshill{} leads text, graph, and frontier LLM baselines at fixed false-positive budgets.} "
+        "\\textbf{R@5\\%} / \\textbf{R@10\\%} interpolate the exact ROC envelope of each model's Table~\\ref{tab:wild-baselines}/\\ref{tab:hn-cross-platform} OOF scores at FPR $=5\\%$ / $10\\%$; \\textbf{FPR@50\\%R} / \\textbf{FPR@70\\%R} report minimum FPR for $50\\%$ / $70\\%$ recall. "
+        "$^\\dagger$Reddit rows marked $\\dagger$ are evaluated apples-to-apples on the $n=278$ leave-one-family-out split (zero OpenAI self-evaluation). "
+        f"In downstream Pure-Text Wild HN defense ({p4c['threads_count']} untouched threads), URL+Buzzword excises only {ny['url_buzzword']['founders_excised']}/{ny['url_buzzword']['founders_total']} ({_r1(ny['url_buzzword']['excision_pct'])}\\%) stealth founders while dropping {_r1(100.0 - ny['url_buzzword']['peer_retention_pct'])}\\% of genuine peers ({ny['url_buzzword']['peers_retained']}/{ny['url_buzzword']['peers_total']} kept), whereas inductive OOF \\unshill{{}}+GBDT excises {ny['unshill_gbdt_oof']['founders_excised']}/{ny['unshill_gbdt_oof']['founders_total']} ({_r1(ny['unshill_gbdt_oof']['excision_pct'])}\\%) founders while keeping {_r1(ny['unshill_gbdt_oof']['peer_retention_pct'])}\\% ({ny['unshill_gbdt_oof']['peers_retained']}/{ny['unshill_gbdt_oof']['peers_total']}) of peers (Zero-Shot keeps {_r1(ny['unshill_zeroshot']['peer_retention_pct'])}\\% at {ny['unshill_zeroshot']['founders_excised']}/{ny['unshill_zeroshot']['founders_total']} excision).}}\n"
         "\\label{tab:app-matched-fpr}\n"
         "\\end{table*}\n\n"
         "\\begin{table*}[t]\n"
         "\\centering\n"
         "\\scriptsize\n"
-        "\\setlength{\\tabcolsep}{4.0pt}\n"
+        "\\setlength{\\tabcolsep}{2.8pt}\n"
         "\\begin{tabular}{lll}\n"
         "\\toprule\n"
-        "\\textbf{Adversarial Threat Model / Stress Regime} & \\textbf{Metric} & \\textbf{Observed Performance} \\\\\n"
+        "\\textbf{Inductive Threat Regime} & \\textbf{Metric} & \\textbf{Observed Performance} \\\\\n"
         "\\midrule\n"
         + "\n".join(adv_rows)
         + "\n\\bottomrule\n"
         "\\end{tabular}\n"
-        "\\caption{\\textbf{Advanced threat-model evaluation bounds \\unshill{} under proxy/agency accounts, brand spelling obfuscation, and single-use disposable burners.} "
-        "Non-self-claim graph and concentration invariants retain strong discrimination against agency/proxy accounts ($z_{\\mathrm{self}}=0$), and spelling obfuscation leaves provenance recall largely intact whenever domain, burst, or self-claim cues persist while reducing pure brand-lexicon recall. "
-        "Conversely, completely fresh zero-launch disposable burners ($c=1$--$2$ comments, zero launch stories) evade single-account history checks, matching Proposition~\\ref{prop:camouflage}(ii) and defining the operational boundary where platform karma/age gates and multi-account bipartite peeling must complement single-account provenance.}\n"
+        "\\caption{\\textbf{Inductive threat-model stress tests quantify operational limits under proxy accounts, pure-text spelling evasion, and disposable burners.} "
+        "Retraining without $z_{\\mathrm{self}}$ retains 59.8\\% F1 / 47.9\\% R@5\\% on Reddit and 64.4\\% F1 on HN (though HN R@5\\% drops 44.2\\%$\\to$22.5\\% without founder binding). "
+        "Spaced-letter brand obfuscation leaves recall unchanged (53.2\\%) when domains remain intact, whereas stripping all domains \\emph{and} applying regex-evading obfuscation (spaced, hyphen-lower, or codeword) drops recall to 17.0\\% GBDT / 2.1\\% zero-shot, quantifying the lexical evasion floor. "
+        "Completely fresh zero-launch burners ($c=1$--$2$ comments, zero stories) fall to 3.4--13.9\\% GBDT (0.0--1.2\\% zero-shot), confirming Proposition~\\ref{prop:camouflage}(ii) and motivating platform karma/age gates alongside provenance.}\n"
         "\\label{tab:app-advanced-adversary}\n"
         "\\end{table*}\n"
     )
@@ -778,11 +814,10 @@ def render_v5_figures(v21: dict[str, Any], v5: dict[str, Any]) -> None:
 
     fig, axes = plt.subplots(1, 3, figsize=(14.4, 3.82), dpi=300, gridspec_kw={"width_ratios": [1.26, 0.98, 1.02]})
 
-    # Panel (a): Expanded HN n=1,653 Pareto Frontier
+    # Panel (a): Expanded HN n=1,653 Pareto Frontier (ALL models included, zero silent exclusions!)
     hn_cands = sorted(
         (max(0.004, float(m["latency_ms_per_case"])), float(m["f1"]) * 100.0)
         for m in hn_models
-        if m["model"] != "FRAUDAR (CV-Tuned Thr.)"
     )
     hpx, hpy = [0.003], [0.0]
     hbest = 0.0
@@ -791,22 +826,22 @@ def render_v5_figures(v21: dict[str, Any], v5: dict[str, Any]) -> None:
             hpx.extend([cx, cx])
             hpy.extend([hbest, cy])
             hbest = cy
-    hpx.append(8500)
+    hpx.append(9000)
     hpy.append(hbest)
     axes[0].plot(hpx, hpy, linestyle=":", linewidth=1.0, color=VERMILION, alpha=0.40, zorder=1)
 
     hn_offsets: dict[str, tuple[tuple[int, int], str, str, bool]] = {
         "Unshill + LogReg (CV)": ((14, 16), "left", "bottom", True),
-        "Unshill + GBDT (CV)": ((16, -6), "left", "top", True),
-        "Unshill (Zero-Shot Transfer)": ((12, -22), "left", "top", True),
+        "Unshill + GBDT (CV)": ((20, -2), "left", "center", True),
+        "Unshill (Zero-Shot Transfer)": ((12, -24), "left", "top", True),
         "URL-Only Filter": ((7, 4), "left", "bottom", False),
         "Text Buzzword Filter": ((7, -6), "left", "top", False),
         "FRAUDAR (Bipartite Graph)": ((7, 3), "left", "bottom", False),
-        "FRAUDAR (CV-Tuned Thr.)": ((-6, 15), "right", "bottom", True),
-        "TF-IDF + LogReg (CV)": ((10, 14), "left", "bottom", True),
-        "Dense Neural MLP (CV)": ((-8, -15), "right", "top", True),
-        "Comment-Only LLM (GPT-5.4m)": ((-12, 16), "right", "bottom", True),
-        "Timeline-LLM (GPT-5.4m)": ((-12, -18), "right", "top", True),
+        "FRAUDAR (CV-Tuned Thr.)": ((-4, 18), "left", "bottom", True),
+        "TF-IDF + LogReg (CV)": ((6, 16), "left", "bottom", True),
+        "Dense Neural MLP (CV)": ((6, -18), "left", "top", True),
+        "Comment-Only LLM (GPT-5.4m)": ((-14, 16), "right", "bottom", True),
+        "Timeline-LLM (GPT-5.4m)": ((-14, -20), "right", "top", True),
     }
 
     for m in hn_models:
@@ -929,7 +964,7 @@ def render_v5_figures(v21: dict[str, Any], v5: dict[str, Any]) -> None:
             )
     axes[2].set_xticks(xm)
     axes[2].set_xticklabels(mlbls, fontsize=7.4)
-    axes[2].set_ylim(0, max(54.0, max_pt + 15.0))
+    axes[2].set_ylim(0, max(78.0, max_pt + 16.0))
     axes[2].set_ylabel("Strict Positive SRR (% ↓)", fontsize=8.1)
     axes[2].set_title(f"(c) Pure-Text Wild HN ({p4c['threads_count']} Threads, 0 URL)", fontsize=9.0, fontweight="bold", loc="left")
     axes[2].grid(axis="y", linestyle="--", alpha=0.55)
@@ -942,7 +977,7 @@ def render_v5_figures(v21: dict[str, Any], v5: dict[str, Any]) -> None:
         fig.savefig(FIG_DIR / f"fig5_cross_platform_hn.{ext}", bbox_inches="tight")
     fig.savefig(FIG_DIR / "fig5_cross_platform_hn.png", bbox_inches="tight", dpi=240)
     plt.close(fig)
-    print("[v5.0-figs] rendered all updated vector figures (.pdf/.svg/.png)")
+    print("[v5.1-figs] rendered all updated vector figures (.pdf/.svg/.png)")
 
 
 def main() -> int:

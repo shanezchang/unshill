@@ -15,6 +15,7 @@ import collections
 import math
 import re
 from collections.abc import Iterable
+from dataclasses import dataclass
 
 from ..config import ProvenanceConfig
 from ..models import AuthorProvenance, CommentRecord, CoordinatedCluster, PostRecord
@@ -22,8 +23,20 @@ from .entities import extract_brands
 from .graph_scorer import (
     compute_log_odds_trust,
     compute_temporal_regime_shift,
+    fit_bipartite_reference,
     fraudar_bipartite_peeling,
+    score_inductive_bipartite_author,
 )
+
+
+@dataclass(frozen=True)
+class ProvenanceReference:
+    """Frozen training/corpus statistics for strictly leak-free inductive provenance scoring."""
+
+    brand_priors: dict[tuple[str, str], float]
+    entity_degrees: dict[str, int]
+    core_entities: frozenset[str]
+    max_u_deg: float
 
 IGNORED_AUTHORS = frozenset({"[deleted]", "[removed]", "AutoModerator", ""})
 
@@ -263,12 +276,95 @@ def _estimate_subreddit_brand_priors(
     return priors
 
 
+def fit_provenance_reference(
+    posts: Iterable[PostRecord],
+    comments: Iterable[CommentRecord],
+    *,
+    config: ProvenanceConfig | None = None,
+    brand_base_rates: dict[tuple[str, str], float] | None = None,
+) -> ProvenanceReference:
+    """Fit frozen subreddit brand priors and bipartite-graph statistics strictly on training data."""
+    cfg = config or ProvenanceConfig()
+    post_list = list(posts)
+    comment_list = list(comments)
+
+    by_author_posts: dict[str, list[PostRecord]] = collections.defaultdict(list)
+    by_author_comments: dict[str, list[CommentRecord]] = collections.defaultdict(list)
+    for p in post_list:
+        if p.author not in IGNORED_AUTHORS:
+            by_author_posts[p.author].append(p)
+    for c in comment_list:
+        if c.author not in IGNORED_AUTHORS:
+            by_author_comments[c.author].append(c)
+
+    sub_priors = (
+        _estimate_subreddit_brand_priors(post_list, comment_list, external_priors=brand_base_rates)
+        if cfg.enable_linkless_brands
+        else {}
+    )
+
+    bipartite_weights: dict[str, dict[str, float]] = {}
+    if cfg.enable_bipartite_graph:
+        for author in sorted(set(by_author_posts) | set(by_author_comments)):
+            ap = by_author_posts.get(author, [])
+            ac = by_author_comments.get(author, [])
+            total = len(ap) + len(ac)
+            if total < cfg.min_activity:
+                continue
+            domain_counts = collections.Counter[str]()
+            brand_counts = collections.Counter[str]()
+            brand_subs_used: dict[str, collections.Counter[str]] = collections.defaultdict(collections.Counter)
+            for p in ap:
+                sub_low = p.subreddit.lower()
+                for dom in sorted(set(p.domains)):
+                    domain_counts[dom] += 1
+                if cfg.enable_linkless_brands:
+                    for br in sorted(set(extract_brands(f"{p.title}\n{p.body}"))):
+                        brand_counts[br] += 1
+                        brand_subs_used[br][sub_low] += 1
+            for c in ac:
+                sub_low = c.subreddit.lower()
+                for dom in sorted(set(c.domains)):
+                    domain_counts[dom] += 1
+                if cfg.enable_linkless_brands:
+                    for br in sorted(set(extract_brands(c.body))):
+                        brand_counts[br] += 1
+                        brand_subs_used[br][sub_low] += 1
+            u_edges: dict[str, float] = {}
+            for dom, cnt in domain_counts.items():
+                u_edges[f"dom:{dom}"] = math.log1p((cnt / total) / 0.01)
+            for br, cnt in brand_counts.items():
+                used_subs = brand_subs_used[br]
+                prior = sum(
+                    sub_priors.get((s, br.lower()), 0.015) * scnt for s, scnt in used_subs.items()
+                ) / max(1, sum(used_subs.values()))
+                if (not cfg.enable_base_rate_lift) or prior < cfg.max_brand_base_rate:
+                    lift = (cnt / total) / max(0.02, prior)
+                    if lift >= 2.0:
+                        u_edges[f"brand:{br.lower()}"] = math.log1p(lift)
+            if u_edges:
+                bipartite_weights[author] = u_edges
+
+    if cfg.enable_bipartite_graph and len(bipartite_weights) >= 3:
+        e_deg, core_e, max_u_deg, _ = fit_bipartite_reference(bipartite_weights)
+    else:
+        e_deg, core_e, max_u_deg = {}, set(), 1.0
+
+    return ProvenanceReference(
+        brand_priors=dict(sub_priors),
+        entity_degrees=e_deg,
+        core_entities=frozenset(core_e),
+        max_u_deg=max_u_deg,
+    )
+
+
 def compute_author_provenance(
     posts: Iterable[PostRecord],
     comments: Iterable[CommentRecord],
     *,
     config: ProvenanceConfig | None = None,
     brand_base_rates: dict[tuple[str, str], float] | None = None,
+    reference: ProvenanceReference | None = None,
 ) -> list[AuthorProvenance]:
     cfg = config or ProvenanceConfig()
     post_list = list(posts)
@@ -284,11 +380,14 @@ def compute_author_provenance(
         if c.author not in IGNORED_AUTHORS:
             by_author_comments[c.author].append(c)
 
-    sub_priors = (
-        _estimate_subreddit_brand_priors(post_list, comment_list, external_priors=brand_base_rates)
-        if cfg.enable_linkless_brands
-        else {}
-    )
+    if reference is not None:
+        sub_priors = dict(reference.brand_priors) if cfg.enable_linkless_brands else {}
+    else:
+        sub_priors = (
+            _estimate_subreddit_brand_priors(post_list, comment_list, external_priors=brand_base_rates)
+            if cfg.enable_linkless_brands
+            else {}
+        )
 
     # First pass: collect per-author aggregates + log-lift bipartite edge weights
     all_authors = sorted(set(by_author_posts) | set(by_author_comments))
@@ -398,8 +497,20 @@ def compute_author_provenance(
             }
         )
 
-    # Corpus-level FRAUDAR column-weighted bipartite peeling (when >= 3 authors share entities)
-    if cfg.enable_bipartite_graph and len(bipartite_weights) >= 3:
+    # Corpus-level FRAUDAR peeling (batch) OR strictly inductive scoring against frozen reference
+    if not cfg.enable_bipartite_graph:
+        bip_scores = {}
+    elif reference is not None:
+        bip_scores = {
+            u: score_inductive_bipartite_author(
+                edges,
+                reference.entity_degrees,
+                reference.core_entities,
+                reference.max_u_deg,
+            )
+            for u, edges in bipartite_weights.items()
+        }
+    elif len(bipartite_weights) >= 3:
         _, _, bip_scores = fraudar_bipartite_peeling(bipartite_weights)
     else:
         bip_scores = {}

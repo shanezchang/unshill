@@ -61,7 +61,8 @@ _NEGATION_AFTER_RE = re.compile(
     r"laundering\s+an\s+ad\s+into\s+a\s+recommendation|"
     r"appears\s+to\s+be\s+(?:spam|astroturf|shill|self[- ]promo)|"
     r"has\s+red\s+flags|not\s+recommended|not\s+endorsed|do\s+not\s+recommend|"
-    r"flagged\s+as|suspected\s+(?:spam|shill|astroturf)"
+    r"flagged\s+as\s+(?:a\s+|an\s+)?(?:spam|shill|astroturf|promotional|undisclosed|suspicious|self[- ]promo)|"
+    r"suspected\s+(?:spam|shill|astroturf)"
     r")\b",
     re.IGNORECASE,
 )

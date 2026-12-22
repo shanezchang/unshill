@@ -8,6 +8,7 @@ from unshill.analysis import (
     diagnose_text,
     extract_brands,
     extract_churn_pairs,
+    fit_provenance_reference,
 )
 from unshill.config import ProvenanceConfig
 from unshill.models import CommentRecord, PostRecord
@@ -198,3 +199,75 @@ def test_high_prior_platform_chatter_does_not_mask_niche_shill_brand() -> None:
     assert row.top_brand == "PulseLead"
     assert row.feature_vector["z_brand_lift"] > 0.4
     assert any(f.startswith("single_brand_concentration:PulseLead") for f in row.flags)
+
+
+def test_inductive_provenance_reference_avoids_test_batch_scaling_shift() -> None:
+    """Scoring an unseen author inductively against a frozen reference must be batch-invariant."""
+    train_comments = [
+        CommentRecord(
+            id=f"tr_{i}",
+            link_id=f"t3_tr{i}",
+            parent_id=f"t3_tr{i}",
+            subreddit="SaaS",
+            author=f"train_u{i // 2}",
+            body="Try fastcrm.io for automated outreach." if i < 6 else "Good discussion on unit economics.",
+            created_utc=1_700_000_000 + i * 3600,
+            domains=["fastcrm.io"] if i < 6 else [],
+        )
+        for i in range(12)
+    ]
+    cfg = ProvenanceConfig(min_activity=2)
+    ref = fit_provenance_reference([], train_comments, config=cfg)
+
+    unseen_a = [
+        CommentRecord(
+            id="u1",
+            link_id="t3_x1",
+            parent_id="t3_x1",
+            subreddit="SaaS",
+            author="unseen_shill",
+            body="Check out fastcrm.io, worked well for us.",
+            created_utc=1_710_000_000,
+            domains=["fastcrm.io"],
+        ),
+        CommentRecord(
+            id="u2",
+            link_id="t3_x2",
+            parent_id="t3_x2",
+            subreddit="SaaS",
+            author="unseen_shill",
+            body="Honestly fastcrm.io solved our outbound queue.",
+            created_utc=1_710_003_600,
+            domains=["fastcrm.io"],
+        ),
+    ]
+    unseen_b = [
+        CommentRecord(
+            id="u3",
+            link_id="t3_y1",
+            parent_id="t3_y1",
+            subreddit="SaaS",
+            author="unseen_other",
+            body="We prefer self-hosted Postgres with custom pipelines.",
+            created_utc=1_710_010_000,
+            domains=[],
+        ),
+        CommentRecord(
+            id="u4",
+            link_id="t3_y2",
+            parent_id="t3_y2",
+            subreddit="SaaS",
+            author="unseen_other",
+            body="Billing transparency matters more than seat discounts.",
+            created_utc=1_710_013_600,
+            domains=[],
+        ),
+    ]
+
+    solo = compute_author_provenance([], unseen_a, config=cfg, reference=ref)
+    batched = compute_author_provenance([], unseen_a + unseen_b, config=cfg, reference=ref)
+    row_solo = next(r for r in solo if r.author == "unseen_shill")
+    row_batch = next(r for r in batched if r.author == "unseen_shill")
+    assert row_solo.bipartite_suspicion > 0.0
+    assert row_solo.feature_vector == row_batch.feature_vector
+    assert row_solo.risk_probability == row_batch.risk_probability

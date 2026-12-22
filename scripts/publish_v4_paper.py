@@ -479,7 +479,7 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
     axes[0].set_yticklabels([f"r/{s}" for s in subs], fontsize=8.0)
     axes[0].invert_yaxis()
     axes[0].set_xlabel("Share of Indexed Items (%)", fontsize=8.4)
-    axes[0].set_title("(a) Link-less vs. URL Surface by Community", fontsize=9.1, fontweight="bold", loc="left")
+    axes[0].set_title("(a) Indexed Commercial Corpus by Community", fontsize=9.0, fontweight="bold", loc="left")
     axes[0].grid(axis="x", linestyle="--", alpha=0.6)
     axes[0].legend(frameon=False, fontsize=7.2, loc="lower right")
     axes[0].spines["top"].set_visible(False)
@@ -553,7 +553,7 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
     axes[2].set_ylim(0, 102)
     axes[2].set_xlabel("Community Brand Base Rate (%)", fontsize=8.4)
     axes[2].set_ylabel("Author Brand Share P(b*|u) (%)", fontsize=8.4)
-    axes[2].set_title("(c) Base-Rate Normalization Regimes (Eq. 1)", fontsize=9.1, fontweight="bold", loc="left")
+    axes[2].set_title("(c) Eq. (1) Decision Regions (Schematic)", fontsize=9.0, fontweight="bold", loc="left")
     axes[2].grid(True, linestyle="--", alpha=0.45)
     axes[2].spines["top"].set_visible(False)
     axes[2].spines["right"].set_visible(False)
@@ -696,23 +696,23 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
     fig, axes = plt.subplots(1, 3, figsize=(14.0, 3.85), dpi=300, gridspec_kw={"width_ratios": [1.22, 1.0, 1.08]})
 
     offsets: dict[str, tuple[tuple[int, int], str, str, bool]] = {
-        "Unshill + GBDT (CV)": ((-14, 18), "right", "bottom", True),
-        "Unshill + LogReg (CV)": ((-22, -2), "right", "center", True),
-        "Unshill (Zero-Shot)": ((10, -4), "left", "top", True),
+        "Unshill + LogReg (CV)": ((-18, 16), "right", "bottom", True),
+        "Unshill + GBDT (CV)": ((8, -14), "left", "top", True),
+        "Unshill (Zero-Shot)": ((14, -22), "left", "top", True),
         "URL-Only Filter": ((7, 3), "left", "bottom", False),
         "Text Buzzword Filter": ((7, -6), "left", "top", False),
         "FRAUDAR (Bipartite Graph)": ((7, -2), "left", "center", False),
-        "FRAUDAR (CV-Tuned Thr.)": ((-10, 6), "right", "bottom", True),
+        "FRAUDAR (CV-Tuned Thr.)": ((-14, 10), "right", "bottom", True),
         "TF-IDF + LogReg (CV)": ((-8, -4), "right", "top", False),
         "Dense Neural MLP (CV)": ((-8, -5), "right", "top", False),
-        "BGE-small + LogReg (CV)": ((0, -22), "center", "top", True),
-        "Unshill + BGE Fusion (CV)": ((2, 18), "center", "bottom", True),
-        "Comment-Only LLM (GPT-5.4m)": ((-10, -18), "right", "top", True),
+        "BGE-small + LogReg (CV)": ((4, -22), "center", "top", True),
+        "Unshill + BGE Fusion (CV)": ((4, 16), "center", "bottom", True),
+        "Comment-Only LLM (GPT-5.4m)": ((-10, -22), "right", "top", True),
     }
 
-    # True E2E Pareto step across Unshill + GBDT & Unshill + BGE Fusion (or LogReg -> GBDT -> Fusion)
+    # True E2E Pareto step across ALL models (zero silent exclusions!)
     pareto_cands = sorted(
-        [(max(0.004, float(m["latency_ms_per_case"])), float(m["f1"]) * 100.0) for m in ta_models if m["model"] in {"URL-Only Filter", "Unshill + GBDT (CV)", "Unshill + BGE Fusion (CV)"}]
+        [(max(0.004, float(m["latency_ms_per_case"])), float(m["f1"]) * 100.0) for m in ta_models]
     )
     px, py = [0.003], [0.0]
     best_y = 0.0
@@ -721,7 +721,7 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
             px.extend([cx, cx])
             py.extend([best_y, cy])
             best_y = cy
-    px.append(8500)
+    px.append(30000)
     py.append(best_y)
     axes[0].plot(px, py, linestyle=":", linewidth=1.0, color=VERMILION, alpha=0.42, zorder=1)
 
@@ -761,7 +761,7 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
             .replace("Text Buzzword Filter", "Buzzword")
             .replace("URL-Only Filter", "URL-Only")
             .replace("Unshill (Zero-Shot)", "Unshill\n(Zero-Shot)")
-            .replace("Comment-Only LLM (GPT-5.4m)", "Comment-LLM\n(GPT-5.4m)")
+            .replace("Comment-Only LLM (GPT-5.4m)", "Comment-LLM\n(LOFO n=278)")
         )
         axes[0].annotate(
             short_lbl,
@@ -805,7 +805,7 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
     )
 
     axes[0].set_xscale("log")
-    axes[0].set_xlim(0.0025, 11000)
+    axes[0].set_xlim(0.0025, 38000)
     axes[0].set_ylim(-4, 83)
     axes[0].set_xlabel("End-to-End Latency per Author (ms, log scale)", fontsize=8.1)
     axes[0].set_ylabel("Track A-Strict Stealth F1 (% ± 95% CI)", fontsize=8.2)
@@ -946,7 +946,7 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
             .replace("FRAUDAR (CV-Tuned Thr.)", "FRAUDAR (CV,\n51% FPR)")
             .replace("Text Buzzword Filter", "Buzzword")
             .replace("URL-Only Filter", "URL-Only")
-            .replace("Comment-Only LLM (GPT-5.4m)", "Comment-LLM\n(GPT-5.4m)")
+            .replace("Comment-Only LLM (GPT-5.4m)", "Comment-LLM\n(LOFO n=278)")
             .replace("Timeline-LLM (GPT-5.4m)", "Timeline-LLM\n(GPT-5.4m)")
         )
         xytext, ha, va, arr = hn_offsets.get(raw, ((6, 4), "left", "center", False))

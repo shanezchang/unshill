@@ -1,10 +1,10 @@
 \begin{abstract}
 Search-augmented language models rely on Reddit and Hacker News for software recommendations.
 As moderation strips links, undisclosed promotion has shifted to fluent, \emph{link-less} brand mentions that evade URL blocklists, keyword rules, and text detectors.
-Across five uniform Reddit archival windows (2024--2026), outbound URLs fell 47.5\% while plain-text brand mentions rose 31.9\% and overtook URLs.
-In 1,728 full-log multi-family RAG trials scored with negation-aware endorsement parsing, URL and keyword filtering backfires under link-less-dominated retrieval on both platforms.
-Regex rules delete link-bearing organic replies while sparing link-less pitches, raising shill recommendations on Reddit (66.8\% to 68.3\%), controlled \texttt{Ask HN} replay (40.8\% to 50.8\%, $p=0.040$), and untouched strictly pure-text wild Hacker News threads (46.5\% to 58.0\%, $p=0.039$) while degrading organic grounding.
-We present \unshill{}, a deterministic, zero-LLM provenance gate scoring cross-community account behavior before prompt assembly via ownership binding, base-rate lift, bipartite peeling, and temporal shift.
-Across Reddit verification, an auxiliary symmetric moderation archive, and a scaled leak-free Hacker News benchmark ($n=1{,}653$, 146k hydrated items), \unshill{} outperforms text, neural, and tuned graph baselines in milliseconds of CPU time.
-It outperforms full-timeline GPT-5.4-mini on Hacker News F1, PR-AUC, and fixed-5\%-FPR recall (46.0\% vs.\ 26.8\%) at 2.4--3.6$\times$ lower false-positive rates, and cuts live RAG hijacking by 91.0\% on Reddit, 53.1\% on controlled \texttt{Ask HN} replay, and 70.1--78.9\% on untouched pure-wild Hacker News threads.
+Across five uniform Reddit archival windows (2024--2026), outbound URLs fell 47.5\% while plain-text brand mentions rose 31.9\% and overtook URLs, a shift corroborated when restricting strictly to surviving non-removed posts.
+In 1,728 verbatim-logged multi-family RAG trials scored with negation-aware endorsement parsing, URL and keyword filtering backfires under link-less retrieval on both platforms.
+Regex rules delete link-bearing organic replies while sparing link-less pitches, raising shill recommendations on controlled \texttt{Ask HN} replay (40.8\% to 50.8\%, $p=0.040$) and standalone untouched pure-text wild Hacker News threads (46.9\% to 56.8\%, $p=0.011$) while degrading organic grounding.
+We present \unshill{}, a deterministic inductive provenance gate scoring cross-community account behavior before prompt assembly via ownership binding, base-rate lift, bipartite peeling, and temporal shift.
+Across Reddit verification, a symmetric moderation archive, and a scaled leak-free Hacker News benchmark ($n=1{,}653$, 146k items), \unshill{} outperforms text, neural, and tuned graph baselines in milliseconds of CPU time.
+It outperforms fair non-truncated full-timeline GPT-5.4-mini on Hacker News PR-AUC (0.761 vs.\ 0.645, $p=0.0002$) and fixed-5\%-FPR recall (44.2--44.4\% vs.\ 28.8\%) at 2.6--3.8$\times$ lower false-positive rates, and cuts live RAG hijacking by 91.0\% on Reddit, 53.1\% on \texttt{Ask HN} replay, 89.5\% on mixed wild Hacker News, and 77.8\% on standalone pure-text wild Hacker News threads.
 \end{abstract}

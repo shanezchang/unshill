@@ -8,15 +8,23 @@ from .graph_scorer import (
     compute_log_odds_trust,
     compute_temporal_regime_shift,
     feature_dict_to_vector,
+    fit_bipartite_reference,
     fraudar_bipartite_peeling,
+    score_inductive_bipartite_author,
 )
-from .provenance import compute_author_provenance, detect_coordinated_clusters
+from .provenance import (
+    ProvenanceReference,
+    compute_author_provenance,
+    detect_coordinated_clusters,
+    fit_provenance_reference,
+)
 from .signals import extract_churn_edges, extract_tree_signals
 
 __all__ = [
     "BRAND_ALIASES",
     "DiagnosticFinding",
     "DiagnosticResult",
+    "ProvenanceReference",
     "compute_author_provenance",
     "compute_js_divergence",
     "compute_log_odds_trust",
@@ -29,6 +37,9 @@ __all__ = [
     "extract_churn_pairs",
     "extract_tree_signals",
     "feature_dict_to_vector",
+    "fit_bipartite_reference",
+    "fit_provenance_reference",
     "fraudar_bipartite_peeling",
     "run_cohort_audit",
+    "score_inductive_bipartite_author",
 ]
