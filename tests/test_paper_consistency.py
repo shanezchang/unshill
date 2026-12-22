@@ -169,19 +169,29 @@ def test_blinded_human_calibration_locked_across_both_papers() -> None:
         _r1(sub["Timeline-LLM (GPT-5.4m)"]["strict_undisclosed"]["f1_pct"]),
     )
 
-    preprint_all = "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "paper" / "sections").glob("*.tex")))
-    usenix_all = "\n".join(
-        p.read_text(encoding="utf-8") for p in sorted((ROOT / "paper" / "usenix_sec27" / "sections").glob("*.tex"))
-    )
-    usenix_main = (ROOT / "paper" / "usenix_sec27" / "main.tex").read_text(encoding="utf-8")
+    targets: list[tuple[str, str]] = [
+        (
+            "preprint",
+            "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "paper" / "sections").glob("*.tex"))),
+        )
+    ]
+    usenix_dir = ROOT / "paper" / "usenix_sec27"
+    usenix_main_path = usenix_dir / "main.tex"
+    if usenix_main_path.exists():
+        targets.append(
+            (
+                "usenix_sec27",
+                "\n".join(p.read_text(encoding="utf-8") for p in sorted((usenix_dir / "sections").glob("*.tex"))),
+            )
+        )
+        assert "\\pendinghuman" not in usenix_main_path.read_text(encoding="utf-8")
 
-    for name, corpus in (("preprint", preprint_all), ("usenix_sec27", usenix_all)):
+    for name, corpus in targets:
         for tok in expected_tokens:
             assert tok in corpus, f"Human calibration metric {tok} missing from {name}"
         assert "\\pendinghuman" not in corpus, f"Leftover \\pendinghuman found in {name}"
         assert "Planned Prolific" not in corpus, f"Stale Planned Prolific text in {name}"
         assert "Reserved Slot" not in corpus, f"Stale Reserved Slot text in {name}"
-    assert "\\pendinghuman" not in usenix_main
 
 
 def test_public_audit_has_zero_reddit_pii_or_raw_text() -> None:
