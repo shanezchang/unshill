@@ -131,10 +131,6 @@ _NON_COMMERCIAL_HUB_DOMAINS = frozenset(
         "npmjs.com",
         "pypi.org",
         "bilibili.com",
-        "riotgames.com",
-        "communitydragon.org",
-        "zen-browser.app",
-        "suno.com",
         "linear.app",
     }
 )
