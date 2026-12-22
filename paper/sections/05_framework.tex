@@ -108,3 +108,17 @@ For (ii), staying below the $c \ge 3$ floor limits each account to at most $2$ m
 \subsection{Comment-Tree Signal Mining and Purification}
 Over each nested reply tree $\tree_p$, \unshill{} strips \texttt{AutoModerator} boilerplate and extracts three structured evidence types tagged with $\trust(u)$: peer dissent, competitor churn intent, and paid WTP.
 Quarantined comments ($\trust(u) \le 75$) are removed before RAG prompt assembly, while verified organic signals remain verbatim.
+
+\subsection{Online Deployment and Incremental Indexing Overhead}
+\label{sec:deployment}
+Reporting cold local CPU extraction time alone omits how production search-augmented pipelines acquire cross-community account history.
+In an AI search engine that already crawls and indexes public forum feeds, \unshill{} cleanly separates write-path state maintenance from read-path query defense.
+
+\paragraph{Offline and Streaming Incremental State Table.}
+As posts and comments arrive in the indexing stream, an ingestion worker maintains one compact keyed record per author (typically $2$--$4$\,KB in RocksDB, Redis, or PostgreSQL) storing community activity counts, top domain and link-less entity tallies, bound ownership claims $\mathcal{O}_u$, rolling 5-gram comment shingle sketches, and early/recent time-window summaries.
+Global reference parameters, namely community base rates $\bar{P}(b \mid s)$ and frozen bipartite degree/core statistics $(\deg_{\entities}, \entities^*, \max_{u'}\mathrm{wdeg}(u'))$, refresh asynchronously on a periodic batch schedule (e.g., hourly or daily) without touching the online serving path.
+
+\paragraph{Online Serving Path, Cold-Start Fallback, and Uncached Clients.}
+At query time, after the retriever selects $M$ candidate replies (typically $M \in [10, 50]$), the defense executes $O(M)$ keyed point lookups against the author state table and evaluates the 18-feature GBDT or log-odds gate in $<0.05$\,ms per author ($<1$\,ms per thread), adding negligible latency compared to downstream LLM generation ($1$--$4$\,s).
+Authors absent from the index or below the $n_u \ge 2$ activity floor cannot be verified from graph history alone; they are tagged \texttt{unverified}, subjected to platform-native account-age or karma thresholds (or conservative rank discounting), and enqueued for asynchronous timeline backfill.
+Conversely, standalone third-party clients operating without a continuous crawler must fetch author histories on demand through platform APIs, where external network round-trips and API rate limits (rather than local CPU extraction at $2.9$--$26.8$\,ms/author) dominate wall-clock latency; incremental index-time state maintenance is therefore the intended architecture for production search engines.

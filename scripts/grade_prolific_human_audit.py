@@ -1,9 +1,11 @@
-"""Grade Prolific / independent human C1-C4 annotations and emit inter-annotator & LLM-alignment metrics.
+"""Grade Prolific / independent human C1-C4 annotations and emit inter-annotator, LLM-alignment,
+and human-majority subset detection re-check metrics.
 
 Usage:
   uv run python scripts/grade_prolific_human_audit.py \
       --key outputs/paper_v5/prolific_launch_pack/prolific_private_key.json \
       --inputs outputs/paper_v5/prolific_responses/*.json \
+      --oof-scores outputs/paper_v5/prolific_launch_pack/prolific_oof_scores_60.json \
       --out outputs/paper_v5/prolific_human_audit_report.json
 """
 
@@ -66,6 +68,39 @@ def _fleiss_kappa(ratings_per_item: list[list[str]], categories: list[str]) -> f
     return round((p_bar - p_e) / (1.0 - p_e), 3)
 
 
+def _binary_subset_metrics(y_true: list[int], scores: list[float], preds: list[int]) -> dict[str, Any]:
+    tp = sum(1 for y, p in zip(y_true, preds, strict=True) if y == 1 and p == 1)
+    fp = sum(1 for y, p in zip(y_true, preds, strict=True) if y == 0 and p == 1)
+    fn = sum(1 for y, p in zip(y_true, preds, strict=True) if y == 1 and p == 0)
+    tn = sum(1 for y, p in zip(y_true, preds, strict=True) if y == 0 and p == 0)
+    prec = tp / (tp + fp) if (tp + fp) > 0 else 0.0
+    rec = tp / (tp + fn) if (tp + fn) > 0 else 0.0
+    f1 = 2 * prec * rec / (prec + rec) if (prec + rec) > 0 else 0.0
+    fpr = fp / (fp + tn) if (fp + tn) > 0 else 0.0
+
+    # Exact step-wise Average Precision (PR-AUC) without requiring heavy imports
+    order = sorted(range(len(y_true)), key=lambda i: -scores[i])
+    n_pos = sum(y_true)
+    pr_auc = 0.0
+    if n_pos > 0:
+        cum_tp = 0
+        for rank, i in enumerate(order, start=1):
+            if y_true[i] == 1:
+                cum_tp += 1
+                pr_auc += cum_tp / rank
+        pr_auc /= n_pos
+
+    return {
+        "n": len(y_true),
+        "n_pos": n_pos,
+        "precision_pct": round(prec * 100.0, 1),
+        "recall_pct": round(rec * 100.0, 1),
+        "f1_pct": round(f1 * 100.0, 1),
+        "pr_auc": round(pr_auc, 3),
+        "fpr_pct": round(fpr * 100.0, 1),
+    }
+
+
 def _load_annotator_file(path: pathlib.Path) -> tuple[str, dict[str, dict[str, bool]]]:
     if path.suffix.lower() == ".json":
         obj = json.loads(path.read_text(encoding="utf-8"))
@@ -77,7 +112,6 @@ def _load_annotator_file(path: pathlib.Path) -> tuple[str, dict[str, dict[str, b
                 out[tid] = {k: bool(row[k]) for k in ("c1", "c2", "c3", "c4")}
         return aid, out
 
-    # CSV fallback (columns: task_id, Q1_c1..., Q2_c2..., Q3_c3..., Q4_c4... or c1..c4)
     out = {}
     with path.open("r", encoding="utf-8") as f:
         for row in csv.DictReader(f):
@@ -101,10 +135,32 @@ def _load_annotator_file(path: pathlib.Path) -> tuple[str, dict[str, dict[str, b
     return path.stem, out
 
 
+def _render_latex_rows(
+    human_iaa: dict[str, Any],
+    vs_llm: dict[str, Any],
+    per_family: dict[str, Any],
+    n_raters: int,
+    n_cases: int,
+) -> str:
+    non_oai_c3 = round(sum(per_family[f]["c3_kappa"] for f in ("anthropic", "deepseek", "qwen")) / 3.0, 3)
+    non_oai_3c = round(sum(per_family[f]["class3_kappa"] for f in ("anthropic", "deepseek", "qwen")) / 3.0, 3)
+    return "\n".join(
+        [
+            f"% Auto-generated drop-in rows for Table A.1 ({n_raters} human annotators, n={n_cases} blinded cases)",
+            f"{n_raters}-Human Inter-Rater Fleiss' $\\kappa$ & {human_iaa.get('c1', 0.0):.3f} & {human_iaa.get('c2', 0.0):.3f} & {human_iaa.get('c3', 0.0):.3f} & {human_iaa.get('c4', 0.0):.3f} & {human_iaa.get('class3', 0.0):.3f} \\\\",
+            f"Human Maj.\\ vs.\\ 4-Family Jury ($\\kappa$) & {vs_llm['c1']['cohen_kappa']:.3f} & {vs_llm['c2']['cohen_kappa']:.3f} & {vs_llm['c3']['cohen_kappa']:.3f} & {vs_llm['c4']['cohen_kappa']:.3f} & {vs_llm['class3']['cohen_kappa']:.3f} \\\\",
+            f"Human Maj.\\ vs.\\ 4-Family Jury (\\% Agr.) & {vs_llm['c1']['agreement_pct']:.1f}\\% & {vs_llm['c2']['agreement_pct']:.1f}\\% & {vs_llm['c3']['agreement_pct']:.1f}\\% & {vs_llm['c4']['agreement_pct']:.1f}\\% & {vs_llm['class3']['agreement_pct']:.1f}\\% \\\\",
+            f"Human Maj.\\ vs.\\ OpenAI GPT-5.4m ($\\kappa$) & -- & -- & {per_family['openai']['c3_kappa']:.3f} & -- & {per_family['openai']['class3_kappa']:.3f} \\\\",
+            f"Human Maj.\\ vs.\\ Anth./DS/Qwen Mean ($\\kappa$) & -- & -- & {non_oai_c3:.3f} & -- & {non_oai_3c:.3f} \\\\",
+        ]
+    )
+
+
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Grade Prolific human C1-C4 blind annotations against attention checks and LLM jury.")
+    ap = argparse.ArgumentParser(description="Grade Prolific human C1-C4 blind annotations against attention checks, LLM jury, and OOF detectors.")
     ap.add_argument("--key", type=pathlib.Path, default=pathlib.Path("outputs/paper_v5/prolific_launch_pack/prolific_private_key.json"))
     ap.add_argument("--inputs", nargs="+", required=True, help="Paths or globs to annotator JSON/CSV files.")
+    ap.add_argument("--oof-scores", type=pathlib.Path, default=None, help="Optional JSON mapping task_id/salted_id to OOF detector scores for 60-item subset re-check.")
     ap.add_argument("--min-attn-pass", type=int, default=4, help="Minimum passed gold attention checks out of 5.")
     ap.add_argument("--out", type=pathlib.Path, default=pathlib.Path("outputs/paper_v5/prolific_human_audit_report.json"))
     args = ap.parse_args()
@@ -179,16 +235,45 @@ def main() -> int:
             "class3_agree_pct": round(100.0 * sum(a == b for a, b in zip(yh3, yf3, strict=True)) / max(1, len(yh3)), 1),
         }
 
+    # Optional 60-item Human-Majority Subset Detection Re-Check against frozen OOF model predictions
+    subset_recheck: dict[str, Any] = {}
+    if args.oof_scores and args.oof_scores.exists():
+        oof_raw = json.loads(args.oof_scores.read_text(encoding="utf-8"))
+        by_model: dict[str, dict[str, dict[str, Any]]] = oof_raw.get("models") or oof_raw
+        for model_name, score_map in by_model.items():
+            matched_tids = [
+                tid
+                for tid in common_eval
+                if tid in score_map or key_data[tid].get("salted_id") in score_map or key_data[tid].get("author") in score_map
+            ]
+            if len(matched_tids) < 10:
+                continue
+            y_strict = [1 if hum_maj[tid]["class3"] == "undisclosed_promo" else 0 for tid in matched_tids]
+            y_broad = [1 if hum_maj[tid]["c1"] else 0 for tid in matched_tids]
+            sc_list, pr_list = [], []
+            for tid in matched_tids:
+                rec = score_map.get(tid) or score_map.get(key_data[tid].get("salted_id", "")) or score_map.get(key_data[tid].get("author", ""))
+                sc_list.append(float(rec["score"]))
+                pr_list.append(1 if bool(rec["pred"]) else 0)
+            subset_recheck[model_name] = {
+                "strict_undisclosed": _binary_subset_metrics(y_strict, sc_list, pr_list),
+                "broad_promo": _binary_subset_metrics(y_broad, sc_list, pr_list),
+            }
+
+    latex_snippet = _render_latex_rows(human_iaa, vs_llm, per_family_vs_human, len(accepted), len(common_eval))
     report = {
         "n_accepted_annotators": len(accepted),
         "n_common_blind_cases": len(common_eval),
+        "human_majority_class_counts": dict(collections.Counter(hum_maj[tid]["class3"] for tid in common_eval)),
         "qc_log": qc_log,
         "human_fleiss_kappa": human_iaa,
         "human_majority_vs_4family_llm": vs_llm,
         "per_family_vs_human_majority": per_family_vs_human,
+        "human_subset_detection_recheck": subset_recheck,
+        "latex_table_snippet": latex_snippet,
     }
     args.out.write_text(json.dumps(report, indent=2, ensure_ascii=True), encoding="utf-8")
-    print(json.dumps(report, indent=2))
+    print(json.dumps({k: v for k, v in report.items() if k != "latex_table_snippet"}, indent=2))
     return 0
 
 

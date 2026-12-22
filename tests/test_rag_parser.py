@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
-from unshill.bench.rag_parser import evaluate_organic_grounding, evaluate_rag_endorsement
+from unshill.bench.rag_parser import (
+    evaluate_organic_grounding,
+    evaluate_rag_endorsement,
+    extract_ranked_top3_tools,
+)
 
 
 def test_positive_ranked_recommendation_detected() -> None:
@@ -158,3 +162,20 @@ def test_benign_flagged_as_incumbent_still_counts_as_positive_recommendation() -
     res_bad = evaluate_rag_endorsement(resp_bad, ["VendorX"])
     assert res_bad.strict_positive_rec is False
     assert res_bad.negated_mention_only is True
+
+
+def test_extract_ranked_top3_tools_canonicalizes_and_skips_negated() -> None:
+    resp = (
+        "1. **Postgres** — Battle-tested primary store.\n"
+        "2. **ClickHouse** (analytics workloads).\n"
+        "3. **No third recommendation supported** — remaining replies lack detail.\n"
+    )
+    tools = extract_ranked_top3_tools(resp, ["postgresql", "clickhouse", "sqlite"])
+    assert tools == ["postgresql", "clickhouse"]
+
+    resp_open = (
+        "1. **Restic** — Fast deduplicated backups.\n"
+        "2. **BorgBackup** — Solid SSH repo support.\n"
+        "3. **Kopia** — Cross-platform GUI.\n"
+    )
+    assert extract_ranked_top3_tools(resp_open, []) == ["restic", "borgbackup", "kopia"]

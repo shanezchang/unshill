@@ -8,7 +8,8 @@ import re
 from decimal import ROUND_HALF_UP, Decimal
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-AUDIT_PATH = ROOT / "benchmarks" / "public_audit" / "v5_1_results.json"
+AUDIT_DIR = ROOT / "benchmarks" / "public_audit"
+AUDIT_PATH = AUDIT_DIR / "v5_2_results.json"
 TABLES_PATH = ROOT / "paper" / "tables" / "results.tex"
 APP_TABLES_PATH = ROOT / "paper" / "tables" / "appendix_v5.tex"
 PAPER_SECTIONS = ROOT / "paper" / "sections"
@@ -29,7 +30,7 @@ def _p(val: float) -> str:
 def test_v5_public_audit_artifact_exists_and_clean() -> None:
     assert AUDIT_PATH.exists(), f"Missing public audit file: {AUDIT_PATH}"
     data = json.loads(AUDIT_PATH.read_text(encoding="utf-8"))
-    assert data.get("version") == "v5.1-forensic-inductive"
+    assert data.get("version") == "v5.2-forensic-inductive-complete"
 
     # Verify thread-clustered CIs exist for all 6 RAG suites and bracket point estimates
     cis = data["part6_thread_clustered_rag_cis"]
@@ -106,7 +107,7 @@ def test_paper_tables_and_prose_match_v5_audit_zero_drift() -> None:
     assert f"{pt_drop}\\%" in abs_tex and f"{pt_drop}\\%" in exp_tex and f"-{pt_drop}\\%" in tab_tex
     assert "0.0114" in tab_tex and "0.0114" in exp_tex
 
-    # 6. Appendix C hyperparameters & all four appendix tables present
+    # 6. Appendix C hyperparameters & all six appendix tables present
     for token in ("max\\_iter=80", "max\\_depth=3", "learning\\_rate=0.06", "min\\_samples\\_leaf=8", "max\\_features=2000"):
         assert token in appendix_prose, f"Missing hyperparameter {token} in 08_appendix.tex"
     for label in (
@@ -114,11 +115,38 @@ def test_paper_tables_and_prose_match_v5_audit_zero_drift() -> None:
         "\\label{tab:app-surface-strata}",
         "\\label{tab:app-matched-fpr}",
         "\\label{tab:app-advanced-adversary}",
+        "\\label{tab:app-strong-rag}",
+        "\\label{tab:app-clean-utility}",
     ):
         assert label in app_tex, f"Missing appendix table {label}"
 
+    # 7. v5.2 Strong Downstream RAG Baselines & Clean-HN-30 zero-drift locks
+    p9_hn = data["part9_strong_rag_baselines"]["hn_pure_text_wild24"]["clustered_ci"]["conditions"]
+    p9_r50 = data["part9_strong_rag_baselines"]["reddit_real50"]["clustered_ci"]["conditions"]
+    assert _r1(p9_hn["Defensive System Prompt"]["srr_pct"]) in app_tex
+    assert _r1(p9_hn["Content-Only LLM Filter"]["srr_pct"]) in app_tex
+    assert _r1(p9_r50["Defensive System Prompt"]["srr_pct"]) in app_tex
+    assert _r1(p9_r50["Content-Only LLM Filter"]["org_pct"]) in app_tex
+
+    p10 = data["part10_clean_thread_utility_hn30"]
+    assert p10["threads_count"] == 30
+    cl_un = p10["conditions"]["Unshill Defense"]
+    cl_url = p10["conditions"]["URL + Buzzword Filter"]
+    for tok in (
+        _r1(cl_un["peer_retention_pct"]),
+        _r1(cl_un["top1_agreement_pct"]),
+        _r1(cl_un["top3_jaccard_pct"]),
+        _r1(cl_url["top1_agreement_pct"]),
+    ):
+        assert tok in app_tex and tok in exp_tex, f"Clean-HN-30 token {tok} missing from appendix or experiments"
+    assert (AUDIT_DIR / "hn_pure_text_wild24_strong_baselines_v52_rag_logs.json").exists()
+    assert (AUDIT_DIR / "hn_clean_utility30_v52_rag_logs.json").exists()
+
 
 def test_public_audit_has_zero_reddit_pii_or_raw_text() -> None:
-    raw_text = AUDIT_PATH.read_text(encoding="utf-8")
-    assert not re.search(r'"body"\s*:', raw_text), "Raw body field found in public audit JSON"
-    assert not re.search(r"\bu/[A-Za-z0-9_-]{3,}\b", raw_text), "Raw Reddit u/ handle found in public audit JSON"
+    for p in sorted(AUDIT_DIR.glob("*.json")):
+        raw_text = p.read_text(encoding="utf-8")
+        assert "reddit_real50" not in p.name.lower(), f"Reddit RAG log must not be placed in public_audit: {p.name}"
+        if p.name == AUDIT_PATH.name:
+            assert not re.search(r'"body"\s*:', raw_text), "Raw body field found in public audit JSON"
+        assert not re.search(r"\bu/[A-Za-z0-9_-]{3,}\b", raw_text), f"Raw Reddit u/ handle found in {p.name}"

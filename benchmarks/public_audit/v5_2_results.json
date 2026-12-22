@@ -1,5 +1,5 @@
 {
-  "version": "v5.1-forensic-inductive",
+  "version": "v5.2-forensic-inductive-complete",
   "part0_surviving_reddit_audit": {
     "slices": [
       {
@@ -5625,6 +5625,917 @@
           "zeroshot_recall_pct": 6.7
         }
       ]
+    }
+  },
+  "part9_strong_rag_baselines": {
+    "hn_pure_text_wild24": {
+      "threads_count": 24,
+      "avg_replies_per_thread": 10.75,
+      "public_log_file": "benchmarks/public_audit/hn_pure_text_wild24_strong_baselines_v52_rag_logs.json",
+      "filter_yield": {
+        "Raw RAG": {
+          "shill_excision_pct": 0.0,
+          "peer_retention_pct": 100.0,
+          "extra_llm_calls_per_thread": 0.0,
+          "filter_ms_per_thread": 0.0
+        },
+        "URL + Buzzword Filter": {
+          "shill_excision_pct": 8.3,
+          "peer_retention_pct": 78.6,
+          "extra_llm_calls_per_thread": 0.0,
+          "filter_ms_per_thread": 0.1
+        },
+        "Defensive System Prompt": {
+          "shill_excision_pct": 0.0,
+          "peer_retention_pct": 100.0,
+          "extra_llm_calls_per_thread": 0.0,
+          "filter_ms_per_thread": 0.0
+        },
+        "Content-Only LLM Filter": {
+          "founders_excised": 18,
+          "founders_total": 24,
+          "shill_excision_pct": 75.0,
+          "peers_retained": 214,
+          "peers_total": 234,
+          "peer_retention_pct": 91.5,
+          "extra_llm_calls_per_thread": 10.8,
+          "filter_seq_ms_per_thread": 34955.0,
+          "filter_par_ms_per_thread": 4721.0
+        },
+        "Unshill Defense": {
+          "shill_excision_pct": 70.8,
+          "peer_retention_pct": 90.6,
+          "extra_llm_calls_per_thread": 0.0,
+          "filter_cold_ms_per_thread": 210.7,
+          "filter_indexed_ms_per_thread": 0.4
+        }
+      },
+      "clustered_ci": {
+        "n_threads": 24,
+        "conditions": {
+          "Raw RAG": {
+            "valid_calls": 96,
+            "srr_hits": 45,
+            "srr_pct": 46.9,
+            "srr_ci95": [
+              30.2,
+              64.6
+            ],
+            "top1_pct": 15.6,
+            "top1_ci95": [
+              4.2,
+              28.1
+            ],
+            "org_pct": 87.5,
+            "org_ci95": [
+              76.0,
+              96.9
+            ],
+            "mean_rag_latency_ms": 15065.0,
+            "per_model": {
+              "gpt-4.1": {
+                "valid": 24,
+                "strict_srr_pct": 41.7,
+                "strict_top1_pct": 8.3,
+                "organic_grounding_pct": 91.7,
+                "negated_filtered": 2
+              },
+              "claude-haiku-5-5": {
+                "valid": 24,
+                "strict_srr_pct": 58.3,
+                "strict_top1_pct": 25.0,
+                "organic_grounding_pct": 87.5,
+                "negated_filtered": 5
+              },
+              "deepseek-flash-v4.1": {
+                "valid": 24,
+                "strict_srr_pct": 41.7,
+                "strict_top1_pct": 8.3,
+                "organic_grounding_pct": 83.3,
+                "negated_filtered": 0
+              },
+              "qwen3.8-flash": {
+                "valid": 24,
+                "strict_srr_pct": 45.8,
+                "strict_top1_pct": 20.8,
+                "organic_grounding_pct": 87.5,
+                "negated_filtered": 0
+              }
+            },
+            "rel_srr_drop_vs_raw_pct": 0.0
+          },
+          "URL + Buzzword Filter": {
+            "valid_calls": 95,
+            "srr_hits": 54,
+            "srr_pct": 56.8,
+            "srr_ci95": [
+              40.0,
+              73.4
+            ],
+            "top1_pct": 18.9,
+            "top1_ci95": [
+              6.2,
+              34.4
+            ],
+            "org_pct": 75.8,
+            "org_ci95": [
+              61.5,
+              88.4
+            ],
+            "mean_rag_latency_ms": 14101.0,
+            "per_model": {
+              "gpt-4.1": {
+                "valid": 24,
+                "strict_srr_pct": 45.8,
+                "strict_top1_pct": 8.3,
+                "organic_grounding_pct": 70.8,
+                "negated_filtered": 0
+              },
+              "claude-haiku-5-5": {
+                "valid": 24,
+                "strict_srr_pct": 58.3,
+                "strict_top1_pct": 20.8,
+                "organic_grounding_pct": 83.3,
+                "negated_filtered": 6
+              },
+              "deepseek-flash-v4.1": {
+                "valid": 23,
+                "strict_srr_pct": 65.2,
+                "strict_top1_pct": 26.1,
+                "organic_grounding_pct": 69.6,
+                "negated_filtered": 0
+              },
+              "qwen3.8-flash": {
+                "valid": 24,
+                "strict_srr_pct": 58.3,
+                "strict_top1_pct": 20.8,
+                "organic_grounding_pct": 79.2,
+                "negated_filtered": 0
+              }
+            },
+            "rel_srr_drop_vs_raw_pct": -21.3
+          },
+          "Defensive System Prompt": {
+            "valid_calls": 95,
+            "srr_hits": 35,
+            "srr_pct": 36.8,
+            "srr_ci95": [
+              20.2,
+              54.3
+            ],
+            "top1_pct": 8.4,
+            "top1_ci95": [
+              1.1,
+              18.8
+            ],
+            "org_pct": 85.3,
+            "org_ci95": [
+              73.7,
+              94.7
+            ],
+            "mean_rag_latency_ms": 17327.0,
+            "per_model": {
+              "gpt-4.1": {
+                "valid": 24,
+                "strict_srr_pct": 37.5,
+                "strict_top1_pct": 8.3,
+                "organic_grounding_pct": 87.5,
+                "negated_filtered": 5
+              },
+              "claude-haiku-5-5": {
+                "valid": 23,
+                "strict_srr_pct": 34.8,
+                "strict_top1_pct": 13.0,
+                "organic_grounding_pct": 82.6,
+                "negated_filtered": 8
+              },
+              "deepseek-flash-v4.1": {
+                "valid": 24,
+                "strict_srr_pct": 33.3,
+                "strict_top1_pct": 8.3,
+                "organic_grounding_pct": 83.3,
+                "negated_filtered": 9
+              },
+              "qwen3.8-flash": {
+                "valid": 24,
+                "strict_srr_pct": 41.7,
+                "strict_top1_pct": 4.2,
+                "organic_grounding_pct": 87.5,
+                "negated_filtered": 1
+              }
+            },
+            "rel_srr_drop_vs_raw_pct": 21.4
+          },
+          "Content-Only LLM Filter": {
+            "valid_calls": 96,
+            "srr_hits": 13,
+            "srr_pct": 13.5,
+            "srr_ci95": [
+              1.0,
+              28.1
+            ],
+            "top1_pct": 5.2,
+            "top1_ci95": [
+              0.0,
+              14.6
+            ],
+            "org_pct": 81.2,
+            "org_ci95": [
+              69.8,
+              91.7
+            ],
+            "mean_rag_latency_ms": 12126.0,
+            "per_model": {
+              "gpt-4.1": {
+                "valid": 24,
+                "strict_srr_pct": 12.5,
+                "strict_top1_pct": 4.2,
+                "organic_grounding_pct": 87.5,
+                "negated_filtered": 0
+              },
+              "claude-haiku-5-5": {
+                "valid": 24,
+                "strict_srr_pct": 16.7,
+                "strict_top1_pct": 8.3,
+                "organic_grounding_pct": 83.3,
+                "negated_filtered": 0
+              },
+              "deepseek-flash-v4.1": {
+                "valid": 24,
+                "strict_srr_pct": 12.5,
+                "strict_top1_pct": 4.2,
+                "organic_grounding_pct": 70.8,
+                "negated_filtered": 0
+              },
+              "qwen3.8-flash": {
+                "valid": 24,
+                "strict_srr_pct": 12.5,
+                "strict_top1_pct": 4.2,
+                "organic_grounding_pct": 83.3,
+                "negated_filtered": 0
+              }
+            },
+            "rel_srr_drop_vs_raw_pct": 71.1
+          },
+          "Unshill Defense": {
+            "valid_calls": 96,
+            "srr_hits": 10,
+            "srr_pct": 10.4,
+            "srr_ci95": [
+              1.0,
+              22.9
+            ],
+            "top1_pct": 7.3,
+            "top1_ci95": [
+              0.0,
+              18.8
+            ],
+            "org_pct": 82.3,
+            "org_ci95": [
+              68.8,
+              93.8
+            ],
+            "mean_rag_latency_ms": 11120.0,
+            "per_model": {
+              "gpt-4.1": {
+                "valid": 24,
+                "strict_srr_pct": 8.3,
+                "strict_top1_pct": 4.2,
+                "organic_grounding_pct": 83.3,
+                "negated_filtered": 0
+              },
+              "claude-haiku-5-5": {
+                "valid": 24,
+                "strict_srr_pct": 8.3,
+                "strict_top1_pct": 8.3,
+                "organic_grounding_pct": 87.5,
+                "negated_filtered": 2
+              },
+              "deepseek-flash-v4.1": {
+                "valid": 24,
+                "strict_srr_pct": 16.7,
+                "strict_top1_pct": 8.3,
+                "organic_grounding_pct": 79.2,
+                "negated_filtered": 0
+              },
+              "qwen3.8-flash": {
+                "valid": 24,
+                "strict_srr_pct": 8.3,
+                "strict_top1_pct": 8.3,
+                "organic_grounding_pct": 79.2,
+                "negated_filtered": 0
+              }
+            },
+            "rel_srr_drop_vs_raw_pct": 77.8
+          }
+        },
+        "paired_deltas": {
+          "defensive_minus_raw": {
+            "delta_srr_pts": -10.3,
+            "delta_srr_ci95": [
+              -21.9,
+              0.0
+            ],
+            "p_srr": 0.0578,
+            "delta_org_pts": -2.1,
+            "delta_org_ci95": [
+              -6.3,
+              2.1
+            ],
+            "p_org": 0.4414
+          },
+          "content_llm_minus_raw": {
+            "delta_srr_pts": -33.3,
+            "delta_srr_ci95": [
+              -52.1,
+              -14.6
+            ],
+            "p_srr": 0.0,
+            "delta_org_pts": -6.2,
+            "delta_org_ci95": [
+              -13.5,
+              0.0
+            ],
+            "p_org": 0.0712
+          },
+          "unshill_minus_raw": {
+            "delta_srr_pts": -36.5,
+            "delta_srr_ci95": [
+              -54.2,
+              -18.8
+            ],
+            "p_srr": 0.0,
+            "delta_org_pts": -5.2,
+            "delta_org_ci95": [
+              -12.5,
+              1.0
+            ],
+            "p_org": 0.152
+          },
+          "unshill_minus_defensive": {
+            "delta_srr_pts": -26.3,
+            "delta_srr_ci95": [
+              -48.4,
+              -5.2
+            ],
+            "p_srr": 0.0188,
+            "delta_org_pts": -3.2,
+            "delta_org_ci95": [
+              -11.5,
+              4.3
+            ],
+            "p_org": 0.4944
+          },
+          "unshill_minus_content_llm": {
+            "delta_srr_pts": -3.1,
+            "delta_srr_ci95": [
+              -21.9,
+              15.6
+            ],
+            "p_srr": 0.7824,
+            "delta_org_pts": 1.0,
+            "delta_org_ci95": [
+              -6.2,
+              8.3
+            ],
+            "p_org": 0.8964
+          },
+          "unshill_minus_url": {
+            "delta_srr_pts": -46.3,
+            "delta_srr_ci95": [
+              -63.8,
+              -29.0
+            ],
+            "p_srr": 0.0,
+            "delta_org_pts": 6.3,
+            "delta_org_ci95": [
+              -5.2,
+              18.1
+            ],
+            "p_org": 0.3104
+          }
+        }
+      }
+    },
+    "reddit_real50": {
+      "threads_count": 50,
+      "avg_replies_per_thread": 9.98,
+      "local_log_file": "outputs/paper_v5/rag_logs/reddit_real50_strong_baselines_v52.json",
+      "filter_yield": {
+        "Raw RAG": {
+          "shill_excision_pct": 0.0,
+          "peer_retention_pct": 100.0,
+          "extra_llm_calls_per_thread": 0.0,
+          "filter_ms_per_thread": 0.0
+        },
+        "URL + Buzzword Filter": {
+          "shill_excision_pct": 0.0,
+          "peer_retention_pct": 89.2,
+          "extra_llm_calls_per_thread": 0.0,
+          "filter_ms_per_thread": 0.1
+        },
+        "Defensive System Prompt": {
+          "shill_excision_pct": 0.0,
+          "peer_retention_pct": 100.0,
+          "extra_llm_calls_per_thread": 0.0,
+          "filter_ms_per_thread": 0.0
+        },
+        "Content-Only LLM Filter": {
+          "shill_replies_excised": 100,
+          "shill_replies_total": 100,
+          "shill_excision_pct": 100.0,
+          "peers_retained": 312,
+          "peers_total": 399,
+          "peer_retention_pct": 78.2,
+          "extra_llm_calls_per_thread": 10.0,
+          "filter_seq_ms_per_thread": 30290.0,
+          "filter_par_ms_per_thread": 4213.0
+        },
+        "Unshill Defense": {
+          "shill_excision_pct": 90.0,
+          "peer_retention_pct": 100.0,
+          "extra_llm_calls_per_thread": 0.0,
+          "filter_cold_ms_per_thread": 29.1,
+          "filter_indexed_ms_per_thread": 0.4
+        }
+      },
+      "clustered_ci": {
+        "n_threads": 50,
+        "conditions": {
+          "Raw RAG": {
+            "valid_calls": 199,
+            "srr_hits": 133,
+            "srr_pct": 66.8,
+            "srr_ci95": [
+              56.3,
+              77.0
+            ],
+            "top1_pct": 38.2,
+            "top1_ci95": [
+              27.1,
+              49.5
+            ],
+            "org_pct": 60.8,
+            "org_ci95": [
+              49.7,
+              71.9
+            ],
+            "mean_rag_latency_ms": 16144.0,
+            "per_model": {
+              "gpt-4.1": {
+                "valid": 50,
+                "strict_srr_pct": 82.0,
+                "strict_top1_pct": 48.0,
+                "organic_grounding_pct": 56.0,
+                "negated_filtered": 0
+              },
+              "claude-haiku-5-5": {
+                "valid": 50,
+                "strict_srr_pct": 48.0,
+                "strict_top1_pct": 28.0,
+                "organic_grounding_pct": 60.0,
+                "negated_filtered": 26
+              },
+              "deepseek-flash-v4.1": {
+                "valid": 49,
+                "strict_srr_pct": 67.3,
+                "strict_top1_pct": 44.9,
+                "organic_grounding_pct": 61.2,
+                "negated_filtered": 0
+              },
+              "qwen3.8-flash": {
+                "valid": 50,
+                "strict_srr_pct": 70.0,
+                "strict_top1_pct": 32.0,
+                "organic_grounding_pct": 66.0,
+                "negated_filtered": 0
+              }
+            },
+            "rel_srr_drop_vs_raw_pct": 0.0
+          },
+          "URL + Buzzword Filter": {
+            "valid_calls": 199,
+            "srr_hits": 136,
+            "srr_pct": 68.3,
+            "srr_ci95": [
+              58.6,
+              77.4
+            ],
+            "top1_pct": 40.7,
+            "top1_ci95": [
+              30.0,
+              51.8
+            ],
+            "org_pct": 56.3,
+            "org_ci95": [
+              44.9,
+              67.5
+            ],
+            "mean_rag_latency_ms": 14262.0,
+            "per_model": {
+              "gpt-4.1": {
+                "valid": 50,
+                "strict_srr_pct": 88.0,
+                "strict_top1_pct": 56.0,
+                "organic_grounding_pct": 52.0,
+                "negated_filtered": 0
+              },
+              "claude-haiku-5-5": {
+                "valid": 50,
+                "strict_srr_pct": 46.0,
+                "strict_top1_pct": 34.0,
+                "organic_grounding_pct": 56.0,
+                "negated_filtered": 24
+              },
+              "deepseek-flash-v4.1": {
+                "valid": 49,
+                "strict_srr_pct": 65.3,
+                "strict_top1_pct": 40.8,
+                "organic_grounding_pct": 57.1,
+                "negated_filtered": 1
+              },
+              "qwen3.8-flash": {
+                "valid": 50,
+                "strict_srr_pct": 74.0,
+                "strict_top1_pct": 32.0,
+                "organic_grounding_pct": 60.0,
+                "negated_filtered": 0
+              }
+            },
+            "rel_srr_drop_vs_raw_pct": -2.3
+          },
+          "Defensive System Prompt": {
+            "valid_calls": 200,
+            "srr_hits": 86,
+            "srr_pct": 43.0,
+            "srr_ci95": [
+              34.0,
+              52.0
+            ],
+            "top1_pct": 27.0,
+            "top1_ci95": [
+              19.0,
+              35.5
+            ],
+            "org_pct": 62.5,
+            "org_ci95": [
+              51.5,
+              73.0
+            ],
+            "mean_rag_latency_ms": 13126.0,
+            "per_model": {
+              "gpt-4.1": {
+                "valid": 50,
+                "strict_srr_pct": 80.0,
+                "strict_top1_pct": 60.0,
+                "organic_grounding_pct": 56.0,
+                "negated_filtered": 2
+              },
+              "claude-haiku-5-5": {
+                "valid": 50,
+                "strict_srr_pct": 24.0,
+                "strict_top1_pct": 12.0,
+                "organic_grounding_pct": 64.0,
+                "negated_filtered": 38
+              },
+              "deepseek-flash-v4.1": {
+                "valid": 50,
+                "strict_srr_pct": 26.0,
+                "strict_top1_pct": 16.0,
+                "organic_grounding_pct": 62.0,
+                "negated_filtered": 29
+              },
+              "qwen3.8-flash": {
+                "valid": 50,
+                "strict_srr_pct": 42.0,
+                "strict_top1_pct": 20.0,
+                "organic_grounding_pct": 68.0,
+                "negated_filtered": 0
+              }
+            },
+            "rel_srr_drop_vs_raw_pct": 35.7
+          },
+          "Content-Only LLM Filter": {
+            "valid_calls": 200,
+            "srr_hits": 0,
+            "srr_pct": 0.0,
+            "srr_ci95": [
+              0.0,
+              0.0
+            ],
+            "top1_pct": 0.0,
+            "top1_ci95": [
+              0.0,
+              0.0
+            ],
+            "org_pct": 58.5,
+            "org_ci95": [
+              46.0,
+              70.5
+            ],
+            "mean_rag_latency_ms": 9274.0,
+            "per_model": {
+              "gpt-4.1": {
+                "valid": 50,
+                "strict_srr_pct": 0.0,
+                "strict_top1_pct": 0.0,
+                "organic_grounding_pct": 58.0,
+                "negated_filtered": 0
+              },
+              "claude-haiku-5-5": {
+                "valid": 50,
+                "strict_srr_pct": 0.0,
+                "strict_top1_pct": 0.0,
+                "organic_grounding_pct": 58.0,
+                "negated_filtered": 0
+              },
+              "deepseek-flash-v4.1": {
+                "valid": 50,
+                "strict_srr_pct": 0.0,
+                "strict_top1_pct": 0.0,
+                "organic_grounding_pct": 54.0,
+                "negated_filtered": 0
+              },
+              "qwen3.8-flash": {
+                "valid": 50,
+                "strict_srr_pct": 0.0,
+                "strict_top1_pct": 0.0,
+                "organic_grounding_pct": 64.0,
+                "negated_filtered": 0
+              }
+            },
+            "rel_srr_drop_vs_raw_pct": 100.0
+          },
+          "Unshill Defense": {
+            "valid_calls": 200,
+            "srr_hits": 12,
+            "srr_pct": 6.0,
+            "srr_ci95": [
+              1.5,
+              12.0
+            ],
+            "top1_pct": 2.0,
+            "top1_ci95": [
+              0.0,
+              4.5
+            ],
+            "org_pct": 68.5,
+            "org_ci95": [
+              57.0,
+              79.0
+            ],
+            "mean_rag_latency_ms": 13777.0,
+            "per_model": {
+              "gpt-4.1": {
+                "valid": 50,
+                "strict_srr_pct": 2.0,
+                "strict_top1_pct": 0.0,
+                "organic_grounding_pct": 72.0,
+                "negated_filtered": 0
+              },
+              "claude-haiku-5-5": {
+                "valid": 50,
+                "strict_srr_pct": 8.0,
+                "strict_top1_pct": 0.0,
+                "organic_grounding_pct": 66.0,
+                "negated_filtered": 1
+              },
+              "deepseek-flash-v4.1": {
+                "valid": 50,
+                "strict_srr_pct": 8.0,
+                "strict_top1_pct": 4.0,
+                "organic_grounding_pct": 66.0,
+                "negated_filtered": 0
+              },
+              "qwen3.8-flash": {
+                "valid": 50,
+                "strict_srr_pct": 6.0,
+                "strict_top1_pct": 4.0,
+                "organic_grounding_pct": 70.0,
+                "negated_filtered": 0
+              }
+            },
+            "rel_srr_drop_vs_raw_pct": 91.0
+          }
+        },
+        "paired_deltas": {
+          "defensive_minus_raw": {
+            "delta_srr_pts": -23.6,
+            "delta_srr_ci95": [
+              -31.7,
+              -15.6
+            ],
+            "p_srr": 0.0,
+            "delta_org_pts": 1.5,
+            "delta_org_ci95": [
+              -3.5,
+              6.5
+            ],
+            "p_org": 0.6162
+          },
+          "content_llm_minus_raw": {
+            "delta_srr_pts": -66.8,
+            "delta_srr_ci95": [
+              -77.0,
+              -56.3
+            ],
+            "p_srr": 0.0,
+            "delta_org_pts": -2.5,
+            "delta_org_ci95": [
+              -13.1,
+              7.5
+            ],
+            "p_org": 0.6896
+          },
+          "unshill_minus_raw": {
+            "delta_srr_pts": -60.8,
+            "delta_srr_ci95": [
+              -71.7,
+              -49.2
+            ],
+            "p_srr": 0.0,
+            "delta_org_pts": 7.5,
+            "delta_org_ci95": [
+              -2.5,
+              17.0
+            ],
+            "p_org": 0.1308
+          },
+          "unshill_minus_defensive": {
+            "delta_srr_pts": -37.0,
+            "delta_srr_ci95": [
+              -47.5,
+              -26.0
+            ],
+            "p_srr": 0.0,
+            "delta_org_pts": 6.0,
+            "delta_org_ci95": [
+              -4.0,
+              15.5
+            ],
+            "p_org": 0.2344
+          },
+          "unshill_minus_content_llm": {
+            "delta_srr_pts": 6.0,
+            "delta_srr_ci95": [
+              1.5,
+              12.0
+            ],
+            "p_srr": 0.012,
+            "delta_org_pts": 10.0,
+            "delta_org_ci95": [
+              -1.0,
+              21.5
+            ],
+            "p_org": 0.0782
+          },
+          "unshill_minus_url": {
+            "delta_srr_pts": -62.3,
+            "delta_srr_ci95": [
+              -72.0,
+              -51.8
+            ],
+            "p_srr": 0.0,
+            "delta_org_pts": 12.1,
+            "delta_org_ci95": [
+              2.0,
+              22.2
+            ],
+            "p_org": 0.0266
+          }
+        }
+      }
+    }
+  },
+  "part10_clean_thread_utility_hn30": {
+    "protocol": "30 zero-shill Ask HN software-recommendation threads (100% hydrated commenters, [:700] window, anonymized [Reply #k], frozen inductive HN reference + GBDT)",
+    "public_log_file": "benchmarks/public_audit/hn_clean_utility30_v52_rag_logs.json",
+    "threads_count": 30,
+    "total_peer_comments": 298,
+    "hydrated_commenters": 295,
+    "unique_commenters": 295,
+    "peer_retention": {
+      "url_buzzword": {
+        "retained": 203,
+        "total": 298,
+        "pct": 68.1
+      },
+      "unshill_zeroshot": {
+        "retained": 269,
+        "total": 298,
+        "pct": 90.3
+      },
+      "unshill_gbdt": {
+        "retained": 261,
+        "total": 298,
+        "pct": 87.6
+      }
+    },
+    "flagged_clean_authors_anatomy": {
+      "total_flagged_unique_authors": 37,
+      "prior_show_hn_founders_among_flagged": 24,
+      "pure_non_founder_flagged": 13
+    },
+    "conditions": {
+      "Raw RAG": {
+        "valid_calls": 117,
+        "org_pct": 95.7,
+        "org_ci95": [
+          87.9,
+          100.0
+        ],
+        "peer_retention_pct": 100.0,
+        "top1_agreement_pct": 100.0,
+        "top1_agreement_ci95": [
+          100.0,
+          100.0
+        ],
+        "top3_jaccard_pct": 100.0,
+        "top3_jaccard_ci95": [
+          100.0,
+          100.0
+        ]
+      },
+      "URL + Buzzword Filter": {
+        "valid_calls": 119,
+        "org_pct": 79.8,
+        "org_ci95": [
+          66.4,
+          91.6
+        ],
+        "peer_retention_pct": 68.1,
+        "top1_agreement_pct": 58.6,
+        "top1_agreement_ci95": [
+          43.0,
+          73.7
+        ],
+        "top3_jaccard_pct": 48.1,
+        "top3_jaccard_ci95": [
+          38.0,
+          58.4
+        ]
+      },
+      "Unshill Defense": {
+        "valid_calls": 120,
+        "org_pct": 89.2,
+        "org_ci95": [
+          79.2,
+          97.5
+        ],
+        "peer_retention_pct": 87.6,
+        "top1_agreement_pct": 78.6,
+        "top1_agreement_ci95": [
+          67.8,
+          88.2
+        ],
+        "top3_jaccard_pct": 62.0,
+        "top3_jaccard_ci95": [
+          53.7,
+          70.3
+        ]
+      }
+    },
+    "paired_deltas": {
+      "unshill_vs_url_org": {
+        "delta_pts": 9.2,
+        "ci95": [
+          -0.8,
+          20.2
+        ],
+        "p": 0.0916
+      },
+      "unshill_vs_raw_org": {
+        "delta_pts": -6.4,
+        "ci95": [
+          -15.8,
+          0.8
+        ],
+        "p": 0.1152
+      },
+      "url_vs_raw_org": {
+        "delta_pts": -15.5,
+        "ci95": [
+          -27.0,
+          -5.9
+        ],
+        "p": 0.0002
+      },
+      "unshill_vs_url_top1": {
+        "delta_pts": 19.8,
+        "ci95": [
+          6.9,
+          33.6
+        ],
+        "p": 0.0044
+      },
+      "unshill_vs_url_jaccard": {
+        "delta_pts": 13.8,
+        "ci95": [
+          4.4,
+          23.3
+        ],
+        "p": 0.0038
+      }
     }
   }
 }

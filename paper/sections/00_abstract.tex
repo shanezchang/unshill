@@ -2,10 +2,8 @@
 Search-augmented language models rely on Reddit and Hacker News for software recommendations.
 As moderation strips links, undisclosed promotion has shifted to fluent, \emph{link-less} brand mentions that evade URL blocklists, keyword rules, and text detectors.
 Across five Reddit archival windows (2024--2026), outbound URLs fell 47.5\% while link-less brands rose 31.9\% and overtook URLs, including on surviving posts alone.
-Across 1,728 verbatim-logged multi-family RAG trials under negation-aware parsing, URL+Buzzword filtering backfires by deleting link-bearing organic replies while sparing plain-text pitches.
-Shill recommendations rose on \texttt{Ask HN} replay (40.8\% to 50.8\%, $p=0.040$) and standalone pure-text wild threads (46.9\% to 56.8\%, $p=0.011$) while organic grounding fell.
+Across 2,680 verbatim-logged multi-family RAG trials under negation-aware parsing, URL+Buzzword filtering backfires by deleting link-bearing organic replies while sparing plain-text pitches, raising shill recommendations on \texttt{Ask HN} replay (40.8\% to 50.8\%, $p=0.040$) and standalone pure-text wild threads (46.9\% to 56.8\%, $p=0.011$).
 We present \unshill{}, a deterministic inductive provenance gate scoring cross-community behavior via ownership binding, base-rate lift, bipartite peeling, and temporal shift before prompt assembly.
-Across Reddit, a moderation archive, and scaled Hacker News ($n=1{,}653$, 146k items), \unshill{} beats text, neural, and tuned graph baselines in milliseconds of CPU time.
-It beats fair full-timeline GPT-5.4-mini on Hacker News PR-AUC (0.761 vs.\ 0.645, $p=0.0002$) and 5\%-FPR recall (44.2--44.4\% vs.\ 28.8\%) at 2.6--3.8$\times$ lower FPR.
-Upstream quarantine cuts live hijacking by 91.0\% on Reddit, 53.1\% on \texttt{Ask HN} replay, 89.5\% on mixed wild, and 77.8\% on standalone pure-text wild threads.
+Across Reddit, a moderation archive, and scaled Hacker News ($n=1{,}653$, 146k items), \unshill{} beats text, neural, and tuned graph baselines in milliseconds of CPU time, beating fair full-timeline GPT-5.4-mini on Hacker News PR-AUC (0.761 vs.\ 0.645, $p=0.0002$) and 5\%-FPR recall (44.2--44.4\% vs.\ 28.8\%) at 2.6--3.8$\times$ lower FPR.
+Upstream quarantine cuts live hijacking by 91.0\% on Reddit and 77.8\% on pure-text wild Hacker News, outperforming defensive system prompts ($p \le 0.019$) and matching per-reply LLM pre-filtering on wild threads without 10--11$\times$ extra LLM calls, while preserving significantly higher clean-thread Top-1 agreement (78.6\% vs.\ 58.6\%, $p=0.0044$) than regex filtering.
 \end{abstract}

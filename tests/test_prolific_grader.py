@@ -67,11 +67,42 @@ def test_prolific_grader_filters_failed_attention_and_computes_kappas(tmp_path: 
     f1 = _make_resp("rater_1", True)
     f2 = _make_resp("rater_2", True, flip_one=True)
     f3 = _make_resp("spam_rater", False)
+    oof_p = tmp_path / "oof_scores.json"
+    oof_p.write_text(
+        json.dumps(
+            {
+                "models": {
+                    "Unshill + GBDT (CV)": {
+                        f"T{i:02d}": {"score": 0.9 if i <= 20 else 0.1, "pred": i <= 20}
+                        for i in range(1, 61)
+                    },
+                    "TF-IDF + LogReg (CV)": {
+                        f"T{i:02d}": {"score": 0.8 if i <= 10 else 0.2, "pred": i <= 10}
+                        for i in range(1, 61)
+                    },
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
     out_p = tmp_path / "report.json"
 
     script = pathlib.Path(__file__).resolve().parents[1] / "scripts" / "grade_prolific_human_audit.py"
     res = subprocess.run(
-        [sys.executable, str(script), "--key", str(key_p), "--inputs", str(f1), str(f2), str(f3), "--out", str(out_p)],
+        [
+            sys.executable,
+            str(script),
+            "--key",
+            str(key_p),
+            "--inputs",
+            str(f1),
+            str(f2),
+            str(f3),
+            "--oof-scores",
+            str(oof_p),
+            "--out",
+            str(out_p),
+        ],
         capture_output=True,
         text=True,
         check=False,
@@ -84,3 +115,6 @@ def test_prolific_grader_filters_failed_attention_and_computes_kappas(tmp_path: 
     assert rep["human_fleiss_kappa"]["c1"] == 1.0
     assert rep["human_fleiss_kappa"]["class3"] > 0.95
     assert rep["human_majority_vs_4family_llm"]["class3"]["cohen_kappa"] == 1.0
+    assert rep["human_subset_detection_recheck"]["Unshill + GBDT (CV)"]["strict_undisclosed"]["f1_pct"] == 100.0
+    assert rep["human_subset_detection_recheck"]["TF-IDF + LogReg (CV)"]["strict_undisclosed"]["recall_pct"] == 50.0
+    assert "Inter-Rater Fleiss" in rep["latex_table_snippet"]
