@@ -8,9 +8,9 @@ In buyer communities such as \texttt{r/SaaS}, \texttt{r/ecommerce}, \texttt{r/sa
 
 Two structural shifts break conventional filtering on these threads (Figure~\ref{fig:hero-contrast}).
 First, automated moderation aggressively strips posts containing external links \citep{jhaver2019automoderator}.
-Conventional URL blocklists and domain counters \citep{jindal2008opinion} therefore miss plain-text pitches.
+Conventional URL blocklists and domain counters therefore miss plain-text pitches.
 Across five uniform Reddit archival windows from 2024 to 2026, outbound URL frequency fell by nearly half while plain-text \emph{link-less} brand mentions climbed and overtook URLs.
-Second, surface text detectors, including perplexity-curvature models \citep{mitchell2023detectgpt,bao2024fastdetectgpt,hans2024binoculars} and keyword filters, degrade under paraphrasing \citep{krishna2023paraphrasing} or calm founder-written prose.
+Second, surface text detectors, including curvature and cross-perplexity detectors \citep{mitchell2023detectgpt,bao2024fastdetectgpt,hans2024binoculars} and keyword filters, degrade under paraphrasing \citep{krishna2023paraphrasing} or calm founder-written prose.
 In live tests across 50 Reddit buyer threads, 30 controlled \texttt{Ask HN} replay threads, and 24 standalone untouched pure-text Hacker News threads under negation-aware parsing, URL and buzzword filtering actively \emph{backfired} whenever link-less pitches dominated retrieval.
 Because regex rules discarded link-bearing organic replies while sparing calm link-less pitches, mean shill hijacking rose significantly on both \texttt{Ask HN} replay ($+10.0$ points, $p=0.040$) and standalone pure-text wild threads ($+9.9$ points, $p=0.011$) while organic grounding fell.
 

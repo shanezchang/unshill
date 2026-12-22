@@ -31,10 +31,10 @@ We pair them with a symmetric zero-LLM Track~B moderation archive ($n=470$ archi
 \subsection{Reddit Detection Benchmarks and Full-Timeline LLM Comparison (RQ3)}
 \label{sec:exp-detect}
 
-We evaluate zero-shot \unshill{}, calibrated \unshill{} (18-feature 5-fold CV LogReg and standardized unweighted HistGradientBoosting), and nested-CV \unshill{}+\texttt{BGE-small} fusion against seven competing baseline groups: heuristics (URL-Only, Text Buzzword, plus a 21-term CV-thresholded buzzword sensitivity control), static and leak-free 5-fold CV-thresholded bipartite peeling (FRAUDAR), Comment-Only and Full-Timeline frontier LLM judges (GPT-5.4-mini), linear and neural n-gram classifiers (TF-IDF+LogReg and Dense MLP sharing unified 2,000-feature vocabularies over combined comment and post text), and dense embeddings (\texttt{BGE-small-en-v1.5} \citep{xiao2024cpack}).
+We evaluate zero-shot \unshill{}, calibrated \unshill{} (18-feature 5-fold CV LogReg and standardized unweighted HistGradientBoosting), and nested-CV \unshill{}+\texttt{BGE-small} fusion against seven competing baseline groups: heuristics (URL-Only, Text Buzzword, plus a 21-term CV-thresholded buzzword sensitivity control), static and leak-free 5-fold CV-thresholded bipartite peeling (FRAUDAR), Comment-Only and Full-Timeline frontier LLM judges (GPT-5.4-mini), linear and neural n-gram classifiers (TF-IDF+LogReg and Dense MLP sharing unified 2,000-feature vocabularies over combined comment and post text), and dense embeddings (\texttt{BGE-small-en-v1.5}; \citealp{xiao2024cpack}).
 All provenance graphs, community base-rate priors, bipartite cores, FRAUDAR cores, and TF-IDF vocabularies are fitted strictly inductively inside each CV training fold (zero transductive test-fold leakage), and \unshill{}+\texttt{BGE} fits an inner 5-fold CV over raw 384-d BGE embeddings strictly inside each outer training fold.
 End-to-end latency measures cold uncached per-author test-fold inference (timeline feature extraction plus classifier head).
-Significance uses two-sided paired bootstrap resampling ($B=5{,}000$ \citep{bergkirkpatrick2012significance}).
+Significance uses two-sided paired bootstrap resampling ($B=5{,}000$; \citealp{bergkirkpatrick2012significance}).
 
 \input{tables/results}
 
