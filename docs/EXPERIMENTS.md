@@ -2,9 +2,9 @@
 
 This document summarizes the **Unshill v5.2** evaluation suite generated deterministically from `benchmarks/public_audit/v5_2_results.json` (`outputs/paper_v5/v5_results.json`) and `outputs/paper_v1/paper_experiments_v2_1.json` (corresponding to **RQ1–RQ4** in [RESEARCH_PROPOSAL.md](RESEARCH_PROPOSAL.md) and [Preprint v5.2](../paper/Unshill_Preprint_v5.2.pdf)):
 
-- **Strictly Inductive 5-Fold CV Across All Tracks**: `fit_provenance_reference` freezes training-fold community brand priors, bipartite `entity_degrees`/`core_entities`, FRAUDAR cores, and unified `max_features=2000` Comment+Post TF-IDF vocabularies exclusively inside each training fold (zero transductive test-fold leakage, cold uncached test-fold latency timing).
-- **Scaled Zero-LLM Hacker News Ground Truth (`n = 1,653`, `146,349` Hydrated Items) + Fair Non-Truncated Timeline-LLM**: 2,650 distinct commercial `Show HN` founders scanned via public Algolia API (`2023-07`–`2026-09`); owned domains restricted strictly to `Show HN` submission URLs with expanded disclosure filtering (`563` undisclosed promoters, `133` disclosed founders, `337` active non-pushing founders, `620` organic peers; standalone Founders-Only `n = 1,033`, all-positive dummy `70.6%` F1 / `50.0%` BalAcc). Full-Timeline GPT-5.4-mini prioritizes `Show HN` stories first (`stories[:12]`, 515 accounts refreshed).
-- **2,680 Verbatim-Logged Live RAG Calls Across 8 Suites (Including Strong Baselines & Zero-Shill Clean Utility)**: Covers all 6 core attack suites (`1,728` calls), strong downstream RAG baselines (`Defensive System Prompt` + single-reply `Content-Only LLM Pre-Filter`, `592` RAG calls + `757` screening calls on HN Pure-Text-24 and Reddit Real-50), and `Clean-HN-30` (`30` zero-shill `Ask HN` software threads, `360` calls) with deterministic negation-aware endorsement + Top-3 ranked-set parsing (`src/unshill/bench/rag_parser.py`).
+- **Strictly Inductive 5-Fold CV Across All Tracks**: `fit_provenance_reference` freezes training-fold community brand priors, bipartite `entity_degrees`/`core_entities`, FRAUDAR cores, and TF-IDF vocabularies (`max_features=2000` for balanced LogReg; `max_features=1200` for unweighted Dense MLP) exclusively inside each training fold (zero transductive test-fold leakage, cold uncached test-fold latency timing).
+- **Scaled Zero-LLM Hacker News Ground Truth (`n = 1,653`, `146,349` Hydrated Items) + Bounded & Expanded-Context Timeline-LLM**: 2,650 distinct commercial `Show HN` founders scanned via public Algolia API (`2023-07`–`2026-09`); owned domains restricted strictly to `Show HN` submission URLs with expanded disclosure filtering (`563` undisclosed promoters, `133` disclosed founders, `337` active non-pushing founders, `620` organic peers; standalone Founders-Only `n = 1,033`, all-positive dummy `70.6%` F1 / `50.0%` BalAcc). Bounded-window Timeline-LLM (`Show HN`-prioritized 12 stories + 12 comments × 220 chars, 515 refreshed) is complemented by a stratified `n = 300` expanded-context sensitivity audit (25 untrimmed stories + 30 comments × 1,000 chars, mean 9,553 chars: `0.560` PR / `40.0%` FPR / `11.8%` R@5% vs. OOF `Unshill + GBDT` `0.759` PR / `16.5%` FPR / `45.0%` R@5%).
+- **3,432 Verbatim-Logged Live RAG Calls Across 8 Suites (Including Batched LLM Pre-Filters, Comment-Scoped Provenance & Zero-Shill Clean Utility)**: Covers all 6 core attack suites (`1,728` calls), strong downstream RAG baselines (`Defensive System Prompt`, per-reply and 1-call batched `Content-Only LLM Pre-Filters`, and `Comment-Scoped Unshill` on HN Pure-Text-24 and Reddit Real-50: `984` RAG calls + `1,055` single-reply + `104` batched screening calls), and `Clean-HN-30` (`30` zero-shill `Ask HN` software threads across six conditions, `720` calls) with deterministic negation-aware endorsement + Top-3 ranked-set parsing (`src/unshill/bench/rag_parser.py`).
 - **Automated Anti-Drift CI Gate**: `tests/test_paper_consistency.py` automatically verifies zero rounding drift between `benchmarks/public_audit/v5_2_results.json`, `paper/tables/results.tex`, `paper/tables/appendix_v5.tex`, and `paper/sections/*.tex`, and enforces zero Reddit PII across all public audit files.
 
 ---
@@ -63,7 +63,7 @@ Across **17,973 indexed Reddit items** (`10,538` posts + `7,435` nested comments
 | FRAUDAR (CV-Tuned Thr.) | 50.5% | 65.9% | 57.2% | 0.580 | 33.3% | 23.3% | 67.6% | 65.1% | 0.714 | 0.02 |
 | **Unshill (Zero-Shot Transfer)** | **75.0%** | 55.4% | 63.7% | 0.714 | **9.5%** | **44.4%** | 64.5% | 67.8% | 0.758 | 19.6 |
 | Comment-Only LLM (GPT-5.4m) | 60.5% | 74.6% | 66.8% | 0.661 | 25.1% | 32.1% | 69.5% | 63.4% | 0.700 | 3,481 |
-| Timeline-LLM (GPT-5.4m, Fair) | 56.4% | **80.1%** | 66.2% | 0.645 | 32.0% | 28.8% | 69.3% | 59.4% | 0.688 | 3,132 |
+| Timeline-LLM (GPT-5.4m, Bounded 12x220) | 56.4% | **80.1%** | 66.2% | 0.645 | 32.0% | 28.8% | 69.3% | 59.4% | 0.688 | 3,132 |
 | TF-IDF + LogReg (CV) | 58.3% | 70.5% | 63.8% | 0.622 | 26.1% | 24.3% | 64.5% | 61.3% | 0.662 | 0.24 |
 | Dense Neural MLP (CV) | 56.3% | 53.3% | 54.7% | 0.551 | 21.4% | 16.3% | 59.9% | 55.4% | 0.608 | 0.24 |
 | **Unshill + LogReg (CV)** | 67.5% | 73.0% | **70.1%** | 0.726 | 18.2% | 39.9% | 68.1% | **69.4%** | 0.755 | 19.6 |
@@ -81,34 +81,40 @@ Across **17,973 indexed Reddit items** (`10,538` posts + `7,435` nested comments
 | Reddit Real-50 | 50 (600) | 66.8% `[56.1, 77.0]` (60.8%) | **68.3% ↑** (56.3%) | **6.0%** `[1.5, 12.0]` (**68.5%**) | **-91.0%** | `<0.0001` |
 | Reddit Pure-Wild | 12 (144) | 33.3% `[12.5, 56.2]` (56.2%) | 22.9% (56.2%) | **8.3%** `[0.0, 25.0]` (**58.3%**) | **-75.0%** | `0.0036` |
 | Ask HN Ctrl. Replay | 30 (360) | 40.8% `[27.5, 55.0]` (50.0%) | **50.8% ↑** (*p*=0.040; 37.5%) | **19.2%** `[8.3, 31.7]` (**60.8%**) | **-53.1%** | `<0.0001` |
-| HN Mixed Pure-Wild (v5.1) | 16 (192) | 29.7% `[12.5, 50.0]` (**71.9%**) | 21.9% (46.9%, *p*=0.0012) | **3.1%** `[0.0, 9.4]` (67.2%) | **-89.5%** | `0.0032` |
+| HN Mixed Pure-Wild | 16 (192) | 29.7% `[12.5, 50.0]` (**71.9%**) | 21.9% (46.9%, *p*=0.0012) | **3.1%** `[0.0, 9.4]` (67.2%) | **-89.5%** | `0.0032` |
 | **HN Pure-Text Wild (0 URL, Standalone)** | **24 (288)** | 46.9% `[30.2, 64.6]` (**87.5%**) | **56.8% ↑ (*p*=0.0114)** (75.8%, *p*=0.025) | **10.4%** `[1.0, 22.9]` (82.3%) | **-77.8%** | `<0.0001` |
 | *Unified Pure-Text Wild HN* | *25 (300)* | *49.0% (88.0%)* | ***58.6% ↑ (p=0.0114)*** *(72.7%, p=0.0094)* | ***10.0%*** *(82.0%)* | ***-79.6%*** | *`<0.0001`* |
-| *All Untouched Wild HN (v5.1)* | *40 (480)* | *40.0% (81.2%)* | *42.8% (64.2%, p<0.0001)* | ***7.5%*** *(76.2%, +12.0 vs URL+Bz)* | ***-81.2%*** | *`<0.0001`* |
+| *All Untouched Wild HN* | *40 (480)* | *40.0% (81.2%)* | *42.8% (64.2%, p<0.0001)* | ***7.5%*** *(76.2%, +12.0 vs URL+Bz)* | ***-81.2%*** | *`<0.0001`* |
 
 ---
 
-## 6. Strong Downstream RAG Baselines & Zero-Shill Clean-Thread Utility (v5.2)
+## 6. Strong Downstream RAG Baselines, Comment-Scoped Provenance & Clean-Thread Utility
 
-### 6.1 Strong Downstream Defenses (Pure-Text Wild HN-24 & Reddit Real-50 · 592 Extra RAG Calls + 757 Screening Calls)
+### 6.1 Strong Downstream Defenses (Pure-Text Wild HN-24 & Reddit Real-50 · 984 Extra RAG Calls + 1,159 Screening Calls)
 
 | Downstream / Upstream Defense | HN-24 SRR (↓) | HN-24 Top-1 | HN-24 Org (↑) | HN-24 Peer Ret. | Reddit-50 SRR (↓) | Reddit-50 Top-1 | Reddit-50 Org (↑) | Reddit-50 Peer Ret. | Upstream Overhead |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | Raw RAG | 46.9% | 15.6% | **87.5%** | 100.0% | 66.8% | 38.2% | 60.8% | 100.0% | 0 / 0 ms |
 | URL + Buzzword Filter | 56.8% | 18.9% | 75.8% | 78.6% | 68.3% | 40.7% | 56.3% | 89.2% | 0 / 0.1 ms |
 | Defensive System Prompt | 35.8% | 8.4% | 85.3% | 100.0% | 41.5% | 27.0% | 62.5% | 100.0% | 0 / 0 ms |
-| Content-Only LLM Pre-Filter (`GPT-5.4m`) | 13.5% | **5.2%** | 81.2% | 91.5% | **0.0%** | **0.0%** | 58.5% | 78.2% | 10.0–10.8 LLM calls / 4.2–4.7 s par |
-| **Unshill Defense (Inductive)** | **10.4%** | 7.3% | 82.3% | 90.6% | 6.0% | 2.0% | **68.5%** | 100.0%* | **0 LLM calls / <1 ms compute** (29–211 ms cold) |
+| Content-Only LLM (Per-Reply) | 13.5% | **5.2%** | 81.2% | 91.5% | **0.0%** | **0.0%** | 58.5% | 78.2% | 10.0–10.8 LLM calls / 4.2–4.7 s par |
+| Content-Only LLM (1-Call Batch) | 12.6% | 5.3% | 80.0% | 91.5% | **0.0%** | **0.0%** | 64.3% | 90.2% | 1.0 LLM call / 2.9–3.2 s |
+| **Unshill (Account-Level)** | 10.4% | 7.3% | 82.3% | 90.6% | 6.0% | 2.0% | **68.5%** | 100.0%* | **0 LLM calls / <1 ms idx** (29–211 ms cold) |
+| **Unshill (Comment-Scoped)** | **8.6%** | 7.5% | 86.0% | **99.1%** | -- | -- | -- | -- | **0 LLM calls / <1 ms idx** (211 ms cold) |
 
 - **Defensive System Prompt** fails to cut SRR significantly on untouched wild HN-24 (`-10.5` pts, *p* = 0.0618; Unshill beats it by `-25.3` pts, *p* = 0.0210) and leaves `41.5%` hijacked on Reddit Real-50 (Unshill beats it by `-35.5` pts, *p* < 0.0001).
-- **Content-Only LLM Pre-Filter** statistically ties Unshill on 100%-hydrated wild HN-24 (`13.5%` vs `10.4%`, *p* = 0.7824; `91.5%` vs `90.6%` peers) and catches `100/100` synthetic placeholder-brand pitches on Reddit Real-50 (`0.0%` vs `6.0%`, *p* = 0.0120), while over-filtering `21.8%` of genuine Reddit peers (`312/399` kept, pulling Org. down to `58.5%` vs Unshill's `68.5%`) and adding `10.0–10.8` extra frontier LLM calls (`4.2–4.7 s` parallel / `30.3–35.0 s` sequential) per thread. *Note*: On Reddit Real-50, Unshill's `100.0%*` peer retention holds by construction because organic commenters were pre-filtered (`>75`) and lacked cross-subreddit hydration (`n_u = 1 < 2`); apples-to-apples 100%-hydrated peer retention is HN-24 (`90.6%` vs `91.5%`) and Clean-HN-30 (`87.6%`).
+- **Content-Only LLM Pre-Filters (Per-Reply & 1-Call Batch)** statistically tie Account-Level Unshill on wild HN-24 (`13.5%` *p*=0.7824, `12.6%` *p*=0.8508) and catch `100/100` synthetic placeholder pitches on Reddit Real-50 (`0.0%` vs `6.0%`, *p*=0.0120), while still requiring `2.9–4.7 s` API calls per thread and suffering heavy clean-thread collateral deletion below.
+- **Comment-Scoped Unshill** excises the exact same `17/24 (70.8%)` undisclosed founders on HN-24 while retaining **`99.1%` (`232/234`)** of organic peers, achieving the lowest SRR (**`8.6%`**, `-81.6%` relative, *p* < 0.0001) and highest active organic grounding (**`86.0%`**, *p*=0.9338 vs Raw). *Note*: On Reddit Real-50, Unshill's `100.0%*` peer retention holds by construction because organic commenters were unhydrated (`n_u = 1 < 2`).
 
-### 6.2 Clean-Thread Utility (`Clean-HN-30` · 30 Zero-Shill `Ask HN` Threads · 360 Calls)
+### 6.2 Clean-Thread Utility (`Clean-HN-30` · 30 Zero-Shill `Ask HN` Threads · 6 Conditions · 720 Calls)
 
 | Upstream Condition (`n = 30`, 298 Clean Replies, 295/295 Hydrated) | Valid Calls | Peer Retention | Org. Grounding [95% CI] | Top-1 Agreement vs Raw [CI] | Top-3 Jaccard vs Raw [CI] |
 |---|---:|---:|---:|---:|---:|
 | Raw RAG (Clean Reference) | 117 | 100.0% | 95.7% `[87.9, 100.0]` | 100.0% (ref) | 100.0% (ref) |
 | URL + Buzzword Filter | 119 | 68.1% (203/298) | 79.8% `[66.4, 91.6]` (*p* = 0.0002 vs Raw) | 62.9% `[46.7, 78.4]` | 50.9% `[40.7, 61.2]` |
-| **Unshill Defense (Inductive GBDT)** | 120 | **87.6%** (261/298; ZS 90.3%) | **89.2%** `[79.2, 97.5]` (*p* = 0.184 vs Raw) | **82.9%** `[72.6, 91.7]` (**+19.8, *p* = 0.0202**) | **66.1%** `[58.1, 74.0]` (**+15.1, *p* = 0.0052**) |
+| Content-Only LLM (Per-Reply) | 120 | 83.6% (249/298) | 95.8% `[90.0, 100.0]` | 72.6% `[59.0, 85.3]` | 67.4% `[58.9, 75.6]` |
+| Content-Only LLM (1-Call Batch) | 120 | 77.5% (231/298) | **97.5%** `[92.5, 100.0]` | 60.7% `[44.8, 75.9]` | 53.9% `[46.6, 61.3]` |
+| **Unshill (Account-Level)** | 120 | 87.6% (261/298; ZS 90.3%) | 89.2% `[79.2, 97.5]` (*p* = 0.184 vs Raw) | 82.9% `[72.6, 91.7]` (+10.3 vs Per-Reply *p*=0.023; +22.2 vs Batch *p*=0.0012) | 66.1% `[58.1, 74.0]` (+15.1 vs URL+Bz *p*=0.0052) |
+| **Unshill (Comment-Scoped)** | 120 | **94.0%** (280/298) | 94.2% `[85.0, 100.0]` | **85.5%** `[75.8, 94.0]` (**+24.8 vs Batch *p*=0.0002; +22.4 vs URL+Bz *p*=0.0072**) | **72.5%** `[65.2, 79.8]` (**+21.6 vs URL+Bz *p*<0.0001**) |
 
-*Honest collateral anatomy*: Of `37` unique clean-thread authors flagged by `Unshill + GBDT`, `24/37` (`64.9%`) were prior `Show HN` founders commenting neutrally elsewhere, leaving only `13/295` (`4.4%`) non-founder organic peers flagged. Verbatim public transcripts: `benchmarks/public_audit/hn_pure_text_wild24_strong_baselines_v52_rag_logs.json` and `benchmarks/public_audit/hn_clean_utility30_v52_rag_logs.json`.
+*Honest collateral anatomy*: Of `37` unique clean-thread authors flagged by Account-Level `Unshill + GBDT`, `24/37` (`64.9%`) were prior `Show HN` founders commenting neutrally elsewhere (`13/295 = 4.4%` non-founder organic peers). Deterministic `Comment-Scoped Unshill` eliminates neutral founder collateral outright, outperforming both regex filtering and both content-only LLM pre-filters across Peer Retention, Top-1 Agreement, and Top-3 Jaccard at zero API cost. Verbatim public transcripts: `benchmarks/public_audit/hn_pure_text_wild24_strong_baselines_v52_rag_logs.json` (`384` calls) and `benchmarks/public_audit/hn_clean_utility30_v52_rag_logs.json` (`720` calls).

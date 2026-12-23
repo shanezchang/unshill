@@ -120,25 +120,38 @@ def test_paper_tables_and_prose_match_v5_audit_zero_drift() -> None:
     ):
         assert label in app_tex, f"Missing appendix table {label}"
 
-    # 7. v5.2 Strong Downstream RAG Baselines & Clean-HN-30 zero-drift locks
+    # 7. v5.2/v5.3 Strong Downstream RAG Baselines, Comment-Scoped Provenance, Clean-HN-30 & Expanded-Ctx HN Locks
     p9_hn = data["part9_strong_rag_baselines"]["hn_pure_text_wild24"]["clustered_ci"]["conditions"]
     p9_r50 = data["part9_strong_rag_baselines"]["reddit_real50"]["clustered_ci"]["conditions"]
     assert _r1(p9_hn["Defensive System Prompt"]["srr_pct"]) in app_tex
     assert _r1(p9_hn["Content-Only LLM Filter"]["srr_pct"]) in app_tex
+    assert _r1(p9_hn["Content-Only LLM (1-Call Batch)"]["srr_pct"]) in app_tex
+    assert _r1(p9_hn["Unshill Defense (Comment-Scoped)"]["srr_pct"]) in app_tex
     assert _r1(p9_r50["Defensive System Prompt"]["srr_pct"]) in app_tex
     assert _r1(p9_r50["Content-Only LLM Filter"]["org_pct"]) in app_tex
+    assert _r1(p9_r50["Content-Only LLM (1-Call Batch)"]["org_pct"]) in app_tex
 
     p10 = data["part10_clean_thread_utility_hn30"]
     assert p10["threads_count"] == 30
     cl_un = p10["conditions"]["Unshill Defense"]
+    cl_sc = p10["conditions"]["Unshill Defense (Comment-Scoped)"]
     cl_url = p10["conditions"]["URL + Buzzword Filter"]
+    cl_bt = p10["conditions"]["Content-Only LLM (1-Call Batch)"]
     for tok in (
         _r1(cl_un["peer_retention_pct"]),
         _r1(cl_un["top1_agreement_pct"]),
         _r1(cl_un["top3_jaccard_pct"]),
+        _r1(cl_sc["peer_retention_pct"]),
+        _r1(cl_sc["top1_agreement_pct"]),
+        _r1(cl_sc["top3_jaccard_pct"]),
+        _r1(cl_bt["top1_agreement_pct"]),
         _r1(cl_url["top1_agreement_pct"]),
     ):
         assert tok in app_tex and tok in exp_tex, f"Clean-HN-30 token {tok} missing from appendix or experiments"
+    exp_ctx = p3["expanded_context_timeline_llm_sensitivity_n300"]
+    assert _r3(exp_ctx["expanded_25x30x1000_timeline_llm"]["pr_auc"]) in exp_tex
+    assert _r3(exp_ctx["unshill_gbdt_oof"]["pr_auc"]) in exp_tex
+    assert data["part0_commercial_reddit_trend"]["subreddit_breakdown"] is not None
     assert (AUDIT_DIR / "hn_pure_text_wild24_strong_baselines_v52_rag_logs.json").exists()
     assert (AUDIT_DIR / "hn_clean_utility30_v52_rag_logs.json").exists()
 
@@ -210,6 +223,28 @@ def test_blinded_human_calibration_locked_across_both_papers() -> None:
         assert "\\pendinghuman" not in corpus, f"Leftover \\pendinghuman found in {name}"
         assert "Planned Prolific" not in corpus, f"Stale Planned Prolific text in {name}"
         assert "Reserved Slot" not in corpus, f"Stale Reserved Slot text in {name}"
+        for stale in ("0.974 ($C_3$)", "& 0.974 &", "0.950", "0.426", "9.1--9.8", "6.5--8.0", "57/60 unanimous"):
+            assert stale not in corpus, f"Stale pre-cleanup pilot human calibration token {stale} found in {name}"
+
+
+def test_proposition_1_exact_integer_temporal_pivot_bound() -> None:
+    """Verify Proposition 1's exact integer 80% recent-tail share bound k <= 4*floor(5c/4) - c."""
+    import math
+
+    for c in range(3, 60):
+        cap = 4 * ((5 * c) // 4) - c
+        for k in range(3 * c - 3, 4 * c + 5):
+            r = (k + c) - math.floor(0.75 * (k + c))
+            holds = (c / r) >= 0.80 - 1e-12
+            assert holds == (k <= cap), f"Bound mismatch at c={c}, k={k}: r={r}, c/r={c/r}, cap={cap}"
+
+    # Ensure neither manuscript reverts to the false k <= 4c equivalence or 'fair non-truncated' phrasing
+    for folder in (ROOT / "paper" / "sections", ROOT / "paper" / "usenix_sec27" / "sections"):
+        if not folder.exists():
+            continue
+        corpus = "\n".join(p.read_text(encoding="utf-8") for p in sorted(folder.glob("*.tex")))
+        assert "fair non-truncated" not in corpus.lower(), f"Stale 'fair non-truncated' phrasing in {folder}"
+        assert "k \\le 4c" not in corpus and "k > 4c" not in corpus, f"Stale k <= 4c bound in {folder}"
 
 
 def test_public_audit_has_zero_reddit_pii_or_raw_text() -> None:

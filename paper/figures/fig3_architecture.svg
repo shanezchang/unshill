@@ -118,7 +118,7 @@
 
     <!-- 1C: Heterogeneous Behavioral Graph G -->
     <rect x="264" y="378" width="294" height="268" rx="5" fill="#FFFFFF" stroke="#D5DCE2" stroke-width="1"/>
-    <text x="276" y="397" class="sans mod-title">1c. Heterogeneous Graph <tspan class="math">G</tspan> = (<tspan class="math">U</tspan>, <tspan class="math">S</tspan>, <tspan class="math">E</tspan>)</text>
+    <text x="276" y="397" class="sans mod-title">1c. Heterogeneous Graph <tspan class="math">G</tspan> = (<tspan class="math">U</tspan>, <tspan class="math">S</tspan>, <tspan class="math">E</tspan>, <tspan class="math">E</tspan><tspan font-size="7.5" dy="2.2">e</tspan><tspan dy="-2.2">)</tspan></text>
     <!-- Legend -->
     <circle cx="284" cy="417" r="4.8" fill="#EEF4F9" stroke="#3A648C" stroke-width="1.2"/><text x="294" y="421" class="sans tiny">User (<tspan class="math">U</tspan>)</text>
     <rect x="346" y="412" width="9.5" height="9.5" rx="1.5" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1.1"/><text x="361" y="421" class="sans tiny">Organic <tspan class="math">S</tspan></text>
@@ -206,8 +206,7 @@
     <text x="908" y="167" class="sans" font-size="9.6" font-weight="700" fill="#1C544A">Platform Hub: Low Lift (&lt; Λ)</text>
     <text x="908" y="183" class="sans tiny">Author share</text><rect x="976" y="174" width="68" height="10" rx="2" fill="#2E7D6F"/>
     <text x="908" y="198" class="sans tiny">Sub prior</text><rect x="976" y="189" width="34" height="10" rx="2" fill="#94A3B8"/>
-    <text x="898" y="232" class="sans" font-size="10.0" fill="#1E242B">Lift = <tspan class="math">P</tspan>(<tspan class="math">b</tspan>*|<tspan class="math">u</tspan>) / max(0.02, <tspan class="math">P</tspan>(<tspan class="math">b</tspan>*|<tspan class="math">S</tspan><tspan font-size="7.4" dy="2.2">u</tspan><tspan dy="-2.2">))</tspan></text>
-    <line x1="1008.5" y1="221.5" x2="1015.0" y2="221.5" stroke="#1E242B" stroke-width="0.9"/>
+    <text x="898" y="232" class="sans" font-size="10.0" fill="#1E242B">Lift = <tspan class="math">P</tspan>(<tspan class="math">b</tspan>*|<tspan class="math">u</tspan>) / max(0.02, <tspan class="math">P&#x0304;</tspan>(<tspan class="math">b</tspan>*|<tspan class="math">S</tspan><tspan font-size="7.4" dy="2.2">u</tspan><tspan dy="-2.2">))</tspan></text>
     <text x="898" y="250" class="sans tiny">Softened 0.45× step damping with hobby subs</text>
     <text x="898" y="265" class="sans tiny">+ Domain concentration <tspan class="math">z</tspan><tspan font-size="7.2" dy="2.0">dom</tspan><tspan dy="-2.0"> (disjoint)</tspan></text>
 
@@ -228,8 +227,8 @@
     <rect x="798" y="351" width="17" height="49" rx="1.5" fill="#B5525C"/>
     <rect x="823" y="360" width="17" height="40" rx="1.5" fill="#CC6E78"/>
     <text x="636" y="438" class="sans" font-size="10.0" font-weight="700" fill="#85323B"><tspan class="math">D</tspan><tspan font-size="7.4" dy="2.2">JS</tspan><tspan dy="-2.2">(</tspan><tspan class="math">P</tspan><tspan font-size="7.4" dy="2.2">early</tspan><tspan dy="-2.2"> ∥ </tspan><tspan class="math">P</tspan><tspan font-size="7.4" dy="2.2">recent</tspan><tspan dy="-2.2">) ≥ 0.85</tspan></text>
-    <text x="636" y="454" class="sans tiny">Detects aged-account pivots on first</text>
-    <text x="636" y="467" class="sans tiny">novel-entity drop without history dilution</text>
+    <text x="636" y="454" class="sans tiny">Detects aged-account pivots into novel</text>
+    <text x="636" y="467" class="sans tiny">entities without lifetime dilution</text>
 
     <!-- 2D: Cadence, Shingles & Fan Guard -->
     <rect x="886" y="290" width="250" height="184" rx="5" fill="#FFFFFF" stroke="#D5DCE2" stroke-width="1"/>

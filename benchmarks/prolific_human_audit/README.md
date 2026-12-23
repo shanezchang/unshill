@@ -1,6 +1,8 @@
-# Prolific 60-Item Blinded Human Audit Protocol (C1-C4)
+# Blinded 60-Item Human Audit Protocol (C1-C4)
 
-This protocol validates the 4-family Criteria-Grounded Verification rubric on Reddit Track A using independent human annotators on Prolific, without redistributing raw Reddit text in the public repository.
+This protocol validates the 4-family Criteria-Grounded Verification rubric on Reddit Track A using independent human annotators (via either our standalone volunteer portal or Prolific; legacy `prolific_*` script filenames are preserved for compatibility), without redistributing raw Reddit text in the public repository.
+
+> **Completed Paper Calibration**: The paper's completed calibration study ran on the clean zero-`dup_titles` standalone volunteer portal with **3 unpaid independent non-author adult volunteers** (`3/3` passed `5/5` gold attention checks; `91.7%` majority agreement with the 4-family jury, Cohen's $\kappa=0.875$, Fleiss' $\kappa=0.933$). Zero-PII aggregate metrics and bootstrap 95% CIs are archived in `benchmarks/public_audit/human_calibration_60_summary.json`.
 
 ## 1. Generating the Local Blinded Launch Pack
 
@@ -34,7 +36,8 @@ Save downloaded annotator JSON/CSV exports into `outputs/paper_v5/prolific_respo
 ```bash
 uv run python scripts/grade_prolific_human_audit.py \
   --key outputs/paper_v5/prolific_launch_pack/prolific_private_key.json \
-  --inputs outputs/paper_v5/prolific_responses/*.json \
+  --inputs outputs/paper_v5/prolific_responses/volunteer_audit/*.json \
+  --oof-scores outputs/paper_v5/prolific_launch_pack/prolific_oof_scores_60.json \
   --out outputs/paper_v5/prolific_human_audit_report.json
 ```
 

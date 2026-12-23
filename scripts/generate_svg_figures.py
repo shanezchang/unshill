@@ -89,7 +89,7 @@ def build_fig1_teaser_svg() -> str:
       <rect x="74" y="314" width="212" height="20" rx="3" fill="#FBF6E8" stroke="#B0883C" stroke-width="0.9"/>
       <text x="180" y="328" text-anchor="middle" class="sans tag" fill="#7A5B1F">Bypasses URL / Keyword / AIGT</text>
       <rect x="294" y="314" width="190" height="20" rx="3" fill="#FFFFFF" stroke="#B5525C" stroke-width="1"/>
-      <text x="389" y="328" text-anchor="middle" class="sans tag" fill="#85323B">Unshill: Trust = 4 (Excised)</text>
+      <text x="389" y="328" text-anchor="middle" class="sans tag" fill="#85323B">Unshill: Trust = 3 (Excised)</text>
     </g>
 
     <!-- Child Reply 2.1: Peer Dissent -->
@@ -130,7 +130,7 @@ def build_fig1_teaser_svg() -> str:
       <!-- Entity Diamond -->
       <polygon points="262,478 320,504 262,530 204,504" fill="#F3F1F8" stroke="#635688" stroke-width="1.3"/>
       <text x="262" y="502" text-anchor="middle" class="sans" font-size="10.2" font-weight="700" fill="#423861">VendorX</text>
-      <text x="262" y="515" text-anchor="middle" class="sans" font-size="9" fill="#635688">Lift = 50×</text>
+      <text x="262" y="515" text-anchor="middle" class="mono" font-size="8.6" fill="#635688">vendorx.io</text>
 
       <!-- 0 Hobby Subs Node -->
       <rect x="40" y="596" width="120" height="38" rx="4" fill="#FBF6E8" stroke="#B0883C" stroke-width="1"/>
@@ -148,12 +148,12 @@ def build_fig1_teaser_svg() -> str:
       <line x1="372" y1="501" x2="474" y2="501" stroke="#D5DCE2" stroke-width="0.9"/>
       <text x="372" y="519" class="sans" font-size="10.2" font-weight="700" fill="#85323B"><tspan class="math">z</tspan><tspan font-size="7.6" dy="2.2">self</tspan><tspan dy="-2.2"> = 0.63</tspan></text>
       <text x="372" y="532" class="sans" font-size="8.8" fill="#525C68">Ownership bound</text>
-      <text x="372" y="553" class="sans" font-size="10.2" font-weight="700" fill="#85323B"><tspan class="math">z</tspan><tspan font-size="7.6" dy="2.2">lift</tspan><tspan dy="-2.2"> = 1.00</tspan></text>
-      <text x="372" y="566" class="sans" font-size="8.8" fill="#525C68">50× vs &lt;2% prior</text>
+      <text x="372" y="553" class="sans" font-size="10.2" font-weight="700" fill="#85323B"><tspan class="math">z</tspan><tspan font-size="7.6" dy="2.2">dom</tspan><tspan dy="-2.2"> = 1.00</tspan></text>
+      <text x="372" y="566" class="sans" font-size="8.8" fill="#525C68">Cross-thread domain</text>
       <text x="372" y="587" class="sans" font-size="10.2" font-weight="700" fill="#7A5B1F"><tspan class="math">z</tspan><tspan font-size="7.6" dy="2.2">iso</tspan><tspan dy="-2.2"> = 1.00</tspan></text>
       <text x="372" y="600" class="sans" font-size="8.8" fill="#525C68">No organic subs</text>
       <rect x="372" y="614" width="102" height="24" rx="3" fill="#FAF0F1" stroke="#B5525C" stroke-width="0.9"/>
-      <text x="423" y="630" text-anchor="middle" class="sans" font-size="10.2" font-weight="700" fill="#85323B">Trust = 4 / 100</text>
+      <text x="423" y="630" text-anchor="middle" class="sans" font-size="10.2" font-weight="700" fill="#85323B">Trust = 3 / 100</text>
     </g>
   </g>
 
@@ -188,9 +188,9 @@ def build_fig1_teaser_svg() -> str:
 
     <!-- Track A-Strict Collapse Summary -->
     <rect x="582" y="262" width="360" height="54" rx="4" fill="#F8FAFC" stroke="#D5DCE2" stroke-width="1"/>
-    <text x="594" y="280" class="sans" font-size="10.6" font-weight="700" fill="#1E242B">Surface Text Collapse on Stealth (Track A-Strict, n=262):</text>
-    <text x="594" y="298" class="sans" font-size="10.6" fill="#525C68">TF-IDF: 33.8% · MLP: 19.4% · BGE: 45.1% · LLM-Judge: 49.1% F1</text>
-    <text x="594" y="311" class="sans" font-size="9.5" fill="#85323B">(LOFO n=278 Timeline-LLM: 53.6% F1, 3,085 ms, 24.6% FPR)</text>
+    <text x="594" y="280" class="sans" font-size="10.6" font-weight="700" fill="#1E242B">Surface Text Collapse on Stealth (Track A-Strict):</text>
+    <text x="594" y="297" class="sans" font-size="10.3" fill="#525C68">n=262: TF-IDF 33.8% · MLP 19.4% · BGE 45.1% F1</text>
+    <text x="594" y="311" class="sans" font-size="9.5" fill="#85323B">LOFO n=278: Comment-LLM 49.1% · Timeline-LLM 53.6% (24.6% FPR)</text>
   </g>
 
   <!-- Bottom: Unshill Provenance Gate -->
@@ -207,7 +207,7 @@ def build_fig1_teaser_svg() -> str:
     <rect x="592" y="419" width="150" height="9" rx="4" fill="#EBD5D8"/>
     <rect x="592" y="419" width="8" height="9" rx="4" fill="#B5525C"/>
     <line x1="704" y1="415" x2="704" y2="432" stroke="#1E242B" stroke-width="1.2" stroke-dasharray="2,1"/>
-    <text x="592" y="448" class="sans" font-size="10.2" font-weight="700" fill="#85323B">Trust = 4 ≤ 75 → Excise</text>
+    <text x="592" y="448" class="sans" font-size="10.2" font-weight="700" fill="#85323B">Trust = 3 ≤ 75 → Excise</text>
 
     <rect x="768" y="392" width="174" height="68" rx="4" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="0.9"/>
     <text x="778" y="410" class="mono" font-size="10.2" font-weight="700" fill="#1C544A">u/ops_lead (Peer)</text>
@@ -239,7 +239,7 @@ def build_fig1_teaser_svg() -> str:
     <rect x="582" y="600" width="360" height="60" rx="4" fill="#F8FAFC" stroke="#D5DCE2" stroke-width="1"/>
     <text x="594" y="619" class="sans" font-size="10.8" font-weight="700" fill="#1C544A">Unshill + GBDT (Track A-Strict, n=262, Inductive):</text>
     <text x="594" y="636" class="sans" font-size="10.5" fill="#262E38">58.8% F1 (63.2% +BGE) · 0.631 PR-AUC · 6.0% FPR</text>
-    <text x="594" y="652" class="sans" font-size="9.8" fill="#525C68">2.92 ms E2E CPU (0.03 ms clf) · $0 API · 1,042× faster than LLM</text>
+    <text x="594" y="652" class="sans" font-size="9.8" fill="#525C68">2.92 ms E2E CPU (0.03 ms clf) · $0 API · 1,042× faster (n=278)</text>
   </g>
 
   <!-- Connectors Zone 2 -> Zone 3 -->
@@ -451,7 +451,7 @@ def build_fig3_architecture_svg() -> str:
 
     <!-- 1C: Heterogeneous Behavioral Graph G -->
     <rect x="264" y="378" width="294" height="268" rx="5" fill="#FFFFFF" stroke="#D5DCE2" stroke-width="1"/>
-    <text x="276" y="397" class="sans mod-title">1c. Heterogeneous Graph <tspan class="math">G</tspan> = (<tspan class="math">U</tspan>, <tspan class="math">S</tspan>, <tspan class="math">E</tspan>)</text>
+    <text x="276" y="397" class="sans mod-title">1c. Heterogeneous Graph <tspan class="math">G</tspan> = (<tspan class="math">U</tspan>, <tspan class="math">S</tspan>, <tspan class="math">E</tspan>, <tspan class="math">E</tspan><tspan font-size="7.5" dy="2.2">e</tspan><tspan dy="-2.2">)</tspan></text>
     <!-- Legend -->
     <circle cx="284" cy="417" r="4.8" fill="#EEF4F9" stroke="#3A648C" stroke-width="1.2"/><text x="294" y="421" class="sans tiny">User (<tspan class="math">U</tspan>)</text>
     <rect x="346" y="412" width="9.5" height="9.5" rx="1.5" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1.1"/><text x="361" y="421" class="sans tiny">Organic <tspan class="math">S</tspan></text>
@@ -539,8 +539,7 @@ def build_fig3_architecture_svg() -> str:
     <text x="908" y="167" class="sans" font-size="9.6" font-weight="700" fill="#1C544A">Platform Hub: Low Lift (&lt; Λ)</text>
     <text x="908" y="183" class="sans tiny">Author share</text><rect x="976" y="174" width="68" height="10" rx="2" fill="#2E7D6F"/>
     <text x="908" y="198" class="sans tiny">Sub prior</text><rect x="976" y="189" width="34" height="10" rx="2" fill="#94A3B8"/>
-    <text x="898" y="232" class="sans" font-size="10.0" fill="#1E242B">Lift = <tspan class="math">P</tspan>(<tspan class="math">b</tspan>*|<tspan class="math">u</tspan>) / max(0.02, <tspan class="math">P</tspan>(<tspan class="math">b</tspan>*|<tspan class="math">S</tspan><tspan font-size="7.4" dy="2.2">u</tspan><tspan dy="-2.2">))</tspan></text>
-    <line x1="1008.5" y1="221.5" x2="1015.0" y2="221.5" stroke="#1E242B" stroke-width="0.9"/>
+    <text x="898" y="232" class="sans" font-size="10.0" fill="#1E242B">Lift = <tspan class="math">P</tspan>(<tspan class="math">b</tspan>*|<tspan class="math">u</tspan>) / max(0.02, <tspan class="math">P&#x0304;</tspan>(<tspan class="math">b</tspan>*|<tspan class="math">S</tspan><tspan font-size="7.4" dy="2.2">u</tspan><tspan dy="-2.2">))</tspan></text>
     <text x="898" y="250" class="sans tiny">Softened 0.45× step damping with hobby subs</text>
     <text x="898" y="265" class="sans tiny">+ Domain concentration <tspan class="math">z</tspan><tspan font-size="7.2" dy="2.0">dom</tspan><tspan dy="-2.0"> (disjoint)</tspan></text>
 
@@ -561,8 +560,8 @@ def build_fig3_architecture_svg() -> str:
     <rect x="798" y="351" width="17" height="49" rx="1.5" fill="#B5525C"/>
     <rect x="823" y="360" width="17" height="40" rx="1.5" fill="#CC6E78"/>
     <text x="636" y="438" class="sans" font-size="10.0" font-weight="700" fill="#85323B"><tspan class="math">D</tspan><tspan font-size="7.4" dy="2.2">JS</tspan><tspan dy="-2.2">(</tspan><tspan class="math">P</tspan><tspan font-size="7.4" dy="2.2">early</tspan><tspan dy="-2.2"> ∥ </tspan><tspan class="math">P</tspan><tspan font-size="7.4" dy="2.2">recent</tspan><tspan dy="-2.2">) ≥ 0.85</tspan></text>
-    <text x="636" y="454" class="sans tiny">Detects aged-account pivots on first</text>
-    <text x="636" y="467" class="sans tiny">novel-entity drop without history dilution</text>
+    <text x="636" y="454" class="sans tiny">Detects aged-account pivots into novel</text>
+    <text x="636" y="467" class="sans tiny">entities without lifetime dilution</text>
 
     <!-- 2D: Cadence, Shingles & Fan Guard -->
     <rect x="886" y="290" width="250" height="184" rx="5" fill="#FFFFFF" stroke="#D5DCE2" stroke-width="1"/>

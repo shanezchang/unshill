@@ -17,6 +17,7 @@ from .provenance import (
     compute_author_provenance,
     detect_coordinated_clusters,
     fit_provenance_reference,
+    should_quarantine_comment,
 )
 from .signals import extract_churn_edges, extract_tree_signals
 
@@ -42,4 +43,5 @@ __all__ = [
     "fraudar_bipartite_peeling",
     "run_cohort_audit",
     "score_inductive_bipartite_author",
+    "should_quarantine_comment",
 ]

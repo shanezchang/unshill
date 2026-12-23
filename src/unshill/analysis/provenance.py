@@ -823,3 +823,34 @@ def detect_coordinated_clusters(
 
     clusters.sort(key=lambda c: (-c.flagged_author_ratio, -c.author_count, -c.total_mentions))
     return clusters
+
+
+def should_quarantine_comment(
+    profile: AuthorProvenance,
+    comment_body: str,
+    *,
+    flag_score_threshold: int = 75,
+    comment_scoped: bool = True,
+) -> bool:
+    """Decide whether a single reply from ``profile`` should be quarantined before RAG assembly.
+
+    In ``comment_scoped=True`` mode, flagged accounts carrying explicit launch-bound tokens
+    (``profile.claimed_entities``) are quarantined only when the reply references one of those
+    owned tokens/domains on a word boundary (filtering stopwords via ``_CLAIM_STOP_OBJECTS``).
+    Flagged accounts without explicit ownership tokens retain account-level quarantine.
+    """
+    if profile.authenticity_score > flag_score_threshold:
+        return False
+    if not comment_scoped:
+        return True
+    owned = [
+        tok.strip().lower()
+        for tok in profile.claimed_entities
+        if len(tok.strip()) >= 3 and tok.strip().lower() not in _CLAIM_STOP_OBJECTS
+    ]
+    if not owned:
+        return True
+    for tok in owned:
+        if re.search(rf"(?<![a-z0-9]){re.escape(tok)}(?![a-z0-9])", comment_body, re.IGNORECASE):
+            return True
+    return False

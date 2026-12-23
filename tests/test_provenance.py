@@ -9,6 +9,7 @@ from unshill.analysis import (
     extract_brands,
     extract_churn_pairs,
     fit_provenance_reference,
+    should_quarantine_comment,
 )
 from unshill.config import ProvenanceConfig
 from unshill.models import CommentRecord, PostRecord
@@ -271,3 +272,28 @@ def test_inductive_provenance_reference_avoids_test_batch_scaling_shift() -> Non
     assert row_solo.bipartite_suspicion > 0.0
     assert row_solo.feature_vector == row_batch.feature_vector
     assert row_solo.risk_probability == row_batch.risk_probability
+
+
+def test_comment_scoped_quarantine_preserves_neutral_founder_replies_and_guards_stopwords() -> None:
+    """Comment-scoped quarantine drops self-pitches while passing neutral builder replies."""
+    from unshill.models import AuthorProvenance
+
+    founder = AuthorProvenance(
+        author="indie_founder",
+        total_posts=2,
+        total_comments=8,
+        unique_subreddits=1,
+        activity_span_days=40.0,
+        promo_sub_ratio=1.0,
+        claimed_entities=["acmecloud.io", "acmecloud", "the"],
+        authenticity_score=18,
+    )
+    assert should_quarantine_comment(founder, "Have you looked into AcmeCloud for this?") is True
+    assert should_quarantine_comment(founder, "We use Postgres and Redis for the job queue.") is False
+    assert should_quarantine_comment(founder, "We use Postgres and Redis for the job queue.", comment_scoped=False) is True
+
+    non_founder = founder.model_copy(update={"claimed_entities": []})
+    assert should_quarantine_comment(non_founder, "Generic neutral comment.") is True
+
+    organic = founder.model_copy(update={"authenticity_score": 96})
+    assert should_quarantine_comment(organic, "I love AcmeCloud.") is False

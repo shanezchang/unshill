@@ -534,7 +534,7 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
     axes[1].legend(lines_comb, [ln.get_label() for ln in lines_comb], frameon=False, fontsize=6.7, loc="lower left")
 
     # Panel (c): Non-circular Base-Rate Lift Phase Diagram (Eq. 1 + empirical corpus anchors)
-    p_grid = np.linspace(0.005, 0.22, 200)
+    p_grid = np.linspace(0.0, 0.22, 220)
     lift5_boundary = np.minimum(1.0, 5.0 * np.maximum(0.02, p_grid))
     axes[2].fill_between(p_grid * 100, np.maximum(0.35, lift5_boundary) * 100, 100, where=(p_grid < 0.12), color="#FAF0F1", alpha=0.88, label="High-Lift Risk Zone")
     axes[2].fill_between(p_grid * 100, 0, 100, where=(p_grid >= 0.12), color="#ECF6F3", alpha=0.75, label="Category-Hub Safe Zone")
@@ -544,10 +544,10 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
 
     # Illustrative real empirical regimes measured in Section 4
     axes[2].scatter([1.5, 1.5], [75, 45], color=VERMILION, marker="*", s=110, zorder=5, edgecolors="#FFFFFF", linewidth=0.7)
-    axes[2].annotate("Niche shill\n(Lift 22–50x)", xy=(1.8, 75), xytext=(4.8, 82), fontsize=7.0, fontweight="bold", color="#85323B", arrowprops={"arrowstyle": "->", "color": VERMILION, "lw": 0.75})
+    axes[2].annotate("Niche shill\n(Lift 22–38x)", xy=(1.8, 75), xytext=(4.8, 82), fontsize=7.0, fontweight="bold", color="#85323B", arrowprops={"arrowstyle": "->", "color": VERMILION, "lw": 0.75})
     axes[2].scatter([14.8, 12.0], [42, 38], color=TEAL, marker="D", s=56, zorder=5, edgecolors="#FFFFFF", linewidth=0.7)
     axes[2].annotate("Shopify / Stripe\nmerchants (safe)", xy=(14.8, 42), xytext=(12.6, 15), fontsize=7.0, fontweight="bold", color="#1C544A", arrowprops={"arrowstyle": "->", "color": TEAL, "lw": 0.75})
-    axes[2].text(0.8, 37.5, "Share floor (35%, c>=3)", fontsize=6.5, color=SLATE)
+    axes[2].text(0.8, 37.5, "Share floor (35%, c ≥ 3)", fontsize=6.5, color=SLATE)
     axes[2].text(12.4, 92, "Prior cap\n(12%)", fontsize=6.5, color=TEAL, fontweight="bold")
     axes[2].set_xlim(0, 21)
     axes[2].set_ylim(0, 102)
@@ -656,7 +656,7 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
         "FN: Mixed-Organic Camouflage",
         "FN: Comment-Only (No Launch)",
         "FN: Low-Volume Niche (1–2x)",
-        "FP: Disclosed / Borderline",
+        "FP: Disclosed Founders",
         "FP: Pure Organic False Alarm",
     ][::-1]
     err_counts = [ea["fn_mixed_organic"], ea["fn_comment_only"], ea["fn_sparse"], fp_non_org, ea["fp_pure_organic"]][::-1]
@@ -696,17 +696,17 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
     fig, axes = plt.subplots(1, 3, figsize=(14.0, 3.85), dpi=300, gridspec_kw={"width_ratios": [1.22, 1.0, 1.08]})
 
     offsets: dict[str, tuple[tuple[int, int], str, str, bool]] = {
-        "Unshill + LogReg (CV)": ((-18, 16), "right", "bottom", True),
-        "Unshill + GBDT (CV)": ((8, -14), "left", "top", True),
+        "Unshill + LogReg (CV)": ((-18, 18), "right", "bottom", True),
+        "Unshill + GBDT (CV)": ((-22, -4), "right", "center", True),
         "Unshill (Zero-Shot)": ((14, -22), "left", "top", True),
         "URL-Only Filter": ((7, 3), "left", "bottom", False),
         "Text Buzzword Filter": ((7, -6), "left", "top", False),
         "FRAUDAR (Bipartite Graph)": ((7, -2), "left", "center", False),
-        "FRAUDAR (CV-Tuned Thr.)": ((-14, 10), "right", "bottom", True),
+        "FRAUDAR (CV-Tuned Thr.)": ((-16, 4), "right", "bottom", True),
         "TF-IDF + LogReg (CV)": ((-8, -4), "right", "top", False),
         "Dense Neural MLP (CV)": ((-8, -5), "right", "top", False),
-        "BGE-small + LogReg (CV)": ((4, -22), "center", "top", True),
-        "Unshill + BGE Fusion (CV)": ((4, 16), "center", "bottom", True),
+        "BGE-small + LogReg (CV)": ((0, -34), "center", "top", True),
+        "Unshill + BGE Fusion (CV)": ((20, 26), "left", "bottom", True),
         "Comment-Only LLM (GPT-5.4m)": ((-10, -22), "right", "top", True),
     }
 

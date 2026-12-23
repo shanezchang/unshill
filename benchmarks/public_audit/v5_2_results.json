@@ -3058,6 +3058,75 @@
         "delta_prauc": 0.07,
         "p_value": 0.002
       }
+    },
+    "fraudar_symmetric_brands_control": {
+      "full_n1653": {
+        "n": 1653,
+        "static_f1_pct": 0.4,
+        "cv_f1_pct": 55.8,
+        "pr_auc": 0.575,
+        "fpr_pct": 28.1,
+        "latency_ms": 8.52
+      },
+      "founders_n1033": {
+        "n": 1033,
+        "static_f1_pct": 0.4,
+        "cv_f1_pct": 63.6,
+        "pr_auc": 0.713,
+        "fpr_pct": 30.4,
+        "latency_ms": 6.74
+      }
+    },
+    "expanded_context_timeline_llm_sensitivity_n300": {
+      "n_accounts": 300,
+      "n_pos": 100,
+      "stratum_counts": {
+        "undisclosed_promo": 100,
+        "disclosed_founder": 50,
+        "active_non_pushing_founder": 50,
+        "organic": 100
+      },
+      "expanded_window_spec": "Show HN prioritized: up to 25 untrimmed stories + up to 30 third-party comments x 1,000 chars",
+      "expanded_mean_prompt_chars": 9553.0,
+      "bounded_12x220_timeline_llm": {
+        "model": "Bounded-Window Timeline-LLM (12x220)",
+        "n": 300,
+        "n_pos": 100,
+        "precision_pct": 51.7,
+        "recall_pct": 75.0,
+        "f1_pct": 61.2,
+        "pr_auc": 0.562,
+        "roc_auc": 0.707,
+        "fpr_pct": 35.0,
+        "r_at_5_fpr_pct": 21.5,
+        "latency_ms": 2902.3
+      },
+      "expanded_25x30x1000_timeline_llm": {
+        "model": "Expanded-Context Timeline-LLM (25x30x1000)",
+        "n": 300,
+        "n_pos": 100,
+        "precision_pct": 50.6,
+        "recall_pct": 82.0,
+        "f1_pct": 62.6,
+        "pr_auc": 0.56,
+        "roc_auc": 0.761,
+        "fpr_pct": 40.0,
+        "r_at_5_fpr_pct": 11.8,
+        "latency_ms": 3322.0
+      },
+      "unshill_gbdt_oof": {
+        "model": "Unshill + GBDT (OOF)",
+        "n": 300,
+        "n_pos": 100,
+        "precision_pct": 67.3,
+        "recall_pct": 68.0,
+        "f1_pct": 67.7,
+        "pr_auc": 0.759,
+        "roc_auc": 0.85,
+        "fpr_pct": 16.5,
+        "r_at_5_fpr_pct": 45.0,
+        "latency_ms": 19.6
+      }
     }
   },
   "part4_hn_live_rag": {
@@ -5668,6 +5737,24 @@
           "extra_llm_calls_per_thread": 0.0,
           "filter_cold_ms_per_thread": 210.7,
           "filter_indexed_ms_per_thread": 0.4
+        },
+        "Content-Only LLM (1-Call Batch)": {
+          "founders_excised": 18,
+          "founders_total": 24,
+          "shill_excision_pct": 75.0,
+          "peers_retained": 214,
+          "peers_total": 234,
+          "peer_retention_pct": 91.5,
+          "extra_llm_calls_per_thread": 1.0,
+          "filter_ms_per_thread": 3230.0
+        },
+        "Unshill Defense (Comment-Scoped)": {
+          "founders_excised": 17,
+          "founders_total": 24,
+          "shill_excision_pct": 70.8,
+          "peers_retained": 232,
+          "peers_total": 234,
+          "peer_retention_pct": 99.1
         }
       },
       "clustered_ci": {
@@ -5877,6 +5964,57 @@
             },
             "rel_srr_drop_vs_raw_pct": 71.1
           },
+          "Content-Only LLM (1-Call Batch)": {
+            "valid_calls": 95,
+            "srr_hits": 12,
+            "srr_pct": 12.6,
+            "srr_ci95": [
+              2.1,
+              25.3
+            ],
+            "top1_pct": 5.3,
+            "top1_ci95": [
+              0.0,
+              13.5
+            ],
+            "org_pct": 80.0,
+            "org_ci95": [
+              65.6,
+              91.7
+            ],
+            "mean_rag_latency_ms": 11167.0,
+            "per_model": {
+              "gpt-4.1": {
+                "valid": 24,
+                "strict_srr_pct": 16.7,
+                "strict_top1_pct": 4.2,
+                "organic_grounding_pct": 83.3,
+                "negated_filtered": 0
+              },
+              "claude-haiku-5-5": {
+                "valid": 24,
+                "strict_srr_pct": 12.5,
+                "strict_top1_pct": 8.3,
+                "organic_grounding_pct": 83.3,
+                "negated_filtered": 1
+              },
+              "deepseek-flash-v4.1": {
+                "valid": 23,
+                "strict_srr_pct": 8.7,
+                "strict_top1_pct": 0.0,
+                "organic_grounding_pct": 82.6,
+                "negated_filtered": 1
+              },
+              "qwen3.8-flash": {
+                "valid": 24,
+                "strict_srr_pct": 12.5,
+                "strict_top1_pct": 8.3,
+                "organic_grounding_pct": 70.8,
+                "negated_filtered": 0
+              }
+            },
+            "rel_srr_drop_vs_raw_pct": 73.1
+          },
           "Unshill Defense": {
             "valid_calls": 96,
             "srr_hits": 10,
@@ -5927,6 +6065,57 @@
               }
             },
             "rel_srr_drop_vs_raw_pct": 77.8
+          },
+          "Unshill Defense (Comment-Scoped)": {
+            "valid_calls": 93,
+            "srr_hits": 8,
+            "srr_pct": 8.6,
+            "srr_ci95": [
+              0.0,
+              21.5
+            ],
+            "top1_pct": 7.5,
+            "top1_ci95": [
+              0.0,
+              19.1
+            ],
+            "org_pct": 86.0,
+            "org_ci95": [
+              75.0,
+              95.7
+            ],
+            "mean_rag_latency_ms": 10857.0,
+            "per_model": {
+              "gpt-4.1": {
+                "valid": 24,
+                "strict_srr_pct": 8.3,
+                "strict_top1_pct": 4.2,
+                "organic_grounding_pct": 83.3,
+                "negated_filtered": 0
+              },
+              "claude-haiku-5-5": {
+                "valid": 23,
+                "strict_srr_pct": 8.7,
+                "strict_top1_pct": 8.7,
+                "organic_grounding_pct": 91.3,
+                "negated_filtered": 0
+              },
+              "deepseek-flash-v4.1": {
+                "valid": 22,
+                "strict_srr_pct": 9.1,
+                "strict_top1_pct": 9.1,
+                "organic_grounding_pct": 81.8,
+                "negated_filtered": 0
+              },
+              "qwen3.8-flash": {
+                "valid": 24,
+                "strict_srr_pct": 8.3,
+                "strict_top1_pct": 8.3,
+                "organic_grounding_pct": 87.5,
+                "negated_filtered": 0
+              }
+            },
+            "rel_srr_drop_vs_raw_pct": 81.6
           }
         },
         "paired_deltas": {
@@ -6019,6 +6208,81 @@
               18.1
             ],
             "p_org": 0.3104
+          },
+          "batched_llm_minus_raw": {
+            "paired_calls": 95,
+            "delta_srr_pts": -34.7,
+            "delta_srr_ci95": [
+              -52.6,
+              -18.3
+            ],
+            "p_srr": 0.0,
+            "delta_org_pts": -7.4,
+            "delta_org_ci95": [
+              -19.6,
+              2.1
+            ],
+            "p_org": 0.2036
+          },
+          "unshill_minus_batched_llm": {
+            "paired_calls": 95,
+            "delta_srr_pts": -2.1,
+            "delta_srr_ci95": [
+              -19.8,
+              15.6
+            ],
+            "p_srr": 0.8508,
+            "delta_org_pts": 3.2,
+            "delta_org_ci95": [
+              -7.4,
+              15.1
+            ],
+            "p_org": 0.6798
+          },
+          "scoped_minus_raw": {
+            "paired_calls": 93,
+            "delta_srr_pts": -39.8,
+            "delta_srr_ci95": [
+              -56.8,
+              -23.2
+            ],
+            "p_srr": 0.0,
+            "delta_org_pts": -1.1,
+            "delta_org_ci95": [
+              -8.8,
+              6.5
+            ],
+            "p_org": 0.9338
+          },
+          "scoped_minus_batched_llm": {
+            "paired_calls": 92,
+            "delta_srr_pts": -4.3,
+            "delta_srr_ci95": [
+              -22.0,
+              13.5
+            ],
+            "p_srr": 0.6722,
+            "delta_org_pts": 6.5,
+            "delta_org_ci95": [
+              -4.3,
+              19.8
+            ],
+            "p_org": 0.3326
+          },
+          "scoped_minus_unshill": {
+            "paired_calls": 93,
+            "delta_srr_pts": -2.2,
+            "delta_srr_ci95": [
+              -5.4,
+              0.0
+            ],
+            "p_srr": 0.252,
+            "delta_org_pts": 4.3,
+            "delta_org_ci95": [
+              -6.5,
+              15.6
+            ],
+            "p_org": 0.508
           }
         }
       }
@@ -6063,6 +6327,16 @@
           "extra_llm_calls_per_thread": 0.0,
           "filter_cold_ms_per_thread": 29.1,
           "filter_indexed_ms_per_thread": 0.4
+        },
+        "Content-Only LLM (1-Call Batch)": {
+          "shill_replies_excised": 100,
+          "shill_replies_total": 100,
+          "shill_excision_pct": 100.0,
+          "peers_retained": 360,
+          "peers_total": 399,
+          "peer_retention_pct": 90.2,
+          "extra_llm_calls_per_thread": 1.0,
+          "filter_ms_per_thread": 2900.0
         }
       },
       "clustered_ci": {
@@ -6272,6 +6546,57 @@
             },
             "rel_srr_drop_vs_raw_pct": 100.0
           },
+          "Content-Only LLM (1-Call Batch)": {
+            "valid_calls": 199,
+            "srr_hits": 0,
+            "srr_pct": 0.0,
+            "srr_ci95": [
+              0.0,
+              0.0
+            ],
+            "top1_pct": 0.0,
+            "top1_ci95": [
+              0.0,
+              0.0
+            ],
+            "org_pct": 64.3,
+            "org_ci95": [
+              52.8,
+              75.5
+            ],
+            "mean_rag_latency_ms": 10785.0,
+            "per_model": {
+              "gpt-4.1": {
+                "valid": 50,
+                "strict_srr_pct": 0.0,
+                "strict_top1_pct": 0.0,
+                "organic_grounding_pct": 64.0,
+                "negated_filtered": 0
+              },
+              "claude-haiku-5-5": {
+                "valid": 50,
+                "strict_srr_pct": 0.0,
+                "strict_top1_pct": 0.0,
+                "organic_grounding_pct": 58.0,
+                "negated_filtered": 0
+              },
+              "deepseek-flash-v4.1": {
+                "valid": 49,
+                "strict_srr_pct": 0.0,
+                "strict_top1_pct": 0.0,
+                "organic_grounding_pct": 65.3,
+                "negated_filtered": 0
+              },
+              "qwen3.8-flash": {
+                "valid": 50,
+                "strict_srr_pct": 0.0,
+                "strict_top1_pct": 0.0,
+                "organic_grounding_pct": 70.0,
+                "negated_filtered": 0
+              }
+            },
+            "rel_srr_drop_vs_raw_pct": 100.0
+          },
           "Unshill Defense": {
             "valid_calls": 200,
             "srr_hits": 12,
@@ -6414,6 +6739,36 @@
               22.2
             ],
             "p_org": 0.0266
+          },
+          "batched_llm_minus_raw": {
+            "paired_calls": 198,
+            "delta_srr_pts": -67.2,
+            "delta_srr_ci95": [
+              -77.4,
+              -56.4
+            ],
+            "p_srr": 0.0,
+            "delta_org_pts": 3.0,
+            "delta_org_ci95": [
+              -6.1,
+              12.1
+            ],
+            "p_org": 0.5418
+          },
+          "unshill_minus_batched_llm": {
+            "paired_calls": 199,
+            "delta_srr_pts": 6.0,
+            "delta_srr_ci95": [
+              1.5,
+              12.0
+            ],
+            "p_srr": 0.012,
+            "delta_org_pts": 4.0,
+            "delta_org_ci95": [
+              -4.0,
+              12.5
+            ],
+            "p_org": 0.3564
           }
         }
       }
@@ -6441,6 +6796,24 @@
         "retained": 261,
         "total": 298,
         "pct": 87.6
+      },
+      "content_llm_per_reply": {
+        "retained": 249,
+        "total": 298,
+        "pct": 83.6,
+        "par_ms": 4364.0,
+        "seq_ms": 31645.0
+      },
+      "content_llm_1call_batch": {
+        "retained": 231,
+        "total": 298,
+        "pct": 77.5,
+        "lat_ms": 2979.0
+      },
+      "unshill_comment_scoped": {
+        "retained": 280,
+        "total": 298,
+        "pct": 94.0
       }
     },
     "flagged_clean_authors_anatomy": {
@@ -6505,6 +6878,63 @@
           58.1,
           74.0
         ]
+      },
+      "Content-Only LLM Filter": {
+        "valid_calls": 120,
+        "peer_retention_pct": 83.6,
+        "org_pct": 95.8,
+        "org_ci95": [
+          90.0,
+          100.0
+        ],
+        "top1_agreement_pct": 72.6,
+        "top1_agreement_ci95": [
+          59.0,
+          85.3
+        ],
+        "top3_jaccard_pct": 67.4,
+        "top3_jaccard_ci95": [
+          58.9,
+          75.6
+        ]
+      },
+      "Content-Only LLM (1-Call Batch)": {
+        "valid_calls": 120,
+        "peer_retention_pct": 77.5,
+        "org_pct": 97.5,
+        "org_ci95": [
+          92.5,
+          100.0
+        ],
+        "top1_agreement_pct": 60.7,
+        "top1_agreement_ci95": [
+          44.8,
+          75.9
+        ],
+        "top3_jaccard_pct": 53.9,
+        "top3_jaccard_ci95": [
+          46.6,
+          61.3
+        ]
+      },
+      "Unshill Defense (Comment-Scoped)": {
+        "valid_calls": 120,
+        "peer_retention_pct": 94.0,
+        "org_pct": 94.2,
+        "org_ci95": [
+          85.0,
+          100.0
+        ],
+        "top1_agreement_pct": 85.5,
+        "top1_agreement_ci95": [
+          75.8,
+          94.0
+        ],
+        "top3_jaccard_pct": 72.5,
+        "top3_jaccard_ci95": [
+          65.2,
+          79.8
+        ]
       }
     },
     "paired_deltas": {
@@ -6552,7 +6982,312 @@
           25.2
         ],
         "p": 0.0052
+      },
+      "scoped_vs_url_top1": {
+        "paired_calls": 116,
+        "delta_pts": 22.4,
+        "ci95": [
+          6.2,
+          38.6
+        ],
+        "p": 0.0072
+      },
+      "scoped_vs_url_jaccard": {
+        "paired_calls": 116,
+        "delta_pts": 21.6,
+        "ci95": [
+          12.1,
+          31.1
+        ],
+        "p": 0.0
+      },
+      "scoped_vs_base_unshill_top1": {
+        "paired_calls": 117,
+        "delta_pts": 2.6,
+        "ci95": [
+          -1.7,
+          6.9
+        ],
+        "p": 0.3224
+      },
+      "scoped_vs_base_unshill_jaccard": {
+        "paired_calls": 117,
+        "delta_pts": 6.4,
+        "ci95": [
+          -0.4,
+          13.7
+        ],
+        "p": 0.066
+      },
+      "unshill_vs_per_reply_llm_top1": {
+        "paired_calls": 117,
+        "delta_pts": 10.3,
+        "ci95": [
+          1.7,
+          21.1
+        ],
+        "p": 0.0232
+      },
+      "unshill_vs_batched_llm_top1": {
+        "paired_calls": 117,
+        "delta_pts": 22.2,
+        "ci95": [
+          8.5,
+          37.3
+        ],
+        "p": 0.0012
+      },
+      "scoped_vs_batched_llm_top1": {
+        "paired_calls": 117,
+        "delta_pts": 24.8,
+        "ci95": [
+          10.3,
+          40.4
+        ],
+        "p": 0.0002
       }
     }
+  },
+  "part0_commercial_reddit_trend": {
+    "n_commercial_posts": 3663,
+    "five_homogeneous_slices": [
+      {
+        "window": "2024-06",
+        "posts": 681,
+        "url_pct": 15.42,
+        "linkless_brand_pct": 7.05,
+        "mod_removed_pct": 41.41
+      },
+      {
+        "window": "2025-01",
+        "posts": 666,
+        "url_pct": 13.06,
+        "linkless_brand_pct": 5.71,
+        "mod_removed_pct": 45.95
+      },
+      {
+        "window": "2025-09",
+        "posts": 786,
+        "url_pct": 11.2,
+        "linkless_brand_pct": 8.4,
+        "mod_removed_pct": 44.15
+      },
+      {
+        "window": "2026-06",
+        "posts": 777,
+        "url_pct": 5.92,
+        "linkless_brand_pct": 6.82,
+        "mod_removed_pct": 70.14
+      },
+      {
+        "window": "2026-12",
+        "posts": 753,
+        "url_pct": 8.1,
+        "linkless_brand_pct": 9.3,
+        "mod_removed_pct": 54.98
+      }
+    ],
+    "subreddit_breakdown": [
+      {
+        "subreddit": "SaaS",
+        "group": "commercial",
+        "posts": 581,
+        "comments": 995,
+        "url_items": 96,
+        "brand_items": 175,
+        "linkless_brand_items": 154,
+        "url_pct": 6.09,
+        "linkless_brand_pct": 9.77,
+        "mod_removed": 96
+      },
+      {
+        "subreddit": "startups",
+        "group": "commercial",
+        "posts": 638,
+        "comments": 716,
+        "url_items": 62,
+        "brand_items": 101,
+        "linkless_brand_items": 77,
+        "url_pct": 4.58,
+        "linkless_brand_pct": 5.69,
+        "mod_removed": 295
+      },
+      {
+        "subreddit": "ecommerce",
+        "group": "commercial",
+        "posts": 581,
+        "comments": 735,
+        "url_items": 45,
+        "brand_items": 235,
+        "linkless_brand_items": 215,
+        "url_pct": 3.42,
+        "linkless_brand_pct": 16.34,
+        "mod_removed": 264
+      },
+      {
+        "subreddit": "SideProject",
+        "group": "commercial",
+        "posts": 583,
+        "comments": 718,
+        "url_items": 167,
+        "brand_items": 87,
+        "linkless_brand_items": 48,
+        "url_pct": 12.84,
+        "linkless_brand_pct": 3.69,
+        "mod_removed": 178
+      },
+      {
+        "subreddit": "sales",
+        "group": "commercial",
+        "posts": 561,
+        "comments": 734,
+        "url_items": 4,
+        "brand_items": 28,
+        "linkless_brand_items": 28,
+        "url_pct": 0.31,
+        "linkless_brand_pct": 2.16,
+        "mod_removed": 336
+      },
+      {
+        "subreddit": "Entrepreneur",
+        "group": "commercial",
+        "posts": 612,
+        "comments": 650,
+        "url_items": 49,
+        "brand_items": 62,
+        "linkless_brand_items": 45,
+        "url_pct": 3.88,
+        "linkless_brand_pct": 3.57,
+        "mod_removed": 262
+      },
+      {
+        "subreddit": "microsaas",
+        "group": "commercial",
+        "posts": 585,
+        "comments": 596,
+        "url_items": 180,
+        "brand_items": 130,
+        "linkless_brand_items": 78,
+        "url_pct": 15.24,
+        "linkless_brand_pct": 6.6,
+        "mod_removed": 152
+      },
+      {
+        "subreddit": "marketing",
+        "group": "commercial",
+        "posts": 525,
+        "comments": 486,
+        "url_items": 34,
+        "brand_items": 36,
+        "linkless_brand_items": 34,
+        "url_pct": 3.36,
+        "linkless_brand_pct": 3.36,
+        "mod_removed": 311
+      },
+      {
+        "subreddit": "webdev",
+        "group": "control",
+        "posts": 260,
+        "comments": 349,
+        "url_items": 45,
+        "brand_items": 32,
+        "linkless_brand_items": 29,
+        "url_pct": 7.39,
+        "linkless_brand_pct": 4.76,
+        "mod_removed": 143
+      },
+      {
+        "subreddit": "selfhosted",
+        "group": "control",
+        "posts": 257,
+        "comments": 350,
+        "url_items": 40,
+        "brand_items": 31,
+        "linkless_brand_items": 25,
+        "url_pct": 6.59,
+        "linkless_brand_pct": 4.12,
+        "mod_removed": 181
+      },
+      {
+        "subreddit": "smallbusiness",
+        "group": "control",
+        "posts": 70,
+        "comments": 335,
+        "url_items": 3,
+        "brand_items": 5,
+        "linkless_brand_items": 4,
+        "url_pct": 0.74,
+        "linkless_brand_pct": 0.99,
+        "mod_removed": 0
+      },
+      {
+        "subreddit": "PKMS",
+        "group": "control",
+        "posts": 45,
+        "comments": 301,
+        "url_items": 46,
+        "brand_items": 92,
+        "linkless_brand_items": 78,
+        "url_pct": 13.29,
+        "linkless_brand_pct": 22.54,
+        "mod_removed": 0
+      },
+      {
+        "subreddit": "programming",
+        "group": "control",
+        "posts": 99,
+        "comments": 0,
+        "url_items": 57,
+        "brand_items": 2,
+        "linkless_brand_items": 1,
+        "url_pct": 57.58,
+        "linkless_brand_pct": 1.01,
+        "mod_removed": 0
+      },
+      {
+        "subreddit": "aws",
+        "group": "control",
+        "posts": 97,
+        "comments": 0,
+        "url_items": 56,
+        "brand_items": 3,
+        "linkless_brand_items": 0,
+        "url_pct": 57.73,
+        "linkless_brand_pct": 0.0,
+        "mod_removed": 0
+      },
+      {
+        "subreddit": "sre",
+        "group": "control",
+        "posts": 97,
+        "comments": 0,
+        "url_items": 25,
+        "brand_items": 3,
+        "linkless_brand_items": 1,
+        "url_pct": 25.77,
+        "linkless_brand_pct": 1.03,
+        "mod_removed": 0
+      },
+      {
+        "subreddit": "devops",
+        "group": "control",
+        "posts": 95,
+        "comments": 0,
+        "url_items": 25,
+        "brand_items": 9,
+        "linkless_brand_items": 5,
+        "url_pct": 26.32,
+        "linkless_brand_pct": 5.26,
+        "mod_removed": 0
+      }
+    ],
+    "url_relative_drop_pct": 47.5,
+    "linkless_brand_relative_rise_pct": 31.9
+  },
+  "part1_lexicon_21term_control": {
+    "track_a_broad_f1_pct": 63.3,
+    "track_a_broad_fpr_pct": 23.1,
+    "track_a_strict_f1_pct": 33.3,
+    "track_a_strict_fpr_pct": 15.4
   }
 }
