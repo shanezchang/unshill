@@ -6811,9 +6811,9 @@
         "lat_ms": 2979.0
       },
       "unshill_comment_scoped": {
-        "retained": 280,
+        "retained": 282,
         "total": 298,
-        "pct": 94.0
+        "pct": 94.6
       }
     },
     "flagged_clean_authors_anatomy": {
@@ -6919,7 +6919,7 @@
       },
       "Unshill Defense (Comment-Scoped)": {
         "valid_calls": 120,
-        "peer_retention_pct": 94.0,
+        "peer_retention_pct": 94.6,
         "org_pct": 94.2,
         "org_ci95": [
           85.0,
@@ -6930,10 +6930,10 @@
           75.8,
           94.0
         ],
-        "top3_jaccard_pct": 72.5,
+        "top3_jaccard_pct": 73.8,
         "top3_jaccard_ci95": [
-          65.2,
-          79.8
+          66.2,
+          81.3
         ]
       }
     },
@@ -6994,10 +6994,10 @@
       },
       "scoped_vs_url_jaccard": {
         "paired_calls": 116,
-        "delta_pts": 21.6,
+        "delta_pts": 22.9,
         "ci95": [
-          12.1,
-          31.1
+          13.5,
+          32.5
         ],
         "p": 0.0
       },
@@ -7012,12 +7012,12 @@
       },
       "scoped_vs_base_unshill_jaccard": {
         "paired_calls": 117,
-        "delta_pts": 6.4,
+        "delta_pts": 7.7,
         "ci95": [
-          -0.4,
-          13.7
+          1.0,
+          14.9
         ],
-        "p": 0.066
+        "p": 0.0216
       },
       "unshill_vs_per_reply_llm_top1": {
         "paired_calls": 117,

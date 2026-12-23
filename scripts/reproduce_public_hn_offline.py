@@ -13,6 +13,7 @@ import json
 import pathlib
 import sys
 import time
+from decimal import ROUND_HALF_UP, Decimal
 
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -56,13 +57,13 @@ def main() -> int:
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     cfg = ProvenanceConfig(min_activity=2, flag_score_threshold=75)
 
-    res = v5._inductive_cv_provenance(
+    res = v5._inductive_cv_unshill(
         authors,
         y,
-        p_by_a,
-        c_by_a,
+        posts,
+        comments,
+        cfg,
         skf,
-        cfg=cfg,
         measure_cold_latency=False,
     )
 
@@ -84,6 +85,12 @@ def main() -> int:
     print(f"Completed strictly inductive 5-fold CV in {elapsed:.1f}s\n")
     print(f"{'Model (Full HN n=1,653)':30s} {'F1%':>6s} {'PR':>7s} {'FPR%':>6s} {'R@5%':>6s}")
     print("-" * 60)
+    def _r1(val: float) -> str:
+        return str(Decimal(f"{val:.6f}").quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+
+    def _r3(val: float) -> str:
+        return str(Decimal(f"{val:.6f}").quantize(Decimal("0.001"), rounding=ROUND_HALF_UP))
+
     for name, sc, preds in (
         ("Unshill (Zero-Shot Transfer)", res["oof_zs_prob"], res["oof_zs_pred"]),
         ("TF-IDF + LogReg (CV)", oof_tfidf, (oof_tfidf >= 0.50).astype(int)),
@@ -93,7 +100,7 @@ def main() -> int:
         m = v4._exact_metrics(name, [bool(v) for v in y], sc.tolist(), [bool(p) for p in preds], 0.0)
         mf = v5._matched_fpr_operating_points(y, sc)
         print(
-            f"{name:30s} {m['f1'] * 100:6.1f} {m['pr_auc']:7.3f} {m['fpr'] * 100:6.1f} {mf['fpr_5']['recall_pct']:6.1f}"
+            f"{name:30s} {_r1(m['f1'] * 100):>6s} {_r3(m['pr_auc']):>7s} {_r1(m['fpr'] * 100):>6s} {_r1(mf['fpr_5']['recall_pct']):>6s}"
         )
     return 0
 

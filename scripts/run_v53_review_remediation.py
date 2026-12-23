@@ -19,6 +19,7 @@ import json
 import os
 import pathlib
 import random
+import re
 import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any
@@ -38,6 +39,7 @@ import run_v52_supplemental as v52
 from unshill.analysis.entities import extract_brands
 from unshill.analysis.provenance import (
     IGNORED_AUTHORS,
+    _expand_owned_tokens,
     compute_author_provenance,
 )
 from unshill.bench.rag_parser import (
@@ -122,39 +124,34 @@ def _founder_owned_tokens(stories: list[dict[str, Any]] | None) -> set[str]:
     ]
     if not show_stories:
         return set()
-    hubs = {
-        "github.com", "github.io", "gitlab.com", "vercel.app", "netlify.app", "pages.dev",
-        "substack.com", "medium.com", "arxiv.org", "youtube.com", "youtu.be", "reddit.com",
-    }
-    toks = {t.lower() for t in v4._unsupervised_story_tokens(show_stories) if len(t) >= 3}
+    raw_toks: set[str] = {t.lower() for t in v4._unsupervised_story_tokens(show_stories) if len(t) >= 3}
     for s in show_stories:
         u = str(s.get("url") or "").strip()
         if not u:
             continue
         host = urlparse(u).netloc.lower().replace("www.", "")
-        if host and host not in hubs and not any(host.endswith("." + h) for h in hubs):
-            toks.add(host)
-            stem = host.split(".")[0]
-            if len(stem) >= 3:
-                toks.add(stem)
-    return toks
+        if host:
+            raw_toks.add(host)
+    return _expand_owned_tokens(raw_toks)
 
 
 def _comment_scoped_drop(flagged: bool, body: str, stories: list[dict[str, Any]] | None) -> bool:
-    """Deterministic zero-LLM comment-scoped gate used in frozen Clean-HN-30 / HN-24 audits.
+    """Deterministic zero-LLM comment-scoped gate aligned with ``unshill.analysis.should_quarantine_comment``.
 
     For flagged Show HN founders, quarantines only when the reply matches one of their launch
-    tokens/domains (for non-founder flagged accounts, retains account-level quarantine).
-    Note: production ``unshill.analysis.should_quarantine_comment`` further enforces word
-    boundaries and ``_CLAIM_STOP_OBJECTS`` filtering.
+    tokens or non-hub domain stems on a word boundary (filtering stopwords and ubiquitous
+    infrastructure platforms via ``_expand_owned_tokens``). Non-founder flagged accounts retain
+    account-level quarantine.
     """
     if not flagged:
         return False
     owned = _founder_owned_tokens(stories)
     if not owned:
         return True  # Non-founder flagged author -> retain account-level quarantine
-    low = body.lower()
-    return any(tok in low for tok in owned)
+    return any(
+        re.search(rf"(?<![a-z0-9]){re.escape(tok)}(?![a-z0-9])", body, re.IGNORECASE)
+        for tok in sorted(owned)
+    )
 
 
 def _recall_at_fpr(y_true: list[int], scores: list[float], target_fpr: float = 0.05) -> float:

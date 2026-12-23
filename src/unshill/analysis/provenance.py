@@ -825,32 +825,76 @@ def detect_coordinated_clusters(
     return clusters
 
 
+_COMMENT_SCOPED_HUB_DOMAINS = _NON_COMMERCIAL_HUB_DOMAINS | frozenset(
+    {
+        "github.com",
+        "gitlab.com",
+        "vercel.app",
+        "netlify.app",
+        "pages.dev",
+        "substack.com",
+        "medium.com",
+        "arxiv.org",
+        "youtube.com",
+        "youtu.be",
+        "reddit.com",
+    }
+)
+
+
+def _expand_owned_tokens(raw_tokens: Iterable[str]) -> set[str]:
+    """Normalize owned tokens/domains and extract non-hub domain stems, filtering stopwords & infra brands."""
+    owned: set[str] = set()
+    for raw in raw_tokens:
+        tok = raw.strip().lower()
+        if (
+            len(tok) < 3
+            or tok in _CLAIM_STOP_OBJECTS
+            or tok in _INFRA_PLATFORM_BRANDS
+            or tok in _COMMENT_SCOPED_HUB_DOMAINS
+            or any(tok.endswith("." + h) for h in _COMMENT_SCOPED_HUB_DOMAINS)
+        ):
+            continue
+        owned.add(tok)
+        if "." in tok:
+            stem = tok.split(".")[0]
+            if (
+                len(stem) >= 3
+                and stem not in _CLAIM_STOP_OBJECTS
+                and stem not in _INFRA_PLATFORM_BRANDS
+            ):
+                owned.add(stem)
+    return owned
+
+
 def should_quarantine_comment(
     profile: AuthorProvenance,
     comment_body: str,
     *,
     flag_score_threshold: int = 75,
     comment_scoped: bool = True,
+    extra_owned_tokens: Iterable[str] | None = None,
 ) -> bool:
     """Decide whether a single reply from ``profile`` should be quarantined before RAG assembly.
 
     In ``comment_scoped=True`` mode, flagged accounts carrying explicit launch-bound tokens
-    (``profile.claimed_entities``) are quarantined only when the reply references one of those
-    owned tokens/domains on a word boundary (filtering stopwords via ``_CLAIM_STOP_OBJECTS``).
-    Flagged accounts without explicit ownership tokens retain account-level quarantine.
+    (``profile.claimed_entities`` plus optional ``extra_owned_tokens``) are quarantined only
+    when the reply references one of those owned tokens or non-hub domain stems on a word
+    boundary (filtering stopwords via ``_CLAIM_STOP_OBJECTS`` and ubiquitous infrastructure
+    platforms via ``_INFRA_PLATFORM_BRANDS``). Flagged accounts without explicit ownership
+    tokens retain account-level quarantine.
     """
     if profile.authenticity_score > flag_score_threshold:
         return False
     if not comment_scoped:
         return True
-    owned = [
-        tok.strip().lower()
-        for tok in profile.claimed_entities
-        if len(tok.strip()) >= 3 and tok.strip().lower() not in _CLAIM_STOP_OBJECTS
-    ]
+    raw_tokens = list(profile.claimed_entities)
+    if extra_owned_tokens:
+        raw_tokens.extend(extra_owned_tokens)
+    owned = _expand_owned_tokens(raw_tokens)
     if not owned:
         return True
-    for tok in owned:
+    for tok in sorted(owned):
         if re.search(rf"(?<![a-z0-9]){re.escape(tok)}(?![a-z0-9])", comment_body, re.IGNORECASE):
             return True
     return False

@@ -15,6 +15,10 @@
       "eval_answered": 60,
       "total_duration_sec": 3786,
       "active_span_sec": 3580,
+      "first_to_last_click_span_sec": 3580,
+      "breaks_gt60s_count": 6,
+      "breaks_gt60s_total_sec": 2867,
+      "span_excl_breaks_gt60s_sec": 713,
       "median_item_sec": 5.3,
       "lt2s_transitions": 0,
       "accepted": true
@@ -26,6 +30,10 @@
       "eval_answered": 60,
       "total_duration_sec": 969,
       "active_span_sec": 930,
+      "first_to_last_click_span_sec": 930,
+      "breaks_gt60s_count": 0,
+      "breaks_gt60s_total_sec": 0,
+      "span_excl_breaks_gt60s_sec": 930,
       "median_item_sec": 12.9,
       "lt2s_transitions": 0,
       "accepted": true
@@ -37,6 +45,10 @@
       "eval_answered": 60,
       "total_duration_sec": 1246,
       "active_span_sec": 1214,
+      "first_to_last_click_span_sec": 1214,
+      "breaks_gt60s_count": 0,
+      "breaks_gt60s_total_sec": 0,
+      "span_excl_breaks_gt60s_sec": 1214,
       "median_item_sec": 17.1,
       "lt2s_transitions": 0,
       "accepted": true
@@ -52,6 +64,15 @@
       15.5,
       59.7
     ],
+    "first_to_last_click_span_min_range": [
+      15.5,
+      59.7
+    ],
+    "span_excl_breaks_gt60s_min_range": [
+      11.9,
+      20.2
+    ],
+    "active_span_note": "active_span_sec records first-to-last click elapsed span including breaks; Annotator 1 took 6 pauses >60s totaling 47.8 min (11.9 min excluding >60s pauses), whereas Annotators 2 and 3 took zero >60s breaks.",
     "median_item_sec_by_rater": [
       5.3,
       12.9,

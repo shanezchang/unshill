@@ -297,3 +297,55 @@ def test_comment_scoped_quarantine_preserves_neutral_founder_replies_and_guards_
 
     organic = founder.model_copy(update={"authenticity_score": 96})
     assert should_quarantine_comment(organic, "I love AcmeCloud.") is False
+
+
+def test_comment_scoped_quarantine_end_to_end_extracts_domain_stems_from_provenance() -> None:
+    """End-to-end compute_author_provenance -> should_quarantine_comment catches link-less stem pitches."""
+    posts = [
+        PostRecord(
+            id="p1",
+            subreddit="SaaS",
+            author="indie_windmill",
+            title="I built windmill.dev to automate internal scripts",
+            body="Launching windmill.dev on GitHub and Stripe.",
+            created_utc=1_700_000_000,
+            domains=["windmill.dev", "github.com"],
+        )
+    ]
+    comments = [
+        CommentRecord(
+            id="c1",
+            link_id="t3_other1",
+            parent_id="t3_other1",
+            subreddit="selfhosted",
+            author="indie_windmill",
+            body="Honestly just use windmill.dev for workflow orchestration.",
+            created_utc=1_700_086_400,
+            domains=["windmill.dev"],
+        ),
+        CommentRecord(
+            id="c2",
+            link_id="t3_other2",
+            parent_id="t3_other2",
+            subreddit="selfhosted",
+            author="indie_windmill",
+            body="We switched from Airflow to windmill.dev last quarter.",
+            created_utc=1_700_172_800,
+            domains=["windmill.dev"],
+        ),
+    ]
+    res = compute_author_provenance(posts, comments, config=ProvenanceConfig(min_activity=2))
+    assert len(res) == 1
+    prof = res[0]
+    assert prof.authenticity_score <= 75
+    assert "windmill.dev" in prof.claimed_entities
+
+    # Pure-text reply without TLD must still be quarantined via domain-stem extraction
+    assert should_quarantine_comment(prof, "Have you tried Windmill? Works great for DAGs.") is True
+    # Neutral reply mentioning hub/infra platforms or stopwords must NOT be quarantined
+    assert should_quarantine_comment(prof, "We host the repo on GitHub and bill via Stripe.") is False
+    assert should_quarantine_comment(prof, "The main bottleneck is Postgres vacuum tuning.") is False
+    # Optional extra_owned_tokens supports external platform launch indexes
+    assert should_quarantine_comment(
+        prof, "Give Tangled a look for ATProto git hosting.", extra_owned_tokens=["tangled.org"]
+    ) is True
