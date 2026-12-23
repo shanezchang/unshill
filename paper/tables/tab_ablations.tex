@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{lccccccccc}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Reddit Track A-Strict ($n=262$)}} & \multicolumn{3}{c}{\textbf{Expanded HN Full ($n=1{,}653$)}} & \multicolumn{3}{c}{\textbf{HN Founders-Only ($n=1{,}033$)}} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+\textbf{Supervised \unshill{}+GBDT Ablation} & \textbf{F1} & \textbf{PR} & \textbf{$\Delta$F1} & \textbf{F1} & \textbf{PR} & \textbf{$\Delta$F1} & \textbf{F1} & \textbf{PR} & \textbf{$\Delta$F1} \\
+\midrule
+\unshill{} + GBDT (Full) & 58.5 & 0.604 & -- & 70.4 & 0.771 & -- & 72.3 & 0.771 & -- \\
+w/o Self-Claim Match & 62.8 & 0.634 & $+$4.3 & 65.0 & 0.654 & $-$5.4$^*$ & 69.5 & 0.691 & $-$2.8$^*$ \\
+w/o Link-less Brands \& Lift & 58.5 & 0.597 & 0.0 & 70.6 & 0.774 & $+$0.2 & 72.4 & 0.776 & $+$0.1 \\
+w/o Domain Concentration & 44.2 & 0.500 & $-$14.4 & 65.8 & 0.737 & $-$4.6$^*$ & 68.7 & 0.757 & $-$3.5$^*$ \\
+w/o Bipartite Graph & 58.5 & 0.620 & 0.0 & 69.2 & 0.765 & $-$1.2 & 71.8 & 0.773 & $-$0.4 \\
+w/o Temporal Shift (JS) & 58.5 & 0.610 & 0.0 & 70.4 & 0.771 & 0.0 & 72.3 & 0.771 & 0.0 \\
+w/o Cadence / Shingles / Burst & 47.6 & 0.503 & $-$10.9$^*$ & 68.9 & 0.772 & $-$1.5$^*$ & 72.1 & 0.774 & $-$0.1 \\
+w/o Community / Fan Guard & 48.1 & 0.552 & $-$10.4$^*$ & 70.4 & 0.771 & 0.0 & 72.3 & 0.771 & 0.0 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Identical-graph inductive \unshill{}+GBDT CV ablations isolate primary drivers per platform.} Each row rebuilds the training-fold graph inside the cohort with one invariant group disabled ($^*$two-sided paired bootstrap $p<0.05$, $B=5{,}000$). Domain concentration, community isolation, cadence, and ownership binding drive F1, while lift, bipartite peeling, and temporal shift serve as targeted guards (Appendix Table~\ref{tab:app-zs-ablation}).}
+\label{tab:provenance-ablations}
+\end{table*}

@@ -86,7 +86,7 @@ _PLATFORM_LAUNCH_CLAIM_RE = re.compile(r"\bshow\s+hn\s*:", re.IGNORECASE)
 # capitalization while requiring a proper-cased brand token or commercial domain as the direct object,
 # avoiding false attribution of stack tools preceded by "using/with/on/for/in" ("I built a store on Shopify").
 _DIRECT_CLAIM_OBJ_RE = re.compile(
-    r"\b(?i:i\s+(?:built|created|made|launched|founded)|we\s+(?:built|launched|created)|my\s+(?:own\s+)?(?:saas|tool|app|startup|product)|i['’]?m\s+the\s+(?:founder|creator|maker)\s+of|i\s+work\s+at)\b"
+    r"\b(?i:i\s+(?:built|created|made|launched|founded)|we\s+(?:built|launched|created)|my\s+(?:saas|tool|app|startup|product)|i['’]?m\s+the\s+(?:founder|creator|maker)\s+of)\b"
     r"\s+(?i:a\s+|an\s+|the\s+|this\s+)?(?i:free\s+|open[- ]source\s+|small\s+|simple\s+|new\s+)?(?i:saas\s+|tool\s+|app\s+|platform\s+)?(?i:called\s+|named\s+)?"
     r"([A-Z][A-Za-z0-9.\-]{2,26}|[a-z0-9][a-z0-9\-]{2,24}\.(?:com|io|ai|app|dev|co|org|net|so))\b"
 )
@@ -765,29 +765,32 @@ def compute_author_provenance(
         total_dom_mentions = sum(domain_counts.values())
         if domain_counts:
             top_dom, top_cnt = min(domain_counts.items(), key=lambda kv: (-kv[1], kv[0].lower()))
-            top_share = round(top_cnt / total, 3)
+            top_share_exact = top_cnt / total
+            top_share = round(top_share_exact, 3)
             hhi = round(sum((cnt / total_dom_mentions) ** 2 for cnt in domain_counts.values()), 3)
         else:
-            top_dom, top_cnt, top_share, hhi = None, 0, 0.0, 0.0
+            top_dom, top_cnt, top_share_exact, top_share, hhi = None, 0, 0.0, 0.0, 0.0
 
         top_brand_lift = 0.0
-        top_brand_base_rate = 0.0
+        top_brand_qualifies = False
         if brand_counts:
             brand_candidates: list[tuple[str, int, float, float, float, bool]] = []
             for b_name, b_cnt in brand_counts.items():
-                b_share = round(b_cnt / total, 3)
+                b_share_exact = b_cnt / total
+                b_share = round(b_share_exact, 3)
                 used_subs = brand_subs_used[b_name]
                 weighted_prior = sum(
                     sub_priors.get((s, b_name.lower()), 0.015) * cnt for s, cnt in used_subs.items()
                 ) / max(1, sum(used_subs.values()))
                 b_prior = round(weighted_prior, 4)
-                b_lift = round(b_share / max(0.02, weighted_prior), 2)
+                b_lift_exact = b_share_exact / max(0.02, weighted_prior)
+                b_lift = round(b_lift_exact, 2)
                 b_qualifies = (
                     b_cnt >= cfg.min_domain_mentions
-                    and b_share >= cfg.domain_share_threshold
+                    and b_share_exact >= cfg.domain_share_threshold
                     and (
                         (not cfg.enable_base_rate_lift)
-                        or (b_lift >= cfg.min_brand_lift and b_prior < cfg.max_brand_base_rate)
+                        or (b_lift_exact >= cfg.min_brand_lift and weighted_prior < cfg.max_brand_base_rate)
                     )
                 )
                 brand_candidates.append((b_name, b_cnt, b_share, b_prior, b_lift, b_qualifies))
@@ -796,12 +799,12 @@ def compute_author_provenance(
             if qualifying:
                 # Select highest-lift qualifying low-prior brand so ubiquitous platform chatter
                 # (e.g. Shopify) cannot mask a concentrated niche brand.
-                top_brand, top_brand_cnt, top_brand_share, top_brand_base_rate, top_brand_lift, _ = min(
+                top_brand, top_brand_cnt, top_brand_share, _top_brand_base_rate, top_brand_lift, top_brand_qualifies = min(
                     qualifying,
                     key=lambda c: (-c[4], -c[1], c[0].lower()),
                 )
             else:
-                top_brand, top_brand_cnt, top_brand_share, top_brand_base_rate, top_brand_lift, _ = min(
+                top_brand, top_brand_cnt, top_brand_share, _top_brand_base_rate, top_brand_lift, top_brand_qualifies = min(
                     brand_candidates,
                     key=lambda c: (-c[1], c[0].lower()),
                 )
@@ -833,8 +836,8 @@ def compute_author_provenance(
         if undisclosed_hits > 0:
             flags.append(f"undisclosed_self_promo:{undisclosed_hits}")
 
-        if top_dom and top_cnt >= cfg.min_domain_mentions and top_share >= cfg.domain_share_threshold:
-            raw_dom_z = min(1.0, top_share * (1.0 if top_cnt >= 3 else 0.7))
+        if top_dom and top_cnt >= cfg.min_domain_mentions and top_share_exact >= cfg.domain_share_threshold:
+            raw_dom_z = min(1.0, top_share_exact * (1.0 if top_cnt >= 3 else 0.7))
             z_domain_conc = (
                 round(raw_dom_z if (non_promo_subs == 0 or not cfg.enable_fan_hard_neg_guard) else raw_dom_z * 0.45, 4)
             )
@@ -844,28 +847,19 @@ def compute_author_provenance(
         if (
             cfg.enable_linkless_brands
             and top_brand
-            and top_brand_cnt >= cfg.min_domain_mentions
-            and top_brand_share >= cfg.domain_share_threshold
+            and top_brand_qualifies
             and z_domain_conc == 0.0
         ):
-            passes_lift = (
-                (not cfg.enable_base_rate_lift)
-                or (
-                    top_brand_lift >= cfg.min_brand_lift
-                    and top_brand_base_rate < cfg.max_brand_base_rate
-                )
+            raw_lift_z = min(
+                1.0,
+                math.log1p(max(top_brand_lift, 10.0 if not cfg.enable_base_rate_lift else 0.0))
+                / math.log1p(45.0),
             )
-            if passes_lift:
-                raw_lift_z = min(
-                    1.0,
-                    math.log1p(max(top_brand_lift, 10.0 if not cfg.enable_base_rate_lift else 0.0))
-                    / math.log1p(45.0),
-                )
-                lift_scale = 1.0 if (non_promo_subs == 0 or not cfg.enable_fan_hard_neg_guard) else 0.45
-                z_brand_lift = round(raw_lift_z * lift_scale, 4)
-                flags.append(
-                    f"single_brand_concentration:{top_brand}({top_brand_cnt}/{total},lift={top_brand_lift}x)"
-                )
+            lift_scale = 1.0 if (non_promo_subs == 0 or not cfg.enable_fan_hard_neg_guard) else 0.45
+            z_brand_lift = round(raw_lift_z * lift_scale, 4)
+            flags.append(
+                f"single_brand_concentration:{top_brand}({top_brand_cnt}/{total},lift={top_brand_lift}x)"
+            )
 
         z_template_dup = 0.0
         if dup_ratio >= 0.35 and len(ac) >= 3:

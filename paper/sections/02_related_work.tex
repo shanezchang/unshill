@@ -1,23 +1,25 @@
 \section{Related Work}
 \label{sec:related}
 
-\unshill{} sits at the intersection of four research threads: retrieval poisoning and robust RAG, machine-generated text detection, relational spam auditing, and multi-model evaluation (Table~\ref{tab:positioning}).
+\input{tables/positioning}
+
+\unshill{} sits at the intersection of four research threads: retrieval poisoning and robust retrieval-augmented generation (RAG), machine-generated text detection, relational spam auditing, and multi-model evaluation (Table~\ref{tab:positioning}).
 
 \paragraph{Retrieval Poisoning, GEO, and Robust RAG.}
 Retrieval-augmented generation \citep{lewis2020rag} grounds language models in external text, but exposes synthesis pipelines to untrusted web passages \citep{greshake2023indirect}.
 \citet{aggarwal2024geo} formalized Generative Engine Optimization (GEO), showing that concise statistics and authoritative phrasing raise citation rates in generative search.
 \citet{zhong2023poisoning} and \citet{zou2025poisonedrag} demonstrated that injecting a small number of crafted passages into a retrieval corpus reliably steers dense retrieval and RAG answers.
-Entity-centric graph retrieval such as LightRAG \citep{guo2025lightrag} can amplify recurring product entities even further during synthesis.
-More recently, \citet{zhang2026warp} and \citet{bi2026haegoe} showed that adversarial user-generated snippets compromise deep-research agents.
+Entity-centric graph retrieval such as LightRAG \citep{guo2025lightrag} amplifies recurring product entities even further during synthesis.
+More recently, \citet{zhang2026warp} and \citet{bi2026haegoe} showed that adversarial user-generated content (UGC) compromises deep-research agents.
 Defensive approaches such as RobustRAG \citep{xiang2024robustrag} aggregate isolated passage outputs via certify-then-aggregate voting, while Astute RAG \citep{wang2025astuterag} reconciles internal knowledge with noisy retrieved passages.
-Because these defenses operate after retrieval without account metadata, their effectiveness when multiple replies come from undisclosed promoters remains limited.
-\unshill{} complements them as an upstream provenance filter grounded in real cross-community account histories.
+Because these defenses operate after retrieval without account metadata, they remain vulnerable when multiple replies come from undisclosed promoters.
+\unshill{} complements them as an upstream provenance filter grounded in real cross-thread account histories.
 
 \paragraph{AI-Text Detection and Evasion Limits.}
 Zero-shot probability-curvature and cross-model detectors such as DetectGPT \citep{mitchell2023detectgpt}, Fast-DetectGPT \citep{bao2024fastdetectgpt}, and Binoculars \citep{hans2024binoculars} spot statistical artifacts of synthetic prose.
 However, \citet{krishna2023paraphrasing} documented sharp accuracy drops under paraphrasing, and \citet{sadasivan2023reliable} established theoretical limits as generated distributions approach human writing.
-Commercial Reddit comments are also short, lightly edited, or authored directly by founders, which narrows the signal available to surface stylometry.
-\unshill{} therefore uses comment text only to extract entities and claims, anchoring trust estimation in cross-thread account provenance.
+Commercial forum comments are also short, lightly edited, or authored directly by founders, which narrows the signal available to surface stylometry.
+\unshill{} therefore uses comment text only to extract entities and ownership claims and anchors trust estimation in cross-thread account provenance.
 
 \paragraph{Opinion Spam, Disclosure Evasion, and Graph Fraud.}
 Early opinion-spam studies \citep{jindal2008opinion,mukherjee2013yelp} and collective network models \citep{rayana2015collective} showed that behavioral cues outperform pure n-grams on review platforms.
@@ -30,5 +32,3 @@ At the same time, raw entity-frequency thresholds misclassify benign category me
 LLM-as-a-Judge \citep{zheng2023judging} scales qualitative labeling, though single-model judges exhibit position bias, verbosity bias \citep{wang2024fair}, and self-preference \citep{panickssery2024self}.
 Multi-model juries reduce single-family drift \citep{verga2024juries}, and atomic Criteria-Grounded Verification \citep{shi2026peoplesearchbench} replaces global scores with inspectable, quote-backed boolean checks.
 We apply this verification protocol across four distinct model families, measure agreement with Fleiss' $\kappa$ \citep{fleiss1971kappa,landis1977agreement}, and pair it with two zero-LLM real-world benchmarks (a moderation archive and Hacker News \texttt{Show HN} provenance) so no evaluation finding rests on a single judge or data stream.
-
-\input{tables/positioning}

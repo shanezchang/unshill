@@ -1010,6 +1010,8 @@ def compute_symmetric_hn_fraudar() -> dict[str, Any]:
 
 
 def enrich_human_calibration_json() -> None:
+    from grade_prolific_human_audit import _binary_subset_metrics
+
     hum_p = PUBLIC_AUDIT_DIR / "human_calibration_60_summary.json"
     hum = json.loads(hum_p.read_text(encoding="utf-8"))
     key_tasks = json.loads((V5_DIR / "prolific_launch_pack/prolific_private_key.json").read_text(encoding="utf-8"))["tasks"]
@@ -1026,20 +1028,43 @@ def enrich_human_calibration_json() -> None:
         for fn in fns
     ]
     y_strict = [1 if (sum(bool(r[t]["c1"]) for r in rs) >= 2 and sum(bool(r[t]["c3"]) for r in rs) >= 2) else 0 for t in eids]
+    rng = np.random.default_rng(42)
+    boot_idx = rng.integers(0, len(eids), size=(2000, len(eids)))
     for mname, block in hum["human_subset_detection_recheck"].items():
         smap = by_m[mname]
-        sc = [
-            float((smap.get(t) or smap.get(key_tasks[t].get("salted_id", "")) or smap.get(key_tasks[t].get("author", "")))["score"])
+        recs = [
+            (smap.get(t) or smap.get(key_tasks[t].get("salted_id", "")) or smap.get(key_tasks[t].get("author", "")))
             for t in eids
         ]
+        sc = [float(r["score"]) for r in recs]
+        pr = [1 if bool(r["pred"]) else 0 for r in recs]
+        base_m = _binary_subset_metrics(y_strict, sc, pr)
         r5 = _recall_at_fpr(y_strict, sc, 0.05)
         bf1, bfpr = _best_f1_at_any_thr(y_strict, sc)
+        # Recompute 95% CIs (B=2,000) directly from updated OOF predictions
+        f1_b, pr_b, fpr_b = [], [], []
+        for bi in boot_idx:
+            yb = [y_strict[i] for i in bi]
+            if sum(yb) == 0 or sum(yb) == len(yb):
+                continue
+            mb = _binary_subset_metrics(yb, [sc[i] for i in bi], [pr[i] for i in bi])
+            f1_b.append(mb["f1_pct"])
+            pr_b.append(mb["pr_auc"])
+            fpr_b.append(mb["fpr_pct"])
+        block["strict_undisclosed"].update(base_m)
+        block["strict_undisclosed"]["f1_ci95"] = [round(float(np.percentile(f1_b, 2.5)), 1), round(float(np.percentile(f1_b, 97.5)), 1)]
+        block["strict_undisclosed"]["pr_auc_ci95"] = [round(float(np.percentile(pr_b, 2.5)), 3), round(float(np.percentile(pr_b, 97.5)), 3)]
+        block["strict_undisclosed"]["fpr_ci95"] = [round(float(np.percentile(fpr_b, 2.5)), 1), round(float(np.percentile(fpr_b, 97.5)), 1)]
         block["strict_undisclosed"]["r_at_5_fpr_pct"] = r5
         block["strict_undisclosed"]["best_f1_pct"] = bf1
         block["strict_undisclosed"]["best_f1_fpr_pct"] = bfpr
-        print(f"  Human-60 {mname:28s}: R@5%={r5:4.1f}% | BestF1={bf1:4.1f}% (@FPR={bfpr:4.1f}%)", flush=True)
+        print(
+            f"  Human-60 {mname:28s}: F1={base_m['f1_pct']:4.1f}% PR={base_m['pr_auc']:.3f} FPR={base_m['fpr_pct']:4.1f}% | "
+            f"R@5%={r5:4.1f}% | BestF1={bf1:4.1f}% (@FPR={bfpr:4.1f}%)",
+            flush=True,
+        )
     hum["irb_determination"] = (
-        "Not Human Subjects Research (NHSR) under Menlo/Belmont principles: annotators labeled pre-collected, "
+        "Not Human Subjects Research (NHSR) under Menlo Report principles: annotators labeled pre-collected, "
         "handle-scrubbed public forum summaries with zero demographic or personal data collected about annotators "
         "(no formal institutional IRB review sought)."
     )

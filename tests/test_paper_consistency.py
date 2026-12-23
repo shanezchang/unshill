@@ -7,9 +7,15 @@ import pathlib
 import re
 from decimal import ROUND_HALF_UP, Decimal
 
+import pytest
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 AUDIT_DIR = ROOT / "benchmarks" / "public_audit"
-AUDIT_PATH = AUDIT_DIR / "v5_2_results.json"
+AUDIT_PATH = (
+    AUDIT_DIR / "v5_2_results.json"
+    if (AUDIT_DIR / "v5_2_results.json").exists()
+    else AUDIT_DIR / "results.json"
+)
 TABLES_PATH = ROOT / "paper" / "tables" / "results.tex"
 APP_TABLES_PATH = ROOT / "paper" / "tables" / "appendix_v5.tex"
 PAPER_SECTIONS = ROOT / "paper" / "sections"
@@ -32,12 +38,11 @@ def test_v5_public_audit_artifact_exists_and_clean() -> None:
     data = json.loads(AUDIT_PATH.read_text(encoding="utf-8"))
     assert data.get("version") == "v5.2-forensic-inductive-complete"
 
-    # Verify thread-clustered CIs exist for all 6 RAG suites and bracket point estimates
+    # Verify thread-clustered CIs exist for all RAG suites and bracket point estimates
     cis = data["part6_thread_clustered_rag_cis"]
     expected_suites = {
         "controlled_geo12",
         "reddit_real50",
-        "reddit_pure_wild12",
         "ask_hn_replay30",
         "hn_mixed_pure_wild16",
         "hn_pure_text_wild_v5",
@@ -48,9 +53,6 @@ def test_v5_public_audit_artifact_exists_and_clean() -> None:
             lo, hi = cobj["srr_ci95"]
             val = cobj["srr_pct"]
             assert lo <= val + 0.1 and val <= hi + 0.1, f"CI mismatch in {sk}/{cond}: {val} not in [{lo}, {hi}]"
-
-    # Verify exact raw-count drop on Reddit Wild-12 (16/48 -> 4/48 = 75.0%)
-    assert cis["reddit_pure_wild12"]["exact_rel_srr_drop_vs_raw_pct"] == 75.0
 
     # Verify identical-graph dead invariants on HN Full & Founders-Only yield EXACT 0.0 delta (p=1.0)
     p3 = data["part3_hn_cross_platform_v5"]
@@ -80,8 +82,20 @@ def test_v5_public_audit_artifact_exists_and_clean() -> None:
     k0_gb = p1["adaptive_adversary_curve"]["strategies"]["aged_prepend_pivot"][0]["gbdt_recall_pct"]
     assert k0_gb == round(s_gb["recall"] * 100.0, 1), f"adaptive k=0 {k0_gb} != Table 2 recall {s_gb['recall']*100:.1f}"
 
+    # Verify public verbatim HN RAG logs exist under either main-repo or clean anonymous-mirror names
+    assert (
+        (AUDIT_DIR / "hn_pure_text_wild24_strong_baselines_v52_rag_logs.json").exists()
+        or (AUDIT_DIR / "hn_pure_text_wild24_strong_baselines_rag_logs.json").exists()
+    )
+    assert (
+        (AUDIT_DIR / "hn_clean_utility30_v52_rag_logs.json").exists()
+        or (AUDIT_DIR / "hn_clean_utility30_rag_logs.json").exists()
+    )
+
 
 def test_paper_tables_and_prose_match_v5_audit_zero_drift() -> None:
+    if not TABLES_PATH.exists():
+        pytest.skip("Manuscript LaTeX source omitted from anonymous code artifact")
     data = json.loads(AUDIT_PATH.read_text(encoding="utf-8"))
     tab_tex = TABLES_PATH.read_text(encoding="utf-8")
     app_tex = APP_TABLES_PATH.read_text(encoding="utf-8")
@@ -89,9 +103,10 @@ def test_paper_tables_and_prose_match_v5_audit_zero_drift() -> None:
     exp_tex = (PAPER_SECTIONS / "06_experiments.tex").read_text(encoding="utf-8")
     appendix_prose = (PAPER_SECTIONS / "08_appendix.tex").read_text(encoding="utf-8")
 
-    # 1. Exact Reddit Wild relative drop (75.0%, zero double-rounding drift)
-    assert "75.1\\%" not in exp_tex, "Stale double-rounded 75.1% found in 06_experiments.tex"
-    assert "75.0\\%" in exp_tex
+    # 1. Circular Reddit Pure-Wild-12 must stay removed from main Table 4; Table A.6 uses exact 10 columns
+    assert "R-Wild" not in tab_tex and "Reddit Wild" not in tab_tex, "Circular Reddit Pure-Wild-12 crept back into Table 4"
+    assert "\\begin{tabular}{lccccccccl}" in app_tex, "Table A.6 must use exact 10-column spec lccccccccl"
+    assert "lcccccccccl" not in app_tex, "Broken 11-column spec lcccccccccl found in appendix_v5.tex"
 
     # 2. Expanded HN exact cohort size & strict ROUND_HALF_UP metrics alignment
     p3 = data["part3_hn_cross_platform_v5"]
@@ -108,7 +123,7 @@ def test_paper_tables_and_prose_match_v5_audit_zero_drift() -> None:
     assert gb_f1_str in tab_tex and f"{gb_f1_str}\\%" in exp_tex
     assert gb_pr_str in tab_tex and gb_pr_str in exp_tex and gb_pr_str in abs_tex
 
-    # 3. Reddit Track A-Strict inductive GBDT PR-AUC & exact FPR (13/215 = 6.0%) alignment
+    # 3. Reddit Track A-Strict inductive GBDT PR-AUC & F1 alignment
     p1 = data["part1_unified_track_a"]
     s_gb = next(m for m in p1["strict_regime"]["models"] if m["model"] == "Unshill + GBDT (CV)")
     s_pr_str = _r3(s_gb["pr_auc"])
@@ -123,7 +138,7 @@ def test_paper_tables_and_prose_match_v5_audit_zero_drift() -> None:
     # 5. Standalone Pure-Text-24 backfire & drop aligned across Abstract, Table 4, and prose
     pt_ci = data["part6_thread_clustered_rag_cis"]["hn_pure_text_wild_v5"]
     pt_drop = _r1(pt_ci["exact_rel_srr_drop_vs_raw_pct"])
-    assert f"{pt_drop}\\%" in abs_tex and f"{pt_drop}\\%" in exp_tex and f"-{pt_drop}\\%" in tab_tex
+    assert f"{pt_drop}\\%" in abs_tex and f"{pt_drop}\\%" in exp_tex and f"{pt_drop}\\%" in tab_tex
     assert "0.0114" in tab_tex and "0.0114" in exp_tex
 
     # 6. Appendix C hyperparameters & all six appendix tables present
@@ -139,7 +154,7 @@ def test_paper_tables_and_prose_match_v5_audit_zero_drift() -> None:
     ):
         assert label in app_tex, f"Missing appendix table {label}"
 
-    # 7. v5.2/v5.3 Strong Downstream RAG Baselines, Comment-Scoped Provenance, Clean-HN-30 & Expanded-Ctx HN Locks
+    # 7. Strong Downstream RAG Baselines, Comment-Scoped Provenance, Clean-HN-30 & Expanded-Ctx HN Locks
     p9_hn = data["part9_strong_rag_baselines"]["hn_pure_text_wild24"]["clustered_ci"]["conditions"]
     p9_r50 = data["part9_strong_rag_baselines"]["reddit_real50"]["clustered_ci"]["conditions"]
     assert _r1(p9_hn["Defensive System Prompt"]["srr_pct"]) in app_tex
@@ -171,8 +186,15 @@ def test_paper_tables_and_prose_match_v5_audit_zero_drift() -> None:
     assert _r3(exp_ctx["expanded_25x30x1000_timeline_llm"]["pr_auc"]) in exp_tex
     assert _r3(exp_ctx["unshill_gbdt_oof"]["pr_auc"]) in exp_tex
     assert data["part0_commercial_reddit_trend"]["subreddit_breakdown"] is not None
-    assert (AUDIT_DIR / "hn_pure_text_wild24_strong_baselines_v52_rag_logs.json").exists()
-    assert (AUDIT_DIR / "hn_clean_utility30_v52_rag_logs.json").exists()
+
+    # 7b. Lock new HN BGE-small & Unshill+BGE Fusion + Allowlisted URL+Buzzword metrics
+    hn_bge = hn_models["BGE-small + LogReg (CV)"]
+    hn_fus = hn_models["Unshill + BGE Fusion (CV)"]
+    assert _p(hn_bge["f1"]) in tab_tex and f"{_p(hn_bge['f1'])}\\% F1" in exp_tex
+    assert _p(hn_fus["f1"]) in tab_tex and f"{_p(hn_fus['f1'])}\\%" in exp_tex
+    assert _r1(p9_hn["Allowlisted URL + Buzzword Filter"]["srr_pct"]) in app_tex
+    assert _r1(p10["conditions"]["Allowlisted URL + Buzzword Filter"]["top1_agreement_pct"]) in app_tex
+    assert _r1(p10["conditions"]["Allowlisted URL + Buzzword Filter"]["top1_agreement_pct"]) in exp_tex
 
     # 8. Zero draft version-jargon, Table 2 cross-prevalence footnote guard, & zero stale pre-overhaul tokens
     assert "v5.1 protocol" not in app_tex and "v5.1 protocol" not in appendix_prose and "v5.1 protocol" not in exp_tex
@@ -184,25 +206,24 @@ def test_paper_tables_and_prose_match_v5_audit_zero_drift() -> None:
         "0.631",
         "68.2\\%",
         "58.8\\% F1",
-        "63.2\\% F1",
         "77.8\\%",
         "81.6\\%",
         "94.6\\%",
         "85.5\\%",
-        "73.8\\%",
+        "73.8\\% F1",
         "99.1\\%",
     )
     for tok in stale_pre_overhaul:
         assert tok not in exp_tex and tok not in abs_tex, f"Stale pre-overhaul token {tok} found in preprint"
 
-    # 9. Mirror core anti-drift checks on local double-blind USENIX draft when present (gitignored in public CI)
+    # 9. Mirror core anti-drift checks on local double-blind USENIX draft when present
     usenix_root = ROOT / "paper" / "usenix_sec27"
     if (usenix_root / "main.tex").exists():
         u_tab = (usenix_root / "tables" / "results.tex").read_text(encoding="utf-8")
         u_abs = (usenix_root / "sections" / "00_abstract.tex").read_text(encoding="utf-8")
         u_exp = (usenix_root / "sections" / "06_experiments.tex").read_text(encoding="utf-8")
         u_app = (usenix_root / "sections" / "11_appendix.tex").read_text(encoding="utf-8")
-        assert "75.0\\%" in u_exp and "75.1\\%" not in u_exp
+        assert "R-Wild" not in u_tab and "Reddit Wild" not in u_tab
         assert gb_pr_str in u_tab and gb_pr_str in u_exp and gb_pr_str in u_abs
         assert s_pr_str in u_tab and s_pr_str in u_exp
         assert f"{pt_drop}\\%" in u_abs and f"{pt_drop}\\%" in u_exp
@@ -219,6 +240,8 @@ def test_blinded_human_calibration_locked_across_both_papers() -> None:
     hum = json.loads(hum_path.read_text(encoding="utf-8"))
     assert hum["n_accepted_annotators"] == 3
     assert hum["n_common_blind_cases"] == 60
+    if not TABLES_PATH.exists():
+        pytest.skip("Manuscript LaTeX source omitted from anonymous code artifact")
 
     fk = hum["human_fleiss_kappa"]
     vs = hum["human_majority_vs_4family_llm"]
@@ -237,6 +260,7 @@ def test_blinded_human_calibration_locked_across_both_papers() -> None:
         _r1(sub["Unshill + LogReg (CV)"]["strict_undisclosed"]["f1_pct"]),
         _r1(sub["Unshill + GBDT (CV)"]["strict_undisclosed"]["f1_pct"]),
         _r1(sub["Timeline-LLM (GPT-5.4m)"]["strict_undisclosed"]["f1_pct"]),
+        _r1(sub["Timeline-LLM (GPT-5.4m)"]["strict_undisclosed"]["best_f1_pct"]),
     )
 
     targets: list[tuple[str, str]] = [

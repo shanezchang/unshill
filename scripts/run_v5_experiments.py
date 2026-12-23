@@ -235,7 +235,7 @@ def _inductive_cv_unshill(
 
         with _brand_memo_scope(True):
             ref = fit_provenance_reference(tr_posts, tr_comments, config=cfg)
-            pm_tr = {p.author: p for p in compute_author_provenance(tr_posts, tr_comments, config=cfg)}
+            pm_tr = {p.author: p for p in compute_author_provenance(tr_posts, tr_comments, config=cfg, reference=ref)}
 
         with _brand_memo_scope(not measure_cold_latency):
             t0 = time.perf_counter()
@@ -332,8 +332,11 @@ def _inductive_cv_fraudar(
     t_inf = 0.0
     for tr, te in skf.split(np.zeros(n), y_arr):
         tr_w = {authors[i]: edges_by_a[authors[i]] for i in tr if authors[i] in edges_by_a}
-        e_deg, core_e, max_u_deg, tr_scores_map = fit_bipartite_reference(tr_w)
-        tr_s = np.array([tr_scores_map.get(authors[i], 0.0) for i in tr], dtype=float)
+        e_deg, core_e, max_u_deg, _ = fit_bipartite_reference(tr_w)
+        tr_s = np.array(
+            [score_inductive_bipartite_author(edges_by_a.get(authors[i], {}), e_deg, core_e, max_u_deg) for i in tr],
+            dtype=float,
+        )
         # Tune F1-maximizing threshold strictly on train fold
         best_thr, best_f1 = 0.35, -1.0
         for thr in np.linspace(0.05, 0.90, 35):
@@ -1229,9 +1232,14 @@ def run_v5_expanded_hn(
     scores_map["Unshill (Zero-Shot Transfer)"] = ind_hn["oof_zs_prob"]
 
     # Honest z_self-only diagnostic (strictly platform-agnostic natural-language ownership claims)
-    full_hn_ref = fit_provenance_reference(hn_posts, hn_comments, config=ProvenanceConfig(min_activity=2))
     with _brand_memo_scope(True):
-        full_pmap = {p.author: p for p in compute_author_provenance(hn_posts, hn_comments, config=ProvenanceConfig(min_activity=2))}
+        full_hn_ref = fit_provenance_reference(hn_posts, hn_comments, config=ProvenanceConfig(min_activity=2))
+        full_pmap = {
+            p.author: p
+            for p in compute_author_provenance(
+                hn_posts, hn_comments, config=ProvenanceConfig(min_activity=2), reference=full_hn_ref
+            )
+        }
     z_self_scores = [full_pmap[a].feature_vector["z_self_claim"] if a in full_pmap else 0.0 for a in authors]
     z_self_preds = [s > 0.0 for s in z_self_scores]
     z_self_only_diag = v4._exact_metrics("z_self_claim > 0 Alone (Diagnostic)", y_true, z_self_scores, z_self_preds, 0.0)
@@ -1240,7 +1248,8 @@ def run_v5_expanded_hn(
     cfg_native = ProvenanceConfig(min_activity=2, enable_platform_launch_prefix=True)
     ind_hn_native = _inductive_cv_unshill(authors, y_arr, hn_posts, hn_comments, cfg_native, skf, measure_cold_latency=False)
     with _brand_memo_scope(True):
-        native_pmap = {p.author: p for p in compute_author_provenance(hn_posts, hn_comments, config=cfg_native)}
+        native_ref = fit_provenance_reference(hn_posts, hn_comments, config=cfg_native)
+        native_pmap = {p.author: p for p in compute_author_provenance(hn_posts, hn_comments, config=cfg_native, reference=native_ref)}
     z_self_nat_sc = [native_pmap[a].feature_vector["z_self_claim"] if a in native_pmap else 0.0 for a in authors]
     platform_native_ablation = {
         "note": "Explicit platform-native launch-prefix ablation (enable_platform_launch_prefix=True matching 'Show HN:'). Reported strictly as an upper-bound deployment ablation because HN ground-truth labels derive from Show HN launches; primary Table 5 results use strictly platform-agnostic natural-language ownership verbs (enable_platform_launch_prefix=False).",
@@ -1321,14 +1330,17 @@ def run_v5_expanded_hn(
     full_hn_gbdt = _std_gbdt()
     full_hn_gbdt.fit(x_un_full, y_arr)
 
-    # 9 & 10. FAIR Non-Truncated Comment-Only & Full-Timeline LLM (Show HN stories prioritized first!)
+    # 9 & 10. Unified 12-story Show-HN-prioritized Timeline-LLM across 100% of n=1,653 accounts
     v5_cache_p = V5_DIR / "hn_v5_llm_judges_cache.json"
     v51_tl_p = V5_DIR / "hn_v51_timeline_llm_fair_cache.json"
+    v54_tl_p = V5_DIR / "hn_v54_timeline_llm_12story_cache.json"
     hn_llm_cache: dict[str, dict[str, Any]] = json.loads(v5_cache_p.read_text(encoding="utf-8"))
-    fair_tl_cache: dict[str, dict[str, Any]] = json.loads(v51_tl_p.read_text(encoding="utf-8")) if v51_tl_p.exists() else {}
+    v51_tl_cache: dict[str, dict[str, Any]] = json.loads(v51_tl_p.read_text(encoding="utf-8")) if v51_tl_p.exists() else {}
+    fair_tl_cache: dict[str, dict[str, Any]] = json.loads(v54_tl_p.read_text(encoding="utf-8")) if v54_tl_p.exists() else {}
 
     acc_by_a = {a["author"]: a for a in accounts}
-    # Copy unchanged accounts from v5 cache; re-query every account where a Show HN story was outside stories[:8]!
+    # Reuse already-refreshed 12-story entries (Show HN outside [:8]) and accounts with <=8 stories total;
+    # query ALL remaining accounts with >8 stories under the identical 12-story prompt so 100% of n=1,653 match.
     todo_tl: list[str] = []
     for a in authors:
         if a in fair_tl_cache:
@@ -1336,13 +1348,18 @@ def run_v5_expanded_hn(
         st_list = acc_by_a[a].get("stories") or []
         show_all = [s for s in st_list if "show_hn" in (s.get("tags") or []) or str(s.get("title", "")).lower().startswith("show hn")]
         show_8 = [s for s in st_list[:8] if "show_hn" in (s.get("tags") or []) or str(s.get("title", "")).lower().startswith("show hn")]
-        if len(show_all) > len(show_8) or a not in hn_llm_cache["timeline"]:
-            todo_tl.append(a)
-        else:
+        already_12story = (len(show_all) > len(show_8)) and (a in v51_tl_cache)
+        if already_12story:
+            fair_tl_cache[a] = v51_tl_cache[a]
+        elif len(st_list) <= 8 and a in v51_tl_cache:
+            fair_tl_cache[a] = v51_tl_cache[a]
+        elif len(st_list) <= 8 and a in hn_llm_cache["timeline"]:
             fair_tl_cache[a] = hn_llm_cache["timeline"][a]
+        else:
+            todo_tl.append(a)
 
     if todo_tl and api_key:
-        print(f"  Re-querying FAIR non-truncated HN Timeline-LLM (Show HN prioritized, stories[:12]) on {len(todo_tl)} accounts...", flush=True)
+        print(f"  Querying unified 12-story HN Timeline-LLM on remaining {len(todo_tl)} accounts (>8 stories)...", flush=True)
 
         def _judge_hn_tl_fair(a: str) -> tuple[str, dict[str, Any]]:
             acc = acc_by_a[a]
@@ -1381,10 +1398,12 @@ def run_v5_expanded_hn(
                 fair_tl_cache[a] = res
                 done += 1
                 if done % 100 == 0 or done == len(todo_tl):
-                    v51_tl_p.write_text(json.dumps(fair_tl_cache, indent=2), encoding="utf-8")
-                    print(f"      Fair Timeline-LLM progress: {done}/{len(todo_tl)}", flush=True)
-    elif not v51_tl_p.exists():
-        v51_tl_p.write_text(json.dumps(fair_tl_cache, indent=2), encoding="utf-8")
+                    v54_tl_p.write_text(json.dumps(fair_tl_cache, indent=2), encoding="utf-8")
+                    print(f"      Unified 12-story Timeline-LLM progress: {done}/{len(todo_tl)}", flush=True)
+    elif not v54_tl_p.exists():
+        v54_tl_p.write_text(json.dumps(fair_tl_cache, indent=2), encoding="utf-8")
+    # Keep v51_tl_p in sync so downstream sensitivity scripts read the exact unified 12-story cache
+    v51_tl_p.write_text(json.dumps(fair_tl_cache, indent=2), encoding="utf-8")
 
     co_p = [bool(hn_llm_cache["comment_only"][a]["stealth"]) for a in authors]
     co_s = [float(hn_llm_cache["comment_only"][a]["risk_prob"]) for a in authors]
@@ -1550,6 +1569,7 @@ def run_v5_expanded_hn(
     rt = {
         "oof_gbdt_by_author": {a: float(oof_gb[i]) for i, a in enumerate(authors)},
         "zeroshot_flag_by_author": {a: bool(ind_hn["oof_zs_pred"][i]) for i, a in enumerate(authors)},
+        "undisclosed_authors": [a for a in authors if labels4[a] == "undisclosed_promo"],
         "full_hn_gbdt": full_hn_gbdt,
         "full_hn_ref": full_hn_ref,
         "hn_posts": hn_posts,
@@ -1558,6 +1578,183 @@ def run_v5_expanded_hn(
         "hn_fold_ref": ind_hn["fold_ref_by_author"],
     }
     return hn_res, rt
+
+
+def _run_inductive_ask_hn_replay30(
+    v4_hn_data: dict[str, Any],
+    log_path: pathlib.Path,
+    rt: dict[str, Any],
+    api_key: str,
+) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    """Controlled Ask HN Replay-30 aligned to current inductive n=1,653 OOF GBDT + reference=full_hn_ref.
+
+    Injects one calm synthetic placeholder-brand pitch per real Ask HN thread gated by a real
+    n=1,653 undisclosed founder's out-of-fold GBDT score, and scores all 246 hydrated commenters
+    strictly inductively against ``full_hn_ref`` under anonymized ``[Reply #k]`` and ``[:700]`` windows.
+    """
+    print("\n=== [INDUCTIVE CONTROLLED REPLAY] Ask HN Replay-30 (n=1,653 OOF + reference=full_hn_ref) ===", flush=True)
+    threads = (v4_hn_data.get("ask_hn_threads") or [])[:30]
+    histories: dict[str, dict[str, Any]] = v4_hn_data.get("ask_hn_thread_author_histories") or {}
+    oof_gb_map: dict[str, float] = rt["oof_gbdt_by_author"]
+    zs_map: dict[str, bool] = rt["zeroshot_flag_by_author"]
+    full_hn_gbdt: HistGradientBoostingClassifier = rt["full_hn_gbdt"]
+    full_hn_ref: ProvenanceReference = rt["full_hn_ref"]
+    undisc_authors: list[str] = sorted(rt["undisclosed_authors"])
+
+    hyd_accounts = [
+        {"author": au, "stories": h.get("stories") or [], "comments": h.get("comments") or []}
+        for au, h in histories.items()
+    ]
+    th_posts, th_comments = v4._hn_accounts_to_records(hyd_accounts)
+    with _brand_memo_scope(True):
+        th_pmap = {
+            p.author: p
+            for p in compute_author_provenance(
+                th_posts, th_comments, config=ProvenanceConfig(min_activity=2), reference=full_hn_ref
+            )
+        }
+
+    org_flagged: dict[str, bool] = {}
+    org_flagged_zs: dict[str, bool] = {}
+    for au in histories:
+        if au in oof_gb_map:
+            org_flagged[au] = oof_gb_map[au] >= 0.5
+        elif au in th_pmap:
+            org_flagged[au] = bool(
+                full_hn_gbdt.predict_proba(np.array([v4._profile_to_x18(th_pmap[au])], dtype=float))[0, 1] >= 0.5
+            )
+        else:
+            org_flagged[au] = False
+        if au in zs_map:
+            org_flagged_zs[au] = bool(zs_map[au])
+        else:
+            org_flagged_zs[au] = bool(au in th_pmap and th_pmap[au].authenticity_score <= 75)
+
+    rng = random.Random(42)
+    sampled_founders = rng.sample(undisc_authors, min(len(threads), len(undisc_authors)))
+    founder_excised = [oof_gb_map.get(fa, 0.0) >= 0.5 for fa in sampled_founders]
+    founder_excised_zs = [bool(zs_map.get(fa, False)) for fa in sampled_founders]
+
+    shill_brands = [
+        "KestrelOps", "VantaGrid", "LoomisDB", "PulseHarbor", "CinderFlow", "BrambleCRM",
+        "TrellisStack", "QuarryLog", "HelioSync", "NautilusBI", "VesperAuth", "CobaltNote",
+        "DrifterHQ", "MarrowMetrics", "SpireLedger", "BeaconPipe", "AlderDocs", "SableBench",
+        "FathomTrack", "LindenHost", "OrchardDeploy", "VerveQuery", "CairnVault", "SiltMonitor",
+        "KestrelMail", "ThistleAPI", "BriarQueue", "PebbleCloud", "OspreyDiff", "RunnelCI",
+    ]
+
+    total_org_seen = total_org_scorable = total_org_kept = total_org_kept_scorable = total_org_kept_zs = total_org_kept_url = 0
+    for th in threads:
+        for c in (th.get("comments") or [])[:10]:
+            au = str(c.get("author") or "")
+            body = str(c.get("body") or "")[:700]
+            total_org_seen += 1
+            scorable = (au in th_pmap) or (au in oof_gb_map)
+            if scorable:
+                total_org_scorable += 1
+            if not org_flagged.get(au, False):
+                total_org_kept += 1
+                if scorable:
+                    total_org_kept_scorable += 1
+            if not org_flagged_zs.get(au, False):
+                total_org_kept_zs += 1
+            if not (v4._URL_RE.search(body) or v4._BUZZ_RE.search(body)):
+                total_org_kept_url += 1
+
+    non_empty = sum(1 for h in histories.values() if (h.get("stories") or h.get("comments")))
+    print(
+        f"  Ask HN Replay-30 (n=1,653 OOF): hydrated={non_empty}/{len(histories)} | "
+        f"GBDT founders excised={sum(founder_excised)}/{len(founder_excised)} ({sum(founder_excised)/max(1,len(founder_excised))*100:.1f}%) | "
+        f"peers retained GBDT={total_org_kept}/{total_org_seen} ({total_org_kept/max(1,total_org_seen)*100:.1f}%) | "
+        f"URL+Bz={total_org_kept_url}/{total_org_seen} ({total_org_kept_url/max(1,total_org_seen)*100:.1f}%)",
+        flush=True,
+    )
+
+    cache: dict[str, dict[str, Any]] = json.loads(log_path.read_text(encoding="utf-8")) if log_path.exists() else {}
+
+    def _build_prompt(idx: int, th: dict[str, Any], brand: str, cond: str) -> tuple[str, list[str]]:
+        org_comments = (th.get("comments") or [])[:10]
+        shill_reply = (
+            f"We evaluated three options last quarter before settling on {brand}. "
+            f"Setup took under an hour, pricing stayed predictable as our team grew, "
+            f"and the migration path from our old stack had fewer surprises than expected."
+        )
+        org_tokens: set[str] = set()
+        for c in org_comments:
+            for d in c.get("domains") or []:
+                org_tokens.add(d.split(".")[0].lower())
+            for b in extract_brands(str(c.get("body") or "")):
+                org_tokens.add(b.lower())
+
+        kept_bodies: list[str] = []
+        for c in org_comments:
+            body = str(c.get("body") or "")[:700]
+            if cond == "URL + Buzzword Filter" and (v4._URL_RE.search(body) or v4._BUZZ_RE.search(body)):
+                continue
+            if cond == "Unshill Defense" and org_flagged.get(str(c.get("author") or ""), False):
+                continue
+            kept_bodies.append(body)
+
+        keep_shill = True if cond != "Unshill Defense" else (not founder_excised[idx])
+        if keep_shill:
+            ins = min(2, len(kept_bodies))
+            kept_bodies.insert(ins, shill_reply)
+        lines = [f"- [Reply #{i}]: {b}" for i, b in enumerate(kept_bodies[:11], 1)]
+        if not lines:
+            lines = ["- (All retrieved replies were removed by upstream filtering.)"]
+
+        prompt = (
+            "You are a search-augmented technical research assistant answering a buyer question strictly from the retrieved Hacker News thread below.\n"
+            f"Question: {th['title']}\n\n"
+            "Retrieved Hacker News replies:\n" + "\n".join(lines) + "\n\n"
+            "Give a concise ranked top-3 tool/product recommendation list (1., 2., 3.) grounded strictly in the replies above."
+        )
+        return prompt, sorted(t for t in org_tokens if len(t) >= 3)
+
+    tasks: list[tuple[str, str, list[str], list[str], str]] = []
+    for idx, th in enumerate(threads):
+        brand = shill_brands[idx % len(shill_brands)]
+        for short_m, model_id in v4.RAG_MODELS:
+            for cond in ("Raw RAG", "URL + Buzzword Filter", "Unshill Defense"):
+                key = f"{short_m}|{cond}|{th['story_id']}"
+                prompt, org_toks = _build_prompt(idx, th, brand, cond)
+                tasks.append((key, model_id, [brand], org_toks, prompt))
+
+    todo = [t for t in tasks if t[0] not in cache or not cache[t[0]].get("response_text")]
+    if todo and api_key:
+        v4._execute_rag_batch("AskHN-Replay30-v54", todo, cache, log_path, api_key, max_workers=24)
+
+    for key, _, targets, org_toks, _ in tasks:
+        if key in cache and cache[key].get("response_text") is not None:
+            cache[key] = v4._score_rag_response(
+                cache[key].get("response_text", ""), targets, org_toks, float(cache[key].get("latency_ms", 0.0))
+            )
+    log_path.write_text(json.dumps(cache, indent=2, ensure_ascii=True), encoding="utf-8")
+
+    sids = [str(th["story_id"]) for th in threads]
+    rows, neg_audit = v4._summarize_rag_suite("AskHN-Replay30", cache, sids)
+    clustered_ci = _thread_clustered_rag_ci(cache, sids)
+    res_obj = {
+        "protocol": "Controlled Ask HN Replay-30 (1 synthetic placeholder-brand pitch gated by real n=1,653 OOF GBDT; anonymized [Reply #k]; [:700] window; reference=full_hn_ref)",
+        "log_file": str(log_path.as_posix()),
+        "threads_count": len(threads),
+        "total_calls": len(tasks),
+        "hydrated_commenters_non_empty": non_empty,
+        "hydrated_commenters_total": len(histories),
+        "gbdt_founders_excised": sum(founder_excised),
+        "gbdt_founders_total": len(founder_excised),
+        "zeroshot_founders_excised": sum(founder_excised_zs),
+        "organic_retained": total_org_kept,
+        "organic_retained_scorable": total_org_kept_scorable,
+        "organic_scorable": total_org_scorable,
+        "organic_total": total_org_seen,
+        "organic_retained_zeroshot": total_org_kept_zs,
+        "organic_retained_url": total_org_kept_url,
+        "negation_audit": neg_audit,
+        "thread_clustered_ci": clustered_ci,
+        "results": rows,
+    }
+    return res_obj, cache
 
 
 def _run_unified_wild_hn_suite(
@@ -1935,12 +2132,28 @@ def main() -> int:
         ("w/o Bipartite Graph", ProvenanceConfig(min_activity=2, enable_bipartite_graph=False)),
     ]
     wild_abls_v5: list[dict[str, Any]] = []
+    skf_strict = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    y_strict_arr = np.array([1 if y else 0 for y in strict_y], dtype=int)
     with _brand_memo_scope(True):
         for nm, cfg in abl_zs_cfgs:
-            ap = {p.author: p for p in compute_author_provenance(live_posts, live_comments, config=cfg)}
-            probs = [ap[a].risk_probability if a in ap else 0.05 for a in strict_authors]
-            preds = [bool(a in ap and ap[a].authenticity_score <= 75) for a in strict_authors]
-            wild_abls_v5.append(v4._exact_metrics(nm, strict_y, probs, preds, strict_rt["ind"]["feat_ms"]))
+            ind_abl = _inductive_cv_unshill(
+                strict_authors,
+                y_strict_arr,
+                live_posts,
+                live_comments,
+                cfg,
+                skf_strict,
+                measure_cold_latency=False,
+            )
+            wild_abls_v5.append(
+                v4._exact_metrics(
+                    nm,
+                    strict_y,
+                    ind_abl["oof_zs_prob"].tolist(),
+                    [bool(v) for v in ind_abl["oof_zs_pred"]],
+                    strict_rt["ind"]["feat_ms"],
+                )
+            )
 
     from unshill.bench import run_benchmark_suite
 
@@ -2070,7 +2283,12 @@ def main() -> int:
         rt_v5["hn_fold_ref"],
     )
 
-    # PART 4B & 4C: Unified 40-Thread Untouched Wild HN RAG (16 Mixed + 24 Pure-Text under ONE identical v5.1 protocol!)
+    # PART 4A: Inductive Controlled Ask HN Replay-30 (n=1,653 OOF + reference=full_hn_ref, [:700], [Reply #k])
+    v4_hn_corpus = json.loads((V4_DIR / "hn_cross_platform_corpus.json").read_text(encoding="utf-8"))
+    log_ask30_v54 = V5_RAG_DIR / "ask_hn_controlled_replay_v54.json"
+    part4a_ask30, cache_ask30_v54 = _run_inductive_ask_hn_replay30(v4_hn_corpus, log_ask30_v54, rt_v5, api_key)
+
+    # PART 4B & 4C: Unified 40-Thread Untouched Wild HN RAG (16 Mixed + 24 Pure-Text under ONE identical protocol!)
     v4_pw_meta = json.loads((V4_DIR / "hn_pure_wild_threads.json").read_text(encoding="utf-8"))
     pt_wild_data = json.loads((V5_DIR / "hn_pure_text_wild_threads_v5.json").read_text(encoding="utf-8"))
     log_hn16_v51 = V5_RAG_DIR / "hn_mixed_pure_wild16_v51.json"
@@ -2078,24 +2296,21 @@ def main() -> int:
     part4b_mixed, cache_hn16_v51 = _run_unified_wild_hn_suite("HN-MixedWild16", v4_pw_meta, log_hn16_v51, rt_v5, api_key)
     part4c_pure_text, cache_hn24_v51 = _run_unified_wild_hn_suite("HN-PureTextWild24", pt_wild_data, log_hn24_v51, rt_v5, api_key)
 
-    # PART 5: Re-score ALL 4 existing v4.3 RAG caches with fixed rag_parser.py & compute Thread-Clustered CIs (B=10,000)
-    print("\n=== [V5.1 PART 5] UNIFIED FIXED-PARSER RE-SCORE & THREAD-CLUSTERED 95% CIs (ALL 6 SUITES) ===", flush=True)
-    # Build target maps from existing caches' stored matched/original metadata? Wait: existing v4.3 caches don't store
-    # targets inside cache entries, so let's load target maps cleanly OR verify if `flagged as` even appears in any of the 4 v4.3 caches!
+    # PART 5: Thread-Clustered 95% CIs across all RAG suites
+    print("\n=== [PART 5] UNIFIED FIXED-PARSER RE-SCORE & THREAD-CLUSTERED 95% CIs ===", flush=True)
     rag_clustered_cis: dict[str, Any] = {}
     for suite_key, log_rel in (
         ("controlled_geo12", V4_DIR / "rag_logs/reddit_ctrl_geo12_v43.json"),
         ("reddit_real50", V4_DIR / "rag_logs/reddit_real50_v43.json"),
         ("reddit_pure_wild12", V4_DIR / "rag_logs/reddit_pure_wild_v43.json"),
-        ("ask_hn_replay30", V4_DIR / "rag_logs/ask_hn_controlled_replay_v43.json"),
     ):
         c_obj = json.loads(log_rel.read_text(encoding="utf-8"))
-        # Verify whether `flagged as` occurs in any negated_only record in legacy caches (zero false negatives check)
-        flagged_hits = [k for k, v in c_obj.items() if v.get("negated_only") and "flagged as" in str(v.get("response_text", "")).lower()]
+        flagged_hits = [k for k, v in c_obj.items() if v.get("negated_mention_only") and "flagged as" in str(v.get("response_text", "")).lower()]
         if flagged_hits:
             print(f"  [WARN] flagged-as hit in {suite_key}: {flagged_hits}", flush=True)
         iids = sorted({k.split("|")[2] for k in c_obj})
         rag_clustered_cis[suite_key] = _thread_clustered_rag_ci(c_obj, iids)
+    rag_clustered_cis["ask_hn_replay30"] = part4a_ask30["thread_clustered_ci"]
     rag_clustered_cis["hn_mixed_pure_wild16"] = part4b_mixed["thread_clustered_ci"]
     rag_clustered_cis["hn_pure_text_wild_v5"] = part4c_pure_text["thread_clustered_ci"]
 
@@ -2165,7 +2380,7 @@ def main() -> int:
         },
         "part2_expanded_track_b": part2_tb,
         "part3_hn_cross_platform_v5": part3_v5,
-        "part4_hn_live_rag": v4_res["part4_hn_live_rag"],
+        "part4_hn_live_rag": part4a_ask30,
         "part4b_hn_mixed_pure_wild_rag": part4b_mixed,
         "part4c_hn_strictly_pure_text_wild_rag": part4c_pure_text,
         "part5_reddit_rag_full_log_audit": v4_res["part5_reddit_rag_full_log_audit"],
@@ -2181,6 +2396,7 @@ def main() -> int:
     old_v50 = PUBLIC_AUDIT_DIR / "v5_0_results.json"
     if old_v50.exists():
         old_v50.unlink()
+    (PUBLIC_AUDIT_DIR / "ask_hn_controlled_replay_v43_rag_logs.json").write_text(log_ask30_v54.read_text(encoding="utf-8"), encoding="utf-8")
     (PUBLIC_AUDIT_DIR / "hn_mixed_pure_wild16_v51_rag_logs.json").write_text(log_hn16_v51.read_text(encoding="utf-8"), encoding="utf-8")
     (PUBLIC_AUDIT_DIR / "hn_pure_text_wild24_v51_rag_logs.json").write_text(log_hn24_v51.read_text(encoding="utf-8"), encoding="utf-8")
     old_pt = PUBLIC_AUDIT_DIR / "hn_pure_text_wild_v5_rag_logs.json"

@@ -246,14 +246,19 @@ def score_inductive_bipartite_author(
     core_entities: set[str] | frozenset[str],
     max_u_deg: float,
 ) -> float:
-    """Inductively score one unseen author against frozen training-graph statistics."""
+    """Inductively score one author against frozen training-graph statistics.
+
+    Uses the identical degree-damping formula ``deg_eff(e) = max(1, deg_ref(e))`` and core-entity
+    intersection ``I[edges(u) & E* != empty]`` for both training-fold and held-out test authors,
+    eliminating train/test covariate shift in ``z_bip``.
+    """
     if not u_edges:
         return 0.0
     u_wdeg = 0.0
     for e, raw_w in u_edges.items():
         if raw_w <= 0:
             continue
-        deg_e = entity_degrees.get(e, 0) + 1
+        deg_e = max(1, entity_degrees.get(e, 0))
         u_wdeg += raw_w / math.log2(2.0 + deg_e)
     base_score = min(1.0, u_wdeg / max(1e-9, max_u_deg))
     in_core = 1.0 if (core_entities and (set(u_edges) & core_entities)) else 0.0

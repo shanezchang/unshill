@@ -340,8 +340,8 @@ def _fit_inductive_hn_runtime() -> dict[str, Any]:
         "oof_zs_by_author": {a: bool(ind_hn["oof_zs_pred"][i]) for i, a in enumerate(authors)},
         "full_hn_ref": full_hn_ref,
         "full_hn_gbdt": full_gbdt,
-        "hn_feat_ms_per_author": float(hn_gb_m.get("feature_ms", 19.56)),
-        "hn_gb_clf_ms_per_author": float(hn_gb_m.get("clf_ms", 0.04)),
+        "hn_feat_ms_per_author": float(hn_gb_m.get("feature_ms_per_case", hn_gb_m.get("feature_ms", 20.66))),
+        "hn_gb_clf_ms_per_author": float(hn_gb_m.get("clf_ms_per_case", hn_gb_m.get("clf_ms", 0.006))),
     }
 
 
@@ -672,6 +672,12 @@ def run_part9_strong_baselines_reddit50(api_key: str) -> dict[str, Any]:
     print("  Reddit50 paired p-values:", json.dumps({k: (v["delta_srr_pts"], v["p_srr"]) for k, v in ci["paired_deltas"].items()}), flush=True)
 
     avg_replies = float(np.mean(calls_per_th))
+    v5_snap_r50 = json.loads((V5_DIR / "v5_results.json").read_text(encoding="utf-8"))
+    red_gb_m = next(
+        m for m in v5_snap_r50["part1_unified_track_a"]["strict_regime"]["models"] if m["model"] == "Unshill + GBDT (CV)"
+    )
+    red_e2e_ms = float(red_gb_m["latency_ms_per_case"])
+
     return {
         "threads_count": len(sel_ids),
         "avg_replies_per_thread": round(avg_replies, 2),
@@ -700,7 +706,7 @@ def run_part9_strong_baselines_reddit50(api_key: str) -> dict[str, Any]:
                 "shill_excision_pct": round(un_shill_exc / max(1, shill_tot) * 100.0, 1),
                 "peer_retention_pct": round(un_peer_kept / max(1, peer_tot) * 100.0, 1),
                 "extra_llm_calls_per_thread": 0.0,
-                "filter_cold_ms_per_thread": round(avg_replies * 2.92, 1),
+                "filter_cold_ms_per_thread": round(avg_replies * red_e2e_ms, 1),
                 "filter_indexed_ms_per_thread": 0.4,
             },
         },

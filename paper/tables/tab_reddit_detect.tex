@@ -1,0 +1,35 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.3pt}
+\begin{tabular}{lcccccccccccc}
+\toprule
+ & \multicolumn{5}{c}{\textbf{Track A-Broad ($C_1\ge 3/4$, $n=265$)}} & \multicolumn{4}{c}{\textbf{Track A-Strict ($C_1\wedge C_3$, $n=262$)}} & \multicolumn{3}{c}{\textbf{Aux.\ Track B ($n=470$)}} \\
+\cmidrule(lr){2-6} \cmidrule(lr){7-10} \cmidrule(lr){11-13}
+\textbf{Method} & \textbf{P} & \textbf{R} & \textbf{F1} & \textbf{PR} & \textbf{FPR$\downarrow$} & \textbf{F1} & \textbf{PR} & \textbf{FPR$\downarrow$} & \textbf{E2E ms} & \textbf{MacF1} & \textbf{PR} & \textbf{ROC} \\
+\midrule
+URL-Only Filter & 87.5 & 21.4 & 34.4 & 0.751 & 3.0 & 39.0 & 0.407 & 7.0 & $<$0.01 & 33.9 & 0.623 & 0.528 \\
+Text Buzzword Filter & 57.1 & 6.1 & 11.0 & 0.538 & 4.5 & 6.6 & 0.208 & 5.6 & 0.03 & 29.6 & 0.604 & 0.500 \\
+FRAUDAR (Bipartite Graph) & 50.0 & 5.3 & 9.7 & 0.624 & 5.2 & 14.0 & 0.407 & 2.8 & 2.50 & 28.8 & 0.615 & 0.518 \\
+FRAUDAR (CV-Tuned Thr.) & 65.6 & 46.6 & 54.5 & 0.624 & 23.9 & 40.4 & 0.407 & 14.9 & 2.50 & 37.8 & 0.615 & 0.518 \\
+\unshill{} (Zero-Shot) & 82.8 & 18.3 & 30.0 & 0.692 & 3.7 & 33.8 & 0.436 & 5.6 & 3.04 & 55.8 & 0.675 & 0.600 \\
+\midrule
+TF-IDF + LogReg (CV) & 81.9 & 72.5 & 76.9 & \textbf{0.891} & 15.7 & 33.8 & 0.418 & 5.6 & 0.14 & 57.4 & 0.742 & 0.615 \\
+Dense Neural MLP (CV) & 79.3 & 73.3 & 76.2 & 0.875 & 18.7 & 19.4 & 0.354 & 4.2 & 0.14 & 55.5 & 0.713 & 0.582 \\
+BGE-small + LogReg (CV) & 72.4 & 67.9 & 70.1 & 0.816 & 25.4 & 45.1 & 0.437 & 18.1 & 30.2 & -- & -- & -- \\
+\midrule
+\unshill{} + LogReg (CV) & 81.3 & 66.4 & 73.1 & 0.825 & 14.9 & 59.1 & 0.585 & 15.8 & 3.05 & \textbf{60.9} & 0.749 & 0.670 \\
+\unshill{} + GBDT (CV) & 74.6 & 69.5 & 71.9 & 0.836 & 23.1 & 58.5 & \textbf{0.604} & 5.1 & 3.08 & 58.9 & \textbf{0.757} & \textbf{0.682} \\
+\unshill{} + BGE Fusion (CV) & 81.8 & 75.6 & \textbf{78.6} & 0.887 & 16.4 & \textbf{60.2} & 0.604 & 14.9 & 33.2 & -- & -- & -- \\
+\midrule
+\multicolumn{13}{l}{\textit{Cross-Prevalence Matched Slices: Strict LOFO ($n=278$, 20.9\% pos.)$^\dagger$ and Balanced Track~B ($n=200$, 50.0\% pos.)$^\ddagger$}} \\
+\midrule
+Comment-Only LLM (GPT-5.4m) & 66.9 & 77.1 & 71.6 & 0.835 & 37.3 & 49.1$^\dagger$ & 0.417$^\dagger$ & 30.9$^\dagger$ & 16,591 & -- & -- & -- \\
+Timeline-LLM (GPT-5.4m) & -- & -- & -- & -- & -- & 53.6$^\dagger$ & 0.580$^\dagger$ & 24.5$^\dagger$ & 3,085 & 53.0$^\ddagger$ & 0.591$^\ddagger$ & 0.583$^\ddagger$ \\
+\unshill{} + LogReg (Matched Slice) & -- & -- & -- & -- & -- & \textbf{57.4}$^\dagger$ & \textbf{0.605}$^\dagger$ & 17.7$^\dagger$ & 3.04 & \textbf{63.5}$^\ddagger$ & 0.697$^\ddagger$ & 0.689$^\ddagger$ \\
+\unshill{} + GBDT (Matched Slice) & -- & -- & -- & -- & -- & 55.1$^\dagger$ & 0.578$^\dagger$ & 5.9$^\dagger$ & 3.59 & 54.7$^\ddagger$ & \textbf{0.703}$^\ddagger$ & \textbf{0.702}$^\ddagger$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Inductive \unshill{} leads Reddit stealth detection and symmetric Track~B in 3.08\,ms end-to-end CPU.} All graphs, priors, and vocabularies fit strictly inside each CV fold; best F1, PR-AUC, Macro-F1, and ROC-AUC are bolded per slice. Track~B wipes all bodies symmetrically (dummy 37.7\% Macro-F1). Bottom sub-block separates non-comparable prevalence slices: $^\dagger$Strict LOFO ($n=278$, non-OpenAI $\ge 2/3$) and $^\ddagger$balanced Track~B ($n=200$, 50\% positive; do not compare PR-AUC directly across slices).}
+\label{tab:wild-baselines}
+\end{table*}

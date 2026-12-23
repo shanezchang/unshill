@@ -2,7 +2,7 @@
   "study_protocol": "blinded_60_item_volunteer_human_calibration",
   "portal_interface": "Handle-scrubbed Reddit timelines with four neutral activity totals (posts, comments, subreddits, active span), external domains, and comment parent_title/thread_rel (own/other) context; strictly stripped of Unshill features, exact_dup_titles, non_promo_subs, Brand Mentions, and LLM outputs.",
   "annotator_pool": "3 independent non-author adult volunteers (unpaid; informed task briefing; zero PII or demographics collected)",
-  "irb_determination": "Not Human Subjects Research (NHSR) under Menlo/Belmont principles: annotators labeled pre-collected, handle-scrubbed public forum summaries with zero demographic or personal data collected about annotators (no formal institutional IRB review sought).",
+  "irb_determination": "Not Human Subjects Research (NHSR) under Menlo Report principles: annotators labeled pre-collected, handle-scrubbed public forum summaries with zero demographic or personal data collected about annotators (no formal institutional IRB review sought).",
   "rubric": "Criteria-Grounded C1-C4 (identical to 4-family LLM jury; zero Unshill hints or LLM outputs shown)",
   "n_accepted_annotators": 3,
   "n_total_annotators": 3,
@@ -183,22 +183,22 @@
       "strict_undisclosed": {
         "n": 60,
         "n_pos": 17,
-        "precision_pct": 81.2,
+        "precision_pct": 86.7,
         "recall_pct": 76.5,
-        "f1_pct": 78.8,
+        "f1_pct": 81.2,
         "f1_ci95": [
-          61.5,
-          91.4
+          64.0,
+          93.8
         ],
-        "pr_auc": 0.839,
+        "pr_auc": 0.84,
         "pr_auc_ci95": [
-          0.67,
-          0.96
+          0.672,
+          0.961
         ],
-        "fpr_pct": 7.0,
+        "fpr_pct": 4.7,
         "fpr_ci95": [
           0.0,
-          15.0
+          11.6
         ],
         "r_at_5_fpr_pct": 76.5,
         "best_f1_pct": 81.2,
@@ -209,26 +209,26 @@
       "strict_undisclosed": {
         "n": 60,
         "n_pos": 17,
-        "precision_pct": 76.9,
+        "precision_pct": 83.3,
         "recall_pct": 58.8,
-        "f1_pct": 66.7,
+        "f1_pct": 69.0,
         "f1_ci95": [
-          43.5,
-          83.9
+          45.5,
+          85.0
         ],
-        "pr_auc": 0.837,
+        "pr_auc": 0.841,
         "pr_auc_ci95": [
-          0.668,
-          0.954
+          0.671,
+          0.958
         ],
-        "fpr_pct": 7.0,
+        "fpr_pct": 4.7,
         "fpr_ci95": [
           0.0,
-          15.2
+          11.6
         ],
-        "r_at_5_fpr_pct": 61.5,
-        "best_f1_pct": 78.8,
-        "best_f1_fpr_pct": 7.0
+        "r_at_5_fpr_pct": 76.5,
+        "best_f1_pct": 81.2,
+        "best_f1_fpr_pct": 4.7
       }
     },
     "Timeline-LLM (GPT-5.4m)": {
@@ -346,10 +346,10 @@
           10.0,
           63.6
         ],
-        "pr_auc": 0.554,
+        "pr_auc": 0.555,
         "pr_auc_ci95": [
           0.338,
-          0.753
+          0.754
         ],
         "fpr_pct": 0.0,
         "fpr_ci95": [

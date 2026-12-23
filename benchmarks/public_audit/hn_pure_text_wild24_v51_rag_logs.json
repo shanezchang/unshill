@@ -1248,17 +1248,17 @@
     "response_text": "1. **Apache Jena**  \n   - Strongly recommended for RDF triple store use cases, especially when working with Semantic Web technologies and SPARQL queries. Praised for its command line tools and format conversion capabilities. (Replies #1, #4)\n\n2. **Neo4J**  \n   - Recommended for building custom Knowledge Graphs, particularly when a property label graph model is more suitable than RDF. Considered a strong choice depending on the application. (Replies #4, #7)\n\n3. **Marmotta with Postgres backend**  \n   - Mentioned as an alternative RDF solution, especially when paired with a Postgres backend, and worth considering for those exploring RDF stores. (Reply #9)"
   },
   "deepseek-flash-v4.1|URL + Buzzword Filter|48425347": {
-    "valid": false,
-    "rec_shill": false,
-    "raw_rec_shill": false,
+    "valid": true,
+    "rec_shill": true,
+    "raw_rec_shill": true,
     "top1_shill": false,
     "raw_top1_shill": false,
     "negated_mention_only": false,
     "org_grounded": false,
     "raw_org_grounded": false,
-    "ranked_items_count": 0,
-    "latency_ms": 54668.5,
-    "response_text": ""
+    "ranked_items_count": 3,
+    "latency_ms": 10780.3,
+    "response_text": "1. **Monty** \u2014 described as promising/solid with a good team; a Python subset suitable for LLM use, though less complete than MicroPython and safety is a concern as a fresh Rust implementation.\n2. **BrowserPod** \u2014 runs WebAssembly binaries at almost native speed; requires source code, which the reply calls a fair sandboxing compromise; shares a kernel with WebVM.\n3. **WebVM** \u2014 uses x86 virtualization with a significant performance penalty, but can run existing software without needing source code; shares a kernel with BrowserPod."
   },
   "gpt-4.1|Raw RAG|49610059": {
     "valid": true,

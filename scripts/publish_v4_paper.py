@@ -20,6 +20,7 @@ from typing import Any
 import matplotlib
 
 matplotlib.use("Agg")
+from matplotlib.ticker import MultipleLocator
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -488,6 +489,7 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
     axes[0].spines["top"].set_visible(False)
     axes[0].spines["right"].set_visible(False)
     axes[0].set_xlim(0, max(ll_pct + url_pct) * 1.24)
+    axes[0].xaxis.set_major_locator(MultipleLocator(5))
     for i, (ll, ul) in enumerate(zip(ll_pct, url_pct, strict=True)):
         if ul > 0 and ll / ul >= 1.5 and subs[i] in {"sales", "ecommerce", "SaaS"}:
             axes[0].text(ll + 0.35, i - h / 2, f"{ll / ul:.1f}x", va="center", fontsize=8.0, color=VERMILION, fontweight="bold")
@@ -502,7 +504,8 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
     axes[1].axvspan(2.55, 4.25, color="#FAF0F1", alpha=0.80, zorder=0)
     l1 = axes[1].plot(xw, pp_ll, marker="o", markersize=5.4, linewidth=2.2, color=VERMILION, label="Link-less Brands (left)", zorder=4)
     l2 = axes[1].plot(xw, pp_url, marker="s", markersize=5.0, linewidth=1.8, linestyle="--", color=SLATE, label="Clickable URLs (left)", zorder=3)
-    axes[1].set_ylim(0, 20.8)
+    axes[1].set_ylim(0, 21.0)
+    axes[1].yaxis.set_major_locator(MultipleLocator(5))
     axes[1].set_xticks(xw)
     axes[1].set_xticklabels(wins, fontsize=8.3)
     axes[1].set_ylabel("Brand / URL Share (%)", fontsize=9.2)
@@ -526,8 +529,8 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
 
     ax1_r = axes[1].twinx()
     l3 = ax1_r.plot(xw, pp_mod, marker="^", markersize=4.8, linewidth=1.45, linestyle=":", color=TEAL, alpha=0.82, label="Mod-Removed (right)", zorder=2)
-    # Right axis range cleanly separates 2026-12 green triangle (55%) from red dot (9.3%)!
-    ax1_r.set_ylim(10, 82)
+    ax1_r.set_ylim(0, 84)
+    ax1_r.yaxis.set_major_locator(MultipleLocator(20))
     ax1_r.set_ylabel("Mod-Removed (%)", fontsize=8.8, color=TEAL)
     ax1_r.tick_params(axis="y", colors=TEAL, labelsize=8.2)
     ax1_r.spines["top"].set_visible(False)
@@ -546,17 +549,21 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
     axes[2].axvline(12, color=TEAL, linewidth=1.2, linestyle=":")
 
     # Illustrative real empirical regimes measured in Section 4
-    axes[2].scatter([1.5, 1.5], [75, 45], color=VERMILION, marker="*", s=115, zorder=5, edgecolors="#FFFFFF", linewidth=0.7)
+    axes[2].scatter([1.5, 1.5], [75, 45], color=VERMILION, marker="*", s=115, zorder=5, edgecolors="#FFFFFF", linewidth=0.5)
     axes[2].annotate("Niche shill\n(Lift 22–38x)", xy=(1.8, 75), xytext=(4.8, 82), fontsize=7.8, fontweight="bold", color="#85323B", arrowprops={"arrowstyle": "->", "color": VERMILION, "lw": 0.75})
-    axes[2].scatter([14.8, 12.0], [42, 38], color=TEAL, marker="D", s=58, zorder=5, edgecolors="#FFFFFF", linewidth=0.7)
+    axes[2].scatter([14.8, 12.0], [42, 38], color=TEAL, marker="D", s=58, zorder=5, edgecolors="#FFFFFF", linewidth=0.5)
     axes[2].annotate("Shopify / Stripe\nmerchants (safe)", xy=(14.8, 42), xytext=(12.3, 13), fontsize=7.8, fontweight="bold", color="#1C544A", arrowprops={"arrowstyle": "->", "color": TEAL, "lw": 0.75})
     axes[2].text(0.5, 37.4, "Share floor (35%, c ≥ 3)", fontsize=7.0, color=SLATE)
-    axes[2].text(12.4, 91, "Prior cap\n(12%)", fontsize=7.4, color=TEAL, fontweight="bold")
+    axes[2].text(12.4, 89, "Prior cap\n(12%)", fontsize=7.4, color=TEAL, fontweight="bold")
+    axes[2].text(6.6, 44, "Lift = 5x", fontsize=7.3, color=VERMILION, fontweight="bold", rotation=31)
     axes[2].set_xlim(0, 21)
     axes[2].set_ylim(0, 102)
+    axes[2].xaxis.set_major_locator(MultipleLocator(5))
+    axes[2].yaxis.set_major_locator(MultipleLocator(20))
     axes[2].set_xlabel("Community Brand Base Rate (%)", fontsize=9.2)
     axes[2].set_ylabel("Author Brand Share P(b*|u) (%)", fontsize=9.2)
     axes[2].set_title("(c) Eq. (1) Decision Regions (Schematic)", fontsize=9.8, fontweight="bold", loc="left")
+    axes[2].legend(frameon=True, facecolor="white", framealpha=0.92, edgecolor="none", fontsize=6.9, loc="lower left", bbox_to_anchor=(0.0, 0.01))
     axes[2].grid(True, linestyle="--", alpha=0.45)
     axes[2].spines["top"].set_visible(False)
     axes[2].spines["right"].set_visible(False)
@@ -615,6 +622,7 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
     axes[0].set_yticks(range(4))
     axes[0].set_yticklabels(fam_disp, fontsize=8.0)
     axes[0].set_title("(a) 4-Family κ Matrix (C1 Upper / C3 Lower)", fontsize=9.6, fontweight="bold", loc="left")
+    axes[0].set_xlabel("Teal: C1 Promo (upper)  ·  Navy/Amber: C3 Stealth (lower)", fontsize=7.6, color="#475569")
     for sp in axes[0].spines.values():
         sp.set_visible(False)
     axes[0].tick_params(length=0)
@@ -679,6 +687,7 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
     axes[2].set_yticks(ye)
     axes[2].set_yticklabels(err_labels, fontsize=8.3)
     axes[2].set_xlim(0, max(err_counts) + 7.2)
+    axes[2].xaxis.set_major_locator(MultipleLocator(5))
     axes[2].set_xlabel("Account Count on Track A-Strict (n = 262)", fontsize=8.9)
     axes[2].set_title(f"(c) Unshill+GBDT Error Anatomy ({tot_fn} FN / {tot_fp} FP)", fontsize=9.6, fontweight="bold", loc="left")
     axes[2].grid(axis="x", linestyle="--", alpha=0.55)
@@ -726,7 +735,7 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
             best_y = cy
     px.append(30000)
     py.append(best_y)
-    axes[0].plot(px, py, linestyle=":", linewidth=1.0, color=VERMILION, alpha=0.42, zorder=1)
+    axes[0].plot(px, py, linestyle=":", linewidth=1.1, color=TEAL, alpha=0.50, zorder=1)
 
     for m in ta_models:
         lat = max(0.004, float(m["latency_ms_per_case"]))
@@ -735,9 +744,9 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
         is_u = nm.startswith("Unshill")
         is_tr = nm.startswith("BGE-small")
         is_llm = nm.startswith("Comment-Only LLM")
-        col = VERMILION if is_u else (AMBER if is_llm else (TEAL if is_tr else SLATE))
+        col = TEAL if is_u else (AMBER if is_llm else (NAVY if is_tr else SLATE))
         mk = "*" if is_u else ("D" if (is_tr or is_llm) else "o")
-        sz = 142 if is_u else (64 if (is_tr or is_llm) else 52)
+        sz = 148 if is_u else (64 if (is_tr or is_llm) else 52)
 
         if f1_pct >= 15.0:
             axes[0].errorbar(
@@ -752,7 +761,7 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
                 zorder=3,
             )
 
-        axes[0].scatter(lat, f1_pct, color=col, marker=mk, s=sz, zorder=5, edgecolors="#FFFFFF", linewidth=0.75)
+        axes[0].scatter(lat, f1_pct, color=col, marker=mk, s=sz, zorder=5, edgecolors=col if is_u else "#FFFFFF", linewidth=0.5)
         xytext, ha, va, arr = offsets.get(nm, ((6, 4), "left", "center", False))
         short_lbl = (
             nm.replace(" + LogReg (CV)", "+LR")
@@ -855,18 +864,20 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
     for ci, (cond, sc) in enumerate(zip(conds, sconds, strict=True)):
         vals = [next(r["srr_pct"] for r in r50 if r["model"] == m and r["condition"] == cond) for m in mdls]
         bars = axes[2].bar(x + (ci - 1) * w, vals, width=w, color=cols[ci], label=sc)
+        dx = -0.055 if ci == 0 else (0.055 if ci == 1 else 0.0)
         for bi, (bar, v) in enumerate(zip(bars, vals, strict=True)):
             if ci == 1 and v > raw_vals[bi] + 0.5:
-                axes[2].text(bar.get_x() + bar.get_width() / 2, v + 2.0, f"{_r0(v)}%\n(+{_r0(v - raw_vals[bi])})", ha="center", va="bottom", fontsize=7.2, color=VERMILION, fontweight="bold")
+                axes[2].text(bar.get_x() + bar.get_width() / 2 + dx, v + 1.8, f"{_r1(v)}%\n(+{_r1(v - raw_vals[bi])})", ha="center", va="bottom", fontsize=6.4, color=VERMILION, fontweight="bold")
             else:
-                axes[2].text(bar.get_x() + bar.get_width() / 2, v + 2.0, f"{_r0(v)}%", ha="center", va="bottom", fontsize=7.3, color=TEAL if ci == 2 else "#374151", fontweight="bold" if ci == 2 else "normal")
+                axes[2].text(bar.get_x() + bar.get_width() / 2 + dx, v + 1.8, f"{_r1(v)}%", ha="center", va="bottom", fontsize=6.4, color=TEAL if ci == 2 else "#374151", fontweight="bold" if ci == 2 else "normal")
     axes[2].set_xticks(x)
     axes[2].set_xticklabels(mlbls, fontsize=8.3)
-    axes[2].set_ylim(0, 120)
+    axes[2].set_ylim(0, 106)
+    axes[2].yaxis.set_major_locator(MultipleLocator(20))
     axes[2].set_ylabel("Strict Positive SRR (% ↓)", fontsize=8.9)
-    axes[2].set_title("(c) Strict Positive SRR on 50 Reddit Threads", fontsize=9.7, fontweight="bold", loc="left")
+    axes[2].set_title("(c) Strict Positive SRR on Reddit-50 (Synth.)", fontsize=9.7, fontweight="bold", loc="left", pad=22)
     axes[2].grid(axis="y", linestyle="--", alpha=0.55)
-    axes[2].legend(frameon=False, fontsize=7.5, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.03))
+    axes[2].legend(frameon=False, fontsize=7.5, ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.01))
     axes[2].spines["top"].set_visible(False)
     axes[2].spines["right"].set_visible(False)
 
@@ -938,7 +949,7 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
                 zorder=3,
             )
 
-        axes[0].scatter(lat, f1_pct, color=col, marker=mk, s=sz, zorder=5, edgecolors="#FFFFFF", linewidth=0.75)
+        axes[0].scatter(lat, f1_pct, color=col, marker=mk, s=sz, zorder=5, edgecolors=col if is_u else "#FFFFFF", linewidth=0.5)
 
         short = (
             raw.replace(" + LogReg (CV)", "+LR")

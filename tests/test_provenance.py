@@ -431,3 +431,155 @@ def test_direct_claim_object_binding_handles_capitalized_verbs_and_optional_plat
     assert hf_native.undisclosed_self_promo_hits == 1
     assert should_quarantine_comment(hf_native, "Give Tangled a look for git hosting.") is True
     assert should_quarantine_comment(hf_native, "Postgres vacuum tuning helps a lot.") is False
+
+
+def test_proposition_1_unrounded_float_boundary_c36_n103() -> None:
+    """Exact unrounded comparison keeps z_lift=0 and z_dom=0 at c=36, n_u=103 (36/103 < 0.35)."""
+    from unshill.analysis.graph_scorer import compute_js_divergence
+
+    def _make_brand_comments(c: int, n_total: int) -> list[CommentRecord]:
+        rows: list[CommentRecord] = []
+        for i in range(n_total):
+            body = "We moved our outbound workflow to Smartlead last month." if i < c else "General unit economics note."
+            rows.append(
+                CommentRecord(
+                    id=f"bc_{i}",
+                    link_id=f"t3_bc_{i}",
+                    parent_id=f"t3_bc_{i}",
+                    subreddit="SaaS",
+                    author="edge_pusher",
+                    body=body,
+                    created_utc=1_700_000_000 + i * 3600,
+                    domains=[],
+                )
+            )
+        return rows
+
+    # Empty reference simulates a realistic background corpus where Smartlead has low base rate (0.015 fallback)
+    bg_ref = fit_provenance_reference([], [])
+    # At c=36, theta_b=0.35: floor(36/0.35)+1 = 103 -> 36/103 = 0.349514... < 0.35 (must NOT fire!)
+    p103 = compute_author_provenance(
+        [], _make_brand_comments(36, 103), config=ProvenanceConfig(min_activity=2), reference=bg_ref
+    )[0]
+    assert p103.feature_vector["z_brand_lift"] == 0.0
+
+    # At c=36, n_u=102 -> 36/102 = 0.352941... >= 0.35 (MUST fire!)
+    p102 = compute_author_provenance(
+        [], _make_brand_comments(36, 102), config=ProvenanceConfig(min_activity=2), reference=bg_ref
+    )[0]
+    assert p102.feature_vector["z_brand_lift"] > 0.0
+
+    # Same unrounded boundary for domain concentration (z_domain_conc)
+    def _make_dom_comments(c: int, n_total: int) -> list[CommentRecord]:
+        return [
+            CommentRecord(
+                id=f"dc_{i}",
+                link_id=f"t3_dc_{i}",
+                parent_id=f"t3_dc_{i}",
+                subreddit="SaaS",
+                author="dom_pusher",
+                body="Try acmewidget.io for this." if i < c else "General SaaS note.",
+                created_utc=1_700_000_000 + i * 3600,
+                domains=["acmewidget.io"] if i < c else [],
+            )
+            for i in range(n_total)
+        ]
+
+    d103 = compute_author_provenance([], _make_dom_comments(36, 103), config=ProvenanceConfig(min_activity=2))[0]
+    assert d103.feature_vector["z_domain_conc"] == 0.0
+    d102 = compute_author_provenance([], _make_dom_comments(36, 102), config=ProvenanceConfig(min_activity=2))[0]
+    assert d102.feature_vector["z_domain_conc"] > 0.0
+
+    # Proposition 1 spillover boundary: H=9..10 balanced early hobby subs, alpha=0.20 recent spillover
+    early_h9 = {f"hobby_{i}": 10.0 for i in range(9)}
+    recent_h9 = {"saas": 80.0, "hobby_0": 20.0}
+    js_h9 = compute_js_divergence(early_h9, recent_h9)
+    assert abs(js_h9 - 0.8537) <= 0.0005 and js_h9 >= 0.85
+
+    early = {f"hobby_{i}": 10.0 for i in range(10)}
+    for m_spill, expected_js, should_fire in (
+        (1, 0.8623, True),
+        (2, 0.8000, False),
+        (5, 0.6979, False),
+        (10, 0.6100, False),
+    ):
+        recent = {"saas": 80.0}
+        for i in range(m_spill):
+            recent[f"hobby_{i}"] = 20.0 / m_spill
+        js = compute_js_divergence(early, recent)
+        assert abs(js - expected_js) <= 0.0005, f"m={m_spill}: got {js}, expected ~{expected_js}"
+        assert (js >= 0.85) is should_fire
+
+
+def test_proposition_1_k1_non_promo_damping_and_zero_shot_quarantine_threshold() -> None:
+    """Adding k=1 non-promo post triggers lambda_u=0.45 and prevents single-feature zero-shot quarantine (>75)."""
+    from unshill.analysis.graph_scorer import compute_log_odds_trust
+
+    # Single-feature zero-shot ceilings under k >= 1 non-promo damping (z_iso = z_burst = 0, lambda_u = 0.45):
+    trust_lift_only, _ = compute_log_odds_trust({"z_brand_lift": 0.45})
+    trust_dom_only, _ = compute_log_odds_trust({"z_domain_conc": 0.45})
+    assert trust_lift_only == 85 and trust_lift_only > 75
+    assert trust_dom_only == 83 and trust_dom_only > 75
+
+    # End-to-end verification: 10 link-less Smartlead comments in r/SaaS + 1 benign comment in r/selfhosted (k=1)
+    comments = [
+        CommentRecord(
+            id=f"s_{i}",
+            link_id=f"t3_s_{i}",
+            parent_id=f"t3_s_{i}",
+            subreddit="SaaS",
+            author="k1_evader",
+            body=f"Unique phrasing {i}: our team switched to Smartlead for outbound.",
+            created_utc=1_700_000_000 + i * 86_400,
+            domains=[],
+        )
+        for i in range(10)
+    ] + [
+        CommentRecord(
+            id="h_0",
+            link_id="t3_h_0",
+            parent_id="t3_h_0",
+            subreddit="selfhosted",
+            author="k1_evader",
+            body="Docker compose works cleanly for local Postgres backups.",
+            created_utc=1_700_900_000,
+            domains=[],
+        )
+    ]
+    prof = compute_author_provenance([], comments, config=ProvenanceConfig(min_activity=2))[0]
+    assert prof.non_promo_subreddits == 1
+    assert prof.feature_vector["z_brand_lift"] > 0.0
+    assert prof.feature_vector["z_brand_lift"] <= 0.45
+    assert prof.feature_vector["z_promo_iso"] == 0.0
+    assert prof.feature_vector["z_broadcast_burst"] == 0.0
+    assert prof.authenticity_score >= 85  # Bypasses standalone zero-shot <=75 without co-activating invariants
+
+    # Co-activation with z_self (1 undisclosed hit -> 0.6321) or bipartite core (z_bip=1.0) crosses <=75;
+    # non-core authors (z_bip <= 0.45) remain > 75.
+    trust_noncore_dom, _ = compute_log_odds_trust({"z_domain_conc": 0.45, "z_bipartite": 0.45})
+    trust_coactive, _ = compute_log_odds_trust({"z_brand_lift": 0.45, "z_self_claim": 0.6321})
+    trust_bip_lift, _ = compute_log_odds_trust({"z_brand_lift": 0.45, "z_bipartite": 1.0})
+    trust_bip_dom, _ = compute_log_odds_trust({"z_domain_conc": 0.45, "z_bipartite": 1.0})
+    assert trust_noncore_dom == 79 and trust_noncore_dom > 75
+    assert trust_coactive <= 75
+    assert trust_bip_lift == 74 and trust_bip_lift <= 75
+    assert trust_bip_dom == 72 and trust_bip_dom <= 75
+
+
+def test_unified_inductive_z_bip_matches_between_train_and_test_scoring() -> None:
+    """Scoring a training author with reference=ref uses the exact same inductive formula as held-out authors."""
+    from unshill.analysis.graph_scorer import (
+        fit_bipartite_reference,
+        score_inductive_bipartite_author,
+    )
+
+    tr_w = {
+        "u1": {"dom:acme.io": 2.0, "dom:beta.io": 1.5},
+        "u2": {"dom:acme.io": 2.0, "dom:beta.io": 1.5},
+        "u3": {"dom:gamma.io": 0.8},
+    }
+    e_deg, core_e, max_u_deg, _ = fit_bipartite_reference(tr_w)
+    # Identical edge profile gets bit-identical score whether seen in training or scored inductively
+    s_u1 = score_inductive_bipartite_author(tr_w["u1"], e_deg, core_e, max_u_deg)
+    s_clone = score_inductive_bipartite_author(dict(tr_w["u1"]), e_deg, core_e, max_u_deg)
+    assert s_u1 == s_clone and s_u1 > 0.55

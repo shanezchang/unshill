@@ -5,6 +5,8 @@ from __future__ import annotations
 import pathlib
 import re
 
+import pytest
+
 _CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3000-\u303f\uff00-\uffef]")
 _SKIP_DIRS = {".git", ".venv", ".pytest_cache", ".ruff_cache", "__pycache__", "data", "outputs"}
 _TEXT_EXTS = {
@@ -42,6 +44,8 @@ def test_repository_is_strictly_english_only() -> None:
 def test_latex_manuscript_integrity() -> None:
     root = pathlib.Path(__file__).resolve().parents[1]
     paper_dir = root / "paper"
+    if not (paper_dir / "main.tex").exists():
+        pytest.skip("Manuscript LaTeX source omitted from anonymous code artifact")
     assert (paper_dir / "main.tex").exists()
 
     bib_text = (paper_dir / "references.bib").read_text(encoding="utf-8")
@@ -88,6 +92,8 @@ def test_paper_prose_anti_ai_hygiene() -> None:
     """Enforce concise academic register and ban common AI-slop prose tells."""
     root = pathlib.Path(__file__).resolve().parents[1]
     paper_dir = root / "paper"
+    if not (paper_dir / "sections").exists():
+        pytest.skip("Manuscript LaTeX source omitted from anonymous code artifact")
     prose_groups: list[tuple[str, list[pathlib.Path]]] = [
         (
             "preprint",
