@@ -1,36 +1,30 @@
 \section{In-the-Wild Empirical Audit (RQ1)}
 \label{sec:audit}
 
-Before designing a defense, we measure how far undisclosed promotion has moved off external links in live buyer communities and identify the false-positive traps that break naive frequency counters.
+Before designing a defense, we measure how far commercial mentions moved off outbound links in live buyer communities and what false-positive traps break naive counters.
 
 \paragraph{Multi-Year Cross-Platform Corpus.}
-We paired a 17,973-item Reddit corpus containing 10,538 posts and 7,435 nested comments across 1,369 subreddits with a zero-LLM Hacker News cohort scanning 2,650 commercial \texttt{Show HN} founders and 35 \texttt{Ask HN} buyer threads (1,653 hydrated accounts spanning 146,349 public stories and comments; Section~\ref{sec:exp-hn}).
-Reddit records separate three isolated streams to eliminate collection-source shortcuts.
-
-First, pre-halt exploratory PullPush archival slices (2024--2026) preserve independent moderator removal flags \citep{baumgartner2020pushshift} across eight commercial subreddits (\texttt{r/SaaS}, \texttt{r/startups}, \texttt{r/ecommerce}, \texttt{r/SideProject}, \texttt{r/sales}, \texttt{r/Entrepreneur}, \texttt{r/microsaas}, \texttt{r/marketing}) plus technical controls (\texttt{r/webdev}, \texttt{r/selfhosted}).
-Five core archival windows (\texttt{2024-06} through \texttt{2026-12}; $n=3{,}663$ commercial posts) track temporal drift, while six intermediate windows expand Track~B to 5,096 archival posts.
-Second, live nested comment trees span those eight commercial subreddits and four organic controls (\texttt{r/selfhosted}, \texttt{r/webdev}, \texttt{r/smallbusiness}, \texttt{r/PKMS}).
-Third, uniform cross-Reddit submission histories (\texttt{/reddit/user/posts}, +3,387 historical posts across 1,349 communities) cover 400 active commenters symmetrically; ordinary usernames and small vendor domains receive salted hashes in public exports.
+We pair a 17,973-item Reddit corpus (10,538 posts, 7,435 comments across 1,369 subreddits; collected before halting Reddit scraping out of respect for platform policy; Section~\ref{sec:ethics}) with a zero-LLM HN cohort scanning 2,650 \texttt{Show HN} founders and 35 \texttt{Ask HN} buyer threads (yielding 620 non-founder organic peers; 1,653 hydrated accounts, 146,349 items; Section~\ref{sec:exp-hn}).
+Three isolated Reddit streams prevent collection-source shortcuts.
+First, PullPush archival slices (2024--2026) preserve removal flags \citep{baumgartner2020pushshift} across eight commercial boards (\texttt{r/SaaS}, \texttt{r/startups}, \texttt{r/ecommerce}, \texttt{r/SideProject}, \texttt{r/sales}, \texttt{r/Entrepreneur}, \texttt{r/microsaas}, \texttt{r/marketing}) and two controls (\texttt{r/webdev}, \texttt{r/selfhosted}), covering five uniform drift windows ($n=3{,}663$ non-deleted-author commercial posts; $3{,}788$ raw including \texttt{[deleted]} authors) plus six intermediate windows expanding our moderation archive (5,096 posts; Section~\ref{sec:exp-audit}).
+Second, live nested reply trees (2,055 posts, 7,435 comments) add \texttt{r/smallbusiness}, \texttt{r/PKMS}, and four technical controls.
+Third, uniform submission histories (\texttt{/reddit/user/posts}, +3,387 posts across 1,349 boards) cover 400 active commenters symmetrically, of whom 287 meet the $\ge 2$-item, $\ge 1$-comment threshold for stealth-detection evaluation (Section~\ref{sec:exp-detect}).
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig3_wild_empirical.pdf}
-\caption{\textbf{Link-less brand mentions overtook outbound URLs in moderated Reddit buyer communities by 2026.} \textbf{(a)} Link-less mentions outnumber URLs 7.0$\times$ in \texttt{r/sales}, 4.8$\times$ in \texttt{r/ecommerce}, and 1.6$\times$ in \texttt{r/SaaS}. \textbf{(b)} Across five uniform pre-halt PullPush slices ($n=3{,}663$), URLs fell 47.5\% (15.4\% $\to$ 8.1\%) while link-less brands rose 31.9\% (7.1\% $\to$ 9.3\%) amid 41.4\%--70.1\% removals. \textbf{(c)} Eq.~\eqref{eq:lift} schematic: community base-rate lift shields high-prior platform merchants while isolating low-prior niche advocacy ($c \ge 3$, $\lift \ge 5\times$).}
+\caption{\textbf{Outbound URLs fell while link-less brands rose across moderated Reddit boards (2024--2026).} \textbf{(a)} Link-less brands outnumber URLs 7.0$\times$ in \texttt{r/sales}, 4.8$\times$ in \texttt{r/ecommerce} ($>14\%$ organic Shopify chatter), and 1.6$\times$ in \texttt{r/SaaS}. \textbf{(b)} Across five uniform PullPush slices ($n=3{,}663$ non-deleted-author posts), indexed URLs fell 47.5\% (15.4\%$\to$8.1\%) while brands rose 31.9\% (7.1\%$\to$9.3\%) amid 41.4\%--70.1\% removals. \textbf{(c)} Community-prior lift shields high-prior platforms while isolating niche advocacy ($c \ge 3$, $\lift \ge 5\times$; Section~\ref{sec:framework}).}
 \label{fig:wild-empirical}
 \end{figure*}
 
-\paragraph{Finding 1: The 2024--2026 Link-less Crossover.}
-Restricting longitudinal analysis to the five homogeneous archival slices ($n=3{,}663$ commercial posts) prevents live-versus-archival sampling drift (Figure~\ref{fig:wild-empirical}b) amid elevated moderator removals (41.4\%--70.1\%; \citealp{jhaver2019automoderator}).
-Over this period, commercial posts carrying clickable external URLs dropped 47.5\%, moving from 15.4\% in \texttt{2024-06} through 13.1\% (\texttt{2025-01}), 11.2\% (\texttt{2025-09}), and 5.9\% (\texttt{2026-06}) to 8.1\% in \texttt{2026-12}.
-Plain-text link-less brand mentions rose 31.9\% from 7.1\% to 9.3\% and exceeded outbound URLs in both 2026 indexed windows.
-
-Restricting those windows strictly to \emph{surviving} non-removed commercial posts ($n=1{,}795$ across the eight commercial boards; $n=1{,}853$ including the two control boards) confirms the same directional shift without survival-bias conflation.
-Surviving commercial URLs fell from 24.1\% to 15.4\% while surviving link-less brands rose from 10.5\% to 12.3\% (brand-to-URL ratio $0.44\times \to 1.11\times$ in \texttt{2026-06} amid 70.6\% removals and $0.80\times$ in \texttt{2026-12}; independent 2026 live slices show 10.3\%--11.1\% brands vs.\ 4.4\%--8.5\% URLs).
-Moderated buyer communities carry 7.0$\times$ (\texttt{r/sales}: 2.2\% vs.\ 0.3\%), 4.8$\times$ (\texttt{r/ecommerce}: 16.3\% vs.\ 3.4\%), and 1.6$\times$ (\texttt{r/SaaS}: 9.8\% vs.\ 6.1\%) more link-less mentions than URLs (Figure~\ref{fig:wild-empirical}a).
-By contrast, on link-tolerant Hacker News only 23.3\% (562/2,416) of undisclosed cross-thread pitches omit explicit \texttt{http(s)://} URLs (9.3\% bare domains and 14.0\% pure-text brands; Section~\ref{sec:exp-hn}).
+\paragraph{Finding 1: The 2024--2026 Shift Off Outbound URLs.}
+Across five homogeneous non-deleted-author slices ($n=3{,}663$; 41.4\%--70.1\% removals; \citealp{jhaver2019automoderator}; Figure~\ref{fig:wild-empirical}b), indexed external URLs fell 47.5\% (15.4\% in \texttt{2024-06} $\to$ 13.1\% $\to$ 11.2\% $\to$ 5.9\% $\to$ 8.1\% in \texttt{2026-12}) while link-less brands rose 31.9\% (7.1\% $\to$ 9.3\%), exceeding URLs in both 2026 indexed windows.
+Because 98.7\% of removed Reddit posts lose their bodies (Section~\ref{sec:exp-audit}), indexed counts amplify URL loss; we therefore verify strictly on \emph{surviving} non-removed commercial posts ($n=1{,}795$ of 3,788 raw commercial posts, where raw removals ranged 43.3\%--70.6\% including \texttt{[deleted]} authors).
+Without body-wipe confounding, surviving URLs still dropped 36.0\% (24.1\% $\to$ 15.4\%) while link-less brands rose (10.5\% $\to$ 12.3\%), lifting the brand-to-URL ratio from $0.44\times$ (\texttt{2024-06}) to $1.11\times$ (\texttt{2026-06}) and $0.80\times$ (\texttt{2026-12}); separate 2026 live reply trees show 10.3\%--11.1\% brands vs.\ 4.4\%--8.5\% URLs.
+Moderated buyer boards carry 7.0$\times$ (\texttt{r/sales}: 2.2\% vs.\ 0.3\%), 4.8$\times$ (\texttt{r/ecommerce}: 16.3\% vs.\ 3.4\%, driven mainly by $>14.0\%$ organic Shopify chatter), and 1.6$\times$ (\texttt{r/SaaS}: 9.8\% vs.\ 6.1\%) more indexed link-less brands than URLs (Figure~\ref{fig:wild-empirical}a).
+Even on link-tolerant HN, 23.3\% (562/2,416) of undisclosed pitches omit explicit URLs (9.3\% bare domains, 14.0\% pure-text; Section~\ref{sec:exp-hn}), enough to trigger URL-filter backfire in RAG.
 
 \paragraph{Finding 2: Undisclosed Founders and Base-Rate Traps.}
-Joining live Reddit comments with uniform cross-Reddit timelines surfaced 17 real undisclosed self-promoters who had launched on founder boards (``I built $X$'') before recommending $X$ without disclosure in third-party buyer threads.
-The same join identified 5 aged-account temporal pivots ($\jsdiv \ge 0.85$) and 120 loyal multi-community enthusiasts active across $\ge 3$ non-promotional subreddits over $\ge 90$ days.
-False-positive inspection exposed two traps for naive counters: \texttt{r/ecommerce} merchants routinely discuss Shopify (community base rate $>14.0\%$), which requires community-prior lift capping (Figure~\ref{fig:wild-empirical}c), and stack phrases (``I built an app on Shopify'') trigger spurious ownership flags without direct-object syntactic binding.
-These findings establish three concrete requirements for our defense: score cross-thread histories rather than isolated URLs, bind ownership claims syntactically to reject stack chatter, and calibrate brand frequency against community base rates.
+Joining live Reddit comments with uniform timelines exposed 17 undisclosed founders who launched on founder boards (``I built $X$'') before pitching $X$ silently in buyer threads, 5 aged-account pivots (Jensen--Shannon divergence $\ge 0.85$; Section~\ref{sec:framework}), and 120 loyal enthusiasts across $\ge 3$ hobby boards over $\ge 90$ days.
+False-positive audits revealed two traps: \texttt{r/ecommerce} merchants routinely cite Shopify (base rate $>14.0\%$), requiring community-prior lift capping (Figure~\ref{fig:wild-empirical}c), while stack phrases (``built an app on Shopify'') trigger spurious ownership without direct-object syntactic binding.
+We thus score cross-thread histories rather than URLs, bind ownership syntactically, and calibrate brand frequency against community base rates.

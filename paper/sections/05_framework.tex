@@ -1,9 +1,7 @@
 \section{The \unshill{} Provenance Defense}
 \label{sec:framework}
 
-Guided by these empirical requirements, \unshill{} operates as a deterministic, three-stage, zero-LLM upstream provenance gate (Figure~\ref{fig:pipeline}).
-Every trust score decomposes into inspectable behavioral, ownership-claim, graph, and temporal invariants rather than opaque classifier weights.
-In empirical ablations (Section~\ref{sec:exp-ablation}), cross-thread domain concentration, community isolation, posting cadence, and syntactic ownership binding carry primary detection power against in-thread link-less pitches, whereas base-rate lift, hub-damped bipartite peeling, and temporal regime-shift invariants act as targeted guards against high-prior platform false positives, coordinated rings, and aged-account pivots.
+Guided by these empirical requirements, \unshill{} operates as a deterministic, three-stage, zero-LLM-inference upstream provenance gate (Figure~\ref{fig:pipeline}): Stage~1 extracts link-less entities and syntactic ownership claims into $\graph$, Stage~2 computes 11 inspectable invariants (10 active when $z_{\mathrm{mod}}=0$, plus 7 continuous summaries for supervised calibration), and Stage~3 prunes quarantined replies via account-level or comment-scoped gating before unmodified RAG synthesis.
 
 \begin{figure*}[t]
 \centering
@@ -37,7 +35,7 @@ For every link-less brand $b$ mentioned by $u$ with exact author share $P(b \mid
 \lift(u, b) = \frac{P(b \mid u)}{\max\!\big(0.02,\; \bar{P}(b \mid S_u)\big)}.
 \label{eq:lift}
 \end{equation}
-Domain concentration computes $z_{\mathrm{dom}}(u) = \lambda_u \min(1, P(d^* \mid u))$ when a single external domain (counted across all external hosts, whereas $z_{\mathrm{self}}$ and $z_{\mathrm{js}}$ exclude hub hosts) satisfies $c \ge 3$ and exact unrounded share $P(d^* \mid u) \ge 0.35$, damped by $\lambda_u = 0.45$ when non-promotional history exists and the non-promo guard is enabled ($\lambda_u = 1.0$ otherwise).
+Domain concentration computes $z_{\mathrm{dom}}(u) = \lambda_u \min(1, P(d^* \mid u))$ when a single external domain (counted across all external hosts so repeated linking of a single repo or personal blog still registers, whereas $z_{\mathrm{self}}$ and $z_{\mathrm{js}}$ exclude hub hosts to avoid spurious ownership binding) satisfies $c \ge 3$ and exact unrounded share $P(d^* \mid u) \ge 0.35$, damped by $\lambda_u = 0.45$ when non-promotional history exists and the non-promo guard is enabled ($\lambda_u = 1.0$ otherwise).
 To prevent ubiquitous platform chatter (e.g., mentioning Shopify four times) from masking a niche pitch (three times), $b^*$ selects the highest-lift brand satisfying $c_{u,b} \ge 3$, $P(b \mid u) \ge 0.35$, $\lift(u, b) \ge \Lambda$ ($\Lambda = 5$), and $\bar{P}(b \mid S_u) < 0.12$ (falling back to the most frequent brand when none qualify).
 When $z_{\mathrm{dom}}(u) = 0$ and $b^*$ qualifies, $z_{\mathrm{lift}}(u) = \lambda_u \min\!\big(1,\, \log(1 + \lift(u, b^*)) / \log(1 + 45)\big)$.
 
@@ -51,7 +49,7 @@ w(u, e) = \frac{w_0(u, e)}{\log_2\!\big(2 + \deg_{\mathrm{eff}}(e)\big)}.
 Both training-fold and held-out authors are scored inductively against $\mathcal{R}$ via $z_{\mathrm{bip}}(u) = 0.55\,\mathbb{I}[\mathrm{entities}(u) \cap \entities^* \neq \emptyset] + 0.45\,\min\!\big(1, \mathrm{wdeg}_{\mathcal{R}}(u)/M_{\mathrm{wdeg}}\big)$, where $\entities^*$ is non-empty only when $\rho(B^*) \ge 0.45$ and $|\users^*| \ge 2$ (the $0.45$ normalized weighted-degree term always applies).
 
 \paragraph{4. Shingling, Title Duplication, and Burst Cadence ($z_{\mathrm{dup}}, z_{\mathrm{title}}, z_{\mathrm{burst}}, z_{\mathrm{iso}}$).}
-Across distinct threads, 5-gram token shingling over comments of length $\ge 60$ characters computes near-duplicate comment share $\shingle(u)$ at Jaccard similarity $\ge 0.45$ and activates $z_{\mathrm{dup}}$ when $\shingle(u) \ge 0.35$ over $\ge 3$ comments.
+Across distinct threads, 5-gram token shingling over comments of length $\ge 60$ characters computes near-duplicate comment share $\shingle(u)$ at Jaccard similarity $\ge 0.45$ and sets $z_{\mathrm{dup}}(u) = \min(1, \shingle(u))$ when $\shingle(u) \ge 0.35$ over $\ge 3$ comments.
 Exact normalized submission title duplication over $\ge 2$ posts sets $z_{\mathrm{title}}(u) = \min(1, 1.5\,\shingle_{\mathrm{title}}(u))$ once $\shingle_{\mathrm{title}}(u) \ge 0.35$.
 Promotional isolation is binary $z_{\mathrm{iso}}(u) \in \{0, 1\}$, firing when $n_u \ge 5$ and zero non-promo communities exist (forcing $r_{\mathrm{promo}} = 1.0$), while promo-only multi-post bursts whose full timestamped post span fits within 24 hours ($|\mathcal{P}_u|/n_u \ge 0.90$, zero non-promo communities) set $z_{\mathrm{burst}}(u) = 1$.
 Moderator-removal history ($z_{\mathrm{mod}}$) is fixed to zero across all leak-free evaluations.
@@ -122,12 +120,12 @@ In contrast, our production \emph{comment-scoped} gate (\texttt{should\_quaranti
 
 Comment-scoped gating carries three explicit boundaries.
 First, on Hacker News it enables platform-native \texttt{Show HN:} prefix binding when populating $\mathcal{O}_u$, while author flagging itself remains strictly platform-agnostic.
-Second, its stem matcher shares vocabulary rules with our Clean-HN-30 zero-self-pitch curation check.
+Second, its stem matcher shares vocabulary rules with our 30-thread clean-HN zero-self-pitch curation check.
 Third, a flagged founder who promotes an unbound secondary brand or alias bypasses comment-scoped quarantine, which trades a narrow evasion surface for high clean-thread retention (Section~\ref{sec:exp-hn}).
 
 \subsection{Online Deployment and Incremental Indexing Overhead}
 \label{sec:deployment}
-Our released open-source artifact implements offline frozen reference fitting (\texttt{ProvenanceReference}), cold per-author extraction ($3.1$--$20.7$\,ms/author), and tree inference ($<0.05$\,ms/author).
+Our released open-source artifact implements offline frozen reference fitting (\texttt{ProvenanceReference}), cold per-author extraction ($3.1$--$20.6$\,ms/author), and tree inference ($<0.05$\,ms/author).
 For AI search engines holding licensed firehose feeds or platform operators themselves, an unimplemented streaming architecture can maintain one $2$--$4$\,KB keyed state record per author (community and entity tallies, bound claims $\mathcal{O}_u$, MinHash shingle sketches, and fixed time-bucket histograms) while refreshing community priors $\bar{P}(b \mid s)$ and bipartite statistics asynchronously in periodic batches.
 At query time, scoring $M$ candidate replies requires one batched $O(M)$ lookup plus $<1$\,ms compute per thread excluding external key-value (KV) network round-trip time (RTT), negligible beside LLM generation ($1$--$4$\,s).
 Unindexed or $n_u < 2$ authors degrade to an \texttt{unverified} state gated by platform age or karma rules, while standalone third-party clients without a continuous crawler remain bounded by external platform API RTT.

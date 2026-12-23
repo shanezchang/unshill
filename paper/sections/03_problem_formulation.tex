@@ -1,31 +1,26 @@
 \section{Threat Model and Problem Formulation}
 \label{sec:problem}
 
-We consider an economically motivated vendor or promoter aiming to steer search-augmented LLMs and web agents into recommending a target product on public buyer threads without triggering link moderation or disclosing commercial affiliation.
+We consider an economically motivated promoter aiming to steer search-augmented LLMs and web agents into recommending a product on public buyer threads without triggering moderation or disclosing affiliation.
 
-\paragraph{Adversary Capabilities and Link-less Surfaces.}
-The promoter can write fluent, buzzword-free prose with or without an LLM and adopt concise Generative Engine Optimization (GEO) statistics \citep{aggarwal2024geo} to boost downstream citation odds.
-The promoter can evade link filters across three distinct surface strata: explicit \texttt{http(s)://} URLs, bare domains without schemes such as \texttt{tool.io}, and strictly pure-text brand mentions carrying zero URLs or domains \citep{jhaver2019automoderator}.
-Promoters may operate solo, via third-party agency or proxy accounts lacking first-party launch posts, via aged accounts with prior hobby history, via brand-spelling obfuscation, or via single-use disposable burners.
+\paragraph{Adversary Capabilities and Scope.}
+The promoter writes calm prose with or without an LLM, uses Generative Engine Optimization (GEO) statistics \citep{aggarwal2024geo}, and operates across three link surfaces (explicit \texttt{http(s)://} URLs, bare domains such as \texttt{tool.io}, and pure-text brand mentions), shifting off URLs inside buyer replies to evade link filters \citep{jhaver2019automoderator}.
+Promoters may act solo, via agency proxies lacking launch posts, via aged hobby accounts, via spelling obfuscation, or via single-use burners.
+\unshill{} targets accounts leaving cross-thread traces (launch claims, external domain reuse elsewhere, board isolation, template or burst cadence, or aged pivots); timeline-wide domain-free accounts, domain-stripped obfuscators, and zero-launch burners mark explicit boundaries requiring complementary content or age signals (Section~\ref{sec:exp-ablation}).
 
 \paragraph{Observable Structural Risk Anchors.}
-We do not infer latent commercial intent or assign legal blame.
-Instead, we define astroturfing risk through four observable structural anchors:
+Without inferring latent intent or legal blame, we ground astroturfing risk in four cross-thread anchors; domain reuse, ownership claims, isolation, and cadence carry primary detection weight, while lift, bipartite cores, and regime shifts serve as targeted guards:
 \begin{enumerate}
-  \item \textbf{Undisclosed self-promotion.} Account $u$ claims ownership of entity $e$ in one thread (``I built $e$'' or ``Show HN: $e$'') and later recommends $e$ in third-party buyer threads without affiliation disclosure.
-  \item \textbf{Concentrated advocacy and template reuse.} Account $u$ focuses its activity inside commercial boards, promotes one domain or low-base-rate brand at anomalous community lift, or repeats near-duplicate comments across distinct threads.
-  \item \textbf{Broadcast bursting.} Account $u$ cross-posts identical or near-identical promotional submissions across multiple commercial subreddits within 24-hour windows while skipping organic comment participation.
-  \item \textbf{Aged-account regime shift.} An account with multi-month history in non-commercial communities abruptly shifts its recent activity into buyer boards while introducing a brand absent from its earlier history.
+  \item \textbf{Undisclosed self-promotion.} Account $u$ claims ownership of entity $e$ (``I built $e$'' or ``Show HN: $e$'') and later pitches $e$ silently in third-party buyer threads.
+  \item \textbf{Concentrated advocacy and template reuse.} Account $u$ isolates activity in commercial boards, repeats one external domain or high-lift niche brand, or pastes near-duplicate comments across threads.
+  \item \textbf{Broadcast bursting.} Account $u$ cross-posts near-identical commercial submissions within 24-hour windows without organic comment participation.
+  \item \textbf{Aged-account regime shift.} Account $u$ pivots abruptly from multi-month non-commercial history into buyer boards while introducing a novel brand.
 \end{enumerate}
 
-\paragraph{Benign Hard-Negative Boundary.}
-Any usable upstream filter must protect two authentic high-signal groups.
-The first consists of \emph{loyal multi-community enthusiasts} who recommend a favored product while maintaining long-horizon activity in non-promotional communities.
-The second consists of \emph{category-platform merchants} who frequently discuss ubiquitous infrastructure (such as Shopify in \texttt{r/ecommerce}) with analytical or critical intent.
-
-\paragraph{Behavioral Graph and Upstream Defense Objective.}
-Formally, let $\mathcal{C} = (\mathcal{P}, \mathcal{M})$ denote an indexed corpus of posts $\mathcal{P}$ and nested comments $\mathcal{M}$ written by accounts $\users$ across communities $\subs$, partitioned into commercial buyer communities $\promoSubs$ (such as \texttt{r/SaaS}, \texttt{r/ecommerce}, and \texttt{r/sales}) and non-promotional hobby or technical communities $\subs \setminus \promoSubs$.
-Each post $p \in \mathcal{P}$ authored by an original poster (OP) induces a rooted reply tree $\tree_p = (V_p, A_p)$, where every node $v \in V_p$ carries an author $u(v) \in \users$, timestamp $t(v)$, text $x(v)$, explicit outbound domains $D(v)$, and moderation flag $r(v)$.
-Extracting normalized external domains $\entities_{\mathrm{dom}}$ and link-less commercial brand mentions $\entities_{\mathrm{brand}}$ forms the entity set $\entities = \entities_{\mathrm{dom}} \cup \entities_{\mathrm{brand}}$ and heterogeneous behavioral graph $\graph = (\users, \subs, \entities, E)$.
-Given a retrieved thread $\tree_p$ for buyer query $q$, \unshill{} assigns each author $u$ an inspectable trust score $\trust(u) \in [0, 100]$ (equivalently a risk probability $p_{\mathrm{risk}}(u) \in [0, 1]$).
-Comments from flagged accounts ($\trust(u) \le \tau$, or replies matching a flagged founder's bound entities under comment-scoped gating) are quarantined before synthesis, while remaining peer replies pass verbatim to any unmodified downstream RAG model.
+\paragraph{Hard Negatives, Defender Access, and Graph.}
+A deployable filter must spare \emph{loyal enthusiasts} in non-promotional boards and \emph{category merchants} discussing ubiquitous tools (e.g., Shopify in \texttt{r/ecommerce}).
+We assume an upstream defender with indexed or firehose author histories (uncached third-party agents pay API RTT and pass through $n_u < 2$ authors; Section~\ref{sec:deployment}).
+Formally, let $\mathcal{C} = (\mathcal{P}, \mathcal{M})$ denote posts $\mathcal{P}$ and nested comments $\mathcal{M}$ by accounts $\users$ across communities $\subs = \promoSubs \cup (\subs \setminus \promoSubs)$.
+Each post $p \in \mathcal{P}$ by an original poster (OP) induces a reply tree $\tree_p = (V_p, A_p)$, where node $v$ carries author $u(v)$, timestamp $t(v)$, text $x(v)$, explicit domains $D(v)$, and archival removal flag $r(v)$ (unused in all leak-free evaluations).
+Normalized domains $\entities_{\mathrm{dom}}$ and link-less brands $\entities_{\mathrm{brand}}$ form $\entities = \entities_{\mathrm{dom}} \cup \entities_{\mathrm{brand}}$ and heterogeneous behavioral graph $\graph = (\users, \subs, \entities, E)$.
+For query $q$ on $\tree_p$, \unshill{} maps risk $p_{\mathrm{risk}}(u) \in [0, 1]$ to $\trust(u) = \operatorname{round}(100(1 - p_{\mathrm{risk}}(u))) \in [0, 100]$, quarantines $\trust(u) \le \tau$ (or entity-matched replies in comment-scoped mode), and forwards remaining replies verbatim to any unmodified generator.

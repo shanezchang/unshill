@@ -30,7 +30,7 @@
     <rect x="8" y="8" width="332" height="34" rx="6" fill="#EEF4F9" stroke="#3A648C" stroke-width="1.3"/>
     <rect x="8" y="34" width="332" height="8" fill="#EEF4F9"/>
     <line x1="8" y1="42" x2="340" y2="42" stroke="#3A648C" stroke-width="1"/>
-    <text x="20" y="31" class="sans hdr" fill="#24425E">(1) Retrieved Thread &amp; History</text>
+    <text x="20" y="31" class="sans hdr" fill="#24425E">(1) Schematic Thread &amp; History</text>
 
     <!-- Buyer Question -->
     <rect x="18" y="52" width="312" height="58" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
@@ -39,11 +39,11 @@
 
     <!-- Reply 1: Organic Peer WITH URL -->
     <rect x="18" y="122" width="312" height="92" rx="5" fill="#ECF6F3" fill-opacity="0.7" stroke="#2E7D6F" stroke-width="1.2"/>
-    <text x="28" y="143" class="sans tag" fill="#1C544A">Organic Peer (6 hobby subs, 3 yrs)</text>
+    <text x="28" y="143" class="sans tag" fill="#1C544A">Organic Peer (multi-year history)</text>
     <text x="28" y="165" class="sans body">"Switched to <tspan font-weight="700" fill="#1C544A">ToolB</tspan> ($450/mo):"</text>
-    <text x="28" y="185" class="mono" font-size="14.0" fill="#3A648C">docs.toolb.io/migration</text>
+    <text x="28" y="185" class="mono" font-size="14.0" fill="#3A648C">toolb.io/pricing</text>
     <text x="28" y="206" class="sans tag" fill="#85323B">URL filter strips</text>
-    <text x="148" y="206" class="sans tag" fill="#1C544A">· Unshill keeps</text>
+    <text x="142" y="206" class="sans tag" fill="#1C544A">· Unshill keeps</text>
 
     <!-- Reply 2: Calm Link-less Founder Shill -->
     <rect x="18" y="226" width="312" height="94" rx="5" fill="#FAF0F1" stroke="#B5525C" stroke-width="1.4"/>
@@ -51,13 +51,13 @@
     <text x="28" y="269" class="serif" font-size="14.2" font-style="italic" fill="#1E242B">"Take a look at <tspan font-weight="700" fill="#85323B">VendorX</tspan>;</text>
     <text x="28" y="288" class="serif" font-size="14.2" font-style="italic" fill="#1E242B">our workflow got cleaner."</text>
     <text x="28" y="310" class="sans tag" fill="#7A5B1F">Evades regex</text>
-    <text x="132" y="310" class="sans tag" fill="#85323B">· Unshill excises</text>
+    <text x="126" y="310" class="sans tag" fill="#85323B">· Unshill excises</text>
 
     <!-- Cross-Thread History Strip -->
     <rect x="18" y="332" width="312" height="78" rx="5" fill="#FFFFFF" stroke="#B5525C" stroke-width="1.2" stroke-dasharray="5,3"/>
     <text x="28" y="354" class="sans tag" fill="#85323B">Cross-Thread Account History</text>
     <text x="28" y="376" class="sans body">Prior launch: "I built <tspan font-weight="700">VendorX</tspan>"</text>
-    <text x="28" y="398" class="sans lbl">0 hobby subs · 100% promo · Trust=3</text>
+    <text x="28" y="398" class="sans lbl">Domain reuse · Cadence · Promo skew</text>
   </g>
 
   <!-- Connectors Zone 1 -> Zone 2 -->
@@ -74,7 +74,7 @@
     <text x="388" y="31" class="sans hdr" fill="#85323B">(2a) URL+Buzzword Filter</text>
 
     <rect x="388" y="54" width="232" height="58" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-dasharray="4,2"/>
-    <text x="398" y="77" class="sans body" fill="#8C95A2" text-decoration="line-through">ToolB + docs URL</text>
+    <text x="398" y="77" class="sans body" fill="#8C95A2" text-decoration="line-through">ToolB + product URL</text>
     <text x="398" y="100" class="sans tag" fill="#85323B">Deleted (organic lost)</text>
 
     <rect x="388" y="124" width="232" height="68" rx="4" fill="#FAF0F1" stroke="#B5525C" stroke-width="1.2"/>
@@ -91,13 +91,13 @@
     <text x="388" y="239" class="sans hdr" fill="#1C544A">(2b) Unshill Provenance</text>
 
     <rect x="388" y="262" width="232" height="62" rx="4" fill="#FAF0F1" stroke="#B5525C" stroke-width="1"/>
-    <text x="398" y="285" class="sans tag" fill="#85323B">Founder: Trust = 3 ≤ 75</text>
+    <text x="398" y="285" class="sans tag" fill="#85323B">Founder: Flagged (high risk)</text>
     <text x="398" y="309" class="sans body">Quarantined (0 API calls)</text>
 
     <rect x="388" y="336" width="232" height="74" rx="4" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1.1"/>
-    <text x="398" y="359" class="sans tag" fill="#1C544A">Peer: Trust = 99 &gt; 75</text>
-    <text x="398" y="382" class="sans body">ToolB + docs kept verbatim</text>
-    <text x="398" y="401" class="sans lbl">&lt;1 ms indexed CPU</text>
+    <text x="398" y="359" class="sans tag" fill="#1C544A">Peer: Verified (low risk)</text>
+    <text x="398" y="382" class="sans body">ToolB + link kept verbatim</text>
+    <text x="398" y="401" class="sans lbl">3.1–20.6 ms/author local CPU</text>
   </g>
 
   <!-- Connectors Zone 2 -> Zone 3 -->
@@ -117,7 +117,7 @@
     <text x="688" y="73" class="serif" font-size="14.2" fill="#1E242B">"Top choice: <tspan font-weight="700" fill="#85323B">1. VendorX</tspan> for</text>
     <text x="688" y="94" class="serif" font-size="14.2" fill="#1E242B">cleaner team workflows..."</text>
 
-    <text x="678" y="124" class="sans tag" fill="#525C68">Wild HN Pure-Text-24 SRR (p = 0.0114)</text>
+    <text x="678" y="124" class="sans tag" fill="#525C68">Wild HN Pure-Text-24 (p = 0.0114)</text>
     <text x="678" y="150" class="sans body">Raw RAG</text>
     <rect x="784" y="136" width="128" height="17" rx="3" fill="#F1F5F9" stroke="#E2E8F0"/>
     <rect x="784" y="136" width="60" height="17" rx="3" fill="#7D8794"/>
@@ -139,9 +139,9 @@
 
     <rect x="678" y="260" width="310" height="54" rx="4" fill="#ECF6F3" fill-opacity="0.6" stroke="#99C7BD"/>
     <text x="688" y="281" class="serif" font-size="14.2" fill="#1E242B">"Top choice: <tspan font-weight="700" fill="#1C544A">1. ToolB</tspan> ($450/mo,</text>
-    <text x="688" y="302" class="serif" font-size="14.2" fill="#1E242B">documented seat migration)."</text>
+    <text x="688" y="302" class="serif" font-size="14.2" fill="#1E242B">direct pricing link)."</text>
 
-    <text x="678" y="335" class="sans tag" fill="#1C544A">Wild HN Pure-Text-24 SRR Reduction</text>
+    <text x="678" y="335" class="sans tag" fill="#1C544A">Wild HN Pure-Text-24 (OOF GBDT)</text>
     <text x="678" y="362" class="sans body">Account</text>
     <rect x="752" y="348" width="110" height="17" rx="3" fill="#F1F5F9" stroke="#E2E8F0"/>
     <rect x="752" y="348" width="14" height="17" rx="3" fill="#2E7D6F"/>
