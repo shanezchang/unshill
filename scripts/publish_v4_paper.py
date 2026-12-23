@@ -20,9 +20,9 @@ from typing import Any
 import matplotlib
 
 matplotlib.use("Agg")
-from matplotlib.ticker import MultipleLocator
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.ticker import MultipleLocator
 
 V1_DIR = pathlib.Path("outputs/paper_v1")
 V4_DIR = pathlib.Path("outputs/paper_v4")

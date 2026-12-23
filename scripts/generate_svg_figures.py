@@ -26,10 +26,6 @@ def build_fig1_teaser_svg(
     wild_hn_scoped_drop: float = 82.2,
 ) -> str:
     """Figure 1 (1008x430 => 7.00x2.99 in; min text 14px = 7.0pt): Link-less backfire vs. Unshill."""
-    raw_w = round(200 * wild_hn_raw_srr / 100.0)
-    url_w = round(200 * wild_hn_url_srr / 100.0)
-    un_w = round(200 * wild_hn_unshill_srr / 100.0)
-    sc_w = round(200 * wild_hn_scoped_srr / 100.0)
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1008 430" width="1008" height="430">
   <defs>
     <style>

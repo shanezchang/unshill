@@ -1,10 +1,11 @@
 \begin{abstract}
-Search-augmented language models rely on Reddit and Hacker News for software recommendations.
-As moderation strips outbound links, undisclosed promotion has shifted to fluent, \emph{link-less} brand mentions that evade URL blocklists, keyword rules, and surface text detectors.
-Longitudinal Reddit archives confirm that outbound links fell nearly in half while link-less mentions rose and exceeded URLs in indexed posts.
-In live multi-family retrieval-augmented generation (RAG) trials, URL and buzzword filtering actively backfires because it removes link-bearing organic replies while sparing plain-text pitches, and raises shill recommendations to 57.3\% on untouched pure-text wild Hacker News threads.
-We present \unshill{}, a deterministic upstream provenance gate that flags undisclosed promoters in milliseconds before prompt assembly via cross-thread domain concentration, community isolation, posting cadence, and syntactic ownership binding alongside targeted lift, bipartite, and temporal guards.
-Across Reddit, a moderation archive, and a zero-LLM Hacker News benchmark, \unshill{} outperforms text, neural, and tuned graph baselines and surpasses timeline LLM judges on Hacker News PR-AUC (0.771) at less than half the false-positive rate.
-Upstream quarantine cuts live hijacking by 73.3\% on untouched pure-text wild Hacker News threads (82.2\% comment-scoped) and reverses backfire on synthetic-pitch benchmarks at zero API cost.
-On zero-shill threads, comment-scoped \unshill{} preserves 86.7\% Top-1 agreement and stays far ahead of regex filtering and content-only LLM pre-filters.
+Search-augmented language models and web agents increasingly ground commercial and technical advice in public forums, where community threads form an unguarded retrieval-augmented generation (RAG) poisoning surface.
+As automated moderation strips external links, undisclosed promotion has migrated to calm, \emph{link-less} brand mentions that evade URL blocklists, keyword rules, and surface text detectors.
+In moderated Reddit buyer boards, link-less mentions now outnumber outbound URLs, and naive filtering actively \emph{backfires} in live RAG.
+By deleting link-bearing organic peers while sparing plain-text pitches, URL-and-buzzword rules raise shill recommendations to 57.3\% on untouched wild Hacker News threads.
+Content-only LLM pre-filters avoid this blind spot only at multi-second latency and severe clean-thread over-pruning.
+We present \unshill{}, a deterministic, zero-LLM upstream provenance gate built on a practical cost asymmetry: fluent promotional prose is cheap to generate, whereas coherent cross-community account history is costly to forge.
+Before prompt assembly, \unshill{} scores cross-thread behavioral provenance in milliseconds and applies comment-scoped gating to quarantine undisclosed promoters while sparing neutral replies.
+Across Reddit, a moderation archive, and zero-LLM Hacker News, \unshill{} outperforms text, neural, and tuned graph baselines and surpasses timeline LLM judges on Hacker News (0.771 PR-AUC at under half the false-positive rate).
+In live multi-family RAG at zero API cost, \unshill{} reverses backfire, cuts untouched pure-text wild hijacking by 73.3\% (82.2\% comment-scoped), and preserves 86.7\% clean-thread Top-1 agreement.
 \end{abstract}

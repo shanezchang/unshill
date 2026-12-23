@@ -1349,9 +1349,7 @@ def run_v5_expanded_hn(
         show_all = [s for s in st_list if "show_hn" in (s.get("tags") or []) or str(s.get("title", "")).lower().startswith("show hn")]
         show_8 = [s for s in st_list[:8] if "show_hn" in (s.get("tags") or []) or str(s.get("title", "")).lower().startswith("show hn")]
         already_12story = (len(show_all) > len(show_8)) and (a in v51_tl_cache)
-        if already_12story:
-            fair_tl_cache[a] = v51_tl_cache[a]
-        elif len(st_list) <= 8 and a in v51_tl_cache:
+        if already_12story or (len(st_list) <= 8 and a in v51_tl_cache):
             fair_tl_cache[a] = v51_tl_cache[a]
         elif len(st_list) <= 8 and a in hn_llm_cache["timeline"]:
             fair_tl_cache[a] = hn_llm_cache["timeline"][a]
@@ -2286,7 +2284,7 @@ def main() -> int:
     # PART 4A: Inductive Controlled Ask HN Replay-30 (n=1,653 OOF + reference=full_hn_ref, [:700], [Reply #k])
     v4_hn_corpus = json.loads((V4_DIR / "hn_cross_platform_corpus.json").read_text(encoding="utf-8"))
     log_ask30_v54 = V5_RAG_DIR / "ask_hn_controlled_replay_v54.json"
-    part4a_ask30, cache_ask30_v54 = _run_inductive_ask_hn_replay30(v4_hn_corpus, log_ask30_v54, rt_v5, api_key)
+    part4a_ask30, _cache_ask30_v54 = _run_inductive_ask_hn_replay30(v4_hn_corpus, log_ask30_v54, rt_v5, api_key)
 
     # PART 4B & 4C: Unified 40-Thread Untouched Wild HN RAG (16 Mixed + 24 Pure-Text under ONE identical protocol!)
     v4_pw_meta = json.loads((V4_DIR / "hn_pure_wild_threads.json").read_text(encoding="utf-8"))

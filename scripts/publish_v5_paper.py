@@ -23,9 +23,9 @@ from typing import Any
 import matplotlib
 
 matplotlib.use("Agg")
-from matplotlib.ticker import MultipleLocator
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.ticker import MultipleLocator
 
 V1_DIR = pathlib.Path("outputs/paper_v1")
 V5_DIR = pathlib.Path("outputs/paper_v5")
@@ -556,7 +556,7 @@ def render_v5_main_tables(v5: dict[str, Any]) -> str:
         "tab_ablations.tex": tab3,
         "tab_rag_defense.tex": tab4,
         "tab_hn_detect.tex": tab5,
-        "results.tex": "\n".join([tab2, tab3, tab4, tab5]),
+        "results.tex": f"{tab2}\n{tab3}\n{tab4}\n{tab5}",
     }
 
 

@@ -1,8 +1,10 @@
 \section{In-the-Wild Empirical Audit (RQ1)}
 \label{sec:audit}
 
+Before designing a defense, we measure how far undisclosed promotion has moved off external links in live buyer communities and identify the false-positive traps that break naive frequency counters.
+
 \paragraph{Multi-Year Cross-Platform Corpus.}
-We assembled a 17,973-item PostgreSQL~17 Reddit corpus containing 10,538 posts and 7,435 nested comments across 1,369 subreddits, paired with a zero-LLM Hacker News cohort scanning 2,650 commercial \texttt{Show HN} founders and 35 \texttt{Ask HN} buyer threads (1,653 hydrated accounts spanning 146,349 public stories and comments; Section~\ref{sec:exp-hn}).
+We paired a 17,973-item Reddit corpus containing 10,538 posts and 7,435 nested comments across 1,369 subreddits with a zero-LLM Hacker News cohort scanning 2,650 commercial \texttt{Show HN} founders and 35 \texttt{Ask HN} buyer threads (1,653 hydrated accounts spanning 146,349 public stories and comments; Section~\ref{sec:exp-hn}).
 Reddit records separate three isolated streams to eliminate collection-source shortcuts.
 
 First, pre-halt exploratory PullPush archival slices (2024--2026) preserve independent moderator removal flags \citep{baumgartner2020pushshift} across eight commercial subreddits (\texttt{r/SaaS}, \texttt{r/startups}, \texttt{r/ecommerce}, \texttt{r/SideProject}, \texttt{r/sales}, \texttt{r/Entrepreneur}, \texttt{r/microsaas}, \texttt{r/marketing}) plus technical controls (\texttt{r/webdev}, \texttt{r/selfhosted}).
@@ -31,3 +33,4 @@ By contrast, on link-tolerant Hacker News only 23.3\% (562/2,416) of undisclosed
 Joining live Reddit comments with uniform cross-Reddit timelines surfaced 17 real undisclosed self-promoters who had launched on founder boards (``I built $X$'') before recommending $X$ without disclosure in third-party buyer threads.
 The same join identified 5 aged-account temporal pivots ($\jsdiv \ge 0.85$) and 120 loyal multi-community enthusiasts active across $\ge 3$ non-promotional subreddits over $\ge 90$ days.
 False-positive inspection exposed two traps for naive counters: \texttt{r/ecommerce} merchants routinely discuss Shopify (community base rate $>14.0\%$), which requires community-prior lift capping (Figure~\ref{fig:wild-empirical}c), and stack phrases (``I built an app on Shopify'') trigger spurious ownership flags without direct-object syntactic binding.
+These findings establish three concrete requirements for our defense: score cross-thread histories rather than isolated URLs, bind ownership claims syntactically to reject stack chatter, and calibrate brand frequency against community base rates.
