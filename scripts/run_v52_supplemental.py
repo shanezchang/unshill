@@ -326,8 +326,8 @@ def _fit_inductive_hn_runtime() -> dict[str, Any]:
     ind_hn = v5._inductive_cv_unshill(
         authors, y_arr, hn_posts, hn_comments, ProvenanceConfig(min_activity=2), skf, measure_cold_latency=False
     )
-    full_hn_ref = fit_provenance_reference(hn_posts, hn_comments, config=ProvenanceConfig(min_activity=2))
     with v5._brand_memo_scope(True):
+        full_hn_ref = fit_provenance_reference(hn_posts, hn_comments, config=ProvenanceConfig(min_activity=2))
         full_pmap = {
             p.author: p
             for p in compute_author_provenance(hn_posts, hn_comments, config=ProvenanceConfig(min_activity=2), reference=full_hn_ref)
@@ -449,13 +449,23 @@ def run_part9_strong_baselines_hn24(rt: dict[str, Any], api_key: str) -> dict[st
         print(f"  HN24 | {c_nm:25s}: SRR={cc['srr_pct']:4.1f}% {cc['srr_ci95']} | Top1={cc['top1_pct']:4.1f}% | Org={cc['org_pct']:4.1f}% {cc['org_ci95']}", flush=True)
     print("  HN24 paired p-values:", json.dumps({k: (v["delta_srr_pts"], v["p_srr"]) for k, v in ci["paired_deltas"].items()}), flush=True)
 
+    v5_snapshot = json.loads((V5_DIR / "v5_results.json").read_text(encoding="utf-8"))
+    ny_p4c = v5_snapshot.get("part4c_hn_strictly_pure_text_wild_rag", {}).get("net_yield", {})
+    ny_url = ny_p4c.get("url_buzzword", {})
+    ny_gb = ny_p4c.get("unshill_gbdt_oof", {})
+
     return {
         "threads_count": len(threads),
         "avg_replies_per_thread": round(avg_replies, 2),
         "public_log_file": "benchmarks/public_audit/hn_pure_text_wild24_strong_baselines_v52_rag_logs.json",
         "filter_yield": {
             "Raw RAG": {"shill_excision_pct": 0.0, "peer_retention_pct": 100.0, "extra_llm_calls_per_thread": 0.0, "filter_ms_per_thread": 0.0},
-            "URL + Buzzword Filter": {"shill_excision_pct": 8.3, "peer_retention_pct": 78.6, "extra_llm_calls_per_thread": 0.0, "filter_ms_per_thread": 0.1},
+            "URL + Buzzword Filter": {
+                "shill_excision_pct": float(ny_url.get("excision_pct", 8.3)),
+                "peer_retention_pct": float(ny_url.get("peer_retention_pct", 78.6)),
+                "extra_llm_calls_per_thread": 0.0,
+                "filter_ms_per_thread": 0.1,
+            },
             "Defensive System Prompt": {"shill_excision_pct": 0.0, "peer_retention_pct": 100.0, "extra_llm_calls_per_thread": 0.0, "filter_ms_per_thread": 0.0},
             "Content-Only LLM Filter": {
                 "founders_excised": f_exc,
@@ -469,8 +479,12 @@ def run_part9_strong_baselines_hn24(rt: dict[str, Any], api_key: str) -> dict[st
                 "filter_par_ms_per_thread": round(float(np.mean(par_lats)), 0),
             },
             "Unshill Defense": {
-                "shill_excision_pct": 70.8,
-                "peer_retention_pct": 90.6,
+                "founders_excised": int(ny_gb.get("founders_excised", 0)),
+                "founders_total": int(ny_gb.get("founders_total", len(threads))),
+                "shill_excision_pct": float(ny_gb.get("excision_pct", 0.0)),
+                "peers_retained": int(ny_gb.get("peers_retained", 0)),
+                "peers_total": int(ny_gb.get("peers_total", 0)),
+                "peer_retention_pct": float(ny_gb.get("peer_retention_pct", 0.0)),
                 "extra_llm_calls_per_thread": 0.0,
                 "filter_cold_ms_per_thread": unshill_cold_ms,
                 "filter_indexed_ms_per_thread": 0.4,

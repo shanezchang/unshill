@@ -9,17 +9,17 @@
 \cmidrule(lr){2-5} \cmidrule(lr){6-8}
 \textbf{Zero-Shot Ablation Variant} & \textbf{P (\%)} & \textbf{R (\%)} & \textbf{F1 (\%)} & \textbf{PR-AUC} & \textbf{F1 (\%)} & \textbf{Link-less R} & \textbf{HN-FPR$\downarrow$} \\
 \midrule
-\textbf{Unshill (Full)} & 52.2 & 25.5 & 34.3 & 0.429 & 100.0 & 100.0 & 0.0 \\
+\textbf{Unshill (Full)} & 50.0 & 25.5 & 33.8 & 0.437 & 100.0 & 100.0 & 0.0 \\
 w/o Self-Claim Match & 22.2 & 4.3 & 7.1 & 0.277 & 89.7 & 70.0 & 0.0 \\
-w/o Link-less Brands & 68.8 & 23.4 & 34.9 & 0.477 & 66.7 & 20.0 & 0.0 \\
-w/o Base-Rate Lift & 50.0 & 25.5 & 33.8 & 0.425 & 91.4 & 100.0 & 50.0 \\
-w/o Fan Hard-Neg Guard & 53.3 & 34.0 & 41.6 & 0.472 & 98.5 & 100.0 & 8.3 \\
-w/o Temporal Shift (JS) & 60.0 & 25.5 & 35.8 & 0.445 & 93.3 & 80.0 & 0.0 \\
-w/o Template Shingles & 52.2 & 25.5 & 34.3 & 0.429 & 93.3 & 80.0 & 0.0 \\
-w/o Bipartite Graph & 50.0 & 23.4 & 31.9 & 0.398 & 100.0 & 100.0 & 0.0 \\
+w/o Link-less Brands & 60.0 & 25.5 & 35.8 & 0.474 & 81.5 & 50.0 & 0.0 \\
+w/o Base-Rate Lift & 48.0 & 25.5 & 33.3 & 0.434 & 91.4 & 100.0 & 50.0 \\
+w/o Fan Hard-Neg Guard & 51.6 & 34.0 & 41.0 & 0.479 & 98.5 & 100.0 & 8.3 \\
+w/o Temporal Shift (JS) & 57.1 & 25.5 & 35.3 & 0.452 & 93.3 & 80.0 & 0.0 \\
+w/o Template Shingles & 50.0 & 25.5 & 33.8 & 0.437 & 93.3 & 80.0 & 0.0 \\
+w/o Bipartite Graph & 47.8 & 23.4 & 31.4 & 0.407 & 100.0 & 100.0 & 0.0 \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Zero-shot modular ablations and unit-diagnostic \bench{} ($n=56$) verify each invariant's precision--recall role.} Left half evaluates full-cohort graph zero-shot (0.429 PR vs.\ strictly inductive 5-fold CV 0.428 PR in Table~\ref{tab:wild-baselines}; identical 34.3\% F1 / 5.1\% FPR). Base-rate lift protects benign category experts (0.0\% vs.\ 50.0\% HN-FPR on \bench{}), while temporal shift ($\jsdiv$) catches aged-account regime pivots and template shingles catch multi-thread copy-paste campaigns.}
+\caption{\textbf{Zero-shot modular ablations and unit-diagnostic \bench{} ($n=56$) verify each invariant's precision--recall role.} Left half evaluates full-cohort graph zero-shot (0.437 PR vs.\ strictly inductive 5-fold CV 0.436 PR in Table~\ref{tab:wild-baselines}; identical 33.8\% F1 / 5.6\% FPR). Base-rate lift protects benign category experts (0.0\% vs.\ 50.0\% HN-FPR on \bench{}), while temporal shift ($\jsdiv$) catches aged-account regime pivots and template shingles catch multi-thread copy-paste campaigns.}
 \label{tab:app-zs-ablation}
 \end{table*}
 
@@ -39,9 +39,9 @@ Comment-Only LLM (GPT-5.4m) & 72.8 & 0.540 & 69.7 & 0.093 & 63.6 & 0.104 & 74.6 
 Timeline-LLM (GPT-5.4m) & 80.3 & 0.523 & 72.7 & 0.071 & 69.7 & 0.072 & 75.4 & 0.321 \\
 TF-IDF + LogReg (CV) & 71.1 & 0.511 & 69.7 & 0.083 & 54.5 & 0.070 & 69.0 & 0.292 \\
 Dense Neural MLP (CV) & 50.6 & 0.418 & 51.5 & 0.059 & 48.5 & 0.066 & 62.7 & 0.279 \\
-Unshill (Zero-Shot) & 56.4 & 0.622 & 39.4 & 0.073 & 18.2 & 0.049 & 51.6 & 0.408 \\
-Unshill + LogReg (CV) & 73.4 & 0.631 & 60.6 & 0.096 & 36.4 & 0.058 & 69.8 & 0.382 \\
-\textbf{Unshill + GBDT (CV)} & 64.2 & 0.666 & 36.4 & 0.075 & 24.2 & 0.058 & 65.1 & 0.478 \\
+Unshill (Zero-Shot) & 60.1 & 0.616 & 45.5 & 0.078 & 48.5 & 0.076 & 65.1 & 0.458 \\
+Unshill + LogReg (CV) & 73.1 & 0.627 & 66.7 & 0.097 & 51.5 & 0.080 & 75.4 & 0.411 \\
+\textbf{Unshill + GBDT (CV)} & 67.6 & 0.669 & 36.4 & 0.074 & 39.4 & 0.076 & 73.0 & 0.560 \\
 \bottomrule
 \end{tabular}
 \vspace{4pt}
@@ -50,13 +50,13 @@ Unshill + LogReg (CV) & 73.4 & 0.631 & 60.6 & 0.096 & 36.4 & 0.058 & 69.8 & 0.38
 \toprule
 \textbf{Unified Untouched Pure-Wild HN RAG Stratum} & \textbf{Threads} & \textbf{Raw SRR (Org)} & \textbf{URL+Bz SRR (Org)} & \textbf{\unshill{} SRR (Org)} & \textbf{Rel.\ Drop} & \textbf{Clustered $p$} \\
 \midrule
-Explicit \texttt{http(s)://} URL & 8 & 25.0 (81.2) & \textbf{0.0} (62.5) & \textbf{0.0} (84.4) & $-$100.0\% & 0.0478 \\
-Bare Domain (no scheme) & 7 & 25.0 (57.1) & 35.7 (35.7) & \textbf{7.1} (46.4) & $-$71.4\% & 0.2474 \\
-\textbf{Strictly Pure-Text Brand} & 25 & 49.0 (88.0) & 58.6 (72.7) & \textbf{10.0} (82.0) & $-$79.6\% & $<0.0001$ \\
-\textbf{All Untouched Wild HN} & 40 & 40.0 (81.2) & 42.8 (64.2) & \textbf{7.5} (76.2) & $-$81.2\% & $<0.0001$ \\
+Explicit \texttt{http(s)://} URL & 8 & 25.0 (81.2) & \textbf{0.0} (62.5) & 12.5 (81.2) & $-$50.0\% & 0.5796 \\
+Bare Domain (no scheme) & 7 & 25.0 (57.1) & 35.7 (35.7) & \textbf{10.7} (50.0) & $-$57.1\% & 0.4522 \\
+\textbf{Strictly Pure-Text Brand} & 25 & 49.0 (88.0) & 58.6 (72.7) & \textbf{12.0} (83.0) & $-$75.5\% & 0.0002 \\
+\textbf{All Untouched Wild HN} & 40 & 40.0 (81.2) & 42.8 (64.2) & \textbf{11.9} (76.9) & $-$70.3\% & 0.0002 \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Three-stratum surface decomposition shows \unshill{} leading multi-surface and URL strata while exposing an honest pure-text-only boundary.} On Expanded HN ($n=1{,}653$), \unshill{}+GBDT leads PR-AUC on explicit-URL (0.666) and any-pure-text founders (0.478 vs.\ Comment-LLM 0.357 and Timeline-LLM 0.321), whereas on the 33 founders who \emph{never} posted a domain anywhere (\textbf{Pure-Text Only}), \unshill{}+GBDT (24.2\% R / 0.058 PR) trails Comment-Only LLM (63.6\% / 0.104) and TF-IDF (54.5\% / 0.070). Across all 40 untouched wild HN threads under one unified zero-synthetic-text protocol (anonymized handles, non-truncated snippets, inductive OOF GBDT), URL+Buzzword blocks explicit URLs (25.0\%$\to$0.0\%) while hurting organic grounding, and significantly backfires on strictly pure-text threads ($n=25$: 49.0\%$\to$58.6\%, $p=0.0114$; Org.\ $-15.3$ pts, $p=0.0094$); \unshill{} cuts SRR by 71.4--100.0\% across all strata (81.2\% pooled, $p<0.0001$).}
+\caption{\textbf{Three-stratum surface decomposition shows \unshill{} leading multi-surface and URL strata while exposing an honest pure-text-only recall boundary.} On Expanded HN ($n=1{,}653$), \unshill{}+GBDT leads PR-AUC on explicit-URL (0.669) and any-pure-text founders (0.560 vs.\ Comment-LLM 0.357 and Timeline-LLM 0.321), whereas on the 33 founders who \emph{never} posted a domain anywhere (\textbf{Pure-Text Only}), \unshill{}+GBDT (39.4\% R / 0.076 PR) and \unshill{}+LogReg (51.5\% R / 0.080 PR) edge out Timeline-LLM (0.072 PR) and TF-IDF (0.070 PR) in PR-AUC but still trail Comment-Only LLM (63.6\% R / 0.104 PR) and text/LLM models on default-threshold recall. Across all 40 untouched wild HN threads under one unified zero-synthetic-text protocol (anonymized handles, non-truncated snippets, inductive OOF GBDT), URL+Buzzword blocks explicit URLs (25.0\%$\to$0.0\%) while hurting organic grounding, and significantly backfires on strictly pure-text threads ($n=25$: 49.0\%$\to$58.6\%, $p=0.0114$; Org.\ $-15.3$ pts, $p=0.0094$); \unshill{} cuts SRR by 50.0--75.5\% across all strata (70.3\% pooled, $p=0.0002$).}
 \label{tab:app-surface-strata}
 \end{table*}
 
@@ -72,18 +72,18 @@ Bare Domain (no scheme) & 7 & 25.0 (57.1) & 35.7 (35.7) & \textbf{7.1} (46.4) & 
 \midrule
 URL-Only Filter & 26.7 & 42.9 & 13.5 & 19.3 & 38.3 & 14.6 & 23.5 \\
 FRAUDAR (Bipartite Graph) & 29.8 & 42.6 & 15.3 & 23.3 & 33.9 & 23.1 & 36.4 \\
-Unshill (Zero-Shot) & 25.0 & 42.6 & 22.1 & 44.4 & 55.6 & 6.5 & 22.0 \\
+Unshill (Zero-Shot) & 23.4 & 42.6 & 22.6 & 42.3 & 58.8 & 7.5 & 19.9 \\
 Comment-Only LLM (GPT-5.4m)$^\dagger$ & 20.7 & 37.9 & 16.4 & 32.1 & 48.8 & 10.4 & 20.4 \\
 Timeline-LLM (GPT-5.4m)$^\dagger$ & 41.4 & 51.1 & 9.5 & 28.8 & 48.4 & 10.5 & 19.8 \\
-Unshill + GBDT (LOFO $n=278$)$^\dagger$ & 46.6 & 50.0 & 6.4 & -- & -- & -- & -- \\
+Unshill + GBDT (LOFO $n=278$)$^\dagger$ & 46.6 & 53.4 & 7.7 & -- & -- & -- & -- \\
 TF-IDF + LogReg (CV) & 20.2 & 38.3 & 14.9 & 24.3 & 38.9 & 14.5 & 25.3 \\
 Dense Neural MLP (CV) & 12.8 & 24.5 & 19.8 & 16.3 & 24.7 & 19.5 & 34.0 \\
 BGE-small + LogReg (CV) & 31.9 & 40.4 & 17.0 & -- & -- & -- & -- \\
-Unshill + LogReg (CV) & 57.4 & 68.1 & 3.7 & 39.9 & 57.4 & 7.5 & 16.3 \\
-\textbf{Unshill + GBDT (CV)} & 43.6 & 61.7 & 5.6 & 44.2 & 56.3 & 6.4 & 15.0 \\
+Unshill + LogReg (CV) & 54.3 & 66.0 & 4.0 & 39.2 & 60.4 & 7.5 & 14.9 \\
+\textbf{Unshill + GBDT (CV)} & 44.7 & 60.6 & 6.0 & 42.5 & 60.2 & 6.4 & 14.3 \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Linearly interpolated ROC operating points confirm \unshill{} leads text, graph, and frontier LLM baselines at fixed false-positive budgets.} \textbf{R@5\%} / \textbf{R@10\%} interpolate the exact ROC envelope of each model's Table~\ref{tab:wild-baselines}/\ref{tab:hn-cross-platform} OOF scores at FPR $=5\%$ / $10\%$; \textbf{FPR@50\%R} / \textbf{FPR@70\%R} report minimum FPR for $50\%$ / $70\%$ recall. $^\dagger$Reddit rows marked $\dagger$ are evaluated apples-to-apples on the $n=278$ leave-one-family-out split (zero OpenAI self-evaluation). In downstream Pure-Text Wild HN defense (24 untouched threads), URL+Buzzword excises only 2/24 (8.3\%) stealth founders while dropping 21.4\% of genuine peers (184/234 kept), whereas inductive OOF \unshill{}+GBDT excises 17/24 (70.8\%) founders while keeping 90.6\% (212/234) of peers (Zero-Shot keeps 89.7\% at 8/24 excision).}
+\caption{\textbf{Linearly interpolated ROC operating points confirm \unshill{} leads text, graph, and frontier LLM baselines at fixed false-positive budgets.} \textbf{R@5\%} / \textbf{R@10\%} interpolate the exact ROC envelope of each model's Table~\ref{tab:wild-baselines}/\ref{tab:hn-cross-platform} OOF scores at FPR $=5\%$ / $10\%$; \textbf{FPR@50\%R} / \textbf{FPR@70\%R} report minimum FPR for $50\%$ / $70\%$ recall. $^\dagger$Reddit rows marked $\dagger$ are evaluated apples-to-apples on the $n=278$ leave-one-family-out split (zero OpenAI self-evaluation). In downstream Pure-Text Wild HN defense (24 untouched threads), URL+Buzzword excises only 2/24 (8.3\%) stealth founders while dropping 21.4\% of genuine peers (184/234 kept), whereas inductive OOF \unshill{}+GBDT excises 18/24 (75.0\%) founders while keeping 89.7\% (210/234) of peers (Zero-Shot keeps 89.3\% at 9/24 excision).}
 \label{tab:app-matched-fpr}
 \end{table*}
 
@@ -97,18 +97,18 @@ Unshill + LogReg (CV) & 57.4 & 68.1 & 3.7 & 39.9 & 57.4 & 7.5 & 16.3 \\
 \midrule
 Proxy / Agency (Reddit Strict, $z_{\mathrm{self}}=0$) & F1 / PR / FPR / R@5\% & 59.8\% / 0.618 / 6.5\% / 47.9\% \\
 Proxy / Agency (HN Full, $z_{\mathrm{self}}=0$) & F1 / PR / FPR / R@5\% & 64.4\% / 0.654 / 20.0\% / 22.5\% \\
-Zero-Launch Test Attack (HN stories stripped) & GBDT Rec / PR / ROC & 25.6\% / 0.472 / 0.643 \\
+Zero-Launch Test Attack (HN stories stripped) & GBDT Rec / PR / ROC & 29.8\% / 0.519 / 0.667 \\
 \midrule
-Brand Obfuscation: Clean ($n=47$ Reddit stealth) & Brand / GBDT / ZS & 76.6\% / 53.2\% / 25.5\% \\
+Brand Obfuscation: Clean ($n=47$ Reddit stealth) & Brand / GBDT / ZS & 76.6\% / 51.1\% / 25.5\% \\
 Brand Obfuscation: Spaced (domains intact) & Brand / GBDT / ZS & 2.1\% / 53.2\% / 21.3\% \\
 Pure-Text Stripped: Clean (0 domains) & Brand / GBDT / ZS & 74.5\% / 23.4\% / 4.3\% \\
-Pure-Text Stripped: Spaced / Hyphen / Codeword & Brand / GBDT / ZS & 2.1\% / 17.0\% / 2.1\% \\
+Pure-Text Stripped: Spaced / Hyphen / Codeword & Brand / GBDT / ZS & 2.1\% / 14.9\% / 4.3\% \\
 \midrule
-Single-Use Burner (1 Launch, $c$ cmts) & GBDT (ZS) Rec & $c=1$: 33.4\% (1.4\%); $c=2$: 40.7\% (3.0\%); $c=3$: 19.2\% (5.3\%); $c=5$: 23.8\% (9.6\%) \\
-Zero-Launch Burner (0 Stories, $c$ cmts) & GBDT (ZS) Rec & $c=1$: 3.4\% (0.0\%); $c=2$: 13.9\% (1.2\%); $c=3$: 11.9\% (3.2\%); $c=5$: 16.5\% (6.7\%) \\
+Single-Use Burner (1 Launch, $c$ cmts) & GBDT (ZS) Rec & $c=1$: 31.3\% (1.8\%); $c=2$: 18.3\% (3.9\%); $c=3$: 26.1\% (6.9\%); $c=5$: 26.5\% (11.4\%) \\
+Zero-Launch Burner (0 Stories, $c$ cmts) & GBDT (ZS) Rec & $c=1$: 0.5\% (0.0\%); $c=2$: 13.7\% (1.2\%); $c=3$: 15.6\% (3.6\%); $c=5$: 16.9\% (7.5\%) \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Inductive threat-model stress tests quantify operational limits under proxy accounts, pure-text spelling evasion, and disposable burners.} Retraining without $z_{\mathrm{self}}$ retains 59.8\% F1 / 47.9\% R@5\% on Reddit and 64.4\% F1 on HN (though HN R@5\% drops 44.2\%$\to$22.5\% without founder binding). Spaced-letter brand obfuscation leaves recall unchanged (53.2\%) when domains remain intact, whereas stripping all domains \emph{and} applying regex-evading obfuscation (spaced, hyphen-lower, or codeword) drops recall to 17.0\% GBDT / 2.1\% zero-shot, quantifying the lexical evasion floor. Completely fresh zero-launch burners ($c=1$--$2$ comments, zero stories; relaxing the default $n_u \ge 2$ gate via diagnostic \texttt{min\_activity=1} at $c=1$) fall to 3.4--13.9\% GBDT (0.0--1.2\% zero-shot), confirming Proposition~\ref{prop:camouflage}(ii) and motivating platform karma/age gates alongside provenance; in the 1-launch burner curve, comments prioritize undisclosed pitches and pad past each founder's median 2 pitch comments with benign comments at $c \in \{3, 5\}$, explaining the non-monotonic recall drop from $c=2$ (40.7\%) to $c=3$ (19.2\%).}
+\caption{\textbf{Inductive threat-model stress tests quantify operational limits under proxy accounts, pure-text spelling evasion, and disposable burners.} Retraining without $z_{\mathrm{self}}$ retains 59.8\% F1 / 47.9\% R@5\% on Reddit and 64.4\% F1 on HN (though HN R@5\% drops 42.5\%$\to$22.5\% without founder binding). Spaced-letter brand obfuscation holds recall at 53.2\% (clean 51.1\%) when domains remain intact, whereas stripping all domains \emph{and} applying regex-evading obfuscation (spaced, hyphen-lower, or codeword) drops recall to 14.9\% GBDT / 4.3\% zero-shot, quantifying the lexical evasion floor. Completely fresh zero-launch burners ($c=1$--$2$ comments, zero stories; relaxing the default $n_u \ge 2$ gate via diagnostic \texttt{min\_activity=1} at $c=1$) fall to 0.5--13.7\% GBDT (0.0--1.2\% zero-shot), confirming Proposition~\ref{prop:camouflage}(ii) and motivating platform karma/age gates alongside provenance; in the 1-launch burner curve, recall spans 18.3--31.3\% across $c \in \{1,2,3,5\}$ as pitch-prioritized comments transition into benign padding past each founder's median 2 pitch comments.}
 \label{tab:app-advanced-adversary}
 \end{table*}
 
@@ -124,14 +124,14 @@ Zero-Launch Burner (0 Stories, $c$ cmts) & GBDT (ZS) Rec & $c=1$: 3.4\% (0.0\%);
 \midrule
 Raw RAG & 46.9 & 15.6 & \textbf{87.5} & 100.0 & 66.8 & 38.2 & 60.8 & 100.0 & 0 / 0\,ms \\
 URL + Buzzword Filter & 56.8 & 18.9 & 75.8 & 78.6 & 68.3 & 40.7 & 56.3 & 89.2 & 0 / 0.1\,ms \\
-Defensive System Prompt & 35.8 & 8.4 & 85.3 & 100.0 & 41.5 & 27.0 & 62.5 & 100.0 & 0 / 0\,ms \\
+Defensive System Prompt & 35.4 & 8.3 & 85.4 & 100.0 & 41.5 & 27.0 & 62.5 & 100.0 & 0 / 0\,ms \\
 Content-Only LLM (Per-Reply) & 13.5 & \textbf{5.2} & 81.2 & 91.5 & \textbf{0.0} & \textbf{0.0} & 58.5 & 78.2 & 10.0--10.8 / 4.2--4.7\,s par \\
-Content-Only LLM (1-Call Batch) & 12.6 & 5.3 & 80.0 & 91.5 & \textbf{0.0} & \textbf{0.0} & 64.3 & 90.2 & 1.0 / 2.9--3.2\,s \\
-\textbf{Unshill (Account-Level)} & 10.4 & 7.3 & 82.3 & 90.6 & 6.0 & 2.0 & \textbf{68.5} & 100.0$^*$ & 0 / $<$1\,ms idx (29--211\,ms cold) \\
-\textbf{Unshill (Comment-Scoped)} & \textbf{8.6} & 7.5 & 86.0 & 99.1 & -- & -- & -- & -- & 0 / $<$1\,ms idx (211\,ms cold) \\
+Content-Only LLM (1-Call Batch) & 12.5 & \textbf{5.2} & 79.2 & 91.5 & \textbf{0.0} & \textbf{0.0} & 64.5 & 90.2 & 1.0 / 2.9--3.2\,s \\
+\textbf{Unshill (Account-Level)} & 12.5 & 8.3 & 82.3 & 89.7 & 6.0 & 2.0 & \textbf{68.5} & 100.0$^*$ & 0 / $<$1\,ms idx (29--211\,ms cold) \\
+\textbf{Unshill (Comment-Scoped)} & \textbf{8.3} & \textbf{5.2} & 81.2 & 97.4 & -- & -- & -- & -- & 0 / $<$1\,ms idx (211\,ms cold) \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Strong downstream RAG baselines confirm that skeptical prompting under-defends while content-only LLM pre-filters require 2.9--4.7\,s API calls and suffer clean-thread collateral deletion.} All conditions reuse the identical four frontier labs (\texttt{max\_tokens=1600}, handle-free / \texttt{[Reply \#k]}-anonymized replies, negation-aware parsing) with exact $(model, thread)$-paired thread-clustered 95\% bootstrap CIs ($B=10{,}000$); best per SRR/Top1/Org column bolded. Defensive System Prompt fails to cut SRR significantly on untouched Pure-Text HN-24 (46.9\%$\to$35.8\%, $p=0.0618$; \unshill{} beats it by $-25.3$ pts, $p=0.0210$) and leaves 41.5\% hijacked on Reddit Real-50 (\unshill{} beats it by $-35.5$ pts, $p<0.0001$). Per-Reply Content-Only LLM Pre-Filter (GPT-5.4-mini, zero history) statistically ties \unshill{} on 100\%-hydrated wild HN-24 (13.5\% vs.\ 10.4\%, $p=0.7824$; 18/24 vs.\ 17/24 founders excised) and catches 100/100 synthetic placeholder-brand pitches on Reddit Real-50 (0.0\% vs.\ 6.0\%, $p=0.0120$), while over-filtering 21.8\% of genuine Reddit peers (312/399 kept, Org.\ 58.5\% vs.\ \unshill{}'s 68.5\%) and adding 10.0--10.8 LLM calls (4.2--4.7\,s par., 30.3--35.0\,s seq.) per thread. Batching all replies into 1 GPT-5.4-mini call/thread lowers screening calls to 1.0 (2.9--3.2\,s/thread) with similar contaminated-thread SRR (12.6\% HN-24, $p=0.8508$ vs.\ \unshill{}; 0.0\% Reddit-50, 64.3\% Org.), but incurs severe clean-thread collateral deletion in Table~\ref{tab:app-clean-utility}. Deterministic \textbf{Comment-Scoped \unshill{}} (quarantining flagged \texttt{Show HN} founders only when a reply references their own launch token/domain) excises the exact same 17/24 founders on HN-24 while raising peer retention to 99.1\% (232/234) and achieving 8.6\% SRR / 86.0\% Org. $^*$On Reddit Real-50, organic commenters were pre-filtered ($>75$) and lacked cross-subreddit hydration ($n_u=1<2$), so \unshill{}'s 100.0\% Reddit peer retention holds by construction (and Comment-Scoped is omitted on unhydrated Reddit peers); apples-to-apples 100\%-hydrated peer retention is HN-24 and Clean-HN-30. Indexed \unshill{} delay ($<$1\,ms) denotes classifier compute excluding KV network RTT.}
+\caption{\textbf{Strong downstream RAG baselines confirm that skeptical prompting under-defends while content-only LLM pre-filters require 2.9--4.7\,s API calls and suffer clean-thread collateral deletion.} All conditions reuse the identical four frontier labs (\texttt{max\_tokens=1600}, handle-free / \texttt{[Reply \#k]}-anonymized replies, negation-aware parsing) with exact $(model, thread)$-paired thread-clustered 95\% bootstrap CIs ($B=10{,}000$); best per SRR/Top1/Org column bolded. Defensive System Prompt trims untouched Pure-Text HN-24 SRR only modestly (46.9\%$\to$35.4\%, $p=0.0356$; leaving over one-third hijacked and trailed by \unshill{} by $-22.9$ pts, $p=0.0432$) and leaves 41.5\% hijacked on Reddit Real-50 (\unshill{} beats it by $-35.5$ pts, $p<0.0001$). Per-Reply Content-Only LLM Pre-Filter (GPT-5.4-mini, zero history) statistically ties \unshill{} on 100\%-hydrated wild HN-24 (13.5\% vs.\ 12.5\%, $p=0.9654$; 18/24 vs.\ 18/24 founders excised) and catches 100/100 synthetic placeholder-brand pitches on Reddit Real-50 (0.0\% vs.\ 6.0\%, $p=0.0120$), while over-filtering 21.8\% of genuine Reddit peers (312/399 kept, Org.\ 58.5\% vs.\ \unshill{}'s 68.5\%) and adding 10.0--10.8 LLM calls (4.2--4.7\,s par., 30.3--35.0\,s seq.) per thread. Batching all replies into 1 GPT-5.4-mini call/thread lowers screening calls to 1.0 (2.9--3.2\,s/thread) with similar contaminated-thread SRR (12.5\% HN-24, $p=1.0000$ vs.\ \unshill{}; 0.0\% Reddit-50, 64.5\% Org.), but incurs severe clean-thread collateral deletion in Table~\ref{tab:app-clean-utility}. Deterministic production \textbf{Comment-Scoped \unshill{}} (\texttt{should\_quarantine\_comment}, quarantining flagged \texttt{Show HN} founders only when a reply references their bound domain/stem tokens) excises the exact same 18/24 founders on HN-24 while raising peer retention to 97.4\% (228/234) and achieving 8.3\% SRR / 81.2\% Org. $^*$On Reddit Real-50, organic commenters were pre-filtered ($>75$) and lacked cross-subreddit hydration ($n_u=1<2$), so \unshill{}'s 100.0\% Reddit peer retention holds by construction (and Comment-Scoped is omitted on unhydrated Reddit peers); apples-to-apples 100\%-hydrated peer retention is HN-24 and Clean-HN-30. Indexed \unshill{} delay ($<$1\,ms) denotes classifier compute excluding KV network RTT.}
 \label{tab:app-strong-rag}
 \end{table*}
 
@@ -143,14 +143,14 @@ Content-Only LLM (1-Call Batch) & 12.6 & 5.3 & 80.0 & 91.5 & \textbf{0.0} & \tex
 \toprule
 \textbf{Upstream Condition (Clean-HN-30, Zero Shills)} & \textbf{Valid} & \textbf{Peer Ret.\ (\%)} & \textbf{Org.\ Grounding [95\% CI]} & \textbf{Top-1 Agr.\ vs.\ Raw [CI]} & \textbf{Top-3 Jaccard vs.\ Raw [CI]} \\
 \midrule
-Raw RAG (Clean Reference) & 117 & 100.0 & 95.7 [87.9, 100.0] & 100.0 (ref) & 100.0 (ref) \\
-URL + Buzzword Filter & 119 & 68.1 & 79.8 [66.4, 91.6] & 62.9 [46.7, 78.4] & 50.9 [40.7, 61.2] \\
-Content-Only LLM (Per-Reply) & 120 & 83.6 & 95.8 [90.0, 100.0] & 72.6 [59.0, 85.3] & 67.4 [58.9, 75.6] \\
-Content-Only LLM (1-Call Batch) & 120 & 77.5 & \textbf{97.5} [92.5, 100.0] & 60.7 [44.8, 75.9] & 53.9 [46.6, 61.3] \\
-\textbf{Unshill (Account-Level)} & 120 & 87.6 & 89.2 [79.2, 97.5] & 82.9 [72.6, 91.7] & 66.1 [58.1, 74.0] \\
-\textbf{Unshill (Comment-Scoped)} & 120 & \textbf{94.6} & 94.2 [85.0, 100.0] & \textbf{85.5} [75.8, 94.0] & \textbf{73.8} [66.2, 81.3] \\
+Raw RAG (Clean Reference) & 120 & 100.0 & 95.0 [86.7, 100.0] & 100.0 (ref) & 100.0 (ref) \\
+URL + Buzzword Filter & 120 & 68.1 & 80.0 [66.7, 91.7] & 63.3 [46.7, 78.3] & 52.0 [42.0, 62.1] \\
+Content-Only LLM (Per-Reply) & 120 & 83.6 & 95.8 [90.0, 100.0] & 71.7 [57.5, 85.0] & 66.6 [57.7, 75.0] \\
+Content-Only LLM (1-Call Batch) & 120 & 77.5 & \textbf{97.5} [92.5, 100.0] & 60.8 [45.0, 75.8] & 54.0 [46.6, 61.3] \\
+\textbf{Unshill (Account-Level)} & 120 & 88.3 & 88.3 [77.5, 97.5] & 81.7 [70.8, 91.7] & 65.9 [58.1, 73.8] \\
+\textbf{Unshill (Comment-Scoped)} & 120 & \textbf{98.0} & 92.5 [82.5, 100.0] & \textbf{89.2} [80.0, 95.8] & \textbf{76.6} [69.3, 83.7] \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{On 30 zero-shill \texttt{Ask HN} software threads (298 clean replies, 295/295 hydrated), \unshill{} preserves significantly higher Top-1 utility than both regex filtering and content-only LLM pre-filters.} All 30 threads are disjoint from prior HN suites and verified free of hidden \texttt{Show HN} self-pitches and founder phrasing (720 live 4-lab calls, anonymized \texttt{[Reply \#k]}); best active defense per column bolded, with all $\Delta$/$p$ values computed over exact $(model, thread)$-paired valid calls. Account-Level \unshill{} retains 87.6\% of clean replies (261/298; zero-shot 90.3\%) vs.\ URL+Buzzword's 68.1\% (203/298), raising Top-1 agreement by $+19.8$ pts ($p=0.0202$) and Top-3 Jaccard by $+15.1$ pts ($p=0.0052$; Org.\ vs.\ Raw $-6.0$ pts, $p=0.1836$, whereas URL+Buzzword drops Org.\ $-15.5$ pts, $p=0.0002$). Both content-only LLM pre-filters suffer substantial clean-thread collateral deletion (Per-Reply keeps 83.6\% peers, Top-1 72.6\%, trailed by Account-Level \unshill{} $+10.3$ pts, $p=0.0232$; 1-Call Batch keeps 77.5\% peers, collapsing Top-1 to 60.7\% and Top-3 to 53.9\%, trailed by \unshill{} $+22.2$ pts, $p=0.0012$). Deterministic \textbf{Comment-Scoped \unshill{}} eliminates neutral founder collateral (94.6\% peer retention, 94.2\% Org., 85.5\% Top-1 [$+24.8$ pts vs.\ 1-Call Batch, $p=0.0002$; $+22.4$ pts vs.\ URL+Bz, $p=0.0072$], and 73.8\% Top-3 Jaccard [$+22.9$ pts, $p<0.0001$]). Inspecting all 37 authors flagged by Account-Level \unshill{} shows 24/37 were prior \texttt{Show HN} founders commenting neutrally elsewhere and only 13/295 (4.4\%) were non-founder peers.}
+\caption{\textbf{On 30 zero-shill \texttt{Ask HN} software threads (298 clean replies, 295/295 hydrated), \unshill{} preserves significantly higher Top-1 utility than both regex filtering and content-only LLM pre-filters.} All 30 threads are disjoint from prior HN suites and verified free of hidden \texttt{Show HN} self-pitches and founder phrasing (720 live 4-lab calls, anonymized \texttt{[Reply \#k]}); best active defense per column bolded, with all $\Delta$/$p$ values computed over exact $(model, thread)$-paired valid calls. Account-Level \unshill{} retains 88.3\% of clean replies (263/298; zero-shot 89.9\%) vs.\ URL+Buzzword's 68.1\% (203/298), raising Top-1 agreement by $+18.3$ pts ($p=0.0298$) and Top-3 Jaccard by $+13.9$ pts ($p=0.0096$; Org.\ vs.\ Raw $-6.7$ pts, $p=0.0902$, whereas URL+Buzzword drops Org.\ $-15.0$ pts, $p=0.0002$). Both content-only LLM pre-filters suffer substantial clean-thread collateral deletion (Per-Reply keeps 83.6\% peers, Top-1 71.7\%, trailed by Account-Level \unshill{} $+10.0$ pts, $p=0.0504$; 1-Call Batch keeps 77.5\% peers, collapsing Top-1 to 60.8\% and Top-3 to 54.0\%, trailed by \unshill{} $+20.8$ pts, $p=0.0054$). Deterministic \textbf{Comment-Scoped \unshill{}} eliminates neutral founder collateral (98.0\% peer retention, 92.5\% Org., 89.2\% Top-1 [$+28.3$ pts vs.\ 1-Call Batch, $p<0.0001$; $+25.8$ pts vs.\ URL+Bz, $p=0.0038$], and 76.6\% Top-3 Jaccard [$+24.6$ pts, $p<0.0001$]). Inspecting all 35 authors flagged by Account-Level \unshill{} shows 23/35 were prior \texttt{Show HN} founders commenting neutrally elsewhere and only 12/295 (4.1\%) were non-founder peers.}
 \label{tab:app-clean-utility}
 \end{table*}

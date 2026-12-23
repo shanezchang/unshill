@@ -349,3 +349,85 @@ def test_comment_scoped_quarantine_end_to_end_extracts_domain_stems_from_provena
     assert should_quarantine_comment(
         prof, "Give Tangled a look for ATProto git hosting.", extra_owned_tokens=["tangled.org"]
     ) is True
+
+
+def test_direct_claim_object_binding_handles_capitalized_verbs_and_optional_platform_prefix() -> None:
+    """Capitalized 'I built BrandX' binds link-less brands while guarding generic tech nouns & platform prefixes."""
+    posts = [
+        PostRecord(
+            id="p_nl",
+            subreddit="SaaS",
+            author="linkless_founder",
+            title="I built PromptBrake for LLM guardrails (plus a Chrome extension in Python)",
+            body="We launched PromptBrake last week.",
+            created_utc=1_700_000_000,
+            domains=[],
+        ),
+        PostRecord(
+            id="p_shn",
+            subreddit="hn_general",
+            author="hn_founder",
+            title="Show HN: Tangled - Git collaboration on ATProto",
+            body="Open-source git forge.",
+            created_utc=1_700_000_000,
+            domains=["tangled.org"],
+        ),
+    ]
+    comments = [
+        CommentRecord(
+            id="c_nl1",
+            link_id="t3_other1",
+            parent_id="t3_other1",
+            subreddit="SaaS",
+            author="linkless_founder",
+            body="Honestly PromptBrake solved our guardrail latency in five minutes.",
+            created_utc=1_700_086_400,
+            domains=[],
+        ),
+        CommentRecord(
+            id="c_nl2",
+            link_id="t3_other2",
+            parent_id="t3_other2",
+            subreddit="programming",
+            author="linkless_founder",
+            body="We run Python and Chrome in CI without issues.",
+            created_utc=1_700_172_800,
+            domains=[],
+        ),
+        CommentRecord(
+            id="c_shn1",
+            link_id="hn_s_other",
+            parent_id="hn_s_other",
+            subreddit="hn_general",
+            author="hn_founder",
+            body="Give Tangled a look for decentralized git hosting.",
+            created_utc=1_700_086_400,
+            domains=[],
+        ),
+    ]
+    # Default config: platform-agnostic natural-language claims work on capitalized verbs, ignore Chrome/Python,
+    # and do NOT use "Show HN:" as a platform-specific shortcut.
+    res_agnostic = {
+        r.author: r for r in compute_author_provenance(posts, comments, config=ProvenanceConfig(min_activity=2))
+    }
+    lf = res_agnostic["linkless_founder"]
+    assert "promptbrake" in lf.claimed_entities
+    assert "chrome" not in lf.claimed_entities and "python" not in lf.claimed_entities
+    assert lf.undisclosed_self_promo_hits == 1  # Only c_nl1 (PromptBrake), NOT c_nl2 (Python/Chrome)
+
+    hf_agnostic = res_agnostic["hn_founder"]
+    assert hf_agnostic.claimed_entities == []
+    assert hf_agnostic.undisclosed_self_promo_hits == 0
+
+    # Explicit platform-native launch-prefix mode: "Show HN: Tangled" binds tangled.org + tangled cleanly.
+    res_native = {
+        r.author: r
+        for r in compute_author_provenance(
+            posts, comments, config=ProvenanceConfig(min_activity=2, enable_platform_launch_prefix=True)
+        )
+    }
+    hf_native = res_native["hn_founder"]
+    assert {"tangled", "tangled.org"}.issubset(set(hf_native.claimed_entities))
+    assert hf_native.undisclosed_self_promo_hits == 1
+    assert should_quarantine_comment(hf_native, "Give Tangled a look for git hosting.") is True
+    assert should_quarantine_comment(hf_native, "Postgres vacuum tuning helps a lot.") is False

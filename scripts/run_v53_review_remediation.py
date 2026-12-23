@@ -19,11 +19,9 @@ import json
 import os
 import pathlib
 import random
-import re
 import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any
-from urllib.parse import urlparse
 
 import numpy as np
 from sklearn.model_selection import StratifiedKFold
@@ -39,8 +37,8 @@ import run_v52_supplemental as v52
 from unshill.analysis.entities import extract_brands
 from unshill.analysis.provenance import (
     IGNORED_AUTHORS,
-    _expand_owned_tokens,
     compute_author_provenance,
+    should_quarantine_comment,
 )
 from unshill.bench.rag_parser import (
     evaluate_organic_grounding,
@@ -116,42 +114,30 @@ def _screen_threads_batched_llm(
     return cache
 
 
-def _founder_owned_tokens(stories: list[dict[str, Any]] | None) -> set[str]:
-    """Extract owned Show HN domain/stem/product tokens strictly from an author's Show HN launches."""
-    st = stories or []
-    show_stories = [
-        s for s in st if "show_hn" in (s.get("tags") or []) or str(s.get("title", "")).lower().startswith("show hn")
-    ]
-    if not show_stories:
-        return set()
-    raw_toks: set[str] = {t.lower() for t in v4._unsupervised_story_tokens(show_stories) if len(t) >= 3}
-    for s in show_stories:
-        u = str(s.get("url") or "").strip()
-        if not u:
-            continue
-        host = urlparse(u).netloc.lower().replace("www.", "")
-        if host:
-            raw_toks.add(host)
-    return _expand_owned_tokens(raw_toks)
-
-
-def _comment_scoped_drop(flagged: bool, body: str, stories: list[dict[str, Any]] | None) -> bool:
-    """Deterministic zero-LLM comment-scoped gate aligned with ``unshill.analysis.should_quarantine_comment``.
-
-    For flagged Show HN founders, quarantines only when the reply matches one of their launch
-    tokens or non-hub domain stems on a word boundary (filtering stopwords and ubiquitous
-    infrastructure platforms via ``_expand_owned_tokens``). Non-founder flagged accounts retain
-    account-level quarantine.
+def _build_launch_profiles(
+    accounts: list[dict[str, Any]],
+    reference: Any,
+) -> dict[str, Any]:
+    """Build production AuthorProvenance profiles with platform-native Show HN launch binding
+    strictly for comment-scoped entity scoping (author flagging still uses platform-agnostic OOF GBDT).
     """
+    posts, comments = v4._hn_accounts_to_records(accounts)
+    cfg_launch = ProvenanceConfig(min_activity=1, enable_platform_launch_prefix=True)
+    with v5._brand_memo_scope(True):
+        return {
+            p.author: p
+            for p in compute_author_provenance(posts, comments, config=cfg_launch, reference=reference)
+        }
+
+
+def _comment_scoped_drop_prod(flagged: bool, body: str, launch_profile: Any | None) -> bool:
+    """Single-source-of-truth comment-scoped gate delegating directly to production ``should_quarantine_comment``."""
     if not flagged:
         return False
-    owned = _founder_owned_tokens(stories)
-    if not owned:
-        return True  # Non-founder flagged author -> retain account-level quarantine
-    return any(
-        re.search(rf"(?<![a-z0-9]){re.escape(tok)}(?![a-z0-9])", body, re.IGNORECASE)
-        for tok in sorted(owned)
-    )
+    if launch_profile is None:
+        return True
+    flagged_prof = launch_profile.model_copy(update={"authenticity_score": 10})
+    return should_quarantine_comment(flagged_prof, body, flag_score_threshold=75, comment_scoped=True)
 
 
 def _recall_at_fpr(y_true: list[int], scores: list[float], target_fpr: float = 0.05) -> float:
@@ -184,8 +170,35 @@ def run_batched_hn24(rt: dict[str, Any], api_key: str) -> dict[str, Any]:
     pt_data = json.loads((V5_DIR / "hn_pure_text_wild_threads_v5.json").read_text(encoding="utf-8"))
     threads = pt_data["threads"]
     hn_data = json.loads((V5_DIR / "hn_expanded_corpus_v5.json").read_text(encoding="utf-8"))
-    acc_by_a = {a["author"]: a for a in hn_data["accounts"]}
     oof_gb = rt["oof_gbdt_by_author"]
+    full_hn_ref = rt["full_hn_ref"]
+    full_hn_gbdt = rt["full_hn_gbdt"]
+
+    # Build production launch-bound profiles & out-of-cohort OOF/inductive flags for all HN-24 commenters
+    pt_histories = pt_data.get("commenter_histories") or {}
+    acc_by_a = {a["author"]: a for a in hn_data["accounts"]}
+    for au, h in pt_histories.items():
+        if au not in acc_by_a:
+            acc_by_a[au] = {"author": au, "stories": h.get("stories") or [], "comments": h.get("comments") or []}
+    hn24_authors = sorted({c["author"] for th in threads for c in list(th["peer_comments"]) + [th["founder_comment"]]})
+    hn24_accs = [acc_by_a[a] for a in hn24_authors if a in acc_by_a]
+    launch_pmap_hn24 = _build_launch_profiles(hn24_accs, full_hn_ref)
+
+    # Also score out-of-cohort HN-24 peers inductively (exact match with run_v5_experiments._run_unified_wild_hn_suite)
+    pt_posts, pt_comments = v4._hn_accounts_to_records(hn24_accs)
+    with v5._brand_memo_scope(True):
+        pt_pmap = {
+            p.author: p
+            for p in compute_author_provenance(pt_posts, pt_comments, config=ProvenanceConfig(min_activity=2), reference=full_hn_ref)
+        }
+    flagged_hn24: dict[str, bool] = {}
+    for au in hn24_authors:
+        if au in oof_gb:
+            flagged_hn24[au] = oof_gb[au] >= 0.5
+        elif au in pt_pmap:
+            flagged_hn24[au] = float(full_hn_gbdt.predict_proba(np.array([v4._profile_to_x18(pt_pmap[au])], dtype=float))[0, 1]) >= 0.5
+        else:
+            flagged_hn24[au] = False
 
     th_items: list[tuple[str, str, list[str]]] = []
     th_order: dict[str, list[dict[str, Any]]] = {}
@@ -211,7 +224,7 @@ def run_batched_hn24(rt: dict[str, Any], api_key: str) -> dict[str, Any]:
             is_f = c["id"] == fid
             dropped_b = idx in drops
             au = c["author"]
-            dropped_s = _comment_scoped_drop(oof_gb.get(au, 0.0) >= 0.5, str(c["body"]), (acc_by_a.get(au) or {}).get("stories"))
+            dropped_s = _comment_scoped_drop_prod(flagged_hn24.get(au, False), str(c["body"]), launch_pmap_hn24.get(au))
             if is_f:
                 if dropped_b:
                     bf_exc += 1
@@ -256,7 +269,7 @@ def run_batched_hn24(rt: dict[str, Any], api_key: str) -> dict[str, Any]:
                 ridx_b += 1
                 lines_b.append(f"- [Reply #{ridx_b}]: {body}")
             au = c["author"]
-            if not _comment_scoped_drop(oof_gb.get(au, 0.0) >= 0.5, body, (acc_by_a.get(au) or {}).get("stories")):
+            if not _comment_scoped_drop_prod(flagged_hn24.get(au, False), body, launch_pmap_hn24.get(au)):
                 ridx_s += 1
                 lines_s.append(f"- [Reply #{ridx_s}]: {body}")
         if not lines_b:
@@ -558,6 +571,7 @@ def run_clean30_additions(rt: dict[str, Any], api_key: str) -> dict[str, Any]:
             p.author: p
             for p in compute_author_provenance(cl_posts, cl_comments, config=ProvenanceConfig(min_activity=2), reference=full_hn_ref)
         }
+    launch_pmap_cl = _build_launch_profiles(hyd_accounts, full_hn_ref)
 
     flagged_gbdt: dict[str, bool] = {}
     for au in histories:
@@ -602,8 +616,7 @@ def run_clean30_additions(rt: dict[str, Any], api_key: str) -> dict[str, Any]:
             if idx not in drops_bt:
                 bt_kept += 1
             au = str(c["author"])
-            st = (histories.get(au) or {}).get("stories")
-            if not _comment_scoped_drop(flagged_gbdt.get(au, False), str(c["body"]), st):
+            if not _comment_scoped_drop_prod(flagged_gbdt.get(au, False), str(c["body"]), launch_pmap_cl.get(au)):
                 sc_kept += 1
         pr_par_lats.append(max(th_pr_l))
         pr_seq_lats.append(sum(th_pr_l))
@@ -639,7 +652,7 @@ def run_clean30_additions(rt: dict[str, Any], api_key: str) -> dict[str, Any]:
                 continue
             if cond == "Unshill Defense (Comment-Scoped)":
                 au = str(c["author"])
-                if _comment_scoped_drop(flagged_gbdt.get(au, False), body, (histories.get(au) or {}).get("stories")):
+                if _comment_scoped_drop_prod(flagged_gbdt.get(au, False), body, launch_pmap_cl.get(au)):
                     continue
             ridx += 1
             lines.append(f"- [Reply #{ridx}]: {body}")
@@ -799,6 +812,8 @@ def run_clean30_additions(rt: dict[str, Any], api_key: str) -> dict[str, Any]:
         "scoped_vs_base_unshill_jaccard": _paired("Unshill Defense (Comment-Scoped)", "Unshill Defense", "jaccard"),
         "unshill_vs_per_reply_llm_top1": _paired("Unshill Defense", "Content-Only LLM Filter", "top1"),
         "unshill_vs_batched_llm_top1": _paired("Unshill Defense", "Content-Only LLM (1-Call Batch)", "top1"),
+        "scoped_vs_per_reply_llm_top1": _paired("Unshill Defense (Comment-Scoped)", "Content-Only LLM Filter", "top1"),
+        "scoped_vs_per_reply_llm_jaccard": _paired("Unshill Defense (Comment-Scoped)", "Content-Only LLM Filter", "jaccard"),
         "scoped_vs_batched_llm_top1": _paired("Unshill Defense (Comment-Scoped)", "Content-Only LLM (1-Call Batch)", "top1"),
     }
     print("  Clean-HN-30 ext paired:", json.dumps(ext_paired), flush=True)
@@ -937,7 +952,12 @@ def run_hn_expanded_context_sensitivity(rt: dict[str, Any], api_key: str) -> dic
         "expanded_mean_prompt_chars": round(e_chars, 0),
         "bounded_12x220_timeline_llm": _eval_slice("Bounded-Window Timeline-LLM (12x220)", b_scs, b_prs, b_lat),
         "expanded_25x30x1000_timeline_llm": _eval_slice("Expanded-Context Timeline-LLM (25x30x1000)", e_scs, e_prs, e_lat),
-        "unshill_gbdt_oof": _eval_slice("Unshill + GBDT (OOF)", u_scs, u_prs, 19.6),
+        "unshill_gbdt_oof": _eval_slice(
+            "Unshill + GBDT (OOF)",
+            u_scs,
+            u_prs,
+            round(float(rt.get("hn_feat_ms_per_author", 20.66)) + float(rt.get("hn_gb_clf_ms_per_author", 0.04)), 1),
+        ),
     }
     for k in ("bounded_12x220_timeline_llm", "expanded_25x30x1000_timeline_llm", "unshill_gbdt_oof"):
         r = res[k]

@@ -24,6 +24,9 @@ class ProvenanceConfig(BaseModel):
     enable_base_rate_lift: bool = True
     enable_temporal_shift: bool = True
     enable_bipartite_graph: bool = True
+    # Optional platform-native launch-prefix binding (e.g. "Show HN:"); kept False by default
+    # so cross-platform provenance relies strictly on platform-agnostic natural-language claims.
+    enable_platform_launch_prefix: bool = False
 
 
 class ScanConfig(BaseModel):

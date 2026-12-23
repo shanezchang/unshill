@@ -19,7 +19,7 @@ from dataclasses import dataclass
 
 from ..config import ProvenanceConfig
 from ..models import AuthorProvenance, CommentRecord, CoordinatedCluster, PostRecord
-from .entities import extract_brands
+from .entities import _NOVEL_STOPWORDS, extract_brands
 from .graph_scorer import (
     compute_log_odds_trust,
     compute_temporal_regime_shift,
@@ -74,14 +74,26 @@ DEFAULT_CATEGORY_PRIORS: dict[tuple[str, str], float] = {
 }
 
 _OWNERSHIP_CLAIM_RE = re.compile(
-    r"\b(?:show\s+hn\s*:|i\s+(?:built|created|made|launched|founded)|we\s+(?:built|launched|created)|my\s+(?:saas|tool|app|startup|product)|i['’]?m\s+the\s+(?:founder|creator|maker))\b",
+    r"\b(?:i\s+(?:built|created|made|launched|founded)|we\s+(?:built|launched|created)|my\s+(?:saas|tool|app|startup|product)|i['’]?m\s+the\s+(?:founder|creator|maker))\b",
     re.IGNORECASE,
 )
 
-# Direct-object ownership binding: captures the product/domain immediately governed by the claim verb,
-# avoiding false attribution of stack tools preceded by "using/with/on/for/in" (e.g. "I built a store on Shopify").
+# Optional platform-native launch prefix (e.g., Hacker News "Show HN:"), gated behind
+# ProvenanceConfig.enable_platform_launch_prefix (default False for platform-agnostic scoring).
+_PLATFORM_LAUNCH_CLAIM_RE = re.compile(r"\bshow\s+hn\s*:", re.IGNORECASE)
+
+# Direct-object ownership binding: inline (?i:...) matches launch verbs & modifiers regardless of
+# capitalization while requiring a proper-cased brand token or commercial domain as the direct object,
+# avoiding false attribution of stack tools preceded by "using/with/on/for/in" ("I built a store on Shopify").
 _DIRECT_CLAIM_OBJ_RE = re.compile(
-    r"\b(?:show\s+hn\s*:|i\s+(?:built|created|made|launched|founded)|we\s+(?:built|launched|created)|my\s+(?:own\s+)?(?:saas|tool|app|startup|product)|i['’]?m\s+the\s+(?:founder|creator|maker)\s+of|i\s+work\s+at)\s+(?:a\s+|an\s+|the\s+|this\s+)?(?:free\s+|open[- ]source\s+|small\s+|simple\s+|new\s+)?(?:saas\s+|tool\s+|app\s+|platform\s+)?(?:called\s+|named\s+)?([A-Z][A-Za-z0-9.\-]{2,26}|[a-z0-9][a-z0-9\-]{2,24}\.(?:com|io|ai|app|dev|co|org|net|so))\b"
+    r"\b(?i:i\s+(?:built|created|made|launched|founded)|we\s+(?:built|launched|created)|my\s+(?:own\s+)?(?:saas|tool|app|startup|product)|i['’]?m\s+the\s+(?:founder|creator|maker)\s+of|i\s+work\s+at)\b"
+    r"\s+(?i:a\s+|an\s+|the\s+|this\s+)?(?i:free\s+|open[- ]source\s+|small\s+|simple\s+|new\s+)?(?i:saas\s+|tool\s+|app\s+|platform\s+)?(?i:called\s+|named\s+)?"
+    r"([A-Z][A-Za-z0-9.\-]{2,26}|[a-z0-9][a-z0-9\-]{2,24}\.(?:com|io|ai|app|dev|co|org|net|so))\b"
+)
+
+_PLATFORM_DIRECT_CLAIM_OBJ_RE = re.compile(
+    r"\b(?i:show\s+hn\s*:)\s+(?i:a\s+|an\s+|the\s+|this\s+)?(?i:free\s+|open[- ]source\s+|small\s+|simple\s+|new\s+)?(?i:saas\s+|tool\s+|app\s+|platform\s+)?(?i:called\s+|named\s+)?"
+    r"([A-Z][A-Za-z0-9.\-]{2,26}|[a-z0-9][a-z0-9\-]{2,24}\.(?:com|io|ai|app|dev|co|org|net|so))\b"
 )
 
 _INFRA_PLATFORM_BRANDS = frozenset(
@@ -155,29 +167,203 @@ _CLAIM_STOP_OBJECTS = frozenset(
         "yesterday",
         "last",
         "over",
+        # Generic OS, browser, language, protocol, and common tech nouns (never a standalone indie brand)
+        "mac",
+        "macos",
+        "ios",
+        "chrome",
+        "firefox",
+        "safari",
+        "edge",
+        "vscode",
+        "docker",
+        "kubernetes",
+        "postgres",
+        "postgresql",
+        "sqlite",
+        "mysql",
+        "redis",
+        "rust",
+        "golang",
+        "typescript",
+        "javascript",
+        "java",
+        "swift",
+        "kotlin",
+        "ruby",
+        "php",
+        "html",
+        "css",
+        "sql",
+        "json",
+        "yaml",
+        "xml",
+        "pdf",
+        "csv",
+        "http",
+        "https",
+        "ssh",
+        "git",
+        "cli",
+        "gui",
+        "tui",
+        "sdk",
+        "mcp",
+        "llm",
+        "llms",
+        "gpt",
+        "rag",
+        "nlp",
+        "ocr",
+        "svg",
+        "png",
+        "wasm",
+        "ai-powered",
+        "app",
+        "tool",
+        "product",
+        "service",
+        "platform",
+        "software",
+        "system",
+        "script",
+        "website",
+        "site",
+        "web",
+        "bot",
+        "agent",
+        "agents",
+        "model",
+        "models",
+        "extension",
+        "plugin",
+        "library",
+        "framework",
+        "engine",
+        "server",
+        "client",
+        "editor",
+        "browser",
+        "desktop",
+        "mobile",
+        "dashboard",
+        "database",
+        "doc",
+        "docs",
+        "link",
+        "code",
+        "idea",
+        "usage",
+        "hello",
+        "really",
+        "does",
+        "free",
+        "open",
+        "open-source",
+        "simple",
+        "small",
+        "fast",
+        "tiny",
+        "local",
+        "native",
+        "real",
+        "new",
+        "custom",
+        "personal",
+        "private",
+        "public",
+        "hacker",
+        "bluesky",
+        "assembly",
+        "you",
+        "our",
+        "all",
+        "any",
+        "can",
+        "who",
+        "one",
+        "two",
+        "get",
+        "use",
+        "run",
+        "make",
+        "making",
+        "build",
+        "find",
+        "learn",
+        "create",
+        "explain",
+        "generate",
+    }
+) | frozenset(w.lower() for w in _NOVEL_STOPWORDS)
+
+_COMMENT_SCOPED_HUB_DOMAINS = _NON_COMMERCIAL_HUB_DOMAINS | frozenset(
+    {
+        "github.com",
+        "gitlab.com",
+        "vercel.app",
+        "netlify.app",
+        "pages.dev",
+        "substack.com",
+        "medium.com",
+        "arxiv.org",
+        "youtube.com",
+        "youtu.be",
+        "reddit.com",
     }
 )
+
+
+def _has_ownership_claim(text: str, *, enable_platform_launch_prefix: bool = False) -> bool:
+    if _OWNERSHIP_CLAIM_RE.search(text):
+        return True
+    return bool(enable_platform_launch_prefix and _PLATFORM_LAUNCH_CLAIM_RE.search(text))
 
 
 def _extract_claimed_entities(
     text: str,
     domains: set[str],
     brands: set[str],
+    *,
+    enable_platform_launch_prefix: bool = False,
 ) -> set[str]:
     """Bind ownership claims to directly claimed products/indie domains, rejecting stack tools."""
-    if not _OWNERSHIP_CLAIM_RE.search(text):
+    if not _has_ownership_claim(text, enable_platform_launch_prefix=enable_platform_launch_prefix):
         return set()
     claimed: set[str] = set()
-    # 1. Non-hub external domains present in the ownership post/comment
+    # 1. Non-hub external domains (plus >=4-char stems) present in the ownership post/comment
     for dom in domains:
         d_low = dom.lower()
-        if d_low not in _NON_COMMERCIAL_HUB_DOMAINS:
-            claimed.add(d_low)
-    # 2. Direct-object product names immediately governed by the claim verb
-    for m in _DIRECT_CLAIM_OBJ_RE.finditer(text):
-        tok = m.group(1).strip(".,:;!?()[]").lower()
-        if len(tok) >= 3 and tok not in _CLAIM_STOP_OBJECTS and tok not in _INFRA_PLATFORM_BRANDS:
-            claimed.add(tok)
+        if (
+            d_low in _COMMENT_SCOPED_HUB_DOMAINS
+            or any(d_low.endswith("." + h) for h in _COMMENT_SCOPED_HUB_DOMAINS)
+        ):
+            continue
+        claimed.add(d_low)
+        if "." in d_low:
+            stem = d_low.split(".")[0]
+            if len(stem) >= 4 and stem not in _CLAIM_STOP_OBJECTS and stem not in _INFRA_PLATFORM_BRANDS:
+                claimed.add(stem)
+    # 2. Direct-object product names immediately governed by the claim verb (or optional platform prefix)
+    direct_patterns = (
+        (_DIRECT_CLAIM_OBJ_RE, _PLATFORM_DIRECT_CLAIM_OBJ_RE)
+        if enable_platform_launch_prefix
+        else (_DIRECT_CLAIM_OBJ_RE,)
+    )
+    for pat in direct_patterns:
+        for m in pat.finditer(text):
+            tok = m.group(1).strip(".,:;!?()[]").lower()
+            if (
+                len(tok) >= 3
+                and tok not in _CLAIM_STOP_OBJECTS
+                and tok not in _INFRA_PLATFORM_BRANDS
+                and tok not in _COMMENT_SCOPED_HUB_DOMAINS
+            ):
+                claimed.add(tok)
+                if "." in tok:
+                    stem = tok.split(".")[0]
+                    if len(stem) >= 4 and stem not in _CLAIM_STOP_OBJECTS and stem not in _INFRA_PLATFORM_BRANDS:
+                        claimed.add(stem)
     # 3. Non-infrastructure canonical/novel brands when NOT preceded by stack prepositions ("on/using/with/for/in")
     for br in brands:
         b_low = br.lower()
@@ -425,7 +611,14 @@ def compute_author_provenance(
             }
             dated_items.append((p.created_utc, sub_low, ents))
             if cfg.enable_self_claim_match:
-                claimed_entities.update(_extract_claimed_entities(full_text, p_doms, p_brands))
+                claimed_entities.update(
+                    _extract_claimed_entities(
+                        full_text,
+                        p_doms,
+                        p_brands,
+                        enable_platform_launch_prefix=cfg.enable_platform_launch_prefix,
+                    )
+                )
             for dom in sorted(p_doms):
                 domain_counts[dom] += 1
             for br in sorted(p_brands):
@@ -450,7 +643,14 @@ def compute_author_provenance(
             comment_entities.append((c, ents))
             dated_items.append((c.created_utc, sub_low, ents))
             if cfg.enable_self_claim_match:
-                claimed_entities.update(_extract_claimed_entities(c.body, c_doms, c_brands))
+                claimed_entities.update(
+                    _extract_claimed_entities(
+                        c.body,
+                        c_doms,
+                        c_brands,
+                        enable_platform_launch_prefix=cfg.enable_platform_launch_prefix,
+                    )
+                )
             for dom in sorted(c_doms):
                 domain_counts[dom] += 1
             for br in sorted(c_brands):
@@ -538,7 +738,11 @@ def compute_author_provenance(
             claim_post_link_ids = {
                 lid
                 for p in ap
-                if p.id and _OWNERSHIP_CLAIM_RE.search(f"{p.title}\n{p.body}")
+                if p.id
+                and _has_ownership_claim(
+                    f"{p.title}\n{p.body}",
+                    enable_platform_launch_prefix=cfg.enable_platform_launch_prefix,
+                )
                 for lid in (p.id, f"t3_{p.id}")
             }
             for c, ents in comment_entities:
@@ -825,25 +1029,8 @@ def detect_coordinated_clusters(
     return clusters
 
 
-_COMMENT_SCOPED_HUB_DOMAINS = _NON_COMMERCIAL_HUB_DOMAINS | frozenset(
-    {
-        "github.com",
-        "gitlab.com",
-        "vercel.app",
-        "netlify.app",
-        "pages.dev",
-        "substack.com",
-        "medium.com",
-        "arxiv.org",
-        "youtube.com",
-        "youtu.be",
-        "reddit.com",
-    }
-)
-
-
 def _expand_owned_tokens(raw_tokens: Iterable[str]) -> set[str]:
-    """Normalize owned tokens/domains and extract non-hub domain stems, filtering stopwords & infra brands."""
+    """Normalize owned tokens/domains and extract >=4-char non-hub domain stems, filtering stopwords & infra brands."""
     owned: set[str] = set()
     for raw in raw_tokens:
         tok = raw.strip().lower()
@@ -859,7 +1046,7 @@ def _expand_owned_tokens(raw_tokens: Iterable[str]) -> set[str]:
         if "." in tok:
             stem = tok.split(".")[0]
             if (
-                len(stem) >= 3
+                len(stem) >= 4
                 and stem not in _CLAIM_STOP_OBJECTS
                 and stem not in _INFRA_PLATFORM_BRANDS
             ):

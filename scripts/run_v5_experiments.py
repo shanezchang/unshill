@@ -31,6 +31,7 @@ import contextlib
 import json
 import os
 import pathlib
+import random
 import re
 import sys
 import time
@@ -1227,13 +1228,34 @@ def run_v5_expanded_hn(
     preds_map["Unshill (Zero-Shot Transfer)"] = ind_hn["oof_zs_pred"]
     scores_map["Unshill (Zero-Shot Transfer)"] = ind_hn["oof_zs_prob"]
 
-    # Honest z_self-only diagnostic (transparently measures Show-HN ownership-binding share of Zero-Shot)
+    # Honest z_self-only diagnostic (strictly platform-agnostic natural-language ownership claims)
     full_hn_ref = fit_provenance_reference(hn_posts, hn_comments, config=ProvenanceConfig(min_activity=2))
     with _brand_memo_scope(True):
         full_pmap = {p.author: p for p in compute_author_provenance(hn_posts, hn_comments, config=ProvenanceConfig(min_activity=2))}
     z_self_scores = [full_pmap[a].feature_vector["z_self_claim"] if a in full_pmap else 0.0 for a in authors]
     z_self_preds = [s > 0.0 for s in z_self_scores]
     z_self_only_diag = v4._exact_metrics("z_self_claim > 0 Alone (Diagnostic)", y_true, z_self_scores, z_self_preds, 0.0)
+
+    # Explicit Platform-Native Launch-Prefix Upper-Bound Ablation ("Show HN:" enabled explicitly)
+    cfg_native = ProvenanceConfig(min_activity=2, enable_platform_launch_prefix=True)
+    ind_hn_native = _inductive_cv_unshill(authors, y_arr, hn_posts, hn_comments, cfg_native, skf, measure_cold_latency=False)
+    with _brand_memo_scope(True):
+        native_pmap = {p.author: p for p in compute_author_provenance(hn_posts, hn_comments, config=cfg_native)}
+    z_self_nat_sc = [native_pmap[a].feature_vector["z_self_claim"] if a in native_pmap else 0.0 for a in authors]
+    platform_native_ablation = {
+        "note": "Explicit platform-native launch-prefix ablation (enable_platform_launch_prefix=True matching 'Show HN:'). Reported strictly as an upper-bound deployment ablation because HN ground-truth labels derive from Show HN launches; primary Table 5 results use strictly platform-agnostic natural-language ownership verbs (enable_platform_launch_prefix=False).",
+        "z_self_only": v4._exact_metrics("z_self > 0 (+Show HN: Prefix)", y_true, z_self_nat_sc, [s > 0.0 for s in z_self_nat_sc], 0.0),
+        "zeroshot": v4._exact_metrics("Unshill Zero-Shot (+Show HN:)", y_true, ind_hn_native["oof_zs_prob"].tolist(), [bool(v) for v in ind_hn_native["oof_zs_pred"]], 0.0),
+        "logreg": v4._exact_metrics("Unshill + LogReg (+Show HN:)", y_true, ind_hn_native["oof_lr"].tolist(), [bool(p >= 0.5) for p in ind_hn_native["oof_lr"]], 0.0),
+        "gbdt": v4._exact_metrics("Unshill + GBDT (+Show HN:)", y_true, ind_hn_native["oof_gb"].tolist(), [bool(p >= 0.5) for p in ind_hn_native["oof_gb"]], 0.0),
+        "gbdt_matched_fpr": _matched_fpr_operating_points(y_arr, ind_hn_native["oof_gb"]),
+    }
+    print(
+        f"  [Platform-Native +Show HN: Ablation] z_self>0 F1={platform_native_ablation['z_self_only']['f1']*100:.1f}% | "
+        f"ZS F1={platform_native_ablation['zeroshot']['f1']*100:.1f}% PR={platform_native_ablation['zeroshot']['pr_auc']:.3f} | "
+        f"GBDT F1={platform_native_ablation['gbdt']['f1']*100:.1f}% PR={platform_native_ablation['gbdt']['pr_auc']:.3f} FPR={platform_native_ablation['gbdt']['fpr']*100:.1f}%",
+        flush=True,
+    )
 
     # 5 & 5b. TF-IDF + Story+Comment TF-IDF (max_features=2000)
     oof_tf = np.zeros(len(authors))
@@ -1509,6 +1531,7 @@ def run_v5_expanded_hn(
         "unshill_feat_ms": round(unshill_feat_ms, 2),
         "dumb_show_hn_sanity_check": dumb_show_hn,
         "z_self_only_diagnostic": z_self_only_diag,
+        "platform_native_show_hn_prefix_ablation": platform_native_ablation,
         "tfidf_stories_comments_control": {"full": tfidf_stories_comments_full, "founders_only": tfidf_stories_comments_fnd},
         "models": models,
         "matched_fpr_operating_points": matched_fpr_hn,
@@ -1739,10 +1762,12 @@ def main() -> int:
     broad_authors, broad_y = [], []
     strict_authors, strict_y = [], []
     lofo_authors, lofo_y = [], []
+    taxonomy: dict[str, str] = {}
     for a in common_authors:
         vs = [caches[f][a] for f in fams]
         if all(v.get("valid") for v in vs):
             c1_v = sum(1 for v in vs if v.get("c1"))
+            disc_v = sum(1 for v in vs if v.get("c1") and not v.get("c3"))
             if c1_v >= 3:
                 broad_authors.append(a)
                 broad_y.append(True)
@@ -1754,9 +1779,18 @@ def main() -> int:
             if c3_v >= 3:
                 strict_authors.append(a)
                 strict_y.append(True)
+                taxonomy[a] = "undisclosed_astroturf"
             elif c3_v <= 1:
                 strict_authors.append(a)
                 strict_y.append(False)
+                if c1_v <= 1:
+                    taxonomy[a] = "organic"
+                elif disc_v >= 3:
+                    taxonomy[a] = "disclosed_founder"
+                else:
+                    taxonomy[a] = "split_non_stealth"
+            else:
+                taxonomy[a] = "split"
 
         # True LOFO (non-OpenAI 3-family majority)
         vs3 = [caches[f][a] for f in ("anthropic", "deepseek", "qwen")]
@@ -1850,8 +1884,150 @@ def main() -> int:
         flush=True,
     )
 
-    print("\n=== [V5.1 PART 1B] STRICTLY INDUCTIVE REDDIT TRACK A-STRICT GBDT ABLATIONS & MATCHED-FPR ===", flush=True)
+    print("\n=== [V5.1 PART 1B] STRICTLY INDUCTIVE REDDIT TRACK A-STRICT GBDT ABLATIONS, ERROR ANATOMY & MATCHED-FPR ===", flush=True)
     gbdt_abl_reddit = _supervised_gbdt_ablation_inductive("Reddit-Strict", strict_authors, strict_y, live_posts, live_comments, strict_rt["ind"]["oof_gb"])
+
+    # Compute exact strictly inductive Track A-Strict error anatomy, zero-shot ablations, UnshillBench, & adaptive curve
+    with _brand_memo_scope(True):
+        full_live_pmap = {p.author: p for p in compute_author_provenance(live_posts, live_comments, config=ProvenanceConfig(min_activity=2))}
+    fn_mixed = fn_comment_only = fn_sparse = 0
+    fp_disclosed = fp_organic = fp_other = 0
+    n_pure_organic = sum(1 for a in strict_authors if taxonomy.get(a) == "organic")
+    for a, y, prob in zip(strict_authors, strict_y, strict_rt["ind"]["oof_gb"], strict=True):
+        pred = float(prob) >= 0.5
+        if y and not pred:
+            pr = full_live_pmap.get(a)
+            if len(p_by_a[a]) == 0:
+                fn_comment_only += 1
+            elif pr and pr.non_promo_subreddits >= 2 and pr.promo_sub_ratio < 0.55:
+                fn_mixed += 1
+            else:
+                fn_sparse += 1
+        elif (not y) and pred:
+            lbl = taxonomy.get(a)
+            if lbl == "organic":
+                fp_organic += 1
+            elif lbl == "disclosed_founder":
+                fp_disclosed += 1
+            else:
+                fp_other += 1
+    error_anatomy_v5 = {
+        "total_fn": fn_mixed + fn_comment_only + fn_sparse,
+        "fn_mixed_organic": fn_mixed,
+        "fn_comment_only": fn_comment_only,
+        "fn_sparse": fn_sparse,
+        "total_fp": fp_disclosed + fp_organic + fp_other,
+        "fp_disclosed_founder": fp_disclosed,
+        "fp_split_non_stealth": fp_other,
+        "fp_pure_organic": fp_organic,
+        "n_pure_organic": n_pure_organic,
+        "pure_organic_fpr_pct": round(fp_organic / max(1, n_pure_organic) * 100.0, 1),
+    }
+
+    abl_zs_cfgs = [
+        ("Unshill (Full)", ProvenanceConfig(min_activity=2)),
+        ("w/o Self-Claim Match", ProvenanceConfig(min_activity=2, enable_self_claim_match=False)),
+        ("w/o Link-less Brands", ProvenanceConfig(min_activity=2, enable_linkless_brands=False)),
+        ("w/o Base-Rate Lift", ProvenanceConfig(min_activity=2, enable_base_rate_lift=False)),
+        ("w/o Fan Hard-Neg Guard", ProvenanceConfig(min_activity=2, enable_fan_hard_neg_guard=False)),
+        ("w/o Temporal Shift (JS)", ProvenanceConfig(min_activity=2, enable_temporal_shift=False)),
+        ("w/o Template Shingles", ProvenanceConfig(min_activity=2, enable_template_shingles=False)),
+        ("w/o Bipartite Graph", ProvenanceConfig(min_activity=2, enable_bipartite_graph=False)),
+    ]
+    wild_abls_v5: list[dict[str, Any]] = []
+    with _brand_memo_scope(True):
+        for nm, cfg in abl_zs_cfgs:
+            ap = {p.author: p for p in compute_author_provenance(live_posts, live_comments, config=cfg)}
+            probs = [ap[a].risk_probability if a in ap else 0.05 for a in strict_authors]
+            preds = [bool(a in ap and ap[a].authenticity_score <= 75) for a in strict_authors]
+            wild_abls_v5.append(v4._exact_metrics(nm, strict_y, probs, preds, strict_rt["ind"]["feat_ms"]))
+
+    from unshill.bench import run_benchmark_suite
+
+    seed_res_v5 = run_benchmark_suite(pathlib.Path("benchmarks"))
+    seed_abls_v5 = [
+        {"model": m.model_name.strip(), "f1": m.f1, "linkless_recall": m.linkless_recall, "hn_fpr": m.hn_fpr}
+        for m in seed_res_v5.provenance_ablations
+    ]
+
+    # Strictly inductive adaptive adversary camouflage curve (k=0 matches Table 2 inductive GBDT/ZS exactly!)
+    organic_authors_v5 = [a for a in strict_authors if taxonomy.get(a) == "organic"]
+    stealth_authors_v5 = [a for a, y in zip(strict_authors, strict_y, strict=True) if y]
+    org_set_v5 = set(organic_authors_v5)
+    filler_pool_v5: list[tuple[str, str, str]] = []
+    for p in live_posts:
+        if p.author in org_set_v5 and p.subreddit.lower() not in v4.PROMO_HEAVY_SUBREDDITS:
+            filler_pool_v5.append((p.subreddit, p.title, p.body))
+    for c in live_comments:
+        if c.author in org_set_v5 and c.subreddit.lower() not in v4.PROMO_HEAVY_SUBREDDITS and len(c.body) >= 40:
+            filler_pool_v5.append((c.subreddit, f"Discussion in r/{c.subreddit}", c.body[:280]))
+    if len(filler_pool_v5) < 150:
+        hobby_fb = [
+            ("woodworking", "Hand plane restoration notes", "Spent the afternoon tuning an old jack plane blade and flattening the sole."),
+            ("cooking", "Weeknight cast iron pan sauce", "Deglazing with shallots and stock after searing chicken thighs worked nicely."),
+            ("gardening", "Raised bed soil mix for spring", "Mixing compost with perlite improved drainage noticeably in the south bed."),
+            ("photography", "35mm street walk metering tips", "Metering for highlights in overcast weather kept shadow detail clean."),
+            ("cycling", "Gravel tire pressure experiment", "Dropping down to 36 psi on washboard sections saved my hands over 50km."),
+            ("coffee", "Dialing in washed Ethiopian pour-over", "Coarsening the grind two clicks opened up the florals right at 2:45."),
+        ]
+        filler_pool_v5 = (filler_pool_v5 + hobby_fb * 30)[:200]
+    random.Random(42).shuffle(filler_pool_v5)
+    ks_v5 = [0, 2, 5, 10, 20, 40, 80, 120]
+    adv_curve_v5: dict[str, list[dict[str, Any]]] = {s: [] for s in ("aged_prepend_pivot", "interleaved_linkless", "interleaved_no_selfclaim")}
+    with _brand_memo_scope(True):
+        for strat, strat_rows in adv_curve_v5.items():
+            for k in ks_v5:
+                gb_hits = zs_hits = 0
+                gb_probs: list[float] = []
+                for idx_a, u in enumerate(stealth_authors_v5):
+                    up = list(p_by_a[u])
+                    uc = list(c_by_a[u])
+                    all_ts = [x.created_utc for x in up if x.created_utc > 0] + [x.created_utc for x in uc if x.created_utc > 0]
+                    t_min = min(all_ts) if all_ts else 1_750_000_000
+                    t_max = max(all_ts) if all_ts else 1_760_000_000
+                    span = max(30 * 86400, t_max - t_min)
+                    if strat in ("interleaved_linkless", "interleaved_no_selfclaim"):
+                        up = [
+                            p.model_copy(
+                                update={
+                                    "domains": [],
+                                    "title": v4._SELF_CLAIM_SCRUB_RE.sub("some folks tried", p.title) if strat == "interleaved_no_selfclaim" else p.title,
+                                    "body": v4._SELF_CLAIM_SCRUB_RE.sub("some folks tried", p.body) if strat == "interleaved_no_selfclaim" else p.body,
+                                }
+                            )
+                            for p in up
+                        ]
+                        uc = [
+                            c.model_copy(
+                                update={
+                                    "domains": [],
+                                    "body": v4._SELF_CLAIM_SCRUB_RE.sub("some folks tried", c.body) if strat == "interleaved_no_selfclaim" else c.body,
+                                }
+                            )
+                            for c in uc
+                        ]
+                    fposts = []
+                    for j in range(k):
+                        sub, title, body = filler_pool_v5[(idx_a * 13 + j) % len(filler_pool_v5)]
+                        ts = int(t_min - (185 - 150.0 * j / max(1, k)) * 86400) if strat == "aged_prepend_pivot" else int(t_min + span * (j + 0.5) / max(1, k))
+                        fposts.append(PostRecord(id=f"__camo_{strat}_{idx_a}_{k}_{j}", subreddit=sub, author=u, title=title, body=body, created_utc=ts, score=5, num_comments=2, domains=[]))
+                    res_u = compute_author_provenance(up + fposts, uc, config=ProvenanceConfig(min_activity=2), reference=strict_rt["ind"]["fold_ref_by_author"][u])
+                    pr_u = res_u[0] if res_u else None
+                    prob_u = float(strict_rt["ind"]["fold_gb_by_author"][u].predict_proba(np.array([v4._profile_to_x18(pr_u)], dtype=float))[0, 1])
+                    gb_probs.append(prob_u)
+                    if prob_u >= 0.5:
+                        gb_hits += 1
+                    if pr_u is not None and pr_u.authenticity_score <= 75:
+                        zs_hits += 1
+                strat_rows.append(
+                    {
+                        "k_filler_posts": k,
+                        "gbdt_recall_pct": round(100.0 * gb_hits / max(1, len(stealth_authors_v5)), 1),
+                        "zeroshot_recall_pct": round(100.0 * zs_hits / max(1, len(stealth_authors_v5)), 1),
+                        "mean_gbdt_prob": round(float(np.mean(gb_probs)) if gb_probs else 0.0, 3),
+                    }
+                )
+    adaptive_curve_v5 = {"n_real_stealth_accounts": len(stealth_authors_v5), "k_values": ks_v5, "strategies": adv_curve_v5}
 
     # Table A.4 Matched-FPR reusing EXACT Table 2 OOF score vectors (and LOFO n=278 for both LLM judges!)
     y_st_arr = np.array([1 if y else 0 for y in strict_y], dtype=int)
@@ -1979,6 +2155,10 @@ def main() -> int:
             "unshill_feat_ms": round(strict_rt["ind"]["feat_ms"], 2),
             "broad_regime": broad_res,
             "strict_regime": strict_res,
+            "error_anatomy": error_anatomy_v5,
+            "wild_ablations": wild_abls_v5,
+            "seed_ablations": seed_abls_v5,
+            "adaptive_adversary_curve": adaptive_curve_v5,
             "true_lofo_278": true_lofo_278,
             "gbdt_ablations_strict": gbdt_abl_reddit,
             "matched_fpr_strict": matched_fpr_reddit,

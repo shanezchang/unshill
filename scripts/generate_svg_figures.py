@@ -108,7 +108,7 @@ def build_fig1_teaser_svg() -> str:
       <rect x="28" y="428" width="468" height="234" rx="6" fill="#FFFFFF" stroke="#B5525C" stroke-width="1.2" stroke-dasharray="5,3"/>
       <rect x="40" y="438" width="290" height="20" rx="3" fill="#FAF0F1" stroke="#B5525C" stroke-width="0.8"/>
       <text x="185" y="452" text-anchor="middle" class="sans" font-size="10.2" font-weight="700" fill="#85323B">Cross-Subreddit Provenance Graph: u_0e287e</text>
-      <text x="342" y="452" class="mono" font-size="10" fill="#525C68">2.9 ms E2E CPU</text>
+      <text x="342" y="452" class="mono" font-size="10" fill="#525C68">3.1 ms E2E CPU</text>
 
       <!-- Graph Edges -->
       <line x1="164" y1="544" x2="94" y2="504" stroke="#B5525C" stroke-width="1.8"/>
@@ -238,8 +238,8 @@ def build_fig1_teaser_svg() -> str:
     <!-- Calibrated Accuracy Footer -->
     <rect x="582" y="600" width="360" height="60" rx="4" fill="#F8FAFC" stroke="#D5DCE2" stroke-width="1"/>
     <text x="594" y="619" class="sans" font-size="10.8" font-weight="700" fill="#1C544A">Unshill + GBDT (Track A-Strict, n=262, Inductive):</text>
-    <text x="594" y="636" class="sans" font-size="10.5" fill="#262E38">58.8% F1 (63.2% +BGE) · 0.631 PR-AUC · 6.0% FPR</text>
-    <text x="594" y="652" class="sans" font-size="9.8" fill="#525C68">2.92 ms E2E CPU (0.03 ms clf) · $0 API · 1,042× faster (n=278)</text>
+    <text x="594" y="636" class="sans" font-size="10.5" fill="#262E38">57.1% F1 (60.2% +BGE) · 0.607 PR-AUC · 6.0% FPR</text>
+    <text x="594" y="652" class="sans" font-size="9.8" fill="#525C68">3.06 ms E2E CPU (0.04 ms clf) · $0 API · 961× faster (n=278)</text>
   </g>
 
   <!-- Connectors Zone 2 -> Zone 3 -->
@@ -441,7 +441,7 @@ def build_fig3_architecture_svg() -> str:
     <rect x="264" y="218" width="294" height="148" rx="5" fill="#FFFFFF" stroke="#D5DCE2" stroke-width="1"/>
     <text x="276" y="237" class="sans mod-title">1b. Syntactic Ownership Binding (<tspan class="math">z</tspan><tspan font-size="8.2" dy="2.5">self</tspan><tspan dy="-2.5">)</tspan></text>
     <rect x="276" y="249" width="270" height="44" rx="4" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="0.9"/>
-    <text x="286" y="267" class="mono" font-size="10.0" fill="#1E242B">"I built / Show HN: <tspan font-weight="700" fill="#1C544A">[PulseMetric]</tspan>"</text>
+    <text x="286" y="267" class="mono" font-size="10.0" fill="#1E242B">"I built / we launched <tspan font-weight="700" fill="#1C544A">[PulseMetric]</tspan>"</text>
     <text x="286" y="284" class="sans" font-size="9.5" font-weight="700" fill="#1C544A">Direct object bound → <tspan class="math">O</tspan><tspan font-size="7.5" dy="2.2">u</tspan><tspan dy="-2.2"> = {PulseMetric}</tspan></text>
 
     <rect x="276" y="301" width="270" height="44" rx="4" fill="#FAF0F1" stroke="#B5525C" stroke-width="0.9" stroke-dasharray="4,2"/>

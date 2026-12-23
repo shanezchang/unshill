@@ -656,7 +656,7 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
         "FN: Mixed-Organic Camouflage",
         "FN: Comment-Only (No Launch)",
         "FN: Low-Volume Niche (1–2x)",
-        "FP: Disclosed Founders",
+        "FP: Disclosed / Split Promo",
         "FP: Pure Organic False Alarm",
     ][::-1]
     err_counts = [ea["fn_mixed_organic"], ea["fn_comment_only"], ea["fn_sparse"], fp_non_org, ea["fp_pure_organic"]][::-1]

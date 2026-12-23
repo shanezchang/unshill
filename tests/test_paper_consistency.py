@@ -61,6 +61,25 @@ def test_v5_public_audit_artifact_exists_and_clean() -> None:
             assert by_var[dead]["delta_prauc"] == 0.0, f"{track_key} {dead} delta_prauc != 0.0"
             assert by_var[dead]["p_f1"] == 1.0, f"{track_key} {dead} p_f1 != 1.0"
 
+    # Verify platform-native Show HN prefix upper-bound ablation exists separately from platform-agnostic primary Table 5
+    assert "platform_native_show_hn_prefix_ablation" in p3
+    assert p3["platform_native_show_hn_prefix_ablation"]["gbdt"]["f1"] > 0.80
+
+    # Verify zero drift between part4c net_yield and part9 filter_yield on HN-24
+    ny_gb = data["part4c_hn_strictly_pure_text_wild_rag"]["net_yield"]["unshill_gbdt_oof"]
+    fy_gb = data["part9_strong_rag_baselines"]["hn_pure_text_wild24"]["filter_yield"]["Unshill Defense"]
+    assert fy_gb["shill_excision_pct"] == ny_gb["excision_pct"], "part9 HN-24 shill_excision_pct drifted from part4c"
+    assert fy_gb["peer_retention_pct"] == ny_gb["peer_retention_pct"], "part9 HN-24 peer_retention_pct drifted from part4c"
+
+    # Verify inductive error anatomy & adaptive curve k=0 match Table 2 Track A-Strict GBDT exactly
+    p1 = data["part1_unified_track_a"]
+    s_gb = next(m for m in p1["strict_regime"]["models"] if m["model"] == "Unshill + GBDT (CV)")
+    ea = p1["error_anatomy"]
+    assert ea["total_fn"] == s_gb["fn"], f"error_anatomy total_fn {ea['total_fn']} != Table 2 fn {s_gb['fn']}"
+    assert ea["total_fp"] == s_gb["fp"], f"error_anatomy total_fp {ea['total_fp']} != Table 2 fp {s_gb['fp']}"
+    k0_gb = p1["adaptive_adversary_curve"]["strategies"]["aged_prepend_pivot"][0]["gbdt_recall_pct"]
+    assert k0_gb == round(s_gb["recall"] * 100.0, 1), f"adaptive k=0 {k0_gb} != Table 2 recall {s_gb['recall']*100:.1f}"
+
 
 def test_paper_tables_and_prose_match_v5_audit_zero_drift() -> None:
     data = json.loads(AUDIT_PATH.read_text(encoding="utf-8"))
@@ -155,9 +174,26 @@ def test_paper_tables_and_prose_match_v5_audit_zero_drift() -> None:
     assert (AUDIT_DIR / "hn_pure_text_wild24_strong_baselines_v52_rag_logs.json").exists()
     assert (AUDIT_DIR / "hn_clean_utility30_v52_rag_logs.json").exists()
 
-    # 8. Zero draft version-jargon & Table 2 cross-prevalence footnote guard
+    # 8. Zero draft version-jargon, Table 2 cross-prevalence footnote guard, & zero stale pre-overhaul tokens
     assert "v5.1 protocol" not in app_tex and "v5.1 protocol" not in appendix_prose and "v5.1 protocol" not in exp_tex
     assert "$^\\ddagger$" in tab_tex, "Table 2 Track B Timeline-LLM n=200 slice must carry \\ddagger footnote"
+    assert "enable\\_platform\\_launch\\_prefix=False" in tab_tex and "enable\\_platform\\_launch\\_prefix=False" in exp_tex
+    stale_pre_overhaul = (
+        "0.761 PR",
+        "PR-AUC (0.761",
+        "0.631",
+        "68.2\\%",
+        "58.8\\% F1",
+        "63.2\\% F1",
+        "77.8\\%",
+        "81.6\\%",
+        "94.6\\%",
+        "85.5\\%",
+        "73.8\\%",
+        "99.1\\%",
+    )
+    for tok in stale_pre_overhaul:
+        assert tok not in exp_tex and tok not in abs_tex, f"Stale pre-overhaul token {tok} found in preprint"
 
     # 9. Mirror core anti-drift checks on local double-blind USENIX draft when present (gitignored in public CI)
     usenix_root = ROOT / "paper" / "usenix_sec27"
@@ -172,6 +208,9 @@ def test_paper_tables_and_prose_match_v5_audit_zero_drift() -> None:
         assert f"{pt_drop}\\%" in u_abs and f"{pt_drop}\\%" in u_exp
         assert "$^\\ddagger$" in u_tab, "USENIX Table 2 Track B Timeline-LLM n=200 slice must carry \\ddagger footnote"
         assert "v5.1 protocol" not in u_app and "v5.1 protocol" not in u_exp
+        assert "enable\\_platform\\_launch\\_prefix=False" in u_exp
+        for tok in stale_pre_overhaul:
+            assert tok not in u_exp and tok not in u_abs, f"Stale pre-overhaul token {tok} found in USENIX draft"
 
 
 def test_blinded_human_calibration_locked_across_both_papers() -> None:
