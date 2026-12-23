@@ -177,7 +177,7 @@
       "c3_kappa": 0.846
     }
   },
-  "human_subset_detection_recheck_note": "Frozen 5-fold inductive OOF predictions (trained on Track A-Strict jury folds) re-evaluated against pure 3-human majority labels on the stratified 20/20/20 calibration slice (n=60, n_pos=17).",
+  "human_subset_detection_recheck_note": "Frozen 5-fold inductive OOF predictions (trained on Track A-Strict jury folds) re-evaluated strictly against aligned 3-human majority strict_undisclosed labels on the stratified 20/20/20 calibration slice (n=60, n_pos=17). Broad promo (C1) is intentionally omitted because Track A-Strict classifiers treat disclosed founders as negative.",
   "human_subset_detection_recheck": {
     "Unshill + LogReg (CV)": {
       "strict_undisclosed": {
@@ -203,15 +203,6 @@
         "r_at_5_fpr_pct": 76.5,
         "best_f1_pct": 81.2,
         "best_f1_fpr_pct": 4.7
-      },
-      "broad_promo": {
-        "n": 60,
-        "n_pos": 42,
-        "precision_pct": 100.0,
-        "recall_pct": 38.1,
-        "f1_pct": 55.2,
-        "pr_auc": 0.913,
-        "fpr_pct": 0.0
       }
     },
     "Unshill + GBDT (CV)": {
@@ -238,15 +229,6 @@
         "r_at_5_fpr_pct": 61.5,
         "best_f1_pct": 78.8,
         "best_f1_fpr_pct": 7.0
-      },
-      "broad_promo": {
-        "n": 60,
-        "n_pos": 42,
-        "precision_pct": 100.0,
-        "recall_pct": 31.0,
-        "f1_pct": 47.3,
-        "pr_auc": 0.867,
-        "fpr_pct": 0.0
       }
     },
     "Timeline-LLM (GPT-5.4m)": {
@@ -273,15 +255,6 @@
         "r_at_5_fpr_pct": 88.2,
         "best_f1_pct": 88.2,
         "best_f1_fpr_pct": 4.7
-      },
-      "broad_promo": {
-        "n": 60,
-        "n_pos": 42,
-        "precision_pct": 92.3,
-        "recall_pct": 57.1,
-        "f1_pct": 70.6,
-        "pr_auc": 0.919,
-        "fpr_pct": 11.1
       }
     },
     "Comment-Only LLM (GPT-5.4m)": {
@@ -308,15 +281,6 @@
         "r_at_5_fpr_pct": 18.5,
         "best_f1_pct": 61.9,
         "best_f1_fpr_pct": 27.9
-      },
-      "broad_promo": {
-        "n": 60,
-        "n_pos": 42,
-        "precision_pct": 89.7,
-        "recall_pct": 61.9,
-        "f1_pct": 73.2,
-        "pr_auc": 0.922,
-        "fpr_pct": 16.7
       }
     },
     "BGE-small + LogReg (CV)": {
@@ -343,15 +307,6 @@
         "r_at_5_fpr_pct": 41.2,
         "best_f1_pct": 60.4,
         "best_f1_fpr_pct": 46.5
-      },
-      "broad_promo": {
-        "n": 60,
-        "n_pos": 42,
-        "precision_pct": 88.2,
-        "recall_pct": 35.7,
-        "f1_pct": 50.8,
-        "pr_auc": 0.85,
-        "fpr_pct": 11.1
       }
     },
     "TF-IDF + LogReg (CV)": {
@@ -378,15 +333,6 @@
         "r_at_5_fpr_pct": 36.2,
         "best_f1_pct": 60.5,
         "best_f1_fpr_pct": 30.2
-      },
-      "broad_promo": {
-        "n": 60,
-        "n_pos": 42,
-        "precision_pct": 100.0,
-        "recall_pct": 23.8,
-        "f1_pct": 38.5,
-        "pr_auc": 0.886,
-        "fpr_pct": 0.0
       }
     },
     "Unshill (Zero-Shot)": {
@@ -413,15 +359,6 @@
         "r_at_5_fpr_pct": 29.4,
         "best_f1_pct": 55.2,
         "best_f1_fpr_pct": 58.1
-      },
-      "broad_promo": {
-        "n": 60,
-        "n_pos": 42,
-        "precision_pct": 100.0,
-        "recall_pct": 9.5,
-        "f1_pct": 17.4,
-        "pr_auc": 0.871,
-        "fpr_pct": 0.0
       }
     }
   }

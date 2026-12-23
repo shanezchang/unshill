@@ -91,13 +91,16 @@ def _fmt_p_eq(pval: float) -> str:
 def _setup_rc() -> None:
     plt.rcParams.update(
         {
-            "font.family": "serif",
-            "font.serif": ["Times New Roman", "DejaVu Serif", "Georgia"],
+            "font.family": "sans-serif",
+            "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
+            "mathtext.fontset": "dejavusans",
             "axes.edgecolor": "#4B5563",
-            "axes.linewidth": 0.75,
+            "axes.linewidth": 0.8,
             "axes.labelcolor": INK,
             "xtick.color": "#374151",
             "ytick.color": "#374151",
+            "xtick.labelsize": 8.2,
+            "ytick.labelsize": 8.2,
             "text.color": INK,
             "grid.color": GRID,
             "grid.linewidth": 0.6,
@@ -227,7 +230,7 @@ def render_v5_main_tables(v5: dict[str, Any]) -> str:
         rr = abl_red[k]
         hf = abl_hnf[k]
         hd = abl_hnd[k]
-        lbl = f"\\textbf{{{k.replace('&', '\\&')}}}" if k == "Unshill + GBDT (Full)" else k.replace("&", "\\&")
+        lbl = k.replace("&", "\\&")
         if k == "Unshill + GBDT (Full)":
             t3_rows.append(
                 f"{lbl} & {_r1(rr['f1_pct'])} & {_r3(rr['pr_auc'])} & -- & "
@@ -258,7 +261,7 @@ def render_v5_main_tables(v5: dict[str, Any]) -> str:
     conds = [
         ("Raw RAG", "Raw RAG"),
         ("URL + Buzzword Filter", "URL+Buzzword"),
-        ("Unshill Defense", "\\textbf{Unshill Defense}"),
+        ("Unshill Defense", "Unshill Defense"),
     ]
 
     t4_rows: list[str] = []
@@ -323,7 +326,7 @@ def render_v5_main_tables(v5: dict[str, Any]) -> str:
 
     t4_rows.append(_ci_row("Raw RAG", "Raw RAG"))
     t4_rows.append(_ci_row("URL + Buzzword Filter", "URL+Buzzword"))
-    t4_rows.append(_ci_row("Unshill Defense", "\\textbf{Unshill Defense}"))
+    t4_rows.append(_ci_row("Unshill Defense", "Unshill Defense"))
 
     tot_calls = 1440 + int(p4c["total_calls"])
     tot_neg = (
@@ -455,11 +458,11 @@ def render_v5_main_tables(v5: dict[str, Any]) -> str:
         "\\begin{table*}[t]\n"
         "\\centering\n"
         "\\scriptsize\n"
-        "\\setlength{\\tabcolsep}{2.3pt}\n"
-        "\\begin{tabular}{lccccc|cccc|ccc}\n"
+        "\\setlength{\\tabcolsep}{2.5pt}\n"
+        "\\begin{tabular}{lcccccccccccc}\n"
         "\\toprule\n"
-        " & \\multicolumn{5}{c|}{\\textbf{Track A-Broad ($C_1\\ge 3/4$, $n=265$)}} & "
-        "\\multicolumn{4}{c|}{\\textbf{Track A-Strict ($C_1\\wedge C_3$, $n=262$)}} & "
+        " & \\multicolumn{5}{c}{\\textbf{Track A-Broad ($C_1\\ge 3/4$, $n=265$)}} & "
+        "\\multicolumn{4}{c}{\\textbf{Track A-Strict ($C_1\\wedge C_3$, $n=262$)}} & "
         "\\multicolumn{3}{c}{\\textbf{Aux.\\ Track B ($n=470$)}} \\\\\n"
         "\\cmidrule(lr){2-6} \\cmidrule(lr){7-10} \\cmidrule(lr){11-13}\n"
         "\\textbf{Method} & \\textbf{P} & \\textbf{R} & \\textbf{F1} & \\textbf{PR} & \\textbf{FPR$\\downarrow$} & "
@@ -482,11 +485,11 @@ def render_v5_main_tables(v5: dict[str, Any]) -> str:
         "\\begin{table*}[t]\n"
         "\\centering\n"
         "\\scriptsize\n"
-        "\\setlength{\\tabcolsep}{3.4pt}\n"
-        "\\begin{tabular}{lccc|ccc|ccc}\n"
+        "\\setlength{\\tabcolsep}{3.6pt}\n"
+        "\\begin{tabular}{lccccccccc}\n"
         "\\toprule\n"
-        " & \\multicolumn{3}{c|}{\\textbf{Reddit Track A-Strict ($n=262$)}} & "
-        f"\\multicolumn{{3}}{{c|}}{{\\textbf{{Expanded HN Full ($n={hn_n:,}$)}}}} & "
+        " & \\multicolumn{3}{c}{\\textbf{Reddit Track A-Strict ($n=262$)}} & "
+        f"\\multicolumn{{3}}{{c}}{{\\textbf{{Expanded HN Full ($n={hn_n:,}$)}}}} & "
         f"\\multicolumn{{3}}{{c}}{{\\textbf{{HN Founders-Only ($n={hn_fnd_n:,}$)}}}} \\\\\n"
         "\\cmidrule(lr){2-4} \\cmidrule(lr){5-7} \\cmidrule(lr){8-10}\n"
         "\\textbf{Supervised \\unshill{}+GBDT Ablation} & \\textbf{F1} & \\textbf{PR} & \\textbf{$\\Delta$F1} & "
@@ -506,12 +509,12 @@ def render_v5_main_tables(v5: dict[str, Any]) -> str:
         "\\begin{table*}[t]\n"
         "\\centering\n"
         "\\scriptsize\n"
-        "\\setlength{\\tabcolsep}{1.9pt}\n"
-        "\\begin{tabular}{llc|cc|c|cc|cc|cc}\n"
+        "\\setlength{\\tabcolsep}{2.1pt}\n"
+        "\\begin{tabular}{llcccccccccc}\n"
         "\\toprule\n"
-        " & & \\textbf{Ctrl.} & \\multicolumn{2}{c|}{\\textbf{Reddit Real (50)}} & \\textbf{R-Wild} & "
-        "\\multicolumn{2}{c|}{\\textbf{Ask HN Rep.\\ (30)}} & "
-        "\\multicolumn{2}{c|}{\\textbf{HN Mixed (16)}} & "
+        " & & \\textbf{Ctrl.} & \\multicolumn{2}{c}{\\textbf{Reddit Real (50)}} & \\textbf{R-Wild} & "
+        "\\multicolumn{2}{c}{\\textbf{Ask HN Rep.\\ (30)}} & "
+        "\\multicolumn{2}{c}{\\textbf{HN Mixed (16)}} & "
         f"\\multicolumn{{2}}{{c}}{{\\textbf{{HN Pure-Text ({pt_n})}}}} \\\\\n"
         "\\cmidrule(lr){3-3} \\cmidrule(lr){4-5} \\cmidrule(lr){6-6} \\cmidrule(lr){7-8} \\cmidrule(lr){9-10} \\cmidrule(lr){11-12}\n"
         "\\textbf{Frontier LLM} & \\textbf{Defense} & \\textbf{SRR$\\downarrow$} & "
@@ -583,9 +586,8 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
     for k in zs_order:
         w = wild_map[k]
         s = seed_map[k]
-        lbl = f"\\textbf{{{k}}}" if k == "Unshill (Full)" else k
         zs_rows.append(
-            f"{lbl} & {_p(w['precision'])} & {_p(w['recall'])} & {_p(w['f1'])} & {_r3(w['pr_auc'])} & "
+            f"{k} & {_p(w['precision'])} & {_p(w['recall'])} & {_p(w['f1'])} & {_r3(w['pr_auc'])} & "
             f"{_p(s['f1'])} & {_p(s['linkless_recall'])} & {_p(s['hn_fpr'])} \\\\"
         )
 
@@ -599,20 +601,32 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
         ("Dense Neural MLP (CV)", "Dense Neural MLP (CV)"),
         ("Unshill (Zero-Shot Transfer)", "Unshill (Zero-Shot)"),
         ("Unshill + LogReg (CV)", "Unshill + LogReg (CV)"),
-        ("Unshill + GBDT (CV)", "\\textbf{Unshill + GBDT (CV)}"),
+        ("Unshill + GBDT (CV)", "Unshill + GBDT (CV)"),
     ]
     eu = surf_det["explicit_url_only"]
     bd = surf_det["bare_domain_only"]
     pt = surf_det["pure_text_only"]
     apt = surf_det["has_any_pure_text"]
     s_det_rows = []
+    eu_max_r = max(eu["models"][mk]["recall_pct"] for mk, _ in det_models_show)
+    eu_max_pr = max(eu["models"][mk]["pr_auc"] for mk, _ in det_models_show)
+    bd_max_r = max(bd["models"][mk]["recall_pct"] for mk, _ in det_models_show)
+    bd_max_pr = max(bd["models"][mk]["pr_auc"] for mk, _ in det_models_show)
+    pt_max_r = max(pt["models"][mk]["recall_pct"] for mk, _ in det_models_show)
+    pt_max_pr = max(pt["models"][mk]["pr_auc"] for mk, _ in det_models_show)
+    apt_max_r = max(apt["models"][mk]["recall_pct"] for mk, _ in det_models_show)
+    apt_max_pr = max(apt["models"][mk]["pr_auc"] for mk, _ in det_models_show)
     for mk, mlbl in det_models_show:
         s_det_rows.append(
             f"{mlbl} & "
-            f"{_r1(eu['models'][mk]['recall_pct'])} & {_r3(eu['models'][mk]['pr_auc'])} & "
-            f"{_r1(bd['models'][mk]['recall_pct'])} & {_r3(bd['models'][mk]['pr_auc'])} & "
-            f"{_r1(pt['models'][mk]['recall_pct'])} & {_r3(pt['models'][mk]['pr_auc'])} & "
-            f"{_r1(apt['models'][mk]['recall_pct'])} & {_r3(apt['models'][mk]['pr_auc'])} \\\\"
+            f"{_cell(_r1(eu['models'][mk]['recall_pct']), abs(eu['models'][mk]['recall_pct'] - eu_max_r) < 1e-4)} & "
+            f"{_cell(_r3(eu['models'][mk]['pr_auc']), abs(eu['models'][mk]['pr_auc'] - eu_max_pr) < 1e-4)} & "
+            f"{_cell(_r1(bd['models'][mk]['recall_pct']), abs(bd['models'][mk]['recall_pct'] - bd_max_r) < 1e-4)} & "
+            f"{_cell(_r3(bd['models'][mk]['pr_auc']), abs(bd['models'][mk]['pr_auc'] - bd_max_pr) < 1e-4)} & "
+            f"{_cell(_r1(pt['models'][mk]['recall_pct']), abs(pt['models'][mk]['recall_pct'] - pt_max_r) < 1e-4)} & "
+            f"{_cell(_r3(pt['models'][mk]['pr_auc']), abs(pt['models'][mk]['pr_auc'] - pt_max_pr) < 1e-4)} & "
+            f"{_cell(_r1(apt['models'][mk]['recall_pct']), abs(apt['models'][mk]['recall_pct'] - apt_max_r) < 1e-4)} & "
+            f"{_cell(_r3(apt['models'][mk]['pr_auc']), abs(apt['models'][mk]['pr_auc'] - apt_max_pr) < 1e-4)} \\\\"
         )
 
     # Combined Untouched Wild HN RAG 3-stratum summary rows (unified zero-synthetic protocol)
@@ -620,8 +634,8 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
     for sk, slbl in (
         ("explicit_url_threads", "Explicit \\texttt{http(s)://} URL"),
         ("bare_domain_threads", "Bare Domain (no scheme)"),
-        ("pure_text_brand_threads", "\\textbf{Strictly Pure-Text Brand}"),
-        ("all_untouched_wild_hn", "\\textbf{All Untouched Wild HN}"),
+        ("pure_text_brand_threads", "Strictly Pure-Text Brand"),
+        ("all_untouched_wild_hn", "All Untouched Wild HN"),
     ):
         sv = surf_rag.get(sk) or {}
         if not sv:
@@ -654,21 +668,31 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
         ("Dense Neural MLP (CV)", "Dense Neural MLP (CV)", "Dense Neural MLP (CV)"),
         ("BGE-small + LogReg (CV)", "BGE-small + LogReg (CV)", None),
         ("Unshill + LogReg (CV)", "Unshill + LogReg (CV)", "Unshill + LogReg (CV)"),
-        ("\\textbf{Unshill + GBDT (CV)}", "Unshill + GBDT (CV)", "Unshill + GBDT (CV)"),
+        ("Unshill + GBDT (CV)", "Unshill + GBDT (CV)", "Unshill + GBDT (CV)"),
     ]
+    r5_max = max(mf_red[rk]["fpr_5"]["recall_pct"] for _, rk, _ in mf_models if rk and rk in mf_red and rk != "Unshill + GBDT (LOFO 278)")
+    r10_max = max(mf_red[rk]["fpr_10"]["recall_pct"] for _, rk, _ in mf_models if rk and rk in mf_red and rk != "Unshill + GBDT (LOFO 278)")
+    rf50_min = min(mf_red[rk]["fpr_at_rec_50"] for _, rk, _ in mf_models if rk and rk in mf_red and rk != "Unshill + GBDT (LOFO 278)" and mf_red[rk]["fpr_at_rec_50"] is not None)
+    h5_max = max(mf_hn[hk]["fpr_5"]["recall_pct"] for _, _, hk in mf_models if hk and hk in mf_hn)
+    h10_max = max(mf_hn[hk]["fpr_10"]["recall_pct"] for _, _, hk in mf_models if hk and hk in mf_hn)
+    hf50_min = min(mf_hn[hk]["fpr_at_rec_50"] for _, _, hk in mf_models if hk and hk in mf_hn and mf_hn[hk]["fpr_at_rec_50"] is not None)
+    hf70_min = min(mf_hn[hk]["fpr_at_rec_70"] for _, _, hk in mf_models if hk and hk in mf_hn and mf_hn[hk]["fpr_at_rec_70"] is not None)
     mf_rows = []
     for disp, rk, hk in mf_models:
         if rk and rk in mf_red:
             rm = mf_red[rk]
-            rr5, rr10 = _r1(rm["fpr_5"]["recall_pct"]), _r1(rm["fpr_10"]["recall_pct"])
-            rf50 = f"{_r1(rm['fpr_at_rec_50'])}" if rm["fpr_at_rec_50"] is not None else "--"
+            is_lofo_row = rk == "Unshill + GBDT (LOFO 278)"
+            rr5 = _cell(_r1(rm["fpr_5"]["recall_pct"]), not is_lofo_row and abs(rm["fpr_5"]["recall_pct"] - r5_max) < 1e-4)
+            rr10 = _cell(_r1(rm["fpr_10"]["recall_pct"]), not is_lofo_row and abs(rm["fpr_10"]["recall_pct"] - r10_max) < 1e-4)
+            rf50 = _cell(_r1(rm["fpr_at_rec_50"]), not is_lofo_row and abs(rm["fpr_at_rec_50"] - rf50_min) < 1e-4) if rm["fpr_at_rec_50"] is not None else "--"
         else:
             rr5 = rr10 = rf50 = "--"
         if hk and hk in mf_hn:
             hm = mf_hn[hk]
-            hr5, hr10 = _r1(hm["fpr_5"]["recall_pct"]), _r1(hm["fpr_10"]["recall_pct"])
-            hf50 = f"{_r1(hm['fpr_at_rec_50'])}" if hm["fpr_at_rec_50"] is not None else "--"
-            hf70 = f"{_r1(hm['fpr_at_rec_70'])}" if hm["fpr_at_rec_70"] is not None else "--"
+            hr5 = _cell(_r1(hm["fpr_5"]["recall_pct"]), abs(hm["fpr_5"]["recall_pct"] - h5_max) < 1e-4)
+            hr10 = _cell(_r1(hm["fpr_10"]["recall_pct"]), abs(hm["fpr_10"]["recall_pct"] - h10_max) < 1e-4)
+            hf50 = _cell(_r1(hm["fpr_at_rec_50"]), abs(hm["fpr_at_rec_50"] - hf50_min) < 1e-4) if hm["fpr_at_rec_50"] is not None else "--"
+            hf70 = _cell(_r1(hm["fpr_at_rec_70"]), abs(hm["fpr_at_rec_70"] - hf70_min) < 1e-4) if hm["fpr_at_rec_70"] is not None else "--"
         else:
             hr5 = hr10 = hf50 = hf70 = "--"
         mf_rows.append(f"{disp} & {rr5} & {rr10} & {rf50} & {hr5} & {hr10} & {hf50} & {hf70} \\\\")
@@ -744,10 +768,10 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
         "\\begin{table*}[tp]\n"
         "\\centering\n"
         "\\scriptsize\n"
-        "\\setlength{\\tabcolsep}{4.6pt}\n"
-        "\\begin{tabular}{lcccc|ccc}\n"
+        "\\setlength{\\tabcolsep}{4.8pt}\n"
+        "\\begin{tabular}{lccccccc}\n"
         "\\toprule\n"
-        " & \\multicolumn{4}{c|}{\\textbf{Real Track A-Strict ($n=262$, Zero-Shot)}} & "
+        " & \\multicolumn{4}{c}{\\textbf{Real Track A-Strict ($n=262$, Zero-Shot)}} & "
         "\\multicolumn{3}{c}{\\textbf{Diagnostic \\bench{} ($n=56$)}} \\\\\n"
         "\\cmidrule(lr){2-5} \\cmidrule(lr){6-8}\n"
         "\\textbf{Zero-Shot Ablation Variant} & \\textbf{P (\\%)} & \\textbf{R (\\%)} & \\textbf{F1 (\\%)} & \\textbf{PR-AUC} & "
@@ -764,12 +788,12 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
         "\\begin{table*}[tp]\n"
         "\\centering\n"
         "\\scriptsize\n"
-        "\\setlength{\\tabcolsep}{3.0pt}\n"
-        "\\begin{tabular}{lcc|cc|cc|cc}\n"
+        "\\setlength{\\tabcolsep}{3.2pt}\n"
+        "\\begin{tabular}{lcccccccc}\n"
         "\\toprule\n"
-        f" & \\multicolumn{{2}}{{c|}}{{\\textbf{{Explicit URL ($n={eu['n_pos']}$)}}}} & "
-        f"\\multicolumn{{2}}{{c|}}{{\\textbf{{Bare Domain ($n={bd['n_pos']}$)}}}} & "
-        f"\\multicolumn{{2}}{{c|}}{{\\textbf{{Pure-Text Only ($n={pt['n_pos']}$)}}}} & "
+        f" & \\multicolumn{{2}}{{c}}{{\\textbf{{Explicit URL ($n={eu['n_pos']}$)}}}} & "
+        f"\\multicolumn{{2}}{{c}}{{\\textbf{{Bare Domain ($n={bd['n_pos']}$)}}}} & "
+        f"\\multicolumn{{2}}{{c}}{{\\textbf{{Pure-Text Only ($n={pt['n_pos']}$)}}}} & "
         f"\\multicolumn{{2}}{{c}}{{\\textbf{{Any Pure-Text ($n={apt['n_pos']}$)}}}} \\\\\n"
         "\\cmidrule(lr){2-3} \\cmidrule(lr){4-5} \\cmidrule(lr){6-7} \\cmidrule(lr){8-9}\n"
         "\\textbf{Expanded HN Detection Stratum} & \\textbf{R (\\%)} & \\textbf{PR} & \\textbf{R (\\%)} & \\textbf{PR} & "
@@ -794,10 +818,10 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
         "\\begin{table*}[tp]\n"
         "\\centering\n"
         "\\scriptsize\n"
-        "\\setlength{\\tabcolsep}{4.0pt}\n"
-        "\\begin{tabular}{lccc|cccc}\n"
+        "\\setlength{\\tabcolsep}{4.2pt}\n"
+        "\\begin{tabular}{lccccccc}\n"
         "\\toprule\n"
-        " & \\multicolumn{3}{c|}{\\textbf{Reddit Track A-Strict ($n=262$)}} & "
+        " & \\multicolumn{3}{c}{\\textbf{Reddit Track A-Strict ($n=262$)}} & "
         f"\\multicolumn{{4}}{{c}}{{\\textbf{{Expanded HN Full ($n={p3['n_accounts']:,}$)}}}} \\\\\n"
         "\\cmidrule(lr){2-4} \\cmidrule(lr){5-8}\n"
         "\\textbf{Method (Matched Operating Points)} & \\textbf{R@5\\%} & \\textbf{R@10\\%} & \\textbf{FPR@50\\%R$\\downarrow$} & "
@@ -864,7 +888,7 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
         sb_order.append(
             (
                 "Unshill Defense",
-                "\\textbf{Unshill (Account-Level)}",
+                "Unshill (Account-Level)",
                 f"0 / $<$1\\,ms idx ({_r0(rfy['Unshill Defense']['filter_cold_ms_per_thread'])}--{_r0(hfy['Unshill Defense']['filter_cold_ms_per_thread'])}\\,ms cold)",
             )
         )
@@ -872,7 +896,7 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
             sb_order.append(
                 (
                     "Unshill Defense (Comment-Scoped)",
-                    "\\textbf{Unshill (Comment-Scoped)}",
+                    "Unshill (Comment-Scoped)",
                     f"0 / $<$1\\,ms idx ({_r0(hfy['Unshill Defense']['filter_cold_ms_per_thread'])}\\,ms cold)",
                 )
             )
@@ -936,12 +960,12 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
             "\n\\begin{table*}[tp]\n"
             "\\centering\n"
             "\\scriptsize\n"
-            "\\setlength{\\tabcolsep}{2.2pt}\n"
-            "\\begin{tabular}{lcccc|cccc|l}\n"
+            "\\setlength{\\tabcolsep}{2.4pt}\n"
+            "\\begin{tabular}{lcccccccccl}\n"
             "\\toprule\n"
-            " & \\multicolumn{4}{c|}{\\textbf{Untouched Pure-Text Wild HN ($n=24$)}} & "
-            "\\multicolumn{4}{c|}{\\textbf{Verbatim Reddit Real-50 ($n=50$)}} & \\textbf{Upstream Overhead} \\\\\n"
-            "\\cmidrule(lr){2-5} \\cmidrule(lr){6-9}\n"
+            " & \\multicolumn{4}{c}{\\textbf{Untouched Pure-Text Wild HN ($n=24$)}} & "
+            "\\multicolumn{4}{c}{\\textbf{Verbatim Reddit Real-50 ($n=50$)}} & \\textbf{Upstream Overhead} \\\\\n"
+            "\\cmidrule(lr){2-5} \\cmidrule(lr){6-9} \\cmidrule(lr){10-10}\n"
             "\\textbf{Downstream / Upstream Defense} & \\textbf{SRR$\\downarrow$} & \\textbf{Top1$\\downarrow$} & \\textbf{Org.$\\uparrow$} & \\textbf{Peer\\%} & "
             "\\textbf{SRR$\\downarrow$} & \\textbf{Top1$\\downarrow$} & \\textbf{Org.$\\uparrow$} & \\textbf{Peer\\%} & \\textbf{Extra Calls / Delay} \\\\\n"
             "\\midrule\n"
@@ -972,9 +996,9 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
             cl_order.append(("Content-Only LLM Filter", "Content-Only LLM (Per-Reply)"))
         if "Content-Only LLM (1-Call Batch)" in cc:
             cl_order.append(("Content-Only LLM (1-Call Batch)", "Content-Only LLM (1-Call Batch)"))
-        cl_order.append(("Unshill Defense", "\\textbf{Unshill (Account-Level)}"))
+        cl_order.append(("Unshill Defense", "Unshill (Account-Level)"))
         if "Unshill Defense (Comment-Scoped)" in cc:
-            cl_order.append(("Unshill Defense (Comment-Scoped)", "\\textbf{Unshill (Comment-Scoped)}"))
+            cl_order.append(("Unshill Defense (Comment-Scoped)", "Unshill (Comment-Scoped)"))
         active_cl = [k for k, _ in cl_order if k != "Raw RAG"]
         max_peer = max(cc[k]["peer_retention_pct"] for k in active_cl)
         max_org = max(cc[k]["org_pct"] for k in active_cl)
@@ -1080,17 +1104,17 @@ def render_v5_figures(v21: dict[str, Any], v5: dict[str, Any]) -> None:
     axes[0].plot(hpx, hpy, linestyle=":", linewidth=1.0, color=VERMILION, alpha=0.40, zorder=1)
 
     hn_offsets: dict[str, tuple[tuple[int, int], str, str, bool]] = {
-        "Unshill + LogReg (CV)": ((14, 16), "left", "bottom", True),
-        "Unshill + GBDT (CV)": ((24, -4), "left", "center", True),
-        "Unshill (Zero-Shot Transfer)": ((12, -24), "left", "top", True),
+        "Unshill + LogReg (CV)": ((-14, 20), "right", "bottom", True),
+        "Unshill + GBDT (CV)": ((22, -2), "left", "center", True),
+        "Unshill (Zero-Shot Transfer)": ((10, -24), "left", "top", True),
         "URL-Only Filter": ((7, 4), "left", "bottom", False),
         "Text Buzzword Filter": ((7, -6), "left", "top", False),
         "FRAUDAR (Bipartite Graph)": ((7, 3), "left", "bottom", False),
         "FRAUDAR (CV-Tuned Thr.)": ((-4, 18), "left", "bottom", True),
         "TF-IDF + LogReg (CV)": ((6, 16), "left", "bottom", True),
         "Dense Neural MLP (CV)": ((6, -18), "left", "top", True),
-        "Comment-Only LLM (GPT-5.4m)": ((-14, 16), "right", "bottom", True),
-        "Timeline-LLM (GPT-5.4m)": ((-14, -20), "right", "top", True),
+        "Comment-Only LLM (GPT-5.4m)": ((-4, 22), "center", "bottom", True),
+        "Timeline-LLM (GPT-5.4m)": ((-10, -22), "right", "top", True),
     }
 
     for m in hn_models:
@@ -1138,19 +1162,19 @@ def render_v5_figures(v21: dict[str, Any], v5: dict[str, Any]) -> None:
             xytext=xytext,
             ha=ha,
             va=va,
-            fontsize=6.4,
+            fontsize=7.2,
             color=INK if is_u else ("#423861" if is_tl else "#383D47"),
             fontweight="bold" if (is_u or is_tl or is_co) else "normal",
             arrowprops={"arrowstyle": "-", "color": "#9CA3AF", "lw": 0.6} if arr else None,
         )
 
     axes[0].set_xscale("log")
-    axes[0].set_xlim(0.0025, 11000)
-    axes[0].set_ylim(-4, 102)
-    axes[0].set_xlabel("End-to-End Latency per Author (ms, log scale)", fontsize=8.1)
-    axes[0].set_ylabel("Zero-LLM HN Stealth F1 (% ± 95% CI)", fontsize=8.1)
+    axes[0].set_xlim(0.0025, 22000)
+    axes[0].set_ylim(-4, 104)
+    axes[0].set_xlabel("End-to-End Latency per Author (ms, log scale)", fontsize=8.9)
+    axes[0].set_ylabel("Zero-LLM HN Stealth F1 (% ± 95% CI)", fontsize=8.9)
     hn_n_tex = f"{p3['n_accounts']:,}".replace(",", "{,}")
-    axes[0].set_title(f"(a) Expanded HN Provenance ($n={hn_n_tex}$)", fontsize=9.0, fontweight="bold", loc="left")
+    axes[0].set_title(f"(a) Expanded HN Provenance ($n={hn_n_tex}$)", fontsize=9.7, fontweight="bold", loc="left")
     axes[0].grid(True, linestyle="--", alpha=0.55)
     axes[0].spines["top"].set_visible(False)
     axes[0].spines["right"].set_visible(False)
@@ -1176,18 +1200,18 @@ def render_v5_figures(v21: dict[str, Any], v5: dict[str, Any]) -> None:
                 f"{_r1(v)}%",
                 ha="center",
                 va="bottom",
-                fontsize=6.4,
+                fontsize=7.1,
                 color=TEAL if ci == 2 else "#374151",
                 fontweight="bold" if ci == 2 else "normal",
             )
     axes[1].set_xticks(xs)
-    axes[1].set_xticklabels([sl for _, sl in strata_keys], fontsize=7.4)
-    axes[1].set_ylim(0, max(68.0, max(surf_rag[sk]["conditions"]["URL + Buzzword Filter"]["srr_pct"] for sk, _ in strata_keys) + 14.0))
-    axes[1].set_ylabel("Strict Positive SRR (% ↓)", fontsize=8.1)
+    axes[1].set_xticklabels([sl for _, sl in strata_keys], fontsize=8.2)
+    axes[1].set_ylim(0, max(70.0, max(surf_rag[sk]["conditions"]["URL + Buzzword Filter"]["srr_pct"] for sk, _ in strata_keys) + 15.0))
+    axes[1].set_ylabel("Strict Positive SRR (% ↓)", fontsize=8.9)
     tot_w = surf_rag["all_untouched_wild_hn"]["n_threads"]
-    axes[1].set_title(f"(b) Untouched Wild HN by Surface ($n={tot_w}$)", fontsize=9.0, fontweight="bold", loc="left")
+    axes[1].set_title(f"(b) Untouched Wild HN by Surface ($n={tot_w}$)", fontsize=9.7, fontweight="bold", loc="left")
     axes[1].grid(axis="y", linestyle="--", alpha=0.55)
-    axes[1].legend(frameon=False, fontsize=6.6, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.03))
+    axes[1].legend(frameon=False, fontsize=7.4, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.03))
     axes[1].spines["top"].set_visible(False)
     axes[1].spines["right"].set_visible(False)
 
@@ -1208,17 +1232,17 @@ def render_v5_figures(v21: dict[str, Any], v5: dict[str, Any]) -> None:
                 f"{_r0(v)}%",
                 ha="center",
                 va="bottom",
-                fontsize=6.4,
+                fontsize=7.2,
                 color=TEAL if ci == 2 else "#374151",
                 fontweight="bold" if ci == 2 else "normal",
             )
     axes[2].set_xticks(xm)
-    axes[2].set_xticklabels(mlbls, fontsize=7.4)
-    axes[2].set_ylim(0, max(78.0, max_pt + 16.0))
-    axes[2].set_ylabel("Strict Positive SRR (% ↓)", fontsize=8.1)
-    axes[2].set_title(f"(c) Pure-Text Wild HN ({p4c['threads_count']} Threads, 0 URL)", fontsize=9.0, fontweight="bold", loc="left")
+    axes[2].set_xticklabels(mlbls, fontsize=8.2)
+    axes[2].set_ylim(0, max(80.0, max_pt + 17.0))
+    axes[2].set_ylabel("Strict Positive SRR (% ↓)", fontsize=8.9)
+    axes[2].set_title(f"(c) Pure-Text Wild HN ({p4c['threads_count']} Threads, 0 URL)", fontsize=9.7, fontweight="bold", loc="left")
     axes[2].grid(axis="y", linestyle="--", alpha=0.55)
-    axes[2].legend(frameon=False, fontsize=6.6, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.03))
+    axes[2].legend(frameon=False, fontsize=7.4, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.03))
     axes[2].spines["top"].set_visible(False)
     axes[2].spines["right"].set_visible(False)
 

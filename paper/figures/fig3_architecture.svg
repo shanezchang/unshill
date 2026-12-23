@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 726" width="1560" height="726">
   <defs>
     <style>
-      .sans { font-family: 'Helvetica Neue', 'Segoe UI', Arial, sans-serif; }
+      .sans { font-family: Arial, 'Helvetica Neue', 'DejaVu Sans', sans-serif; }
       .mono { font-family: Consolas, 'Liberation Mono', monospace; }
       .math { font-family: Georgia, 'Times New Roman', serif; font-style: italic; }
-      .phase-hdr { font-size: 12.8px; font-weight: 700; letter-spacing: 0.2px; }
-      .mod-title { font-size: 11.6px; font-weight: 700; fill: #1E242B; }
-      .small { font-size: 10.5px; fill: #262E38; }
-      .tiny { font-size: 9.5px; fill: #525C68; }
+      .phase-hdr { font-size: 14.0px; font-weight: 700; letter-spacing: 0.1px; }
+      .mod-title { font-size: 12.6px; font-weight: 700; fill: #1E242B; }
+      .small { font-size: 11.4px; fill: #262E38; }
+      .tiny { font-size: 10.6px; fill: #525C68; }
     </style>
     <marker id="aInk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
       <path d="M 0 1.2 L 10 5 L 0 8.8 z" fill="#475569"/>
@@ -23,56 +23,56 @@
   <!-- ==================== COLUMN 0: PLATFORM-AGNOSTIC INPUT STREAMS (NEUTRAL GREY) ==================== -->
   <g id="stage0_ingestion">
     <rect x="14" y="14" width="198" height="646" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5,3"/>
-    <text x="113" y="37" text-anchor="middle" class="sans phase-hdr" fill="#334155">Input Streams</text>
-    <text x="113" y="52" text-anchor="middle" class="sans tiny">Standard Platform Feeds</text>
+    <text x="113" y="38" text-anchor="middle" class="sans phase-hdr" fill="#334155">Input Streams</text>
+    <text x="113" y="54" text-anchor="middle" class="sans tiny">Standard Platform Feeds</text>
 
     <!-- Stream 1 -->
-    <rect x="28" y="66" width="170" height="86" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
-    <rect x="38" y="75" width="32" height="17" rx="3" fill="#F1F5F9" stroke="#64748B" stroke-width="0.8"/>
-    <text x="54" y="87" text-anchor="middle" class="sans" font-size="9" font-weight="700" fill="#334155">LIVE</text>
-    <text x="76" y="87" class="sans" font-size="10.8" font-weight="700" fill="#1E242B">Reply Trees</text>
-    <text x="38" y="108" class="sans small">Buyer discussion threads</text>
-    <text x="38" y="124" class="sans small">Rooted trees <tspan class="math">T</tspan><tspan font-size="7.8" dy="2.5">p</tspan><tspan dy="-2.5"> = (</tspan><tspan class="math">V</tspan><tspan font-size="7.8" dy="2.5">p</tspan><tspan dy="-2.5">, </tspan><tspan class="math">A</tspan><tspan font-size="7.8" dy="2.5">p</tspan><tspan dy="-2.5">)</tspan></text>
-    <text x="38" y="142" class="sans tiny">Reddit · Hacker News</text>
+    <rect x="26" y="66" width="174" height="86" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <rect x="36" y="75" width="38" height="18" rx="3" fill="#F1F5F9" stroke="#64748B" stroke-width="0.8"/>
+    <text x="55" y="88" text-anchor="middle" class="sans" font-size="9.8" font-weight="700" fill="#334155">Live</text>
+    <text x="80" y="88" class="sans" font-size="11.6" font-weight="700" fill="#1E242B">Reply Trees</text>
+    <text x="36" y="109" class="sans small">Buyer discussion threads</text>
+    <text x="36" y="126" class="sans small">Trees <tspan class="math">T</tspan><tspan font-size="8.2" dy="2.5">p</tspan><tspan dy="-2.5"> = (</tspan><tspan class="math">V</tspan><tspan font-size="8.2" dy="2.5">p</tspan><tspan dy="-2.5">, </tspan><tspan class="math">A</tspan><tspan font-size="8.2" dy="2.5">p</tspan><tspan dy="-2.5">)</tspan></text>
+    <text x="36" y="143" class="sans tiny">Reddit · Hacker News</text>
 
     <!-- Stream 2 -->
-    <rect x="28" y="166" width="170" height="86" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
-    <rect x="38" y="175" width="38" height="17" rx="3" fill="#F1F5F9" stroke="#64748B" stroke-width="0.8"/>
-    <text x="57" y="187" text-anchor="middle" class="sans" font-size="8.8" font-weight="700" fill="#334155">ARCH</text>
-    <text x="82" y="187" class="sans" font-size="10.8" font-weight="700" fill="#1E242B">Audit Slices</text>
-    <text x="38" y="208" class="sans small">Homogeneous time slices</text>
-    <text x="38" y="224" class="sans small">Moderator-removal flags</text>
-    <text x="38" y="242" class="sans tiny">Single-source cohorts</text>
+    <rect x="26" y="166" width="174" height="86" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <rect x="36" y="175" width="48" height="18" rx="3" fill="#F1F5F9" stroke="#64748B" stroke-width="0.8"/>
+    <text x="60" y="188" text-anchor="middle" class="sans" font-size="9.5" font-weight="700" fill="#334155">Archive</text>
+    <text x="90" y="188" class="sans" font-size="11.6" font-weight="700" fill="#1E242B">Audit Slices</text>
+    <text x="36" y="209" class="sans small">Homogeneous slices</text>
+    <text x="36" y="226" class="sans small">Mod-removal flags</text>
+    <text x="36" y="243" class="sans tiny">Single-source cohorts</text>
 
     <!-- Stream 3 -->
-    <rect x="28" y="266" width="170" height="90" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
-    <rect x="38" y="275" width="38" height="17" rx="3" fill="#F1F5F9" stroke="#64748B" stroke-width="0.8"/>
-    <text x="57" y="287" text-anchor="middle" class="sans" font-size="8.8" font-weight="700" fill="#334155">HIST</text>
-    <text x="82" y="287" class="sans" font-size="10.8" font-weight="700" fill="#1E242B">Timelines</text>
-    <text x="38" y="308" class="sans small">Uniform author histories</text>
-    <text x="38" y="324" class="sans small">Commercial + hobby subs</text>
-    <text x="38" y="344" class="sans tiny">Posts &amp; cross-thread logs</text>
+    <rect x="26" y="266" width="174" height="90" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <rect x="36" y="275" width="48" height="18" rx="3" fill="#F1F5F9" stroke="#64748B" stroke-width="0.8"/>
+    <text x="60" y="288" text-anchor="middle" class="sans" font-size="9.5" font-weight="700" fill="#334155">History</text>
+    <text x="90" y="288" class="sans" font-size="11.6" font-weight="700" fill="#1E242B">Timelines</text>
+    <text x="36" y="309" class="sans small">Uniform author logs</text>
+    <text x="36" y="326" class="sans small">Promo + hobby subs</text>
+    <text x="36" y="345" class="sans tiny">Posts &amp; cross-threads</text>
 
     <!-- Arrow down to Storage -->
-    <line x1="113" y1="356" x2="113" y2="400" stroke="#475569" stroke-width="1.5" marker-end="url(#aInk)"/>
+    <line x1="113" y1="356" x2="113" y2="398" stroke="#475569" stroke-width="1.5" marker-end="url(#aInk)"/>
 
     <!-- Neutral Database Cylinder -->
     <g id="corpus_cylinder">
-      <path d="M 44 426 L 44 516 A 69 17 0 0 0 182 516 L 182 426 Z" fill="#F1F5F9" stroke="#64748B" stroke-width="1.2"/>
-      <ellipse cx="113" cy="426" rx="69" ry="17" fill="#E2E8F0" stroke="#64748B" stroke-width="1.2"/>
-      <path d="M 44 456 A 69 17 0 0 0 182 456" fill="none" stroke="#64748B" stroke-width="0.8" stroke-opacity="0.4"/>
-      <path d="M 44 486 A 69 17 0 0 0 182 486" fill="none" stroke="#64748B" stroke-width="0.8" stroke-opacity="0.4"/>
-      <text x="113" y="430" text-anchor="middle" class="sans" font-size="10.4" font-weight="700" fill="#334155">Indexed Corpus</text>
-      <text x="113" y="476" text-anchor="middle" class="math" font-size="11.8" font-weight="700" fill="#1E242B">C = (P, M)</text>
-      <text x="113" y="504" text-anchor="middle" class="sans tiny">Unified schema store</text>
+      <path d="M 42 424 L 42 516 A 71 17 0 0 0 184 516 L 184 424 Z" fill="#F1F5F9" stroke="#64748B" stroke-width="1.2"/>
+      <ellipse cx="113" cy="424" rx="71" ry="17" fill="#E2E8F0" stroke="#64748B" stroke-width="1.2"/>
+      <path d="M 42 455 A 71 17 0 0 0 184 455" fill="none" stroke="#64748B" stroke-width="0.8" stroke-opacity="0.4"/>
+      <path d="M 42 486 A 71 17 0 0 0 184 486" fill="none" stroke="#64748B" stroke-width="0.8" stroke-opacity="0.4"/>
+      <text x="113" y="428" text-anchor="middle" class="sans" font-size="11.2" font-weight="700" fill="#334155">Indexed Corpus</text>
+      <text x="113" y="476" text-anchor="middle" class="math" font-size="13.2" font-weight="700" fill="#1E242B">C = (P, M)</text>
+      <text x="113" y="505" text-anchor="middle" class="sans tiny">Unified schema store</text>
     </g>
 
     <!-- Leak-Free Masking Box -->
-    <rect x="28" y="560" width="170" height="84" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
-    <text x="113" y="579" text-anchor="middle" class="sans" font-size="10.2" font-weight="700" fill="#1E242B">Leak-Free Protocol</text>
-    <text x="38" y="597" class="sans tiny">• Strip [removed] tokens</text>
-    <text x="38" y="613" class="sans tiny">• Mask <tspan class="math">z</tspan><tspan font-size="7.4" dy="2.2">mod</tspan><tspan dy="-2.2"> in leak-free eval</tspan></text>
-    <text x="38" y="629" class="sans tiny">• Salted hash exports</text>
+    <rect x="26" y="558" width="174" height="86" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="113" y="578" text-anchor="middle" class="sans" font-size="11.2" font-weight="700" fill="#1E242B">Leak-Free Protocol</text>
+    <text x="36" y="598" class="sans tiny">• Strip [removed] tokens</text>
+    <text x="36" y="616" class="sans tiny">• Mask <tspan class="math">z</tspan><tspan font-size="8.0" dy="2.2">mod</tspan><tspan dy="-2.2"> in evals</tspan></text>
+    <text x="36" y="634" class="sans tiny">• Salted hash exports</text>
   </g>
 
   <!-- Arrow Stage 0 -> Stage 1 -->
@@ -81,49 +81,49 @@
   <!-- ==================== STAGE 1: ENTITY & HETEROGENEOUS GRAPH (STEEL BLUE) ==================== -->
   <g id="stage1_entity_graph">
     <rect x="250" y="14" width="322" height="646" rx="6" fill="#FFFFFF" stroke="#3A648C" stroke-width="1.2"/>
-    <rect x="250" y="14" width="322" height="32" rx="6" fill="#EEF4F9" stroke="#3A648C" stroke-width="1.2"/>
-    <rect x="250" y="38" width="322" height="8" fill="#EEF4F9"/>
-    <line x1="250" y1="46" x2="572" y2="46" stroke="#3A648C" stroke-width="1"/>
-    <text x="264" y="35" class="sans phase-hdr" fill="#24425E">Stage 1 · Entity &amp; Heterogeneous Graph</text>
+    <rect x="250" y="14" width="322" height="34" rx="6" fill="#EEF4F9" stroke="#3A648C" stroke-width="1.2"/>
+    <rect x="250" y="40" width="322" height="8" fill="#EEF4F9"/>
+    <line x1="250" y1="48" x2="572" y2="48" stroke="#3A648C" stroke-width="1"/>
+    <text x="264" y="36" class="sans phase-hdr" fill="#24425E">Stage 1 · Entity &amp; Heterogeneous Graph</text>
 
     <!-- 1A: 3-Tier Extractor -->
     <rect x="264" y="60" width="294" height="146" rx="5" fill="#FFFFFF" stroke="#D5DCE2" stroke-width="1"/>
-    <text x="276" y="79" class="sans mod-title">1a. Three-Tier Link-less Entity Extractor</text>
-    <rect x="276" y="90" width="84" height="40" rx="4" fill="#EEF4F9" stroke="#3A648C" stroke-width="0.9"/>
-    <text x="318" y="107" text-anchor="middle" class="sans" font-size="9.8" font-weight="700" fill="#24425E">Lexicon</text>
-    <text x="318" y="121" text-anchor="middle" class="sans tiny">B2B SaaS</text>
-    <line x1="360" y1="110" x2="370" y2="110" stroke="#3A648C" stroke-width="1.2" marker-end="url(#aBlue)"/>
-    <rect x="372" y="90" width="84" height="40" rx="4" fill="#EEF4F9" stroke="#3A648C" stroke-width="0.9"/>
-    <text x="414" y="107" text-anchor="middle" class="sans" font-size="9.8" font-weight="700" fill="#24425E">Polysemy</text>
-    <text x="414" y="121" text-anchor="middle" class="sans tiny">Case Guard</text>
-    <line x1="456" y1="110" x2="466" y2="110" stroke="#3A648C" stroke-width="1.2" marker-end="url(#aBlue)"/>
-    <rect x="468" y="90" width="78" height="40" rx="4" fill="#EEF4F9" stroke="#3A648C" stroke-width="0.9"/>
-    <text x="507" y="107" text-anchor="middle" class="sans" font-size="9.8" font-weight="700" fill="#24425E">Open-Voc</text>
-    <text x="507" y="121" text-anchor="middle" class="sans tiny">Indie Tools</text>
-    <text x="276" y="150" class="sans small">Ignores ordinary prose: <tspan class="mono" font-size="9.6" fill="#525C68">"linear growth"</tspan>, <tspan class="mono" font-size="9.6" fill="#525C68">"mouse cursor"</tspan></text>
-    <text x="276" y="169" class="sans small">Extracts churn edges: <tspan class="mono" font-size="9.6" font-weight="700" fill="#1C544A">switched a → b</tspan></text>
-    <text x="276" y="188" class="sans small">Outputs: <tspan class="math">E</tspan> = <tspan class="math">E</tspan><tspan font-size="7.6" dy="2.5">dom</tspan><tspan dy="-2.5"> ∪ </tspan><tspan class="math">E</tspan><tspan font-size="7.6" dy="2.5">brand</tspan><tspan dy="-2.5"> + churn triples</tspan></text>
+    <text x="276" y="80" class="sans mod-title">1a. Three-Tier Entity Extractor</text>
+    <rect x="276" y="92" width="84" height="42" rx="4" fill="#EEF4F9" stroke="#3A648C" stroke-width="0.9"/>
+    <text x="318" y="110" text-anchor="middle" class="sans" font-size="10.8" font-weight="700" fill="#24425E">Lexicon</text>
+    <text x="318" y="125" text-anchor="middle" class="sans tiny">B2B SaaS</text>
+    <line x1="360" y1="113" x2="370" y2="113" stroke="#3A648C" stroke-width="1.2" marker-end="url(#aBlue)"/>
+    <rect x="372" y="92" width="84" height="42" rx="4" fill="#EEF4F9" stroke="#3A648C" stroke-width="0.9"/>
+    <text x="414" y="110" text-anchor="middle" class="sans" font-size="10.8" font-weight="700" fill="#24425E">Polysemy</text>
+    <text x="414" y="125" text-anchor="middle" class="sans tiny">Case Guard</text>
+    <line x1="456" y1="113" x2="466" y2="113" stroke="#3A648C" stroke-width="1.2" marker-end="url(#aBlue)"/>
+    <rect x="468" y="92" width="78" height="42" rx="4" fill="#EEF4F9" stroke="#3A648C" stroke-width="0.9"/>
+    <text x="507" y="110" text-anchor="middle" class="sans" font-size="10.8" font-weight="700" fill="#24425E">Open-Voc</text>
+    <text x="507" y="125" text-anchor="middle" class="sans tiny">Indie Tools</text>
+    <text x="276" y="155" class="sans small">Guards common prose ("linear growth")</text>
+    <text x="276" y="174" class="sans small">Churn edges: <tspan class="mono" font-size="10.6" font-weight="700" fill="#1C544A">switched a → b</tspan></text>
+    <text x="276" y="194" class="sans small">Outputs <tspan class="math">E</tspan> = <tspan class="math">E</tspan><tspan font-size="8.0" dy="2.5">dom</tspan><tspan dy="-2.5"> ∪ </tspan><tspan class="math">E</tspan><tspan font-size="8.0" dy="2.5">brand</tspan><tspan dy="-2.5"> + churn</tspan></text>
 
     <!-- 1B: Syntactic Ownership Binding -->
     <rect x="264" y="218" width="294" height="148" rx="5" fill="#FFFFFF" stroke="#D5DCE2" stroke-width="1"/>
-    <text x="276" y="237" class="sans mod-title">1b. Syntactic Ownership Binding (<tspan class="math">z</tspan><tspan font-size="8.2" dy="2.5">self</tspan><tspan dy="-2.5">)</tspan></text>
-    <rect x="276" y="249" width="270" height="44" rx="4" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="0.9"/>
-    <text x="286" y="267" class="mono" font-size="10.0" fill="#1E242B">"I built / we launched <tspan font-weight="700" fill="#1C544A">[PulseMetric]</tspan>"</text>
-    <text x="286" y="284" class="sans" font-size="9.5" font-weight="700" fill="#1C544A">Direct object bound → <tspan class="math">O</tspan><tspan font-size="7.5" dy="2.2">u</tspan><tspan dy="-2.2"> = {PulseMetric}</tspan></text>
+    <text x="276" y="238" class="sans mod-title">1b. Syntactic Ownership Binding (<tspan class="math">z</tspan><tspan font-size="8.6" dy="2.5">self</tspan><tspan dy="-2.5">)</tspan></text>
+    <rect x="276" y="249" width="270" height="45" rx="4" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="0.9"/>
+    <text x="286" y="268" class="mono" font-size="10.6" fill="#1E242B">"I built / launched <tspan font-weight="700" fill="#1C544A">[PulseMetric]</tspan>"</text>
+    <text x="286" y="286" class="sans" font-size="10.4" font-weight="700" fill="#1C544A">Direct object bound → <tspan class="math">O</tspan><tspan font-size="8.0" dy="2.2">u</tspan><tspan dy="-2.2"> = {PulseMetric}</tspan></text>
 
-    <rect x="276" y="301" width="270" height="44" rx="4" fill="#FAF0F1" stroke="#B5525C" stroke-width="0.9" stroke-dasharray="4,2"/>
-    <text x="286" y="319" class="mono" font-size="10.0" fill="#1E242B">"I built a store <tspan font-weight="700" fill="#85323B">on [Shopify]</tspan>"</text>
-    <text x="286" y="336" class="sans" font-size="9.5" font-weight="700" fill="#85323B">Stack preposition ("on/using") → Rejected</text>
-    <text x="276" y="359" class="sans tiny">Saturation: <tspan class="math">z</tspan><tspan font-size="7.2" dy="2.2">self</tspan><tspan dy="-2.2">(</tspan><tspan class="math">u</tspan><tspan>) = 1 − exp(−</tspan><tspan class="math">h</tspan><tspan font-size="7.2" dy="2.2">u</tspan><tspan font-size="6.8" dy="-5.0">undisc</tspan><tspan dy="2.8">) · excludes OP launch</tspan></text>
+    <rect x="276" y="302" width="270" height="45" rx="4" fill="#FAF0F1" stroke="#B5525C" stroke-width="0.9" stroke-dasharray="4,2"/>
+    <text x="286" y="321" class="mono" font-size="10.6" fill="#1E242B">"I built a store <tspan font-weight="700" fill="#85323B">on [Shopify]</tspan>"</text>
+    <text x="286" y="339" class="sans" font-size="10.4" font-weight="700" fill="#85323B">Stack preposition ("on/using") → Rejected</text>
+    <text x="276" y="361" class="sans tiny"><tspan class="math">z</tspan><tspan font-size="7.8" dy="2.2">self</tspan><tspan dy="-2.2">(</tspan><tspan class="math">u</tspan><tspan>) = 1 − exp(−</tspan><tspan class="math">h</tspan><tspan font-size="7.8" dy="2.2">u</tspan><tspan font-size="7.4" dy="-5.0">undisc</tspan><tspan dy="2.8">) · excludes OP</tspan></text>
 
     <!-- 1C: Heterogeneous Behavioral Graph G -->
     <rect x="264" y="378" width="294" height="268" rx="5" fill="#FFFFFF" stroke="#D5DCE2" stroke-width="1"/>
-    <text x="276" y="397" class="sans mod-title">1c. Heterogeneous Graph <tspan class="math">G</tspan> = (<tspan class="math">U</tspan>, <tspan class="math">S</tspan>, <tspan class="math">E</tspan>, <tspan class="math">E</tspan><tspan font-size="7.5" dy="2.2">e</tspan><tspan dy="-2.2">)</tspan></text>
+    <text x="276" y="398" class="sans mod-title">1c. Heterogeneous Graph <tspan class="math">G</tspan> = (<tspan class="math">U</tspan>, <tspan class="math">S</tspan>, <tspan class="math">E</tspan>, <tspan class="math">E</tspan><tspan font-size="8.2" dy="2.2">e</tspan><tspan dy="-2.2">)</tspan></text>
     <!-- Legend -->
-    <circle cx="284" cy="417" r="4.8" fill="#EEF4F9" stroke="#3A648C" stroke-width="1.2"/><text x="294" y="421" class="sans tiny">User (<tspan class="math">U</tspan>)</text>
-    <rect x="346" y="412" width="9.5" height="9.5" rx="1.5" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1.1"/><text x="361" y="421" class="sans tiny">Organic <tspan class="math">S</tspan></text>
-    <rect x="418" y="412" width="9.5" height="9.5" rx="1.5" fill="#FBF6E8" stroke="#B0883C" stroke-width="1.1"/><text x="433" y="421" class="sans tiny">Promo <tspan class="math">S</tspan></text>
-    <polygon points="488,411 494,417 488,423 482,417" fill="#F3F1F8" stroke="#635688" stroke-width="1.1"/><text x="498" y="421" class="sans tiny">Entity <tspan class="math">E</tspan></text>
+    <circle cx="284" cy="418" r="4.8" fill="#EEF4F9" stroke="#3A648C" stroke-width="1.2"/><text x="294" y="422" class="sans tiny">User</text>
+    <rect x="336" y="413" width="9.5" height="9.5" rx="1.5" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1.1"/><text x="351" y="422" class="sans tiny">Organic</text>
+    <rect x="408" y="413" width="9.5" height="9.5" rx="1.5" fill="#FBF6E8" stroke="#B0883C" stroke-width="1.1"/><text x="423" y="422" class="sans tiny">Promo</text>
+    <polygon points="476,412 482,418 476,424 470,418" fill="#F3F1F8" stroke="#635688" stroke-width="1.1"/><text x="488" y="422" class="sans tiny">Entity</text>
 
     <!-- Edges -->
     <line x1="310" y1="478" x2="410" y2="462" stroke="#2E7D6F" stroke-width="1.5"/>
@@ -136,31 +136,31 @@
     <line x1="310" y1="606" x2="508" y2="558" stroke="#B5525C" stroke-width="2.1"/>
 
     <!-- User Nodes -->
-    <circle cx="310" cy="478" r="15" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1.5"/>
-    <text x="310" y="481" text-anchor="middle" class="sans" font-size="9.5" font-weight="700" fill="#1C544A"><tspan class="math">u</tspan><tspan font-size="7.2" dy="2.2">org</tspan></text>
-    <circle cx="310" cy="558" r="15" fill="#FAF0F1" stroke="#B5525C" stroke-width="1.5"/>
-    <text x="310" y="561" text-anchor="middle" class="sans" font-size="9.5" font-weight="700" fill="#85323B"><tspan class="math">u</tspan><tspan font-size="7.2" dy="2.2">sh1</tspan></text>
-    <circle cx="310" cy="606" r="15" fill="#FAF0F1" stroke="#B5525C" stroke-width="1.5"/>
-    <text x="310" y="609" text-anchor="middle" class="sans" font-size="9.5" font-weight="700" fill="#85323B"><tspan class="math">u</tspan><tspan font-size="7.2" dy="2.2">sh2</tspan></text>
+    <circle cx="310" cy="478" r="16" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1.5"/>
+    <text x="310" y="481" text-anchor="middle" class="sans" font-size="10.4" font-weight="700" fill="#1C544A"><tspan class="math">u</tspan><tspan font-size="7.8" dy="2.2">org</tspan></text>
+    <circle cx="310" cy="558" r="16" fill="#FAF0F1" stroke="#B5525C" stroke-width="1.5"/>
+    <text x="310" y="561" text-anchor="middle" class="sans" font-size="10.4" font-weight="700" fill="#85323B"><tspan class="math">u</tspan><tspan font-size="7.8" dy="2.2">sh1</tspan></text>
+    <circle cx="310" cy="606" r="16" fill="#FAF0F1" stroke="#B5525C" stroke-width="1.5"/>
+    <text x="310" y="609" text-anchor="middle" class="sans" font-size="10.4" font-weight="700" fill="#85323B"><tspan class="math">u</tspan><tspan font-size="7.8" dy="2.2">sh2</tspan></text>
 
     <!-- Community Nodes -->
-    <rect x="378" y="448" width="66" height="26" rx="4" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1"/>
-    <text x="411" y="465" text-anchor="middle" class="mono" font-size="8.8" font-weight="700" fill="#1C544A">r/cycling</text>
-    <rect x="378" y="504" width="66" height="26" rx="4" fill="#FBF6E8" stroke="#B0883C" stroke-width="1"/>
-    <text x="411" y="521" text-anchor="middle" class="mono" font-size="8.8" font-weight="700" fill="#7A5B1F">r/SaaS</text>
-    <rect x="378" y="562" width="66" height="26" rx="4" fill="#FBF6E8" stroke="#B0883C" stroke-width="1"/>
-    <text x="411" y="579" text-anchor="middle" class="mono" font-size="8.8" font-weight="700" fill="#7A5B1F">r/sales</text>
+    <rect x="376" y="447" width="70" height="28" rx="4" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1"/>
+    <text x="411" y="465" text-anchor="middle" class="mono" font-size="9.6" font-weight="700" fill="#1C544A">r/cycling</text>
+    <rect x="376" y="503" width="70" height="28" rx="4" fill="#FBF6E8" stroke="#B0883C" stroke-width="1"/>
+    <text x="411" y="521" text-anchor="middle" class="mono" font-size="9.6" font-weight="700" fill="#7A5B1F">r/SaaS</text>
+    <rect x="376" y="561" width="70" height="28" rx="4" fill="#FBF6E8" stroke="#B0883C" stroke-width="1"/>
+    <text x="411" y="579" text-anchor="middle" class="mono" font-size="9.6" font-weight="700" fill="#7A5B1F">r/sales</text>
 
     <!-- Entity Diamonds -->
-    <polygon points="508,452 550,478 508,504 466,478" fill="#F8FAFC" stroke="#64748B" stroke-width="1.2"/>
-    <text x="508" y="476" text-anchor="middle" class="sans" font-size="9" font-weight="700" fill="#262E38">Shopify</text>
-    <text x="508" y="488" text-anchor="middle" class="sans" font-size="8" fill="#525C68">hub prior</text>
+    <polygon points="508,450 552,478 508,506 464,478" fill="#F8FAFC" stroke="#64748B" stroke-width="1.2"/>
+    <text x="508" y="476" text-anchor="middle" class="sans" font-size="10.0" font-weight="700" fill="#262E38">Shopify</text>
+    <text x="508" y="489" text-anchor="middle" class="sans" font-size="8.8" fill="#525C68">hub prior</text>
 
-    <polygon points="508,530 550,558 508,586 466,558" fill="#F3F1F8" stroke="#635688" stroke-width="1.4"/>
-    <text x="508" y="556" text-anchor="middle" class="sans" font-size="9.4" font-weight="700" fill="#423861">NicheX</text>
-    <text x="508" y="568" text-anchor="middle" class="sans" font-size="8.2" fill="#635688">high lift</text>
+    <polygon points="508,528 552,558 508,588 464,558" fill="#F3F1F8" stroke="#635688" stroke-width="1.4"/>
+    <text x="508" y="556" text-anchor="middle" class="sans" font-size="10.2" font-weight="700" fill="#423861">NicheX</text>
+    <text x="508" y="569" text-anchor="middle" class="sans" font-size="8.8" fill="#635688">high lift</text>
 
-    <text x="411" y="636" text-anchor="middle" class="sans tiny">Edge weights encode community-normalized advocacy lift</text>
+    <text x="411" y="636" text-anchor="middle" class="sans tiny">Weights encode community-normalized lift</text>
   </g>
 
   <!-- Arrow Stage 1 -> Stage 2 -->
@@ -169,115 +169,111 @@
   <!-- ==================== STAGE 2: CORE PROVENANCE ENGINE (HIGHLIGHTED PLUM DELTA) ==================== -->
   <g id="stage2_provenance_engine">
     <rect x="610" y="14" width="540" height="646" rx="6" fill="#FFFFFF" stroke="#635688" stroke-width="1.6"/>
-    <rect x="610" y="14" width="540" height="32" rx="6" fill="#F3F1F8" stroke="#635688" stroke-width="1.6"/>
-    <rect x="610" y="38" width="540" height="8" fill="#F3F1F8"/>
-    <line x1="610" y1="46" x2="1150" y2="46" stroke="#635688" stroke-width="1.1"/>
-    <text x="626" y="35" class="sans phase-hdr" fill="#423861">Stage 2 · Zero-LLM Graph Provenance Engine (11 Invariants <tspan class="math">z</tspan>(<tspan class="math">u</tspan>) ∈ [0, 1]¹¹)</text>
+    <rect x="610" y="14" width="540" height="34" rx="6" fill="#F3F1F8" stroke="#635688" stroke-width="1.6"/>
+    <rect x="610" y="40" width="540" height="8" fill="#F3F1F8"/>
+    <line x1="610" y1="48" x2="1150" y2="48" stroke="#635688" stroke-width="1.1"/>
+    <text x="626" y="36" class="sans phase-hdr" fill="#423861">Stage 2 · Zero-LLM Provenance Engine (11 Invariants <tspan class="math">z</tspan>(<tspan class="math">u</tspan>) ∈ [0, 1]¹¹)</text>
 
     <!-- 2A: Log-Lift Bipartite Peeling -->
     <rect x="624" y="60" width="250" height="218" rx="5" fill="#FFFFFF" stroke="#D5DCE2" stroke-width="1"/>
-    <text x="636" y="79" class="sans mod-title">2a. Log-Lift Bipartite Peeling (<tspan class="math">z</tspan><tspan font-size="8.2" dy="2.5">bip</tspan><tspan dy="-2.5">)</tspan></text>
-    <rect x="636" y="90" width="226" height="118" rx="4" fill="#FAFBFD" stroke="#E2E8F0"/>
-    <text x="749" y="105" text-anchor="middle" class="sans" font-size="9.2" font-weight="700" fill="#423861">Densest Core <tspan class="math">B</tspan>* = (<tspan class="math">U</tspan>*, <tspan class="math">E</tspan>*)</text>
-    <ellipse cx="749" cy="143" rx="74" ry="25" fill="#F3F1F8" stroke="#635688" stroke-width="1.1" stroke-dasharray="4,2"/>
-    <line x1="696" y1="132" x2="802" y2="132" stroke="#635688" stroke-width="1.8"/>
-    <line x1="696" y1="132" x2="802" y2="154" stroke="#635688" stroke-width="1.4"/>
-    <line x1="696" y1="154" x2="802" y2="132" stroke="#635688" stroke-width="1.4"/>
-    <line x1="696" y1="154" x2="802" y2="154" stroke="#635688" stroke-width="1.8"/>
+    <text x="636" y="80" class="sans mod-title">2a. Bipartite Peeling (<tspan class="math">z</tspan><tspan font-size="8.6" dy="2.5">bip</tspan><tspan dy="-2.5">)</tspan></text>
+    <rect x="636" y="92" width="226" height="114" rx="4" fill="#FAFBFD" stroke="#E2E8F0"/>
+    <text x="749" y="109" text-anchor="middle" class="sans" font-size="10.4" font-weight="700" fill="#423861">Densest Core <tspan class="math">B</tspan>* = (<tspan class="math">U</tspan>*, <tspan class="math">E</tspan>*)</text>
+    <ellipse cx="749" cy="145" rx="74" ry="24" fill="#F3F1F8" stroke="#635688" stroke-width="1.1" stroke-dasharray="4,2"/>
+    <line x1="696" y1="134" x2="802" y2="134" stroke="#635688" stroke-width="1.8"/>
+    <line x1="696" y1="134" x2="802" y2="156" stroke="#635688" stroke-width="1.4"/>
+    <line x1="696" y1="156" x2="802" y2="134" stroke="#635688" stroke-width="1.4"/>
+    <line x1="696" y1="156" x2="802" y2="156" stroke="#635688" stroke-width="1.8"/>
     <line x1="696" y1="189" x2="802" y2="189" stroke="#94A3B8" stroke-width="1.1" stroke-dasharray="3,2"/>
-    <circle cx="696" cy="132" r="6" fill="#B5525C"/><circle cx="696" cy="154" r="6" fill="#B5525C"/><circle cx="696" cy="189" r="6" fill="#94A3B8"/>
-    <rect x="796" y="126" width="12" height="12" rx="2" fill="#635688"/><rect x="796" y="148" width="12" height="12" rx="2" fill="#635688"/><rect x="796" y="183" width="12" height="12" rx="2" fill="#94A3B8"/>
-    <text x="652" y="135" class="sans tiny"><tspan class="math">u</tspan>₁</text><text x="652" y="157" class="sans tiny"><tspan class="math">u</tspan>₂</text><text x="646" y="192" class="sans tiny"><tspan class="math">u</tspan><tspan font-size="7.2" dy="2">ok</tspan></text>
-    <text x="830" y="135" class="sans tiny"><tspan class="math">e</tspan>₁</text><text x="830" y="157" class="sans tiny"><tspan class="math">e</tspan>₂</text><text x="828" y="192" class="sans tiny">hub</text>
-    <text x="636" y="227" class="sans" font-size="10.0" fill="#1E242B"><tspan class="math">w</tspan>(<tspan class="math">u,e</tspan>) = <tspan class="math">w</tspan>₀(<tspan class="math">u,e</tspan>) / log₂(2 + deg(<tspan class="math">e</tspan>))</text>
-    <rect x="636" y="241" width="126" height="23" rx="3" fill="#F3F1F8" stroke="#635688" stroke-width="0.8"/>
-    <text x="699" y="256" text-anchor="middle" class="sans" font-size="9.4" font-weight="700" fill="#423861">O(|E| log |V|) Heap</text>
-    <rect x="768" y="241" width="94" height="23" rx="3" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="0.8"/>
-    <text x="815" y="256" text-anchor="middle" class="sans" font-size="9.4" font-weight="700" fill="#525C68">Hub-Damped</text>
+    <circle cx="696" cy="134" r="6" fill="#B5525C"/><circle cx="696" cy="156" r="6" fill="#B5525C"/><circle cx="696" cy="189" r="6" fill="#94A3B8"/>
+    <rect x="796" y="128" width="12" height="12" rx="2" fill="#635688"/><rect x="796" y="150" width="12" height="12" rx="2" fill="#635688"/><rect x="796" y="183" width="12" height="12" rx="2" fill="#94A3B8"/>
+    <text x="650" y="138" class="sans tiny"><tspan class="math">u</tspan>₁</text><text x="650" y="160" class="sans tiny"><tspan class="math">u</tspan>₂</text><text x="644" y="193" class="sans tiny"><tspan class="math">u</tspan><tspan font-size="7.8" dy="2">ok</tspan></text>
+    <text x="826" y="138" class="sans tiny"><tspan class="math">e</tspan>₁</text><text x="826" y="160" class="sans tiny"><tspan class="math">e</tspan>₂</text><text x="822" y="193" class="sans tiny">hub</text>
+    <text x="636" y="229" class="sans" font-size="11.2" fill="#1E242B"><tspan class="math">w</tspan>(<tspan class="math">u,e</tspan>) = <tspan class="math">w</tspan>₀ / log₂(2 + deg(<tspan class="math">e</tspan>))</text>
+    <rect x="636" y="242" width="126" height="24" rx="3" fill="#F3F1F8" stroke="#635688" stroke-width="0.8"/>
+    <text x="699" y="258" text-anchor="middle" class="sans" font-size="10.4" font-weight="700" fill="#423861">O(|E| log |V|) Heap</text>
+    <rect x="768" y="242" width="94" height="24" rx="3" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="0.8"/>
+    <text x="815" y="258" text-anchor="middle" class="sans" font-size="10.4" font-weight="700" fill="#525C68">Hub-Damped</text>
 
     <!-- 2B: Community Base-Rate Lift -->
     <rect x="886" y="60" width="250" height="218" rx="5" fill="#FFFFFF" stroke="#D5DCE2" stroke-width="1"/>
-    <text x="898" y="79" class="sans mod-title">2b. Community Base-Rate Lift (<tspan class="math">z</tspan><tspan font-size="8.2" dy="2.5">lift</tspan><tspan dy="-2.5">)</tspan></text>
-    <rect x="898" y="90" width="226" height="122" rx="4" fill="#FAFBFD" stroke="#E2E8F0"/>
-    <text x="908" y="108" class="sans" font-size="9.6" font-weight="700" fill="#85323B">Niche Brand: High Lift (≫ Λ)</text>
-    <text x="908" y="124" class="sans tiny">Author share</text><rect x="976" y="115" width="120" height="10" rx="2" fill="#B5525C"/>
-    <text x="908" y="139" class="sans tiny">Sub prior</text><rect x="976" y="130" width="7" height="10" rx="2" fill="#94A3B8"/>
-    <line x1="908" y1="150" x2="1114" y2="150" stroke="#E2E8F0" stroke-width="1"/>
-    <text x="908" y="167" class="sans" font-size="9.6" font-weight="700" fill="#1C544A">Platform Hub: Low Lift (&lt; Λ)</text>
-    <text x="908" y="183" class="sans tiny">Author share</text><rect x="976" y="174" width="68" height="10" rx="2" fill="#2E7D6F"/>
-    <text x="908" y="198" class="sans tiny">Sub prior</text><rect x="976" y="189" width="34" height="10" rx="2" fill="#94A3B8"/>
-    <text x="898" y="232" class="sans" font-size="10.0" fill="#1E242B">Lift = <tspan class="math">P</tspan>(<tspan class="math">b</tspan>*|<tspan class="math">u</tspan>) / max(0.02, <tspan class="math">P&#x0304;</tspan>(<tspan class="math">b</tspan>*|<tspan class="math">S</tspan><tspan font-size="7.4" dy="2.2">u</tspan><tspan dy="-2.2">))</tspan></text>
-    <text x="898" y="250" class="sans tiny">Softened 0.45× step damping with hobby subs</text>
-    <text x="898" y="265" class="sans tiny">+ Domain concentration <tspan class="math">z</tspan><tspan font-size="7.2" dy="2.0">dom</tspan><tspan dy="-2.0"> (disjoint)</tspan></text>
+    <text x="898" y="80" class="sans mod-title">2b. Base-Rate Lift (<tspan class="math">z</tspan><tspan font-size="8.6" dy="2.5">lift</tspan><tspan dy="-2.5">, </tspan><tspan class="math">z</tspan><tspan font-size="8.6" dy="2.5">dom</tspan><tspan dy="-2.5">)</tspan></text>
+    <rect x="898" y="92" width="226" height="122" rx="4" fill="#FAFBFD" stroke="#E2E8F0"/>
+    <text x="908" y="111" class="sans" font-size="10.8" font-weight="700" fill="#85323B">Niche Brand: High Lift (≫ Λ)</text>
+    <text x="908" y="128" class="sans tiny">Author</text><rect x="962" y="119" width="136" height="11" rx="2" fill="#B5525C"/>
+    <text x="908" y="144" class="sans tiny">Prior</text><rect x="962" y="135" width="9" height="11" rx="2" fill="#94A3B8"/>
+    <line x1="908" y1="154" x2="1114" y2="154" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="908" y="172" class="sans" font-size="10.8" font-weight="700" fill="#1C544A">Platform Hub: Low Lift (&lt; Λ)</text>
+    <text x="908" y="189" class="sans tiny">Author</text><rect x="962" y="180" width="76" height="11" rx="2" fill="#2E7D6F"/>
+    <text x="908" y="205" class="sans tiny">Prior</text><rect x="962" y="196" width="38" height="11" rx="2" fill="#94A3B8"/>
+    <text x="898" y="236" class="sans" font-size="11.2" fill="#1E242B">Lift = <tspan class="math">P</tspan>(<tspan class="math">b</tspan>*|<tspan class="math">u</tspan>) / max(0.02, <tspan class="math">P&#x0304;</tspan>(<tspan class="math">b</tspan>*|<tspan class="math">S</tspan><tspan font-size="7.8" dy="2.2">u</tspan><tspan dy="-2.2">))</tspan></text>
+    <text x="898" y="258" class="sans tiny">Hobby-damped lift + domain conc. <tspan class="math">z</tspan><tspan font-size="7.8" dy="2.0">dom</tspan></text>
 
     <!-- 2C: Temporal JS Pivot Detector -->
     <rect x="624" y="290" width="250" height="184" rx="5" fill="#FFFFFF" stroke="#D5DCE2" stroke-width="1"/>
-    <text x="636" y="309" class="sans mod-title">2c. Temporal JS Pivot Detector (<tspan class="math">z</tspan><tspan font-size="8.2" dy="2.5">js</tspan><tspan dy="-2.5">)</tspan></text>
-    <rect x="636" y="319" width="226" height="100" rx="4" fill="#FAFBFD" stroke="#E2E8F0"/>
-    <rect x="646" y="328" width="130" height="80" rx="3" fill="#ECF6F3"/>
-    <text x="711" y="342" text-anchor="middle" class="sans" font-size="9.2" font-weight="700" fill="#1C544A"><tspan class="math">W</tspan><tspan font-size="7.2" dy="2.0">early</tspan><tspan dy="-2.0"> (75% · Organic)</tspan></text>
-    <rect x="658" y="366" width="15" height="34" rx="1.5" fill="#2E7D6F"/>
-    <rect x="681" y="354" width="15" height="46" rx="1.5" fill="#529E8F"/>
-    <rect x="704" y="374" width="15" height="26" rx="1.5" fill="#2E7D6F"/>
-    <rect x="727" y="360" width="15" height="40" rx="1.5" fill="#529E8F"/>
-    <rect x="750" y="372" width="15" height="28" rx="1.5" fill="#2E7D6F"/>
-    <line x1="783" y1="325" x2="783" y2="413" stroke="#B5525C" stroke-width="1.6" stroke-dasharray="3,2"/>
-    <rect x="789" y="328" width="66" height="80" rx="3" fill="#FAF0F1"/>
-    <text x="822" y="342" text-anchor="middle" class="sans" font-size="9.0" font-weight="700" fill="#85323B"><tspan class="math">W</tspan><tspan font-size="7.2" dy="2.0">rec</tspan><tspan dy="-2.0"> (25%)</tspan></text>
-    <rect x="798" y="351" width="17" height="49" rx="1.5" fill="#B5525C"/>
-    <rect x="823" y="360" width="17" height="40" rx="1.5" fill="#CC6E78"/>
-    <text x="636" y="438" class="sans" font-size="10.0" font-weight="700" fill="#85323B"><tspan class="math">D</tspan><tspan font-size="7.4" dy="2.2">JS</tspan><tspan dy="-2.2">(</tspan><tspan class="math">P</tspan><tspan font-size="7.4" dy="2.2">early</tspan><tspan dy="-2.2"> ∥ </tspan><tspan class="math">P</tspan><tspan font-size="7.4" dy="2.2">recent</tspan><tspan dy="-2.2">) ≥ 0.85</tspan></text>
-    <text x="636" y="454" class="sans tiny">Detects aged-account pivots into novel</text>
-    <text x="636" y="467" class="sans tiny">entities without lifetime dilution</text>
+    <text x="636" y="310" class="sans mod-title">2c. Temporal JS Pivot (<tspan class="math">z</tspan><tspan font-size="8.6" dy="2.5">js</tspan><tspan dy="-2.5">)</tspan></text>
+    <rect x="636" y="321" width="226" height="100" rx="4" fill="#FAFBFD" stroke="#E2E8F0"/>
+    <rect x="646" y="330" width="130" height="82" rx="3" fill="#ECF6F3"/>
+    <text x="711" y="346" text-anchor="middle" class="sans" font-size="10.4" font-weight="700" fill="#1C544A"><tspan class="math">W</tspan><tspan font-size="7.8" dy="2.0">early</tspan><tspan dy="-2.0"> (75% · Organic)</tspan></text>
+    <rect x="658" y="370" width="15" height="34" rx="1.5" fill="#2E7D6F"/>
+    <rect x="681" y="358" width="15" height="46" rx="1.5" fill="#529E8F"/>
+    <rect x="704" y="378" width="15" height="26" rx="1.5" fill="#2E7D6F"/>
+    <rect x="727" y="364" width="15" height="40" rx="1.5" fill="#529E8F"/>
+    <rect x="750" y="376" width="15" height="28" rx="1.5" fill="#2E7D6F"/>
+    <line x1="783" y1="327" x2="783" y2="415" stroke="#B5525C" stroke-width="1.6" stroke-dasharray="3,2"/>
+    <rect x="789" y="330" width="66" height="82" rx="3" fill="#FAF0F1"/>
+    <text x="822" y="346" text-anchor="middle" class="sans" font-size="10.2" font-weight="700" fill="#85323B"><tspan class="math">W</tspan><tspan font-size="7.8" dy="2.0">rec</tspan><tspan dy="-2.0"> (25%)</tspan></text>
+    <rect x="798" y="355" width="17" height="49" rx="1.5" fill="#B5525C"/>
+    <rect x="823" y="364" width="17" height="40" rx="1.5" fill="#CC6E78"/>
+    <text x="636" y="443" class="sans" font-size="11.2" font-weight="700" fill="#85323B"><tspan class="math">D</tspan><tspan font-size="8.0" dy="2.2">JS</tspan><tspan dy="-2.2">(</tspan><tspan class="math">P</tspan><tspan font-size="8.0" dy="2.2">early</tspan><tspan dy="-2.2"> ∥ </tspan><tspan class="math">P</tspan><tspan font-size="8.0" dy="2.2">recent</tspan><tspan dy="-2.2">) ≥ 0.85</tspan></text>
+    <text x="636" y="463" class="sans tiny">Flags aged pivots into novel brands</text>
 
     <!-- 2D: Cadence, Shingles & Fan Guard -->
     <rect x="886" y="290" width="250" height="184" rx="5" fill="#FFFFFF" stroke="#D5DCE2" stroke-width="1"/>
-    <text x="898" y="309" class="sans mod-title">2d. Cadence, Shingles &amp; Fan Guard</text>
-    <rect x="898" y="321" width="226" height="41" rx="4" fill="#F8FAFC" stroke="#E2E8F0"/>
-    <text x="908" y="338" class="sans" font-size="10" font-weight="700" fill="#1E242B">5-Gram Shingles (<tspan class="math">z</tspan><tspan font-size="7.4" dy="2.0">dup</tspan><tspan dy="-2.0">) &amp; Titles (</tspan><tspan class="math">z</tspan><tspan font-size="7.4" dy="2.0">title</tspan><tspan dy="-2.0">)</tspan></text>
-    <text x="908" y="354" class="sans tiny">Cross-thread Jaccard ≥ 0.45 copies</text>
+    <text x="898" y="310" class="sans mod-title">2d. Cadence &amp; Fan Guard</text>
+    <rect x="898" y="322" width="226" height="42" rx="4" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text x="908" y="340" class="sans" font-size="11.0" font-weight="700" fill="#1E242B">5-Grams (<tspan class="math">z</tspan><tspan font-size="7.8" dy="2.0">dup</tspan><tspan dy="-2.0">) &amp; Titles (</tspan><tspan class="math">z</tspan><tspan font-size="7.8" dy="2.0">title</tspan><tspan dy="-2.0">)</tspan></text>
+    <text x="908" y="357" class="sans tiny">Cross-thread Jaccard ≥ 0.45</text>
 
-    <rect x="898" y="370" width="226" height="41" rx="4" fill="#F8FAFC" stroke="#E2E8F0"/>
-    <text x="908" y="387" class="sans" font-size="10" font-weight="700" fill="#1E242B">Broadcast Burst (<tspan class="math">z</tspan><tspan font-size="7.4" dy="2.0">burst</tspan><tspan dy="-2.0">) &amp; Iso (</tspan><tspan class="math">z</tspan><tspan font-size="7.4" dy="2.0">iso</tspan><tspan dy="-2.0">)</tspan></text>
-    <text x="908" y="403" class="sans tiny">24h multi-sub bursts · ≥85% commercial</text>
+    <rect x="898" y="371" width="226" height="42" rx="4" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text x="908" y="389" class="sans" font-size="11.0" font-weight="700" fill="#1E242B">Burst (<tspan class="math">z</tspan><tspan font-size="7.8" dy="2.0">burst</tspan><tspan dy="-2.0">) &amp; Isolation (</tspan><tspan class="math">z</tspan><tspan font-size="7.8" dy="2.0">iso</tspan><tspan dy="-2.0">)</tspan></text>
+    <text x="908" y="406" class="sans tiny">24h multi-sub bursts · ≥85% promo</text>
 
-    <rect x="898" y="419" width="226" height="46" rx="4" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1.1"/>
-    <text x="908" y="438" class="sans" font-size="10.1" font-weight="700" fill="#1C544A">Loyal-Fan Guard (−<tspan class="math">β</tspan><tspan font-size="7.4" dy="2.0">fan</tspan><tspan dy="-2.0"> </tspan><tspan class="math">z</tspan><tspan font-size="7.4" dy="2.0">fan</tspan><tspan dy="-2.0">)</tspan></text>
-    <text x="908" y="455" class="sans tiny">≥3 organic subs · ≥90d span · 0 self-claim</text>
+    <rect x="898" y="420" width="226" height="46" rx="4" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1.1"/>
+    <text x="908" y="439" class="sans" font-size="11.0" font-weight="700" fill="#1C544A">Loyal-Fan Guard (−<tspan class="math">β</tspan><tspan font-size="7.8" dy="2.0">fan</tspan><tspan dy="-2.0"> </tspan><tspan class="math">z</tspan><tspan font-size="7.8" dy="2.0">fan</tspan><tspan dy="-2.0">)</tspan></text>
+    <text x="908" y="457" class="sans tiny">≥3 hobby subs · ≥90d · 0 claim</text>
 
     <!-- 2E: Smooth Log-Odds Gate & Dual Modes (PURE METHOD — ZERO RESULT NUMBERS) -->
     <rect x="624" y="486" width="512" height="160" rx="5" fill="#FFFFFF" stroke="#635688" stroke-width="1.1"/>
-    <text x="638" y="505" class="sans mod-title">2e. Smooth Log-Odds Gate &amp; Dual Calibration Modes</text>
+    <text x="638" y="506" class="sans mod-title">2e. Log-Odds Gate &amp; Dual Calibration Modes</text>
 
     <!-- Waterfall Bars -->
-    <text x="638" y="525" class="sans tiny" font-weight="700">Log-Odds <tspan class="math">η</tspan>(<tspan class="math">u</tspan>) Contributions:</text>
-    <text x="638" y="543" class="sans" font-size="9.6" fill="#85323B">+<tspan class="math">β</tspan><tspan font-size="7.2" dy="2.0">self</tspan></text><rect x="686" y="534" width="84" height="9.5" rx="1.5" fill="#B5525C"/>
-    <text x="638" y="559" class="sans" font-size="9.6" fill="#7A5B1F">+<tspan class="math">β</tspan><tspan font-size="7.2" dy="2.0">lift</tspan></text><rect x="686" y="550" width="54" height="9.5" rx="1.5" fill="#B0883C"/>
-    <text x="638" y="575" class="sans" font-size="9.6" fill="#423861">+<tspan class="math">β</tspan><tspan font-size="7.2" dy="2.0">js</tspan></text><rect x="686" y="566" width="58" height="9.5" rx="1.5" fill="#635688"/>
-    <text x="638" y="591" class="sans" font-size="9.6" fill="#1C544A">−<tspan class="math">β</tspan><tspan font-size="7.2" dy="2.0">fan</tspan></text><rect x="686" y="582" width="44" height="9.5" rx="1.5" fill="#2E7D6F"/>
-    <text x="638" y="614" class="sans" font-size="9.8" fill="#1E242B"><tspan class="math">p</tspan><tspan font-size="7.2" dy="2.0">risk</tspan><tspan dy="-2.0"> = σ(</tspan><tspan class="math">η</tspan>(<tspan class="math">u</tspan>))</text>
-    <text x="638" y="631" class="sans" font-size="9.8" fill="#1E242B">Trust(<tspan class="math">u</tspan>) = 100(1 − <tspan class="math">p</tspan><tspan font-size="7.2" dy="2.0">risk</tspan><tspan dy="-2.0">)</tspan></text>
+    <text x="638" y="527" class="sans tiny" font-weight="700">Log-Odds <tspan class="math">η</tspan>(<tspan class="math">u</tspan>):</text>
+    <text x="638" y="545" class="sans" font-size="10.8" fill="#85323B">+<tspan class="math">β</tspan><tspan font-size="7.8" dy="2.0">self</tspan></text><rect x="690" y="536" width="84" height="10" rx="1.5" fill="#B5525C"/>
+    <text x="638" y="562" class="sans" font-size="10.8" fill="#7A5B1F">+<tspan class="math">β</tspan><tspan font-size="7.8" dy="2.0">lift</tspan></text><rect x="690" y="553" width="54" height="10" rx="1.5" fill="#B0883C"/>
+    <text x="638" y="579" class="sans" font-size="10.8" fill="#423861">+<tspan class="math">β</tspan><tspan font-size="7.8" dy="2.0">js</tspan></text><rect x="690" y="570" width="58" height="10" rx="1.5" fill="#635688"/>
+    <text x="638" y="596" class="sans" font-size="10.8" fill="#1C544A">−<tspan class="math">β</tspan><tspan font-size="7.8" dy="2.0">fan</tspan></text><rect x="690" y="587" width="44" height="10" rx="1.5" fill="#2E7D6F"/>
+    <text x="638" y="618" class="sans" font-size="10.8" fill="#1E242B"><tspan class="math">p</tspan><tspan font-size="7.8" dy="2.0">risk</tspan><tspan dy="-2.0"> = σ(</tspan><tspan class="math">η</tspan>(<tspan class="math">u</tspan>))</text>
+    <text x="638" y="636" class="sans" font-size="10.8" fill="#1E242B">Trust = 100(1 − <tspan class="math">p</tspan><tspan font-size="7.8" dy="2.0">risk</tspan><tspan dy="-2.0">)</tspan></text>
 
     <!-- Sigmoid Curve -->
-    <rect x="794" y="518" width="136" height="116" rx="4" fill="#FAFBFD" stroke="#E2E8F0"/>
+    <rect x="794" y="518" width="136" height="118" rx="4" fill="#FAFBFD" stroke="#E2E8F0"/>
     <line x1="808" y1="612" x2="918" y2="612" stroke="#94A3B8" stroke-width="1"/>
-    <line x1="862" y1="532" x2="862" y2="612" stroke="#94A3B8" stroke-width="0.9" stroke-dasharray="2,2"/>
-    <path d="M 810 608 C 836 607, 848 598, 862 572 C 876 546, 888 538, 916 537" fill="none" stroke="#3A648C" stroke-width="2.1"/>
+    <line x1="862" y1="534" x2="862" y2="612" stroke="#94A3B8" stroke-width="0.9" stroke-dasharray="2,2"/>
+    <path d="M 810 608 C 836 607, 848 598, 862 572 C 876 546, 888 538, 916 537" fill="none" stroke="#3A648C" stroke-width="2.2"/>
     <line x1="808" y1="589" x2="918" y2="589" stroke="#2E7D6F" stroke-width="1" stroke-dasharray="3,2"/>
-    <text x="862" y="531" text-anchor="middle" class="sans" font-size="9" font-weight="700" fill="#24425E">σ(<tspan class="math">η</tspan>(<tspan class="math">u</tspan>))</text>
-    <text x="893" y="585" class="sans" font-size="8.4" font-weight="700" fill="#1C544A"><tspan class="math">τ</tspan> = 75</text>
-    <text x="862" y="627" text-anchor="middle" class="sans tiny">Risk Calibration</text>
+    <text x="862" y="532" text-anchor="middle" class="sans" font-size="10.4" font-weight="700" fill="#24425E">σ(<tspan class="math">η</tspan>(<tspan class="math">u</tspan>))</text>
+    <text x="888" y="585" class="sans" font-size="9.6" font-weight="700" fill="#1C544A"><tspan class="math">τ</tspan> = 75</text>
+    <text x="862" y="629" text-anchor="middle" class="sans tiny">Risk Calibration</text>
 
-    <!-- Deployment Modes (Structural Descriptions Only) -->
-    <rect x="944" y="518" width="180" height="53" rx="4" fill="#FAF0F1" stroke="#B5525C" stroke-width="1"/>
-    <text x="954" y="536" class="sans" font-size="10.2" font-weight="700" fill="#85323B">Mode 1: Zero-Shot Gate</text>
-    <text x="954" y="551" class="sans tiny">Fixed prior weights (Appendix)</text>
-    <text x="954" y="564" class="sans tiny">Zero labels · direct HN transfer</text>
+    <!-- Deployment Modes (Concise Structural Descriptions) -->
+    <rect x="942" y="518" width="182" height="54" rx="4" fill="#FAF0F1" stroke="#B5525C" stroke-width="1"/>
+    <text x="952" y="539" class="sans" font-size="11.4" font-weight="700" fill="#85323B">Mode 1: Zero-Shot</text>
+    <text x="952" y="559" class="sans tiny">Fixed priors · Direct transfer</text>
 
-    <rect x="944" y="581" width="180" height="53" rx="4" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1.1"/>
-    <text x="954" y="599" class="sans" font-size="10.2" font-weight="700" fill="#1C544A">Mode 2: Calibrated 18-Dim</text>
-    <text x="954" y="614" class="sans tiny">11 invariants + 7 summary ratios</text>
-    <text x="954" y="627" class="sans tiny">Linear LogReg or shallow GBDT</text>
+    <rect x="942" y="582" width="182" height="54" rx="4" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1.1"/>
+    <text x="952" y="603" class="sans" font-size="11.4" font-weight="700" fill="#1C544A">Mode 2: Calibrated 18-D</text>
+    <text x="952" y="623" class="sans tiny">11 inv. + 7 ratios · LR/GBDT</text>
   </g>
 
   <!-- Arrow Stage 2 -> Stage 3 -->
@@ -286,70 +282,70 @@
   <!-- ==================== STAGE 3: REPLY-TREE PURIFICATION & RAG (SAGE TEAL) ==================== -->
   <g id="stage3_tree_purification">
     <rect x="1188" y="14" width="358" height="646" rx="6" fill="#FFFFFF" stroke="#2E7D6F" stroke-width="1.3"/>
-    <rect x="1188" y="14" width="358" height="32" rx="6" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1.3"/>
-    <rect x="1188" y="38" width="358" height="8" fill="#ECF6F3"/>
-    <line x1="1188" y1="46" x2="1546" y2="46" stroke="#2E7D6F" stroke-width="1"/>
-    <text x="1204" y="35" class="sans phase-hdr" fill="#1C544A">Stage 3 · Tree Purification &amp; RAG</text>
+    <rect x="1188" y="14" width="358" height="34" rx="6" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1.3"/>
+    <rect x="1188" y="40" width="358" height="8" fill="#ECF6F3"/>
+    <line x1="1188" y1="48" x2="1546" y2="48" stroke="#2E7D6F" stroke-width="1"/>
+    <text x="1204" y="36" class="sans phase-hdr" fill="#1C544A">Stage 3 · Tree Purification &amp; RAG</text>
 
     <!-- 3A: Rooted Reply Tree Pruning -->
     <rect x="1204" y="60" width="326" height="250" rx="5" fill="#FFFFFF" stroke="#D5DCE2" stroke-width="1"/>
-    <text x="1216" y="79" class="sans mod-title">3a. Provenance-Gated Reply Tree Pruning</text>
-    <rect x="1304" y="94" width="126" height="28" rx="4" fill="#EEF4F9" stroke="#3A648C" stroke-width="1.1"/>
-    <text x="1367" y="112" text-anchor="middle" class="sans" font-size="10.2" font-weight="700" fill="#24425E">OP Buyer Query <tspan class="math">q</tspan></text>
+    <text x="1216" y="80" class="sans mod-title">3a. Provenance-Gated Tree Pruning</text>
+    <rect x="1298" y="94" width="138" height="30" rx="4" fill="#EEF4F9" stroke="#3A648C" stroke-width="1.1"/>
+    <text x="1367" y="114" text-anchor="middle" class="sans" font-size="11.4" font-weight="700" fill="#24425E">OP Buyer Query <tspan class="math">q</tspan></text>
 
-    <line x1="1336" y1="122" x2="1272" y2="166" stroke="#2E7D6F" stroke-width="1.6"/>
-    <line x1="1367" y1="122" x2="1367" y2="166" stroke="#B5525C" stroke-width="1.6" stroke-dasharray="4,2"/>
-    <line x1="1398" y1="122" x2="1462" y2="166" stroke="#2E7D6F" stroke-width="1.6"/>
+    <line x1="1336" y1="124" x2="1270" y2="166" stroke="#2E7D6F" stroke-width="1.6"/>
+    <line x1="1367" y1="124" x2="1367" y2="166" stroke="#B5525C" stroke-width="1.6" stroke-dasharray="4,2"/>
+    <line x1="1398" y1="124" x2="1464" y2="166" stroke="#2E7D6F" stroke-width="1.6"/>
     <line x1="1367" y1="214" x2="1367" y2="250" stroke="#3A648C" stroke-width="1.5"/>
 
-    <rect x="1218" y="166" width="104" height="46" rx="4" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1"/>
-    <text x="1270" y="185" text-anchor="middle" class="sans" font-size="9.8" font-weight="700" fill="#1C544A">Organic Peer</text>
-    <text x="1270" y="200" text-anchor="middle" class="sans tiny">Trust &gt; <tspan class="math">τ</tspan> · Kept</text>
+    <rect x="1216" y="166" width="106" height="48" rx="4" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1"/>
+    <text x="1269" y="187" text-anchor="middle" class="sans" font-size="10.8" font-weight="700" fill="#1C544A">Organic Peer</text>
+    <text x="1269" y="204" text-anchor="middle" class="sans tiny">Trust &gt; <tspan class="math">τ</tspan> · Kept</text>
 
-    <rect x="1330" y="166" width="74" height="46" rx="4" fill="#FAF0F1" stroke="#B5525C" stroke-width="1.2" stroke-dasharray="3,2"/>
-    <rect x="1339" y="157" width="56" height="15" rx="3" fill="#B5525C"/>
-    <text x="1367" y="168" text-anchor="middle" class="sans" font-size="8" font-weight="700" fill="#FFFFFF">EXCISED</text>
-    <text x="1367" y="189" text-anchor="middle" class="sans" font-size="9.5" font-weight="700" fill="#85323B"><tspan class="math">u</tspan><tspan font-size="7.2" dy="2.0">shill</tspan></text>
-    <text x="1367" y="203" text-anchor="middle" class="sans tiny">Trust ≤ <tspan class="math">τ</tspan></text>
+    <rect x="1329" y="166" width="76" height="48" rx="4" fill="#FAF0F1" stroke="#B5525C" stroke-width="1.2" stroke-dasharray="3,2"/>
+    <rect x="1337" y="156" width="60" height="17" rx="3" fill="#B5525C"/>
+    <text x="1367" y="168" text-anchor="middle" class="sans" font-size="9.2" font-weight="700" fill="#FFFFFF">Excised</text>
+    <text x="1367" y="190" text-anchor="middle" class="sans" font-size="10.6" font-weight="700" fill="#85323B"><tspan class="math">u</tspan><tspan font-size="7.8" dy="2.0">shill</tspan></text>
+    <text x="1367" y="206" text-anchor="middle" class="sans tiny">Trust ≤ <tspan class="math">τ</tspan></text>
 
-    <rect x="1412" y="166" width="104" height="46" rx="4" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1"/>
-    <text x="1464" y="185" text-anchor="middle" class="sans" font-size="9.8" font-weight="700" fill="#1C544A">Organic Peer</text>
-    <text x="1464" y="200" text-anchor="middle" class="sans tiny">Trust &gt; <tspan class="math">τ</tspan> · Kept</text>
+    <rect x="1412" y="166" width="106" height="48" rx="4" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1"/>
+    <text x="1465" y="187" text-anchor="middle" class="sans" font-size="10.8" font-weight="700" fill="#1C544A">Organic Peer</text>
+    <text x="1465" y="204" text-anchor="middle" class="sans tiny">Trust &gt; <tspan class="math">τ</tspan> · Kept</text>
 
-    <rect x="1296" y="250" width="142" height="46" rx="4" fill="#EEF4F9" stroke="#3A648C" stroke-width="1"/>
-    <text x="1367" y="269" text-anchor="middle" class="sans" font-size="9.8" font-weight="700" fill="#24425E">Child Peer Dissent</text>
-    <text x="1367" y="284" text-anchor="middle" class="sans tiny">Retained as conflict flag</text>
+    <rect x="1286" y="250" width="162" height="48" rx="4" fill="#EEF4F9" stroke="#3A648C" stroke-width="1"/>
+    <text x="1367" y="271" text-anchor="middle" class="sans" font-size="10.8" font-weight="700" fill="#24425E">Child Peer Dissent</text>
+    <text x="1367" y="288" text-anchor="middle" class="sans tiny">Retained as conflict flag</text>
 
     <!-- 3B: Structured Signal Mining -->
     <rect x="1204" y="324" width="326" height="146" rx="5" fill="#FFFFFF" stroke="#D5DCE2" stroke-width="1"/>
-    <text x="1216" y="343" class="sans mod-title">3b. Structured Market Signal Miner</text>
-    <text x="1216" y="360" class="sans tiny">Extracts provenance-tagged buyer evidence</text>
+    <text x="1216" y="344" class="sans mod-title">3b. Structured Market Signal Miner</text>
+    <text x="1216" y="362" class="sans tiny">Extracts provenance-tagged buyer evidence</text>
 
-    <rect x="1216" y="372" width="302" height="26" rx="4" fill="#ECF6F3" stroke="#99C7BD"/>
-    <text x="1226" y="389" class="sans" font-size="10.2" font-weight="700" fill="#1C544A">1. Directed Churn Edges  <tspan class="mono" font-weight="400" fill="#262E38">(Brand a → Brand b)</tspan></text>
+    <rect x="1216" y="374" width="302" height="27" rx="4" fill="#ECF6F3" stroke="#99C7BD"/>
+    <text x="1226" y="392" class="sans" font-size="11.0" font-weight="700" fill="#1C544A">1. Directed Churn  <tspan class="mono" font-weight="400" fill="#262E38">(Brand a → b)</tspan></text>
 
-    <rect x="1216" y="404" width="302" height="26" rx="4" fill="#ECF6F3" stroke="#99C7BD"/>
-    <text x="1226" y="421" class="sans" font-size="10.2" font-weight="700" fill="#1C544A">2. Paid WTP Anchors  <tspan class="mono" font-weight="400" fill="#262E38">(budget / seat pricing)</tspan></text>
+    <rect x="1216" y="406" width="302" height="27" rx="4" fill="#ECF6F3" stroke="#99C7BD"/>
+    <text x="1226" y="424" class="sans" font-size="11.0" font-weight="700" fill="#1C544A">2. Paid WTP  <tspan class="mono" font-weight="400" fill="#262E38">(budget / seat price)</tspan></text>
 
-    <rect x="1216" y="436" width="302" height="26" rx="4" fill="#EEF4F9" stroke="#9EB8D2"/>
-    <text x="1226" y="453" class="sans" font-size="10.2" font-weight="700" fill="#24425E">3. Nested Peer Dissent  <tspan class="mono" font-weight="400" fill="#262E38">(conflict callouts)</tspan></text>
+    <rect x="1216" y="438" width="302" height="27" rx="4" fill="#EEF4F9" stroke="#9EB8D2"/>
+    <text x="1226" y="456" class="sans" font-size="11.0" font-weight="700" fill="#24425E">3. Peer Dissent  <tspan class="mono" font-weight="400" fill="#262E38">(conflict flags)</tspan></text>
 
     <!-- Arrow down to Downstream LLM -->
     <line x1="1367" y1="470" x2="1367" y2="504" stroke="#475569" stroke-width="1.6" marker-end="url(#aInk)"/>
 
     <!-- 3C: Model-Agnostic Downstream RAG (Pure Conceptual — Zero Result Numbers) -->
     <rect x="1204" y="510" width="326" height="136" rx="5" fill="#F8FAFC" stroke="#64748B" stroke-width="1.2"/>
-    <text x="1218" y="532" class="sans" font-size="11.8" font-weight="700" fill="#1E242B">Model-Agnostic Downstream RAG</text>
-    <text x="1218" y="550" class="sans" font-size="10.0" fill="#525C68">Unmodified frozen generator (any LLM family)</text>
-    <line x1="1218" y1="560" x2="1516" y2="560" stroke="#CBD5E1" stroke-width="0.9"/>
-    <text x="1218" y="581" class="sans small">• Receives pruned reply tree <tspan class="math">T'</tspan><tspan font-size="7.4" dy="2.2">p</tspan><tspan dy="-2.2"> verbatim</tspan></text>
-    <text x="1218" y="601" class="sans small">• Preserves link-bearing organic documentation</text>
-    <text x="1218" y="621" class="sans small">• Zero prompt overhead or model fine-tuning</text>
+    <text x="1218" y="533" class="sans" font-size="12.8" font-weight="700" fill="#1E242B">Model-Agnostic Downstream RAG</text>
+    <text x="1218" y="552" class="sans" font-size="11.0" fill="#525C68">Unmodified frozen generator (any LLM family)</text>
+    <line x1="1218" y1="562" x2="1516" y2="562" stroke="#CBD5E1" stroke-width="0.9"/>
+    <text x="1218" y="584" class="sans small">• Receives pruned reply tree <tspan class="math">T'</tspan><tspan font-size="8.0" dy="2.2">p</tspan><tspan dy="-2.2"> verbatim</tspan></text>
+    <text x="1218" y="605" class="sans small">• Preserves link-bearing organic docs</text>
+    <text x="1218" y="626" class="sans small">• Zero prompt overhead or fine-tuning</text>
   </g>
 
   <!-- ==================== BOTTOM ALGORITHMIC PROPERTY STRIP ==================== -->
   <rect x="14" y="674" width="1532" height="38" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
-  <text x="780" y="697" text-anchor="middle" class="sans" font-size="11.0" fill="#262E38">
+  <text x="780" y="698" text-anchor="middle" class="sans" font-size="12.2" fill="#262E38">
     <tspan font-weight="700" fill="#1E242B">Complexity:</tspan> O(|E| log |V|) CPU Bipartite Peeling  ·
     <tspan font-weight="700" fill="#1C544A"> Compute:</tspan> Zero GPU / Zero LLM API  ·
     <tspan font-weight="700" fill="#1E242B"> Scope:</tspan> Cross-Platform Provenance (Reddit &amp; Hacker News)  ·

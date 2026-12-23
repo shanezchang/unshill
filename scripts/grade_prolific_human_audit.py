@@ -256,7 +256,6 @@ def main() -> int:
             if len(matched_tids) < 10:
                 continue
             y_strict = [1 if hum_maj[tid]["class3"] == "undisclosed_promo" else 0 for tid in matched_tids]
-            y_broad = [1 if hum_maj[tid]["c1"] else 0 for tid in matched_tids]
             sc_list, pr_list = [], []
             for tid in matched_tids:
                 rec = score_map.get(tid) or score_map.get(key_data[tid].get("salted_id", "")) or score_map.get(key_data[tid].get("author", ""))
@@ -264,7 +263,6 @@ def main() -> int:
                 pr_list.append(1 if bool(rec["pred"]) else 0)
             subset_recheck[model_name] = {
                 "strict_undisclosed": _binary_subset_metrics(y_strict, sc_list, pr_list),
-                "broad_promo": _binary_subset_metrics(y_broad, sc_list, pr_list),
             }
 
     latex_snippet = _render_latex_rows(human_iaa, vs_llm, per_family_vs_human, len(accepted), len(common_eval))

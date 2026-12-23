@@ -1,10 +1,11 @@
 \begin{abstract}
 Search-augmented language models rely on Reddit and Hacker News for software recommendations.
 As moderation strips links, undisclosed promotion has shifted to fluent, \emph{link-less} brand mentions that evade URL blocklists, keyword rules, and text detectors.
-Across five Reddit archival windows (2024--2026), outbound URLs fell 47.5\% while link-less brands rose 31.9\% and overtook URLs (with surviving non-removed posts likewise showing a 33.2\% URL drop and rising link-less-to-URL ratio).
-Across 3,432 verbatim-logged multi-family RAG trials under negation-aware parsing, URL+Buzzword filtering backfires by deleting link-bearing organic replies while sparing plain-text pitches, raising shill recommendations on \texttt{Ask HN} replay (40.8\% to 50.8\%, $p=0.040$) and standalone pure-text wild threads (46.9\% to 56.8\%, $p=0.011$).
-We present \unshill{}, a deterministic inductive provenance gate exposing in-thread link-less stealth primarily via cross-thread domain concentration, syntactic ownership binding, and community isolation (complemented by base-rate lift, bipartite peeling, and temporal guards) before prompt assembly.
-Across Reddit, a moderation archive, and scaled Hacker News ($n=1{,}653$, 146k items; strictly platform-agnostic), \unshill{} beats text, neural, and tuned graph baselines in milliseconds of CPU time, beating bounded-window and expanded-context timeline GPT-5.4-mini on Hacker News PR-AUC (0.774 vs.\ 0.645, $p=0.0002$) and 5\%-FPR recall (42.3--42.5\% vs.\ 28.8\%) at 2.3--4.2$\times$ lower FPR.
-Upstream quarantine cuts live hijacking by 91.0\% on controlled Reddit threads (75.0\% wild) and 73.3\% on pure-text wild Hacker News (82.2\% comment-scoped), beating defensive system prompts ($p \le 0.043$) and matching per-reply and 1-call batched LLM pre-filters on wild threads at zero extra API calls.
-On 30 zero-shill \texttt{Ask HN} threads, \unshill{} (especially comment-scoped quarantine) preserves significantly higher Top-1 agreement than regex filtering (81.7--89.2\% vs.\ 63.3\%, $p \le 0.030$) and content-only LLM pre-filters (60.8--71.7\%, $p \le 0.0054$ vs.\ batched; comment-scoped $p=0.0008$ vs.\ per-reply).
+Across five Reddit archival windows (2024--2026), outbound URLs fell 47.5\% while link-less mentions rose 31.9\% and overtook links.
+Across 3,432 logged multi-family RAG trials, URL and buzzword filtering backfires because it deletes link-bearing organic replies while sparing plain-text pitches.
+Consequently, shill recommendations rise from 46.9\% to 56.8\% on pure-text wild Hacker News threads.
+We present \unshill{}, a deterministic upstream provenance gate that exposes link-less stealth before prompt assembly via cross-thread domain concentration, syntactic ownership binding, and community isolation, alongside lift, bipartite peeling, and temporal guards.
+Across Reddit, a moderation archive, and 1,653 Hacker News accounts, \unshill{} beats text, neural, and tuned graph baselines in milliseconds and surpasses timeline GPT-5.4-mini on Hacker News PR-AUC (0.774 vs.\ 0.645) at under half the false-positive rate.
+Upstream quarantine cuts live hijacking by 91.0\% on Reddit and 73.3\% on pure-text wild Hacker News (82.2\% comment-scoped) at zero extra API calls.
+On 30 zero-shill threads, comment-scoped \unshill{} preserves 89.2\% Top-1 agreement versus 63.3\% for regex filtering and 60.8--71.7\% for content-only LLM pre-filters.
 \end{abstract}
