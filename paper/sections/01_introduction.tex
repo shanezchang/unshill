@@ -15,15 +15,14 @@ Allowlisting documentation and repository hosts neutralizes backfire yet still m
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig1_teaser_backfire.pdf}
-\caption{\textbf{URL filtering backfires on link-less pitches, whereas \unshill{} restores organic RAG consensus.} \textbf{(1, 2a, 2b)}~Schematic where an organic peer links a competing tool (\texttt{toolb.io/pricing}, stripped even by docs allowlists), while an undisclosed founder posts a link-less pitch exposed by cross-thread history (3.1--20.6\,ms/author cold CPU; 1.31--1.37\,ms/thread indexed p50, Section~\ref{sec:deployment}). \textbf{(3a, 3b)}~Wild HN Pure-Text-24 ($n=24$): URL+Buzzword raises SRR 46.9\%$\to$57.3\% ($p=0.0114$), whereas OOF GBDT \unshill{} cuts hijacking 73.3\% account-level and 82.2\% comment-scoped (Section~\ref{sec:exp-hn}).}
+\caption{\textbf{URL filtering backfires on link-less pitches, whereas \unshill{} restores organic RAG consensus.} \textbf{(1, 2a, 2b)}~Schematic where an organic peer links a competing tool (\texttt{toolb.io/pricing}, stripped even by docs allowlists), while an undisclosed founder posts a link-less pitch exposed by cross-thread history (3.1--20.6\,ms/author cold CPU; 0.94--0.97\,ms/thread indexed p50, Section~\ref{sec:deployment}). \textbf{(3a, 3b)}~Wild HN Pure-Text-24 ($n=24$): URL+Buzzword raises SRR 46.9\%$\to$57.3\% ($p=0.0114$), whereas OOF GBDT \unshill{} cuts hijacking 73.3\% account-level and 82.2\% comment-scoped (Section~\ref{sec:exp-hn}).}
 \label{fig:hero-contrast}
 \end{figure*}
 
-Regex filters miss link-less replies because stripping links from one comment is free, while content-only LLM filters lack author context and over-prune enthusiastic peers at multi-second latency.
-Operating an ongoing product promotion, however, leaves cross-thread behavioral traces (launch posts, external domain reuse elsewhere, commercial-board isolation, and posting cadence) that are far harder to fake at scale.
-We present \unshill{}, an upstream provenance gate that flags undisclosed promoters not by judging isolated reply text, but by auditing cross-thread account history before prompt assembly via a deterministic zero-LLM classifier (or zero-shot gate) over behavioral, ownership, graph, and temporal invariants (Section~\ref{sec:framework}).
-Nonetheless, account-level quarantine penalizes founders who give neutral advice on unrelated threads.
-We therefore pair author scoring with \emph{comment-scoped gating}, quarantining only replies matching a flagged founder's bound entities to preserve neutral advice at zero API cost.
+Regex rules miss link-less replies because omitting a URL from one comment costs nothing, whereas content-only LLM filters lack cross-thread context and over-prune enthusiastic peers at multi-second latency.
+Sustaining a product promotion, however, leaves cross-thread behavioral traces (launch posts, domain concentration elsewhere, commercial-board isolation, and cadence) that are costly to disguise at scale.
+We design \unshill{} as an upstream account-provenance gate that scores each commenter's historical footprint deterministically in local CPU time (zero-shot or supervised) before prompt assembly (Section~\ref{sec:framework}).
+Because account-level quarantine still penalizes founders who give neutral advice on unrelated threads, we pair author scoring with \emph{comment-scoped gating}, dropping only replies matching a flagged founder's bound entities at \$0 API cost.
 
 Upstream provenance fills a gap between post-retrieval RAG defenses and graph fraud detectors.
 RobustRAG \citep{xiang2024robustrag} and Astute RAG \citep{wang2025astuterag} reconcile passages without account metadata and remain vulnerable to multiple undisclosed promoters, whereas \unshill{} filters untrusted authors before unmodified generation.
@@ -31,13 +30,13 @@ Dense-clique detectors such as FRAUDAR \citep{hooi2016fraudar} target coordinate
 
 Across Reddit and a zero-LLM HN cohort ($n=1{,}653$), we examine how far commercial mentions shifted off URLs (RQ1), whether provenance reverses backfire without harming clean utility (RQ2), how it compares against text, neural, graph, and LLM baselines (RQ3), and which invariants govern accuracy and camouflage bounds (RQ4).
 Inductive \unshill{} outperforms text, neural, and tuned graph baselines on stealth Reddit and HN, matches a timeline LLM judge on leave-one-family-out (LOFO) Reddit at 4.2$\times$ lower false-positive rate (FPR), and surpasses both comment-only and bounded-window timeline GPT-5.4-mini judges on HN (0.771 PR-AUC and 44.2\% Recall at 5\% FPR in 20.6\,ms local CPU).
-Across 3,504 live RAG trials over four LLM families, out-of-fold \unshill{} cuts SRR on Wild HN Pure-Text-24 by 73.3\% account-level (82.5\% clean Top-1 on 30 zero-shill threads) and 82.2\% comment-scoped (86.7\% clean Top-1 via \texttt{Show HN:} binding; $p=0.252$ vs.\ account-level, with retained peers crowding out founders in four extra trials) at \$0 API cost.
+Across 3,504 live RAG trials over four LLM families, out-of-fold \unshill{} cuts wild pure-text hijacking 73.3\% account-level (82.5\% clean Top-1 on 30 zero-shill threads) and 82.2\% comment-scoped (86.7\% clean Top-1; 64.4\% cut even under strict posting-time history truncation) at \$0 API cost.
 
 Defending RAG against commercial poisoning requires shifting trust from cheap in-thread prose to cross-thread author provenance, paired with complementary signals for domain-free or burner accounts.
 Our work makes four contributions.
 \begin{enumerate}
   \item \textbf{Cross-Platform Audit (Section~\ref{sec:audit}).} We measure the multi-year Reddit link-less shift on indexed and surviving posts, stratify wild HN pitches by surface, and diagnose base-rate traps.
-  \item \textbf{Provenance Engine and Bounds (Section~\ref{sec:framework}).} We formalize 10 active zero-LLM invariants (plus an optional moderation signal and 7 summaries), comment-scoped gating, and structural guard bounds (Proposition~\ref{prop:camouflage}).
+  \item \textbf{Provenance Engine and Bounds (Section~\ref{sec:framework}).} We formalize zero-LLM behavioral provenance invariants, comment-scoped entity gating, and structural guard bounds (Proposition~\ref{prop:camouflage}).
   \item \textbf{Multi-Track Detection (Sections~\ref{sec:exp-detect} and~\ref{sec:exp-hn}).} Across stealth Reddit, a moderation archive, and scaled HN, calibrated provenance outperforms text, neural, and graph baselines, matches Timeline-LLM on Reddit LOFO at lower FPR, and surpasses HN LLM judges.
-  \item \textbf{Live RAG Defense and Artifact (Sections~\ref{sec:exp-rag} and~\ref{sec:exp-hn}).} We verify regex backfire on pure-text wild threads, reverse it at high clean Top-1 fidelity, and release public HN snapshots and 2,322 valid verbatim HN RAG logs (2,160 primary + 162 DeepSeek-v4.1 control).
+  \item \textbf{Live RAG Defense and Artifact (Sections~\ref{sec:exp-rag} and~\ref{sec:exp-hn}).} We verify regex backfire on pure-text wild threads, reverse it at high clean Top-1 fidelity, and release pseudonymized public HN snapshots and 2,322 verbatim HN RAG logs.
 \end{enumerate}

@@ -8205,15 +8205,15 @@
               85.6,
               100.0
             ],
-            "top1_agreement_pct": 78.9,
+            "top1_agreement_pct": 87.8,
             "top1_agreement_ci95": [
-              66.7,
-              90.0
+              80.0,
+              94.4
             ],
-            "top3_jaccard_pct": 67.1,
+            "top3_jaccard_pct": 77.1,
             "top3_jaccard_ci95": [
-              57.5,
-              76.2
+              69.4,
+              84.2
             ]
           },
           "Unshill (Comment-Scoped)": {
@@ -8238,39 +8238,39 @@
         "paired_3lab": {
           "scoped_minus_deepseek_top1": {
             "paired_calls": 90,
-            "delta_pts": 12.2,
+            "delta_pts": 3.3,
             "ci95": [
               0.0,
               24.4
             ],
-            "p": 0.0664
+            "p": 0.4904
           },
           "scoped_minus_deepseek_jaccard": {
             "paired_calls": 90,
-            "delta_pts": 11.8,
+            "delta_pts": 1.8,
             "ci95": [
               1.1,
               22.7
             ],
-            "p": 0.0254
+            "p": 0.6158
           },
           "deepseek_minus_gpt_top1": {
             "paired_calls": 90,
-            "delta_pts": 16.7,
+            "delta_pts": 25.6,
             "ci95": [
               -2.2,
               35.6
             ],
-            "p": 0.0944
+            "p": 0.0002
           },
           "deepseek_minus_gpt_jaccard": {
             "paired_calls": 90,
-            "delta_pts": 10.6,
+            "delta_pts": 20.6,
             "ci95": [
               -1.0,
               22.4
             ],
-            "p": 0.0744
+            "p": 0.0
           }
         }
       }
@@ -8630,36 +8630,72 @@
       "scorable_replies": 547,
       "zero_hit_threads": 0,
       "mean_replies_per_thread": 10.3,
-      "write_time_x18_materialized": true,
+      "write_time_x18_materialized_from_incremental_state": true,
       "production_word_boundary_matcher": true,
-      "state_bytes_per_author": {
-        "median": 2522,
-        "mean": 2514,
-        "p95": 3622,
-        "max": 4663,
-        "total_mb": 5.07
+      "serving_kv_bytes_per_author": {
+        "median": 155,
+        "mean": 181,
+        "p95": 330,
+        "total_mb": 0.37
       },
-      "incremental_update_us_per_item": {
-        "p50": 63.8,
-        "mean": 119.5,
-        "p95": 410.9,
-        "p99": 797.0
+      "compressed_state_bytes_per_author": {
+        "median": 66414,
+        "mean": 72744,
+        "p95": 175345,
+        "total_mb": 146.73
+      },
+      "incremental_state_append_us_per_item": {
+        "p50": 83.2,
+        "mean": 143.6,
+        "p95": 478.9
+      },
+      "materialize_full_x18_us_per_author": {
+        "p50": 9370.7,
+        "mean": 11502.9,
+        "p95": 30929.9
+      },
+      "sqlite_wal_full_upsert_ms_per_write": {
+        "p50": 6.74,
+        "mean": 9.53,
+        "p95": 26.2
       },
       "thread_lookup_score_ms_in_memory": {
-        "p50": 1.309,
-        "mean": 1.399,
-        "p95": 2.054,
-        "p99": 3.289
+        "p50": 0.938,
+        "mean": 1.046,
+        "p95": 1.702,
+        "p99": 3.249
       },
       "thread_lookup_score_ms_sqlite_wal": {
-        "p50": 1.366,
-        "mean": 1.433,
-        "p95": 2.036,
-        "p99": 3.061
+        "p50": 0.97,
+        "mean": 1.024,
+        "p95": 1.585,
+        "p99": 2.183
       },
-      "domain_share_exact_parity_checked": 2106,
-      "domain_share_exact_parity_matched": 519,
-      "domain_share_max_abs_err": 0.0005
+      "parity_all_18_features": {
+        "accounts_checked": 2106,
+        "exact_all_18_matched": 2106,
+        "max_abs_err_across_all_18": 0.0,
+        "per_dim_max_abs_err": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
     },
     "layered_cold_start_burner_gate": {
       "n_burners": 563,
@@ -8722,6 +8758,55 @@
           "clean_hn30_peers_total": 298
         }
       ]
+    },
+    "pure_text_wild24_point_in_time": {
+      "ask_hn_threads": 5,
+      "technical_discussion_threads": 19,
+      "unique_founders": 19,
+      "strict_point_in_time_t_lt_comment": {
+        "account_founders_excised": 16,
+        "scoped_founders_excised": 15,
+        "total_threads": 24,
+        "account_peer_retention_pct": 91.9,
+        "scoped_peer_retention_pct": 97.4,
+        "srr_pit_scoped_pct": 16.7,
+        "srr_pit_scoped_ci95_thread": [
+          4.2,
+          31.3
+        ],
+        "srr_pit_scoped_rel_reduction_pct": 64.4,
+        "srr_pit_account_pct": 18.8,
+        "srr_pit_account_ci95_thread": [
+          5.2,
+          33.3
+        ],
+        "p_pit_scoped_vs_raw_thread": {
+          "diff_pts": -30.2,
+          "p_value": 0.0
+        },
+        "p_pit_scoped_vs_raw_founder": {
+          "diff_pts": -30.2,
+          "p_value": 0.0
+        }
+      },
+      "founder_clustered_pvalues_n19": {
+        "url_buzz_vs_raw": {
+          "diff_pts": 10.4,
+          "p_value": 0.0122
+        },
+        "account_vs_raw": {
+          "diff_pts": -34.4,
+          "p_value": 0.0002
+        },
+        "scoped_vs_raw": {
+          "diff_pts": -38.5,
+          "p_value": 0.0
+        },
+        "pit_scoped_vs_raw": {
+          "diff_pts": -30.2,
+          "p_value": 0.0
+        }
+      }
     }
   }
 }

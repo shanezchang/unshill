@@ -6,7 +6,7 @@
   <a href="https://github.com/shanezchang/unshill/actions/workflows/ci.yml"><img src="https://github.com/shanezchang/unshill/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="https://unshill-web.pages.dev"><img src="https://img.shields.io/badge/live%20demo-unshill--web.pages.dev-BC5215?style=flat" alt="Live Demo" /></a>
   <a href="https://unshill-api.shanechang.workers.dev/mcp"><img src="https://img.shields.io/badge/MCP-2025--03--26%20HTTP-24837B?style=flat" alt="Remote MCP 2025-03-26" /></a>
-  <a href="paper/Unshill_Preprint_v5.5.pdf"><img src="https://img.shields.io/badge/preprint-v5.5%20PDF-3A648C?style=flat" alt="Preprint v5.5 PDF" /></a>
+  <a href="paper/Unshill_Preprint_v5.6.pdf"><img src="https://img.shields.io/badge/preprint-v5.6%20PDF-3A648C?style=flat" alt="Preprint v5.6 PDF" /></a>
   <img src="https://img.shields.io/badge/python-3.13%2B-111315?style=flat" alt="Python 3.13+" />
   <img src="https://img.shields.io/badge/storage-PostgreSQL%2017%20%7C%20SQLite-111315?style=flat" alt="PostgreSQL 17 or SQLite" />
   <img src="https://img.shields.io/badge/managed%20by-uv-111315?style=flat" alt="uv" />
@@ -17,10 +17,10 @@
 
 **Unshill** is a deterministic, zero-GPU, zero-LLM upstream provenance gate built on a practical cost asymmetry: fluent promotional prose is cheap to generate, whereas coherent cross-community account history is costly to forge. It audits author histories across Reddit and Hacker News in milliseconds before RAG prompt assembly, reversing URL-filter backfire while preserving neutral peer replies.
 
-## Paper Overview & Abstract (v5.5)
+## Paper Overview & Abstract (v5.6)
 
 **Unshill: Defending Search-Augmented LLMs Against Link-less Astroturfing via Cross-Thread Behavioral Provenance**  
-*Shuai Zhang* — [Live Demo](https://unshill-web.pages.dev) · [Preprint PDF (v5.5)](paper/Unshill_Preprint_v5.5.pdf) · [LaTeX Source](paper/main.tex) · [Layered SVG Figures](paper/figures/) · [Experimental Protocol](docs/EXPERIMENTS.md) · [Public Audit Logs](benchmarks/public_audit/) · [Blinded 60-Item Human Audit Kit](benchmarks/prolific_human_audit/)
+*Shuai Zhang* — [Live Demo](https://unshill-web.pages.dev) · [Preprint PDF (v5.6)](paper/Unshill_Preprint_v5.6.pdf) · [LaTeX Source](paper/main.tex) · [Layered SVG Figures](paper/figures/) · [Experimental Protocol](docs/EXPERIMENTS.md) · [Public Audit Logs](benchmarks/public_audit/) · [Blinded 60-Item Human Audit Kit](benchmarks/prolific_human_audit/)
 
 > Search-augmented language models and web agents increasingly ground commercial advice in public forums, where reply threads form an unguarded retrieval-augmented generation (RAG) poisoning surface. As automated moderation strips outbound links, undisclosed promotion has shifted into calm, *link-less* replies that evade blocklists, keywords, and text detectors. On untouched pure-text wild Hacker News threads, URL-and-buzzword filtering actively *backfires*: deleting link-bearing peers raises shill recommendations from 46.9% to 57.3%. Documentation allowlists still miss link-less pitches and prune competing-product links, while content-only LLM pre-filters add multi-second latency and hurt clean consensus. We present **Unshill**, an upstream provenance gate that flags undisclosed promoters not by judging isolated reply text, but by auditing cross-thread account history before prompt assembly. Stripping links from one reply is free, yet promoting a product leaves cross-thread trails (launch claims, domain reuse, community isolation, and cadence) scored deterministically in milliseconds, while comment-scoped gating excises only entity-matched replies to spare neutral founder advice. Across stealth Reddit and zero-LLM Hacker News benchmarks, calibrated Unshill outperforms text, neural, and tuned graph baselines and surpasses a bounded-window timeline LLM judge on Hacker News (0.771 PR-AUC). Across four LLM families, out-of-fold Unshill cuts wild pure-text hijacking 73.3% account-level (82.5% Top-1 on separate zero-shill threads) and 82.2% comment-scoped (86.7% Top-1). Ablations and camouflage bounds isolate remaining limits on domain-free accounts and burners.
 
@@ -28,9 +28,9 @@
   <img src="paper/figures/fig1_teaser_backfire.png" alt="Figure 1: Link-less astroturfing, the filtering backfire effect, and Unshill upstream provenance defense" width="100%" />
 </p>
 
-*Figure 1 — Overview of link-less astroturfing, the URL+Buzzword filtering backfire effect (raising untouched pure-text wild Hacker News SRR from 46.9% to 57.3%, p = 0.0114), and strictly inductive Unshill upstream provenance quarantine (-73.3% account-level to 12.5%, -82.2% comment-scoped to 8.3% in 3.1–20.6 ms/author local CPU; measured 1.31–1.37 ms/thread 100%-KV-hit indexed p50).*
+*Figure 1 — Overview of link-less astroturfing, the URL+Buzzword filtering backfire effect (raising untouched pure-text wild Hacker News SRR from 46.9% to 57.3%, p = 0.0114), and strictly inductive Unshill upstream provenance quarantine (-73.3% account-level to 12.5%, -82.2% comment-scoped to 8.3% crawl-time / -64.4% to 16.7% strict posting-time in 3.1–20.6 ms/author local CPU; measured 0.94–0.97 ms/thread 18/18-parity indexed p50).*
 
-### Key Empirical Highlights (v5.5 Preprint · 3,666 Logged RAG Trials · DeepSeek-v4.1 & DeBERTa-v3-small Controls · 146k-Item Zero-LLM HN)
+### Key Empirical Highlights (v5.6 Preprint · 3,666 Logged RAG Trials · DeepSeek-v4.1 & DeBERTa-v3-small Controls · 146k-Item Zero-LLM HN)
 
 | Evaluation Axis | Surface / Neural / Graph / LLM Baselines | Unshill (Strictly Inductive · Zero-GPU / Zero-LLM) | Takeaway |
 | :--- | :--- | :--- | :--- |
@@ -126,7 +126,7 @@ unshill/
 ├── benchmarks/     # UnshillBench & SignalBench JSONL suites, public_audit/ logs & blinded human-audit kit (legacy prolific_* paths)
 ├── configs/        # Declarative YAML cohort scan configs (RFR-ready)
 ├── docs/           # Research proposal, architecture, experiments, and UI design spec
-├── paper/          # v5.5 Preprint PDF, modular ACL/CCS/USENIX LaTeX source, layered SVG/PDF figures & tables
+├── paper/          # v5.6 Preprint PDF, modular ACL/CCS/USENIX LaTeX source, layered SVG/PDF figures & tables
 ├── scripts/        # Public HN expansion/curation, inductive & strong-baseline runners, figure publisher & human-audit grader
 ├── src/unshill/    # providers/ (HN, RFR archive, official OAuth), storage/, analysis/ (inductive ProvenanceReference), bench/ (rag_parser.py), reporting/, api.py, web/, cli.py
 └── tests/          # Inductive provenance, provider, RAG parser, human-audit grader, anti-drift consistency, LaTeX & policy-hygiene tests
@@ -148,7 +148,7 @@ unshill/
 Passive observation and defensive context purification only — Unshill never automates posting, voting, or outbound marketing, removes all unofficial third-party Reddit scraper adapters, redistributes zero raw Reddit text or user IDs, and applies deterministic salted hashing to ordinary usernames and small vendor domains in public exports.
 
 - [Live Interactive Demo & Remote MCP (`unshill-web.pages.dev`)](https://unshill-web.pages.dev)
-- [Preprint PDF (v5.5)](paper/Unshill_Preprint_v5.5.pdf)
+- [Preprint PDF (v5.6)](paper/Unshill_Preprint_v5.6.pdf)
 - [LaTeX Manuscript (`paper/main.tex`)](paper/main.tex)
 - [Public Forensic Audit Logs (`benchmarks/public_audit/`)](benchmarks/public_audit/)
 - [Blinded 60-Item Human Audit Kit (`benchmarks/prolific_human_audit/`)](benchmarks/prolific_human_audit/)

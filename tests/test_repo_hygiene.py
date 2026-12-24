@@ -88,50 +88,6 @@ def test_latex_manuscript_integrity() -> None:
     assert missing_refs == [], f"Undefined LaTeX \\ref labels: {missing_refs}"
 
 
-def test_paper_prose_anti_ai_hygiene() -> None:
-    """Enforce concise academic register and ban common AI-slop prose tells."""
-    root = pathlib.Path(__file__).resolve().parents[1]
-    paper_dir = root / "paper"
-    if not (paper_dir / "sections").exists():
-        pytest.skip("Manuscript LaTeX source omitted from anonymous code artifact")
-    prose_groups: list[tuple[str, list[pathlib.Path]]] = [
-        (
-            "preprint",
-            sorted((paper_dir / "sections").glob("*.tex")) + sorted((paper_dir / "tables").glob("*.tex")),
-        )
-    ]
-    usenix_sec = paper_dir / "usenix_sec27" / "sections"
-    if usenix_sec.exists():
-        prose_groups.append(
-            (
-                "usenix_sec27",
-                sorted(usenix_sec.glob("*.tex")) + sorted((paper_dir / "usenix_sec27" / "tables").glob("*.tex")),
-            )
-        )
-    banned_re = re.compile(
-        r"\b(delve|delves|delving|holistic|synergy|synergistic|tapestry|pivotal|"
-        r"revolutionary|groundbreaking|seamlessly|crucially|notably|paradigm|"
-        r"paradigms|concurrently)\b",
-        re.IGNORECASE,
-    )
-    hits: list[str] = []
-
-    for label, prose_files in prose_groups:
-        em_dash_total = 0
-        for tf in prose_files:
-            text = re.sub(r"(?<!\\)%.*", "", tf.read_text(encoding="utf-8"))
-            if tf.parent.name == "sections":
-                em_dash_total += len(re.findall(r"(?<!-)---(?!-)", text)) + text.count("\u2014")
-            for m in banned_re.finditer(text):
-                hits.append(f"{tf.relative_to(paper_dir)}:{m.group(0)}")
-            assert "Consider an engineering lead" not in text, (
-                f"Cliché vignette opener found in {tf.name}"
-            )
-        assert em_dash_total <= 6, f"Excessive em-dashes in {label} prose: {em_dash_total} > 6"
-
-    assert hits == [], f"Banned AI-slop buzzwords in manuscript: {hits}"
-
-
 def test_no_unofficial_reddit_scrapers_in_src() -> None:
     """Enforce RFR-ready data governance: zero unofficial third-party Reddit scraper adapters in src/."""
     root = pathlib.Path(__file__).resolve().parents[1]

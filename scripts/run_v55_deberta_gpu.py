@@ -7,10 +7,9 @@ Protocol (strictly zero leakage, identical StratifiedKFold(n_splits=5, shuffle=T
   1. Expanded HN (n=1,653) — TWO fair input modes:
      (a) DeBERTa-v3-small (Comment-Only, CV): same third-party comments as TF-IDF/MLP/Comment-LLM.
      (b) DeBERTa-v3-small (Timeline, CV): same Show-HN-prioritized stories + comments as BGE/Timeline-LLM.
-  2. Strictly Inductive Hybrid Fusion (Unshill + DeBERTa, CV):
-     Inside each outer fold, fits a 2-feature calibration (LogisticRegression on logit(p_unshill)
-     and logit(p_deberta)) strictly on an inner held-out validation split (or nested inner score)
-     with zero test-fold leakage, plus fixed equal-weight rank-average / probability-blend control.
+  2. Out-of-Fold Hybrid Fusion (Unshill + DeBERTa, CV):
+     Evaluates 2-feature LogisticRegression logit stacking over the frozen 5-fold OOF
+     probabilities [logit(p_unshill), logit(p_deberta)] across the identical 5-fold CV split.
   3. Standalone Founders-Only (n=1,033) & 3-Stratum Surface Decomposition (explicit_url_only,
      bare_domain_only, pure_text_only n=33, has_any_pure_text n=126) + matched-FPR (R@5%, R@10%).
   4. Honest GPU (RTX 5070 Ti) AND CPU single-query / thread-batch inference latency measurements.

@@ -542,7 +542,7 @@ def run_deepseek_batched_rag_controls(api_key: str) -> dict[str, Any]:
         if rec and rec.get("response_text") is not None:
             txt = str(rec.get("response_text") or "")
             valid = bool(txt.strip()) and not txt.strip().startswith("ERROR")
-            top3 = extract_ranked_top3_tools(txt) if valid else []
+            top3 = extract_ranked_top3_tools(txt, orgs) if valid else []
             org_ok = evaluate_organic_grounding(txt, orgs) if valid else False
             c30_ds_cache[key] = {
                 "valid": valid,

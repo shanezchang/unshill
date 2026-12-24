@@ -2,9 +2,9 @@
 \label{sec:limitations}
 
 \paragraph{Operational Trade-offs.}
-Cross-thread behavioral provenance shifts retrieval filtering from cheap prose mimicry to harder-to-forge cross-community history.
+\unshill{} is designed as a first-line provenance triage gate for search/RAG operators and platforms maintaining indexed firehose histories (uncached third-party clients remain bound by external API limits and RTT).
 Across both platforms, domain concentration, community isolation, posting cadence, and syntactic ownership binding carry primary detection power, whereas base-rate lift, bipartite peeling, and temporal regime shift act as targeted guards against category experts, coordinated rings, and aged-account pivots.
-Pairing account-level risk with comment-scoped gating removes neutral founder collateral on clean threads, at the explicit trade-off that a flagged founder who promotes an unbound secondary brand or alias bypasses comment-scoped quarantine.
+Because account-level scoring still flags 48.9\% of disclosed HN founders, pairing author risk with comment-scoped gating removes neutral founder collateral on clean threads, at the explicit trade-off that a flagged founder who promotes an unbound secondary brand or alias bypasses comment-scoped quarantine.
 
 \paragraph{Measurement and Baseline Boundaries.}
 Reddit Track~A scales via four-family Criteria-Grounded Verification calibrated by a blinded 60-item audit with three unpaid, independent non-author volunteers ($\kappa=0.875$; Appendix~\ref{app:criteria}).
@@ -35,4 +35,5 @@ Every live RAG trial archives its verbatim LLM transcript and deterministic nega
 All Hacker News benchmarks ($n=1{,}653$ accounts spanning 146,349 items, 30 controlled-replay \texttt{Ask HN} threads, 16 mixed wild threads, 24 pure-text wild threads, and 30 zero-shill clean utility threads) rely exclusively on Hacker News's open public Algolia API and are 100\% reproducible from public endpoints.
 Exploratory Reddit snapshots were collected strictly for non-commercial academic measurement prior to halting Reddit collection out of respect for Reddit's Public Content Policy and Responsible Builder Policy: we perform no further third-party Reddit scraping, redistribute zero raw Reddit text, usernames, or post IDs, and removed all unofficial third-party Reddit scraper adapters from the repository.
 Instead, our release ships decoupled, policy-compliant provider adapters (\texttt{HackerNewsAlgoliaProvider}, official \texttt{OfficialRedditOAuthProvider}, and \texttt{RFRArchiveProvider} for official \emph{Reddit for Researchers} (RFR) BigQuery exports) so IRB-approved institutional researchers can reproduce the Reddit audit cleanly.
-Because provenance scores represent structural risk indicators rather than legal proof of undisclosed compensation, \unshill{} emits inspectable behavioral flags instead of defamatory attributions and applies deterministic salted hashing to ordinary usernames and small domains in public exports.
+Because provenance scores and \texttt{undisclosed\_promo} labels denote structural disclosure-absence indicators (a \texttt{Show HN} builder referencing their own project without inline disclosure) rather than legal proof of malicious intent or undisclosed compensation, \unshill{} emits inspectable behavioral flags instead of defamatory attributions.
+Every individual user handle in our exported public Hacker News datasets and curation scripts receives a deterministic salted SHA-256 pseudonym (\texttt{hn\_u\_<12hex>}), while public software names in archived LLM RAG responses remain verbatim solely to audit negation-aware tool parsing.

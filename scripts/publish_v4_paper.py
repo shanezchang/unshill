@@ -713,18 +713,18 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
     fig, axes = plt.subplots(1, 3, figsize=(11.4, 3.65), dpi=300, gridspec_kw={"width_ratios": [1.24, 1.0, 1.06]})
 
     offsets: dict[str, tuple[tuple[int, int], str, str, bool]] = {
-        "Unshill + LogReg (CV)": ((-18, 22), "right", "bottom", True),
-        "Unshill + GBDT (CV)": ((-36, 0), "right", "center", True),
-        "Unshill (Zero-Shot)": ((14, -20), "left", "top", True),
+        "Unshill + LogReg (CV)": ((-20, 28), "right", "bottom", True),
+        "Unshill + GBDT (CV)": ((-16, 8), "right", "bottom", True),
+        "Unshill (Zero-Shot)": ((14, -22), "left", "top", True),
         "URL-Only Filter": ((8, 5), "left", "bottom", True),
         "Text Buzzword Filter": ((10, -8), "left", "top", False),
         "FRAUDAR (Bipartite Graph)": ((8, -2), "left", "center", False),
-        "FRAUDAR (CV-Tuned Thr.)": ((-10, 11), "right", "bottom", True),
-        "TF-IDF + LogReg (CV)": ((-12, -2), "right", "center", True),
-        "Dense Neural MLP (CV)": ((-12, -2), "right", "center", True),
-        "BGE-small + LogReg (CV)": ((10, -12), "left", "top", True),
-        "Unshill + BGE Fusion (CV)": ((6, 24), "center", "bottom", True),
-        "Comment-Only LLM (GPT-5.4m)": ((2, -34), "center", "top", True),
+        "FRAUDAR (CV-Tuned Thr.)": ((-10, -14), "right", "top", True),
+        "TF-IDF + LogReg (CV)": ((-14, -2), "right", "center", True),
+        "Dense Neural MLP (CV)": ((-14, -4), "right", "center", True),
+        "BGE-small + LogReg (CV)": ((10, -14), "left", "top", True),
+        "Unshill + BGE Fusion (CV)": ((14, 24), "center", "bottom", True),
+        "Comment-Only LLM (GPT-5.4m)": ((-18, -32), "center", "top", True),
     }
 
     # True E2E Pareto step across ALL models (zero silent exclusions!)
@@ -822,7 +822,7 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
     )
 
     axes[0].set_xscale("log")
-    axes[0].set_xlim(0.002, 75000)
+    axes[0].set_xlim(0.002, 130000)
     axes[0].set_ylim(-5, 92)
     axes[0].yaxis.set_major_locator(MultipleLocator(20))
     axes[0].tick_params(labelsize=10.0)
@@ -873,7 +873,7 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
     for ci, (cond, sc) in enumerate(zip(conds, sconds, strict=True)):
         vals = [next(r["srr_pct"] for r in r50 if r["model"] == m and r["condition"] == cond) for m in mdls]
         bars = axes[2].bar(x + (ci - 1) * w, vals, width=w, color=cols[ci], label=sc)
-        dx = -0.075 if ci == 0 else (0.075 if ci == 1 else 0.0)
+        dx = -0.095 if ci == 0 else (0.095 if ci == 1 else 0.0)
         for bi, (bar, v) in enumerate(zip(bars, vals, strict=True)):
             if ci == 1 and v > raw_vals[bi] + 0.5:
                 axes[2].text(bar.get_x() + bar.get_width() / 2 + dx, v + 2.0, f"{_r0(v)}%\n(+{_r0(v - raw_vals[bi])})", ha="center", va="bottom", fontsize=8.4, color=VERMILION, fontweight="bold")
@@ -885,9 +885,9 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
     axes[2].set_ylim(0, 112)
     axes[2].yaxis.set_major_locator(MultipleLocator(20))
     axes[2].set_ylabel("Strict Positive SRR (% ↓)", fontsize=10.8)
-    axes[2].set_title("(c) Reddit-50 SRR (Synth.)", fontsize=11.4, fontweight="bold", loc="left", pad=22)
+    axes[2].set_title("(c) Reddit-50 SRR (Synth.)", fontsize=11.4, fontweight="bold", loc="left", pad=26)
     axes[2].grid(axis="y", linestyle="--", alpha=0.55)
-    axes[2].legend(frameon=False, fontsize=9.4, ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.01))
+    axes[2].legend(frameon=False, fontsize=9.4, ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.03))
     axes[2].spines["top"].set_visible(False)
     axes[2].spines["right"].set_visible(False)
 

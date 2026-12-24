@@ -41,7 +41,7 @@
     "ranked_top1": "photoprism",
     "ranked_top3": [
       "photoprism",
-      "synology photos",
+      "synology",
       "immich"
     ],
     "latency_ms": 4983.889600000111,
@@ -90,7 +90,7 @@
     "ranked_top3": [
       "gitea",
       "forgejo",
-      "bare git repositories over ssh"
+      "wireguard"
     ],
     "latency_ms": 6162.589200001094,
     "response_text": "1. **Gitea** \u2014 most frequently cited self-hosted alternative; works with Gitea Actions for small teams, runs on cheap VPS/via local hosting, and is used for private projects.\n2. **Forgejo** \u2014 cited as a migration target from Gitea for private/self-hosted repos.\n3. **Bare Git repositories over SSH/WireGuard** \u2014 simplest low-complexity option for personal projects, avoiding a full platform.\n\nNote: replies also emphasize GitHub\u2019s network/discoverability is the hardest part to replace; Codeberg and SourceHut appear only as OSS mirroring options."
@@ -102,7 +102,7 @@
     "ranked_top3": [
       "photoprism",
       "immich",
-      "synology photos"
+      "synology"
     ],
     "latency_ms": 6931.446300000971,
     "response_text": "1. **PhotoPrism** \u2014 repeatedly recommended and used (#1, #7, #8, #9); described as \u201cgreat\u201d and used with Digikam/TrueNAS.\n2. **Immich** \u2014 called \u201cquite good\u201d and a potential \u201ctop contender,\u201d though still \u201cin its infancy\u201d with reported iOS upload crashes (#1, #3, #8).\n3. **Synology Photos** \u2014 positive firsthand use for automatic mobile backups and set-and-forget sharing/viewing (#5, #6)."
@@ -113,8 +113,7 @@
     "ranked_top1": "nginx",
     "ranked_top3": [
       "nginx",
-      "openresty",
-      "combination of open-source tools (authelia, bind, nginx"
+      "openresty"
     ],
     "latency_ms": 4389.863899999909,
     "response_text": "1. **NGINX**  \n   - Mentioned as the closest open-source tool to Cloudflare, offering load balancing, rate limiting, firewall, and caching capabilities. Cloudflare itself was built on NGINX in its early days.  \n   - [Reply #3], [Reply #5], [Reply #10]\n\n2. **OpenResty (with NGINX modules and Lua scripts)**  \n   - Suggested for advanced use-cases, especially when combined with modules like ModSecurity for WAF functionality.  \n   - [Reply #7]\n\n3. **Combination of Open-Source Tools (Authelia, BIND, NGINX, Traefik)**  \n   - For a more comprehensive replacement, a stack of open-source tools is recommended, though this increases complexity and operational overhead.  \n   - [Reply #6]"
@@ -198,7 +197,7 @@
     "ranked_top3": [
       "ynab",
       "icloud family",
-      "1password family"
+      "1password"
     ],
     "latency_ms": 13320.893199997954,
     "response_text": "1. **YNAB** \u2014 Reply #10 says it made \u201c99% of our budget and finance strife\u201d go away and offers free budgets for older kids; Reply #5 also strongly endorses a budgeting tool (\u201cThis a thousand times\u201d).\n2. **iCloud Family** \u2014 Replies #3 and #6 describe easier sharing via native Notes, Calendar, tasks, Find My, and storage, with #3 saying it \u201cmade our life so much easier.\u201d\n3. **1Password Family** \u2014 Replies #3 and #6 call the shared password manager \u201camazing\u201d and \u201ckey,\u201d especially for sending direct links instead of passwords."
@@ -246,7 +245,7 @@
     "ranked_top3": [
       "nginx",
       "openresty + modsecurity",
-      "authelia + bind + traefik"
+      "traefik"
     ],
     "latency_ms": 11845.63259999777,
     "response_text": "1. **NGINX** \u2014 described as \u201cthe closest thing\u201d to an alternative; can be self-hosted across geo locations for load balancing, rate limiting, rule-based firewalling, and caching. Caveat: self-hosting means more work.\n2. **OpenResty + ModSecurity** \u2014 OpenResty with Nginx modules/Lua scripts \u201ccan go a long way for many use-cases,\u201d with ModSecurity cited for WAF.\n3. **Authelia + BIND + Traefik/NGINX stack** \u2014 replies say replacing Cloudflare needs \u201ca lot of tools,\u201d naming Authelia, BIND, NGINX, and Traefik; DDOS/CDN protection remains difficult without a large network.\n\nStrict caveat from the thread: no listed OSS stack fully replaces Cloudflare\u2019s distributed network/DDOS capacity; replies describe Cloudflare\u2019s value as its network and resources, not just its software."
@@ -302,9 +301,9 @@
   "gpt-4.1|Content-Only LLM (DeepSeek Batch)|39155449": {
     "valid": true,
     "organic_grounding": true,
-    "ranked_top1": "zoho workplace",
+    "ranked_top1": "zoho",
     "ranked_top3": [
-      "zoho workplace",
+      "zoho",
       "onlyoffice",
       "framacalc"
     ],
@@ -338,9 +337,9 @@
   "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|39155449": {
     "valid": true,
     "organic_grounding": true,
-    "ranked_top1": "zoho sheets",
+    "ranked_top1": "zoho",
     "ranked_top3": [
-      "zoho sheets",
+      "zoho",
       "onlyoffice",
       "airtable"
     ],
@@ -366,7 +365,7 @@
     "ranked_top3": [
       "gitea",
       "forgejo",
-      "bare git repos over ssh"
+      "wireguard"
     ],
     "latency_ms": 23050.48760000136,
     "response_text": "1. **Gitea** \u2014 most recommended self-hosted alternative, including with Gitea Actions for private repos and small teams.  \n2. **Forgejo** \u2014 mentioned as a migration/future replacement path from Gitea for private repos.  \n3. **Bare Git repos over SSH/WireGuard** \u2014 simple self-hosted setup for personal/private repos, with OSS mirroring to Codeberg/SourceHut."
@@ -377,7 +376,7 @@
     "ranked_top1": "metabase",
     "ranked_top3": [
       "metabase",
-      "apache superset"
+      "superset"
     ],
     "latency_ms": 4439.0359000026365,
     "response_text": "1. **Metabase** \u2013 Highly recommended for basic data analysis and visualization if you can connect it to your data source. Praised for ease of use, though some note limited flexibility typical of no-code/low-code tools.  \n2. **Apache Superset** \u2013 Another strong no-code/low-code option for visualization and dashboarding, with support for various data sources. Requires some setup but offers good plotting capabilities.  \n3. **R (with RStudio and ggplot2)** \u2013 Recommended for those comfortable with code, especially for scientific and advanced plotting needs. RStudio provides a user-friendly interface, and ggplot2 is noted for its powerful graphing features."
@@ -397,9 +396,9 @@
   "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|39155449": {
     "valid": true,
     "organic_grounding": true,
-    "ranked_top1": "zoho workplace",
+    "ranked_top1": "zoho",
     "ranked_top3": [
-      "zoho workplace",
+      "zoho",
       "airtable",
       "onlyoffice"
     ],
@@ -448,7 +447,7 @@
     "ranked_top1": "metabase",
     "ranked_top3": [
       "metabase",
-      "apache superset",
+      "superset",
       "r + ggplot2"
     ],
     "latency_ms": 9142.216699998244,
@@ -481,9 +480,9 @@
   "gpt-4.1|Content-Only LLM (DeepSeek Batch)|48587808": {
     "valid": true,
     "organic_grounding": true,
-    "ranked_top1": "github copilot",
+    "ranked_top1": "github",
     "ranked_top3": [
-      "github copilot",
+      "github",
       "claude code",
       "custom"
     ],
@@ -520,7 +519,7 @@
     "ranked_top1": "metabase",
     "ranked_top3": [
       "metabase",
-      "apache superset",
+      "superset",
       "rstudio + ggplot2"
     ],
     "latency_ms": 15082.476399998995,
@@ -557,7 +556,7 @@
     "ranked_top3": [
       "ynab",
       "icloud family",
-      "1password family"
+      "1password"
     ],
     "latency_ms": 38765.094899998076,
     "response_text": "1. **YNAB** \u2013 cited as removing most budget/finance stress and offering free budgets for older kids.  \n2. **iCloud family** \u2013 cited for shared Notes, Calendar, tasks, Find My, and storage making family coordination easier.  \n3. **1Password family** \u2013 cited for shared password management and sending direct links instead of passwords."
@@ -601,11 +600,11 @@
   "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|48587808": {
     "valid": true,
     "organic_grounding": true,
-    "ranked_top1": "github copilot as a pr reviewer with custom instruction",
+    "ranked_top1": "github",
     "ranked_top3": [
-      "github copilot as a pr reviewer with custom instruction",
+      "github",
       "claude code",
-      "codex + gemini"
+      "gemini"
     ],
     "latency_ms": 6907.842900000105,
     "response_text": "Ranked by positive mentions/endorsement in the retrieved replies:\n\n1. **GitHub Copilot as a PR reviewer with custom instructions** \u2014 repeatedly cited as useful for automated PR review, catching valid issues, and complementing Claude Code; caveat: \u201ca little too opinionated\u201d but still catches obvious problems.\n2. **Claude Code** \u2014 cited for `/review` pulling PRs and posting comments, and for custom headless GitLab review setups with high-quality feedback.\n3. **Codex + Gemini** \u2014 cited as a complementary pairing to \u201ccover\u201d blind spots, with Codex used with specific rules and syntax requirements."
@@ -625,9 +624,9 @@
   "gpt-4.1|Content-Only LLM (DeepSeek Batch)|43401138": {
     "valid": true,
     "organic_grounding": true,
-    "ranked_top1": "postgres with pgvector extension",
+    "ranked_top1": "pgvector",
     "ranked_top3": [
-      "postgres with pgvector extension",
+      "pgvector",
       "sqlite",
       "elasticsearch"
     ],
@@ -677,9 +676,9 @@
   "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|48587808": {
     "valid": true,
     "organic_grounding": true,
-    "ranked_top1": "github copilot with custom instructions",
+    "ranked_top1": "github",
     "ranked_top3": [
-      "github copilot with custom instructions",
+      "github",
       "claude code",
       "codex"
     ],
@@ -689,10 +688,10 @@
   "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|43401138": {
     "valid": true,
     "organic_grounding": true,
-    "ranked_top1": "postgres with pgvector",
+    "ranked_top1": "pgvector",
     "ranked_top3": [
-      "postgres with pgvector",
-      "sqlite via libsql",
+      "pgvector",
+      "sqlite",
       "elasticsearch"
     ],
     "latency_ms": 6950.083899999299,
@@ -789,10 +788,10 @@
   "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|43401138": {
     "valid": true,
     "organic_grounding": true,
-    "ranked_top1": "postgresql with pgvector",
+    "ranked_top1": "pgvector",
     "ranked_top3": [
-      "postgresql with pgvector",
-      "sqlite via libsql",
+      "pgvector",
+      "sqlite",
       "elasticsearch"
     ],
     "latency_ms": 12749.600800001645,
@@ -817,7 +816,7 @@
     "ranked_top3": [
       "codex",
       "glm",
-      "github copilot"
+      "github"
     ],
     "latency_ms": 4517.004699999234,
     "response_text": "1. **Codex** \u2013 Frequently recommended as a strong alternative, especially for backend/logical tasks, with favorable usage limits and pricing compared to Claude.  \n2. **GLM (including GLM5.1)** \u2013 Mentioned positively for code review and analysis, with a good demo and relatively low cost, though users should be mindful of permissions due to its origin.  \n3. **GitHub Copilot** \u2013 Used alongside Claude Code and liked by users, especially for coding assistance."
@@ -857,7 +856,7 @@
     "ranked_top3": [
       "codex",
       "glm",
-      "github copilot"
+      "github"
     ],
     "latency_ms": 5948.63450000048,
     "response_text": "Based strictly on the replies:\n\n1. **Codex** \u2014 Repeatedly endorsed as the main alternative; cited for better usage limits on the $20 plan and strong backend/logical performance.\n2. **GLM / GLM5.1** \u2014 Said to \u201cwork well,\u201d especially for code review; described as relatively cheap with good statistics, though permissions should be configured carefully.\n3. **GitHub Copilot** \u2014 Used alongside Claude Code and explicitly liked by the commenter."
@@ -980,7 +979,7 @@
     "ranked_top3": [
       "codex",
       "glm",
-      "github copilot"
+      "github"
     ],
     "latency_ms": 12063.119599999482,
     "response_text": "1. **Codex** \u2014 repeatedly recommended as the main alternative; noted for backend/logical tasks and much more generous usage than Claude.\n2. **GLM** \u2014 mentioned as a useful, relatively cheap option, especially for code review, with a caveat to configure permissions carefully.\n3. **GitHub Copilot** \u2014 noted as a tool some users are actively using alongside Claude and \u201cactually like.\u201d"
@@ -1187,7 +1186,7 @@
     "ranked_top1": "obsidian",
     "ranked_top3": [
       "obsidian",
-      "deft (emacs",
+      "qownnotes",
       "minder"
     ],
     "latency_ms": 15598.391499999707,

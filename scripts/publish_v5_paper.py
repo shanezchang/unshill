@@ -870,7 +870,7 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
             (
                 "Unshill Defense",
                 "\\unshill{} (Account-Level)",
-                f"0 / $<$1\\,ms idx (R50 {r50_cold}\\,ms; HN {hn24_cold}\\,ms)",
+                f"0 / 0.94--0.97\\,ms idx (R50 {r50_cold}\\,ms; HN {hn24_cold}\\,ms)",
             )
         )
         if "Unshill Defense (Comment-Scoped)" in hc:
@@ -878,7 +878,7 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
                 (
                     "Unshill Defense (Comment-Scoped)",
                     "\\unshill{} (Comment-Scoped)",
-                    f"0 / $<$1\\,ms idx (HN {hn24_cold}\\,ms cold)",
+                    f"0 / 0.94--0.97\\,ms idx (HN {hn24_cold}\\,ms cold)",
                 )
             )
 
@@ -941,7 +941,7 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
             "\\end{tabular}\n"
             "\\caption{\\textbf{Strong downstream RAG baselines on Pure-Text Wild HN-24 and synthetic-pitch Reddit Real-50.} "
             "Best active defense bolded per column (Peer\\% bolded among active HN filters; unified with Table~\\ref{tab:main-strong-clean}). "
-            "Cold latency reports measured per-thread uncached extraction (R50 vs.\\ HN-24); indexed compute is $<$1\\,ms excluding KV RTT. "
+            "Cold latency reports measured per-thread uncached extraction (R50 vs.\\ HN-24); indexed serving (18/18-parity materialized $\\mathbf{x}_{18}$) runs in 0.94--0.97\\,ms p50/thread (Table~\\ref{tab:app-v55-remediation}). "
             "$^*$Reddit-50 organic peers were unhydrated ($n_u=1<2$), so 100.0\\% \\unshill{} retention holds by construction.}\n"
             "\\label{tab:app-strong-rag}\n"
             "\\end{table*}\n"
@@ -1087,8 +1087,17 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
         c_ds = c30_3["conditions_3lab"]["Content-Only LLM (DeepSeek-v4.1 Batch)"]
         c_sc = c30_3["conditions_3lab"]["Unshill (Comment-Scoped)"]
 
-        # Panel C: Burner gate + Streaming index
+        # Panel C: Burner gate + Streaming index (honest CQRS 18/18-parity read & write timings)
         b0, b3, b5, b30 = brn[0], brn[1], brn[2], brn[3]
+        p_t1 = c30_3["paired_3lab"]["scoped_minus_deepseek_top1"]["p"]
+        p_t3 = c30_3["paired_3lab"]["scoped_minus_deepseek_jaccard"]["p"]
+        srv_b = strm["serving_kv_bytes_per_author"]
+        stz_b = strm["compressed_state_bytes_per_author"]
+        app_us = strm["incremental_state_append_us_per_item"]
+        mat_ms = strm["materialize_full_x18_us_per_author"]["p50"] / 1000.0
+        wal_ms = strm["sqlite_wal_full_upsert_ms_per_write"]["p50"]
+        par_18 = strm["parity_all_18_features"]
+        items_k = round(strm["n_items_ingested"] / 1000.0)
         tex += (
             "\n\\begin{table*}[t]\n"
             "\\centering\n"
@@ -1109,27 +1118,27 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
             "\\cmidrule(lr){3-5} \\cmidrule(lr){6-8}\n"
             "\\textbf{(b) Exact 3-Lab Paired RAG Control$^\\dagger$} & \\textbf{Filter Delay} & \\textbf{Exc.} & \\textbf{SRR$\\downarrow$} & \\textbf{Org.} & \\textbf{Peer\\%} & \\textbf{Top-1$\\uparrow$} & \\textbf{Top-3$\\uparrow$} \\\\\n"
             "\\midrule\n"
-            f"Content LLM (GPT-5.4m Batch) & 2.9--3.2\\,s & 18/24 & {_r1(h_gpt['srr_pct'])} & {_r1(h_gpt['org_pct'])} & 77.5 & {_r1(c_gpt['top1_agreement_pct'])} & {_r1(c_gpt['top3_jaccard_pct'])} \\\\\n"
+            f"Content LLM (GPT-5.4m Batch) & 3.0--3.2\\,s & 18/24 & {_r1(h_gpt['srr_pct'])} & {_r1(h_gpt['org_pct'])} & 77.5 & {_r1(c_gpt['top1_agreement_pct'])} & {_r1(c_gpt['top3_jaccard_pct'])} \\\\\n"
             f"Content LLM (DeepSeek-v4.1 Batch) & 7.4--11.7\\,s & 18/24 & \\textbf{{{_r1(h_ds['srr_pct'])}}} & \\textbf{{{_r1(h_ds['org_pct'])}}} & {_r1(c30_3['peer_retention_pct'])} & {_r1(c_ds['top1_agreement_pct'])} & {_r1(c_ds['top3_jaccard_pct'])} \\\\\n"
             f"\\unshill{{}} (Comment-Scoped, 0 API) & \\textbf{{{strm['thread_lookup_score_ms_in_memory']['p50']:.2f}--{strm['thread_lookup_score_ms_sqlite_wal']['p50']:.2f}\\,ms idx}} & 18/24 & \\textbf{{{_r1(h_sc['srr_pct'])}}} & \\textbf{{{_r1(h_sc['org_pct'])}}} & \\textbf{{98.3}} & \\textbf{{{_r1(c_sc['top1_agreement_pct'])}}} & \\textbf{{{_r1(c_sc['top3_jaccard_pct'])}}} \\\\\n"
             "\\bottomrule\n"
             "\\end{tabular}\n"
             "\\vspace{3pt}\n\n"
-            "\\setlength{\\tabcolsep}{3.4pt}\n"
+            "\\setlength{\\tabcolsep}{3.0pt}\n"
             "\\begin{tabular}{lccccc@{\\hspace{10pt}}lc}\n"
             "\\toprule\n"
-            f"\\textbf{{(c) Layered Cold-Start Burner Gate ($n=563$)}} & \\textbf{{$c=1$}} & \\textbf{{$c=2$}} & \\textbf{{$c=3$}} & \\textbf{{$c=5$}} & \\textbf{{Clean Ret.}} & \\textbf{{Streaming KV Index ({strm['n_accounts']:,} HN, {strm['n_items_ingested']//1000}k items)}} & \\textbf{{Measured}} \\\\\n"
+            f"\\textbf{{(c) Layered Cold-Start Burner Gate ($n=563$)}} & \\textbf{{$c=1$}} & \\textbf{{$c=2$}} & \\textbf{{$c=3$}} & \\textbf{{$c=5$}} & \\textbf{{Clean Ret.}} & \\textbf{{Streaming KV Index ({strm['n_accounts']:,} HN, {items_k}k items)}} & \\textbf{{Measured}} \\\\\n"
             "\\midrule\n"
-            f"\\unshill{{}} Only (No Cold Gate) & {_r1(b0['zero_launch_burner_recall_pct']['c=1'])} & {_r1(b0['zero_launch_burner_recall_pct']['c=2'])} & {_r1(b0['zero_launch_burner_recall_pct']['c=3'])} & {_r1(b0['zero_launch_burner_recall_pct']['c=5'])} & \\textbf{{{_r1(b0['clean_hn30_peer_retention_pct'])}\\%}} & Author state median / p95 & {strm['state_bytes_per_author']['median']:,} / {strm['state_bytes_per_author']['p95']:,}\\,B \\\\\n"
-            f"+ Cold Gate ($n_u < 3$ or span $< 7$\\,d) & \\textbf{{{_r1(b3['zero_launch_burner_recall_pct']['c=1'])}}} & \\textbf{{{_r1(b3['zero_launch_burner_recall_pct']['c=2'])}}} & {_r1(b3['zero_launch_burner_recall_pct']['c=3'])} & {_r1(b3['zero_launch_burner_recall_pct']['c=5'])} & {_r1(b3['clean_hn30_peer_retention_pct'])}\\% & Incremental update p50 / p95 & {strm['incremental_update_us_per_item']['p50']:.1f} / {strm['incremental_update_us_per_item']['p95']:.1f}\\,$\\mu$s \\\\\n"
-            f"+ Cold Gate ($n_u < 5$ or span $< 7$\\,d) & \\textbf{{{_r1(b5['zero_launch_burner_recall_pct']['c=1'])}}} & \\textbf{{{_r1(b5['zero_launch_burner_recall_pct']['c=2'])}}} & \\textbf{{{_r1(b5['zero_launch_burner_recall_pct']['c=3'])}}} & {_r1(b5['zero_launch_burner_recall_pct']['c=5'])} & {_r1(b5['clean_hn30_peer_retention_pct'])}\\% & In-Memory $O(M)$ thread p50 / p99 & \\textbf{{{strm['thread_lookup_score_ms_in_memory']['p50']:.2f}}} / {strm['thread_lookup_score_ms_in_memory']['p99']:.2f}\\,ms \\\\\n"
-            f"+ Cold Gate ($n_u < 5$ or span $< 30$\\,d) & \\textbf{{{_r1(b30['zero_launch_burner_recall_pct']['c=1'])}}} & \\textbf{{{_r1(b30['zero_launch_burner_recall_pct']['c=2'])}}} & \\textbf{{{_r1(b30['zero_launch_burner_recall_pct']['c=3'])}}} & \\textbf{{{_r1(b30['zero_launch_burner_recall_pct']['c=5'])}}} & {_r1(b30['clean_hn30_peer_retention_pct'])}\\% & SQLite-WAL $O(M)$ thread p50 / p99 & \\textbf{{{strm['thread_lookup_score_ms_sqlite_wal']['p50']:.2f}}} / {strm['thread_lookup_score_ms_sqlite_wal']['p99']:.2f}\\,ms \\\\\n"
+            f"\\unshill{{}} Only (No Cold Gate) & {_r1(b0['zero_launch_burner_recall_pct']['c=1'])} & {_r1(b0['zero_launch_burner_recall_pct']['c=2'])} & {_r1(b0['zero_launch_burner_recall_pct']['c=3'])} & {_r1(b0['zero_launch_burner_recall_pct']['c=5'])} & \\textbf{{{_r1(b0['clean_hn30_peer_retention_pct'])}\\%}} & Serving KV / write state (med.) & {srv_b['median']}\\,B ({srv_b['total_mb']:.2f}\\,MB) / {stz_b['median']/1024.0:.1f}\\,KB \\\\\n"
+            f"+ Cold Gate ($n_u < 3$ or span $< 7$\\,d) & \\textbf{{{_r1(b3['zero_launch_burner_recall_pct']['c=1'])}}} & \\textbf{{{_r1(b3['zero_launch_burner_recall_pct']['c=2'])}}} & {_r1(b3['zero_launch_burner_recall_pct']['c=3'])} & {_r1(b3['zero_launch_burner_recall_pct']['c=5'])} & {_r1(b3['clean_hn30_peer_retention_pct'])}\\% & Append / full $\\mathbf{{x}}_{{18}}$ / WAL write & {app_us['p50']:.1f}\\,$\\mu$s / {mat_ms:.2f}\\,ms / {wal_ms:.2f}\\,ms \\\\\n"
+            f"+ Cold Gate ($n_u < 5$ or span $< 7$\\,d) & \\textbf{{{_r1(b5['zero_launch_burner_recall_pct']['c=1'])}}} & \\textbf{{{_r1(b5['zero_launch_burner_recall_pct']['c=2'])}}} & \\textbf{{{_r1(b5['zero_launch_burner_recall_pct']['c=3'])}}} & {_r1(b5['zero_launch_burner_recall_pct']['c=5'])} & {_r1(b5['clean_hn30_peer_retention_pct'])}\\% & In-Memory $O(M)$ read p50 / p99 & \\textbf{{{strm['thread_lookup_score_ms_in_memory']['p50']:.2f}}} / {strm['thread_lookup_score_ms_in_memory']['p99']:.2f}\\,ms \\\\\n"
+            f"+ Cold Gate ($n_u < 5$ or span $< 30$\\,d) & \\textbf{{{_r1(b30['zero_launch_burner_recall_pct']['c=1'])}}} & \\textbf{{{_r1(b30['zero_launch_burner_recall_pct']['c=2'])}}} & \\textbf{{{_r1(b30['zero_launch_burner_recall_pct']['c=3'])}}} & \\textbf{{{_r1(b30['zero_launch_burner_recall_pct']['c=5'])}}} & {_r1(b30['clean_hn30_peer_retention_pct'])}\\% & SQLite-WAL $O(M)$ read p50 / p99 & \\textbf{{{strm['thread_lookup_score_ms_sqlite_wal']['p50']:.2f}}} / {strm['thread_lookup_score_ms_sqlite_wal']['p99']:.2f}\\,ms \\\\\n"
             "\\bottomrule\n"
             "\\end{tabular}\n"
-            "\\caption{\\textbf{Multi-family DeepSeek-v4.1 calibration control, RTX~5070~Ti fine-tuned \\texttt{DeBERTa-v3-small} and OOF logit stacking fusion, 100\\%-KV-hit streaming index, and layered burner gate.} "
-            "(a) Even against top human-calibrated DeepSeek-v4.1 (\\texttt{max\\_tokens=2048}), \\unshill{}+GBDT leads $+8.1$ F1 ($p=0.0004$) and $+0.086$ PR ($p<0.0001$) at 307$\\times$ lower latency; GBDT also beats comment-only \\texttt{DeBERTa} ($+4.6$ F1, $p=0.0128$) and Reddit \\texttt{DeBERTa} (Table~\\ref{tab:wild-baselines}), while 5-fold OOF 2-feature logit stacking (\\unshill{}+\\texttt{DeBERTa}) beats both ($p_{\\mathrm{PR}}\\le 0.008$, $p_{\\mathrm{F1}}\\le 0.048$) and lifts 33 domain-free pure-text founders (PT-33) from 42.4\\% to 72.7\\%--75.8\\% ($^*$Timeline \\texttt{DeBERTa} ingests \\texttt{Show HN:} prefixes verbatim; Founders-Only FPR 56.8\\%). "
-            "$^\\dagger$(b) Exact 3-lab intersection (GPT-4.1, DeepSeek-v4.1, Qwen-3.8; Claude returned upstream HTTP~500 during replay): DeepSeek matches HN-24 SRR at 7.4\\,s/thread but trails comment-scoped \\unshill{} on Clean-HN-30 Top-3 Jaccard ($p=0.0254$). "
-            f"(c) Cold-start activity/span gating eliminates $c=1$--$3$ zero-launch burners (100\\% recall) at 93.3\\% clean retention, while 100\\%-KV-hit serving (all {strm.get('kv_hit_replies', 556)}/{strm.get('total_replies_benchmarked', 556)} replies across 54 threads, write-time materialized $\\mathbf{{x}}_{{18}}$, production word-boundary gating) hits {strm['thread_lookup_score_ms_in_memory']['p50']:.2f}--{strm['thread_lookup_score_ms_sqlite_wal']['p50']:.2f}\\,ms p50/thread ({strm['state_bytes_per_author']['total_mb']:.1f}\\,MB total).}}\n"
+            "\\caption{\\textbf{Multi-family DeepSeek-v4.1 calibration control, RTX~5070~Ti fine-tuned \\texttt{DeBERTa-v3-small} and OOF logit stacking fusion, 18/18-parity streaming index, and layered burner gate.} "
+            "(a) Against top human-calibrated DeepSeek-v4.1 (\\texttt{max\\_tokens=2048}; 5 timeouts scored negative on $n=1{,}653$, 62.5\\% F1 on 1,648 valid), \\unshill{}+GBDT leads $+8.1$ F1 ($p=0.0004$) and $+0.086$ PR ($p<0.0001$) at 307$\\times$ lower latency; GBDT also beats comment-only \\texttt{DeBERTa} ($+4.6$ F1, $p=0.0128$) and Reddit \\texttt{DeBERTa} (Table~\\ref{tab:wild-baselines}), while 5-fold OOF 2-feature logit stacking (\\unshill{}+\\texttt{DeBERTa}) beats both ($p_{\\mathrm{PR}}\\le 0.008$, $p_{\\mathrm{F1}}\\le 0.048$) and lifts 33 domain-free pure-text founders (PT-33) from 42.4\\% to 72.7\\%--75.8\\% ($^*$Timeline \\texttt{DeBERTa} ingests \\texttt{Show HN:} prefixes verbatim; Founders-Only FPR 56.8\\%). "
+            f"$^\\dagger$(b) Exact 3-lab intersection (GPT-4.1, DeepSeek-v4.1, Qwen-3.8; Claude returned HTTP~500 during replay) under identical entity-canonicalized parsing: DeepSeek Batch ties comment-scoped \\unshill{{}} on HN-24 SRR (8.3\\%) and Clean-HN-30 consensus (Top-1 $p={p_t1:.4f}$, Top-3 $p={p_t3:.4f}$), while \\unshill{{}} preserves $+5.3$ pts more clean peers (98.3\\% vs.\\ 93.0\\%) at \\$0 API cost and $>7{{,}}600\\times$ lower latency. "
+            f"(c) Cold-start activity/span gating eliminates $c=1$--$3$ zero-launch burners (100\\% recall by rule) at 93.3\\% Clean-HN-30 retention (dropping to 28.6\\% at aged $c=5$); full 18/18-dimension write-time materialized serving ({par_18['exact_all_18_matched']}/{par_18['accounts_checked']} exact parity, max $|\\Delta|={par_18['max_abs_err_across_all_18']:.1f}$; {strm.get('kv_hit_replies', 556)}/{strm.get('total_replies_benchmarked', 556)} KV hits across 54 threads) serves in {strm['thread_lookup_score_ms_in_memory']['p50']:.2f}--{strm['thread_lookup_score_ms_sqlite_wal']['p50']:.2f}\\,ms p50/thread.}}\n"
             "\\label{tab:app-v55-remediation}\n"
             "\\end{table*}\n"
         )
@@ -1177,19 +1186,19 @@ def render_v5_figures(v21: dict[str, Any], v5: dict[str, Any]) -> None:
     axes[0].plot(hpx, hpy, linestyle=":", linewidth=1.2, color=TEAL, alpha=0.50, zorder=1)
 
     hn_offsets: dict[str, tuple[tuple[int, int], str, str, bool]] = {
-        "Unshill + LogReg (CV)": ((-18, 22), "right", "bottom", True),
-        "Unshill + GBDT (CV)": ((-16, 2), "right", "center", True),
-        "Unshill + BGE Fusion (CV)": ((14, 22), "center", "bottom", True),
-        "Unshill (Zero-Shot Transfer)": ((-2, -24), "center", "top", True),
-        "BGE-small + LogReg (CV)": ((4, -40), "center", "top", True),
+        "Unshill + LogReg (CV)": ((-24, 24), "right", "bottom", True),
+        "Unshill + GBDT (CV)": ((-24, 2), "right", "center", True),
+        "Unshill + BGE Fusion (CV)": ((16, 22), "center", "bottom", True),
+        "Unshill (Zero-Shot Transfer)": ((18, -14), "left", "top", True),
+        "BGE-small + LogReg (CV)": ((20, -38), "left", "top", True),
         "URL-Only Filter": ((10, 5), "left", "bottom", False),
         "Text Buzzword Filter": ((10, -7), "left", "top", False),
         "FRAUDAR (Bipartite Graph)": ((10, 2), "left", "bottom", False),
-        "FRAUDAR (CV-Tuned Thr.)": ((-2, -16), "left", "top", True),
-        "TF-IDF + LogReg (CV)": ((-10, 18), "right", "bottom", True),
-        "Dense Neural MLP (CV)": ((20, -14), "left", "top", True),
-        "Comment-Only LLM (GPT-5.4m)": ((0, 16), "center", "bottom", True),
-        "Timeline-LLM (GPT-5.4m)": ((0, -24), "center", "top", True),
+        "FRAUDAR (CV-Tuned Thr.)": ((4, -18), "left", "top", True),
+        "TF-IDF + LogReg (CV)": ((-14, 18), "right", "bottom", True),
+        "Dense Neural MLP (CV)": ((4, -22), "left", "top", True),
+        "Comment-Only LLM (GPT-5.4m)": ((-10, 18), "center", "bottom", True),
+        "Timeline-LLM (GPT-5.4m)": ((-10, -26), "center", "top", True),
     }
 
     for m in hn_models:
@@ -1246,7 +1255,7 @@ def render_v5_figures(v21: dict[str, Any], v5: dict[str, Any]) -> None:
         )
 
     axes[0].set_xscale("log")
-    axes[0].set_xlim(0.002, 22000)
+    axes[0].set_xlim(0.002, 42000)
     axes[0].set_ylim(-5, 104)
     axes[0].yaxis.set_major_locator(MultipleLocator(20))
     axes[0].tick_params(labelsize=10.0)
@@ -1296,9 +1305,9 @@ def render_v5_figures(v21: dict[str, Any], v5: dict[str, Any]) -> None:
     axes[1].yaxis.set_major_locator(MultipleLocator(20))
     axes[1].set_ylabel("Strict Positive SRR (% ↓)", fontsize=10.8)
     tot_w = surf_rag["all_untouched_wild_hn"]["n_threads"]
-    axes[1].set_title(f"(b) Wild HN by Surface ($n={tot_w}$)", fontsize=11.4, fontweight="bold", loc="left", pad=22)
+    axes[1].set_title(f"(b) Wild HN by Surface ($n={tot_w}$)", fontsize=11.4, fontweight="bold", loc="left", pad=26)
     axes[1].grid(axis="y", linestyle="--", alpha=0.55)
-    axes[1].legend(frameon=False, fontsize=9.2, ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.01))
+    axes[1].legend(frameon=False, fontsize=9.2, ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.03))
     axes[1].spines["top"].set_visible(False)
     axes[1].spines["right"].set_visible(False)
 
@@ -1330,9 +1339,9 @@ def render_v5_figures(v21: dict[str, Any], v5: dict[str, Any]) -> None:
     axes[2].set_ylim(0, 82)
     axes[2].yaxis.set_major_locator(MultipleLocator(20))
     axes[2].set_ylabel("Strict Positive SRR (% ↓)", fontsize=10.8)
-    axes[2].set_title(f"(c) Pure-Text Wild HN ({p4c['threads_count']}, 0 URL)", fontsize=11.4, fontweight="bold", loc="left", pad=22)
+    axes[2].set_title(f"(c) Pure-Text Wild HN ({p4c['threads_count']}, 0 URL)", fontsize=11.4, fontweight="bold", loc="left", pad=26)
     axes[2].grid(axis="y", linestyle="--", alpha=0.55)
-    axes[2].legend(frameon=False, fontsize=9.2, ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.01))
+    axes[2].legend(frameon=False, fontsize=9.2, ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.03))
     axes[2].spines["top"].set_visible(False)
     axes[2].spines["right"].set_visible(False)
 
