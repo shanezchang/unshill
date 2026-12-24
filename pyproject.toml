@@ -1,12 +1,12 @@
 [project]
 name = "unshill"
 version = "0.2.0"
-description = "Auditing and defending LLM market intelligence against undisclosed Reddit astroturfing -- account-graph provenance, link-less brand & churn mining, interactive dashboard, and UnshillBench."
+description = "Zero-LLM upstream provenance defense against link-less RAG astroturfing across Reddit and Hacker News."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.13"
 authors = [{ name = "Shuai Zhang" }]
-keywords = ["reddit", "astroturfing", "llm", "market-intelligence", "provenance", "postgresql"]
+keywords = ["rag", "llm-security", "astroturfing", "provenance", "hacker-news", "reddit", "mcp", "postgresql"]
 dependencies = [
   "click>=8.1.7",
   "fastapi>=0.115.0",

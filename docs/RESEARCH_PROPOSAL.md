@@ -1,5 +1,7 @@
 # Research Proposal: Unshill
 
+> **Archive Note**: Initial project kickoff proposal; superseded in final title, cross-platform Hacker News + Reddit evaluation protocol, and sealed metrics by **Preprint v5.7** ([`README.md`](../README.md), [`docs/EXPERIMENTS.md`](EXPERIMENTS.md), and [`paper/Unshill_Preprint_v5.7.pdf`](../paper/Unshill_Preprint_v5.7.pdf)).
+
 > **Working Title**: *Unshill: Auditing and Defending LLM Market Intelligence Against Undisclosed Astroturfing on Reddit*  
 > **Alternative Title**: *Unshilling the Crowd: Account-Graph Provenance Against In-the-Wild UGC Poisoning in LLM Search*  
 > **Target Venues**: WWW / KDD / EMNLP (Industry or Findings) / ACL Findings / ICWSM  
