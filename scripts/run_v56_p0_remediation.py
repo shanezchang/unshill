@@ -296,7 +296,8 @@ def compute_p02_pit_and_founder_cluster() -> dict[str, Any]:
             groups: dict[str, list[str]] = collections.defaultdict(list)
             for th in pt["threads"]:
                 groups[th["founder_comment"]["author"]].append(str(th["story_id"]))
-            gkeys = sorted(groups.keys())
+            # Sort strictly by each founder's minimum story_id so cluster ordering is 100% invariant to handle pseudonymization
+            gkeys = sorted(groups.keys(), key=lambda k: min(groups[k]))
         else:
             groups = {sid: [sid] for sid in sids}
             gkeys = sids

@@ -8792,8 +8792,8 @@
         "p_pit_scoped_vs_raw_founder": {
           "diff_pts": -30.2,
           "ci95": [
-            -47.0,
-            -15.6
+            -46.7,
+            -15.4
           ],
           "p_value": 0.0
         }
@@ -8802,23 +8802,23 @@
         "url_buzz_vs_raw": {
           "diff_pts": 10.4,
           "ci95": [
-            2.4,
-            19.2
+            3.0,
+            19.0
           ],
-          "p_value": 0.0122
+          "p_value": 0.0106
         },
         "account_vs_raw": {
           "diff_pts": -34.4,
           "ci95": [
-            -54.5,
+            -54.3,
             -15.7
           ],
-          "p_value": 0.0002
+          "p_value": 0.0006
         },
         "scoped_vs_raw": {
           "diff_pts": -38.5,
           "ci95": [
-            -56.5,
+            -56.2,
             -23.0
           ],
           "p_value": 0.0
@@ -8826,8 +8826,8 @@
         "pit_scoped_vs_raw": {
           "diff_pts": -30.2,
           "ci95": [
-            -47.0,
-            -15.6
+            -46.7,
+            -15.4
           ],
           "p_value": 0.0
         }
