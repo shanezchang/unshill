@@ -8240,8 +8240,8 @@
             "paired_calls": 90,
             "delta_pts": 3.3,
             "ci95": [
-              0.0,
-              24.4
+              -6.7,
+              11.1
             ],
             "p": 0.4904
           },
@@ -8249,8 +8249,8 @@
             "paired_calls": 90,
             "delta_pts": 1.8,
             "ci95": [
-              1.1,
-              22.7
+              -5.6,
+              9.4
             ],
             "p": 0.6158
           },
@@ -8258,8 +8258,8 @@
             "paired_calls": 90,
             "delta_pts": 25.6,
             "ci95": [
-              -2.2,
-              35.6
+              12.2,
+              40.0
             ],
             "p": 0.0002
           },
@@ -8267,8 +8267,8 @@
             "paired_calls": 90,
             "delta_pts": 20.6,
             "ci95": [
-              -1.0,
-              22.4
+              10.7,
+              30.7
             ],
             "p": 0.0
           }
@@ -8634,9 +8634,9 @@
       "production_word_boundary_matcher": true,
       "serving_kv_bytes_per_author": {
         "median": 155,
-        "mean": 181,
-        "p95": 330,
-        "total_mb": 0.37
+        "mean": 192,
+        "p95": 386,
+        "total_mb": 0.39
       },
       "compressed_state_bytes_per_author": {
         "median": 66414,
@@ -8645,31 +8645,31 @@
         "total_mb": 146.73
       },
       "incremental_state_append_us_per_item": {
-        "p50": 83.2,
-        "mean": 143.6,
-        "p95": 478.9
+        "p50": 81.1,
+        "mean": 138.8,
+        "p95": 461.3
       },
       "materialize_full_x18_us_per_author": {
-        "p50": 9370.7,
-        "mean": 11502.9,
-        "p95": 30929.9
+        "p50": 9235.1,
+        "mean": 11127.6,
+        "p95": 30327.0
       },
       "sqlite_wal_full_upsert_ms_per_write": {
-        "p50": 6.74,
-        "mean": 9.53,
-        "p95": 26.2
+        "p50": 10.78,
+        "mean": 12.57,
+        "p95": 33.93
       },
       "thread_lookup_score_ms_in_memory": {
-        "p50": 0.938,
-        "mean": 1.046,
-        "p95": 1.702,
-        "p99": 3.249
+        "p50": 0.951,
+        "mean": 1.068,
+        "p95": 1.776,
+        "p99": 3.273
       },
       "thread_lookup_score_ms_sqlite_wal": {
-        "p50": 0.97,
-        "mean": 1.024,
-        "p95": 1.585,
-        "p99": 2.183
+        "p50": 0.98,
+        "mean": 1.039,
+        "p95": 1.614,
+        "p99": 2.385
       },
       "parity_all_18_features": {
         "accounts_checked": 2106,
@@ -8764,6 +8764,7 @@
       "technical_discussion_threads": 19,
       "unique_founders": 19,
       "strict_point_in_time_t_lt_comment": {
+        "mapping_note": "Exact archived-prompt PIT evaluation (zero new API calls): excised threads have 0/4 SRR (zero peers mention the target product by curation); among 9 un-excised comment-scoped threads, 8/9 retain 100% of peers (byte-identical to Raw RAG) and 1/9 (sid=43282905) already hits 4/4 Raw SRR.",
         "account_founders_excised": 16,
         "scoped_founders_excised": 15,
         "total_threads": 24,
@@ -8775,35 +8776,59 @@
           31.3
         ],
         "srr_pit_scoped_rel_reduction_pct": 64.4,
-        "srr_pit_account_pct": 18.8,
+        "srr_pit_account_pct": 16.7,
         "srr_pit_account_ci95_thread": [
-          5.2,
-          33.3
+          4.2,
+          31.3
         ],
         "p_pit_scoped_vs_raw_thread": {
           "diff_pts": -30.2,
+          "ci95": [
+            -46.9,
+            -14.6
+          ],
           "p_value": 0.0
         },
         "p_pit_scoped_vs_raw_founder": {
           "diff_pts": -30.2,
+          "ci95": [
+            -47.0,
+            -15.6
+          ],
           "p_value": 0.0
         }
       },
       "founder_clustered_pvalues_n19": {
         "url_buzz_vs_raw": {
           "diff_pts": 10.4,
+          "ci95": [
+            2.4,
+            19.2
+          ],
           "p_value": 0.0122
         },
         "account_vs_raw": {
           "diff_pts": -34.4,
+          "ci95": [
+            -54.5,
+            -15.7
+          ],
           "p_value": 0.0002
         },
         "scoped_vs_raw": {
           "diff_pts": -38.5,
+          "ci95": [
+            -56.5,
+            -23.0
+          ],
           "p_value": 0.0
         },
         "pit_scoped_vs_raw": {
           "diff_pts": -30.2,
+          "ci95": [
+            -47.0,
+            -15.6
+          ],
           "p_value": 0.0
         }
       }

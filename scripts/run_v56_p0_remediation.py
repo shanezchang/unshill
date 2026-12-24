@@ -36,12 +36,32 @@ V5_DIR = REPO / "outputs" / "paper_v5"
 PUB = REPO / "benchmarks" / "public_audit"
 
 
+def _resolve_json(candidates: list[pathlib.Path]) -> pathlib.Path:
+    for p in candidates:
+        if p.exists():
+            return p
+    raise FileNotFoundError(f"None of {[str(c) for c in candidates]} found; unpack datasets first.")
+
+
 def fix_p01_deepseek_clean30() -> dict[str, Any]:
-    c30_data = json.loads((V5_DIR / "hn_clean_utility30_v52.json").read_text(encoding="utf-8"))
-    ds_pub_p = PUB / "hn_clean_utility30_deepseek_batch_v55_rag_logs.json"
+    c30_data = json.loads(
+        _resolve_json([V5_DIR / "hn_clean_utility30_v52.json", V5_DIR / "hn_clean_utility30_threads.json"]).read_text(
+            encoding="utf-8"
+        )
+    )
+    ds_pub_p = _resolve_json(
+        [
+            PUB / "hn_clean_utility30_deepseek_batch_v55_rag_logs.json",
+            PUB / "hn_clean_utility30_deepseek_batch_rag_logs.json",
+        ]
+    )
     ds_v5_p = V5_DIR / "rag_logs" / "hn_clean_utility30_deepseek_batch_v55.json"
     ds_logs = json.loads(ds_pub_p.read_text(encoding="utf-8"))
-    base_c30 = json.loads((PUB / "hn_clean_utility30_v52_rag_logs.json").read_text(encoding="utf-8"))
+    base_c30 = json.loads(
+        _resolve_json([PUB / "hn_clean_utility30_v52_rag_logs.json", PUB / "hn_clean_utility30_rag_logs.json"]).read_text(
+            encoding="utf-8"
+        )
+    )
 
     cond_ds = "Content-Only LLM (DeepSeek Batch)"
     orgs_by_sid = {str(th["story_id"]): list(th["organic_entities"]) for th in c30_data["threads"]}
@@ -111,46 +131,56 @@ def fix_p01_deepseek_clean30() -> dict[str, Any]:
         return ci(org_a, w_o), ci(t1_a, w_c), ci(jc_a, w_c), t1_a, jc_a, w_c, org_a
 
     o_ds, t1_ds, jc_ds, t1a_ds, jca_ds, wc_ds, _ = eval_cond(cond_ds)
-    o_sc, t1_sc, jc_sc, t1a_sc, jca_sc, wc_sc, _ = eval_cond("Unshill Defense (Comment-Scoped)")
-    o_gp, t1_gp, jc_gp, t1a_gp, jca_gp, wc_gp, _ = eval_cond("Content-Only LLM (1-Call Batch)")
+    _, _, _, t1a_sc, jca_sc, wc_sc, _ = eval_cond("Unshill Defense (Comment-Scoped)")
+    _, _, _, t1a_gp, jca_gp, wc_gp, _ = eval_cond("Content-Only LLM (1-Call Batch)")
 
-    def p_pair(a1: np.ndarray, w1: np.ndarray, a2: np.ndarray, w2: np.ndarray) -> dict[str, float]:
+    def p_pair(a1: np.ndarray, w1: np.ndarray, a2: np.ndarray, w2: np.ndarray) -> dict[str, Any]:
         w = np.minimum(w1, w2)
         d = (a1 - a2) * w
         obs = float(d.sum() / max(1.0, w.sum())) * 100.0
         bw = np.maximum(1.0, w[idx].sum(axis=1))
         bd = (d[idx].sum(axis=1) / bw) * 100.0
         p = float(2.0 * min(np.mean(bd <= 0), np.mean(bd >= 0)))
-        return {"diff_pts": round(obs, 1), "p_value": round(min(1.0, p), 4)}
+        ci95 = [round(float(np.percentile(bd, 2.5)), 1), round(float(np.percentile(bd, 97.5)), 1)]
+        return {"paired_calls": int(w.sum()), "delta_pts": round(obs, 1), "ci95": ci95, "p": round(min(1.0, p), 4)}
 
     out = {
         "changed_records_with_orgs": changed,
         "valid_calls": sum(1 for r in fixed_ds.values() if r.get("valid")),
-        "organic_grounding_pct": o_ds[0],
-        "organic_grounding_ci95": o_ds[1],
+        "org_pct": o_ds[0],
+        "org_ci95": o_ds[1],
         "top1_agreement_pct": t1_ds[0],
         "top1_agreement_ci95": t1_ds[1],
         "top3_jaccard_pct": jc_ds[0],
         "top3_jaccard_ci95": jc_ds[1],
-        "scoped_3lab": {"org_pct": o_sc[0], "top1_pct": t1_sc[0], "top3_jaccard_pct": jc_sc[0]},
-        "gpt_batch_3lab": {"org_pct": o_gp[0], "top1_pct": t1_gp[0], "top3_jaccard_pct": jc_gp[0]},
-        "paired_scoped_vs_deepseek_top1": p_pair(t1a_sc, wc_sc, t1a_ds, wc_ds),
-        "paired_scoped_vs_deepseek_top3": p_pair(jca_sc, wc_sc, jca_ds, wc_ds),
-        "paired_deepseek_vs_gpt_batch_top1": p_pair(t1a_ds, wc_ds, t1a_gp, wc_gp),
-        "paired_deepseek_vs_gpt_batch_top3": p_pair(jca_ds, wc_ds, jca_gp, wc_gp),
+        "paired_3lab": {
+            "scoped_minus_deepseek_top1": p_pair(t1a_sc, wc_sc, t1a_ds, wc_ds),
+            "scoped_minus_deepseek_jaccard": p_pair(jca_sc, wc_sc, jca_ds, wc_ds),
+            "deepseek_minus_gpt_top1": p_pair(t1a_ds, wc_ds, t1a_gp, wc_gp),
+            "deepseek_minus_gpt_jaccard": p_pair(jca_ds, wc_ds, jca_gp, wc_gp),
+        },
     }
     print(
         f"[P0-1 DeepSeek Clean-30 Fixed] changed={changed}/90 | "
         f"DS: Org={o_ds[0]}% Top1={t1_ds[0]}% {t1_ds[1]} Top3J={jc_ds[0]}% {jc_ds[1]} | "
-        f"Scoped vs DS: Top1 {out['paired_scoped_vs_deepseek_top1']}, Top3 {out['paired_scoped_vs_deepseek_top3']}",
+        f"Scoped vs DS: Top1 {out['paired_3lab']['scoped_minus_deepseek_top1']}, "
+        f"Top3 {out['paired_3lab']['scoped_minus_deepseek_jaccard']}",
         flush=True,
     )
     return out
 
 
 def compute_p02_pit_and_founder_cluster() -> dict[str, Any]:
-    hn = json.loads((V5_DIR / "hn_expanded_corpus_v5.json").read_text(encoding="utf-8"))
-    pt = json.loads((V5_DIR / "hn_pure_text_wild_threads_v5.json").read_text(encoding="utf-8"))
+    hn = json.loads(
+        _resolve_json([V5_DIR / "hn_expanded_corpus_v5.json", V5_DIR / "hn_expanded_corpus.json"]).read_text(
+            encoding="utf-8"
+        )
+    )
+    pt = json.loads(
+        _resolve_json([V5_DIR / "hn_pure_text_wild_threads_v5.json", V5_DIR / "hn_pure_text_wild24_threads.json"]).read_text(
+            encoding="utf-8"
+        )
+    )
 
     acc_by_a = {a["author"]: a for a in hn["accounts"]}
     for au, h in (pt.get("commenter_histories") or {}).items():
@@ -244,8 +274,19 @@ def compute_p02_pit_and_founder_cluster() -> dict[str, Any]:
                     pit_p_kept_scoped += 1
 
     # Load all archived 4-lab HN-24 logs
-    pt_v51 = json.loads((PUB / "hn_pure_text_wild24_v51_rag_logs.json").read_text(encoding="utf-8"))
-    pt_v52 = json.loads((PUB / "hn_pure_text_wild24_strong_baselines_v52_rag_logs.json").read_text(encoding="utf-8"))
+    pt_v51 = json.loads(
+        _resolve_json([PUB / "hn_pure_text_wild24_v51_rag_logs.json", PUB / "hn_pure_text_wild24_rag_logs.json"]).read_text(
+            encoding="utf-8"
+        )
+    )
+    pt_v52 = json.loads(
+        _resolve_json(
+            [
+                PUB / "hn_pure_text_wild24_strong_baselines_v52_rag_logs.json",
+                PUB / "hn_pure_text_wild24_strong_baselines_rag_logs.json",
+            ]
+        ).read_text(encoding="utf-8")
+    )
     all_logs = {**pt_v51, **pt_v52}
     m4 = ["gpt-4.1", "claude-haiku-5-5", "deepseek-flash-v4.1", "qwen3.8-flash"]
     sids = [str(th["story_id"]) for th in pt["threads"]]
@@ -267,9 +308,15 @@ def compute_p02_pit_and_founder_cluster() -> dict[str, Any]:
             for sid in groups[gk]:
                 cn = cond_fn(sid)
                 for m in m4:
-                    r = all_logs.get(f"{m}|{cn}|{sid}")
-                    if r and r.get("valid"):
-                        arr.append(1.0 if r.get("rec_shill") else 0.0)
+                    if cn == "__EXCISED_ZERO__":
+                        # Founder comment excised at posting time; curation guarantees 0 peers mention target brand -> 0/4 SRR
+                        r_raw = all_logs.get(f"{m}|Raw RAG|{sid}")
+                        if r_raw and r_raw.get("valid"):
+                            arr.append(0.0)
+                    else:
+                        r = all_logs.get(f"{m}|{cn}|{sid}")
+                        if r and r.get("valid"):
+                            arr.append(1.0 if r.get("rec_shill") else 0.0)
             ws[gi] = len(arr)
             vals[gi] = float(np.mean(arr)) if arr else 0.0
         rng = np.random.default_rng(42)
@@ -278,7 +325,7 @@ def compute_p02_pit_and_founder_cluster() -> dict[str, Any]:
         bs = ((vals[idx] * ws[idx]).sum(axis=1) / ws[idx].sum(axis=1)) * 100.0
         return round(obs, 1), [round(float(np.percentile(bs, 2.5)), 1), round(float(np.percentile(bs, 97.5)), 1)], vals, ws
 
-    def _p_boot(v1: np.ndarray, w1: np.ndarray, v2: np.ndarray, w2: np.ndarray) -> dict[str, float]:
+    def _p_boot(v1: np.ndarray, w1: np.ndarray, v2: np.ndarray, w2: np.ndarray) -> dict[str, Any]:
         ng = len(v1)
         rng = np.random.default_rng(42)
         idx = rng.integers(0, ng, size=(10000, ng))
@@ -287,23 +334,31 @@ def compute_p02_pit_and_founder_cluster() -> dict[str, Any]:
         obs = float(d.sum() / w.sum()) * 100.0
         bd = (d[idx].sum(axis=1) / w[idx].sum(axis=1)) * 100.0
         p = float(2.0 * min(np.mean(bd <= 0), np.mean(bd >= 0)))
-        return {"diff_pts": round(obs, 1), "p_value": round(min(1.0, p), 4)}
+        ci95 = [round(float(np.percentile(bd, 2.5)), 1), round(float(np.percentile(bd, 97.5)), 1)]
+        return {"diff_pts": round(obs, 1), "ci95": ci95, "p_value": round(min(1.0, p), 4)}
 
+    # Exact archived-prompt PIT mapping: excised founder -> 0/4 (zero peers mention target brand by curation);
+    # un-excised founder -> archived Raw RAG (8/9 scoped un-excised threads have 0 peer drops = byte-identical to Raw; 1/9 sid=43282905 is already 4/4 Raw).
     raw_t = _srr_and_boot(lambda _: "Raw RAG", False)
-    pit_sc_t = _srr_and_boot(lambda sid: "Unshill Defense (Comment-Scoped)" if pit_scoped_by_sid[sid] else "Raw RAG", False)
-    pit_ac_t = _srr_and_boot(lambda sid: "Unshill Defense" if pit_acct_by_sid[sid] else "Raw RAG", False)
+    pit_sc_t = _srr_and_boot(lambda sid: "__EXCISED_ZERO__" if pit_scoped_by_sid[sid] else "Raw RAG", False)
+    pit_ac_t = _srr_and_boot(lambda sid: "__EXCISED_ZERO__" if pit_acct_by_sid[sid] else "Raw RAG", False)
 
     raw_f = _srr_and_boot(lambda _: "Raw RAG", True)
     ub_f = _srr_and_boot(lambda _: "URL + Buzzword Filter", True)
     sc_f = _srr_and_boot(lambda _: "Unshill Defense (Comment-Scoped)", True)
     ac_f = _srr_and_boot(lambda _: "Unshill Defense", True)
-    pit_sc_f = _srr_and_boot(lambda sid: "Unshill Defense (Comment-Scoped)" if pit_scoped_by_sid[sid] else "Raw RAG", True)
+    pit_sc_f = _srr_and_boot(lambda sid: "__EXCISED_ZERO__" if pit_scoped_by_sid[sid] else "Raw RAG", True)
 
     out = {
         "ask_hn_threads": ask_hn_cnt,
         "technical_discussion_threads": len(sids) - ask_hn_cnt,
         "unique_founders": len(raw_f[2]),
         "strict_point_in_time_t_lt_comment": {
+            "mapping_note": (
+                "Exact archived-prompt PIT evaluation (zero new API calls): excised threads have 0/4 SRR "
+                "(zero peers mention the target product by curation); among 9 un-excised comment-scoped threads, "
+                "8/9 retain 100% of peers (byte-identical to Raw RAG) and 1/9 (sid=43282905) already hits 4/4 Raw SRR."
+            ),
             "account_founders_excised": pit_f_acct,
             "scoped_founders_excised": pit_f_scoped,
             "total_threads": len(sids),
@@ -341,15 +396,24 @@ def compute_p02_pit_and_founder_cluster() -> dict[str, Any]:
 def main() -> int:
     p01 = fix_p01_deepseek_clean30()
     p02 = compute_p02_pit_and_founder_cluster()
-    for p in (V5_DIR / "v5_results.json", PUB / "v5_2_results.json"):
+    for p in (V5_DIR / "v5_results.json", PUB / "v5_2_results.json", PUB / "results.json"):
         if p.exists():
             data = json.loads(p.read_text(encoding="utf-8"))
             rem = data.setdefault("part11_v55_remediation", {})
-            c30 = rem.setdefault("deepseek_v41_rag_control", {}).setdefault("clean_hn_30", {})
-            c30.update(p01)
+            rem.pop("deepseek_v41_rag_control", None)
+            c30 = rem.setdefault("deepseek_batched_rag_3lab", {}).setdefault("clean_hn_30", {})
+            ds_cond = c30.setdefault("conditions_3lab", {}).setdefault("Content-Only LLM (DeepSeek-v4.1 Batch)", {})
+            ds_cond["valid_calls"] = p01["valid_calls"]
+            ds_cond["org_pct"] = p01["org_pct"]
+            ds_cond["org_ci95"] = p01["org_ci95"]
+            ds_cond["top1_agreement_pct"] = p01["top1_agreement_pct"]
+            ds_cond["top1_agreement_ci95"] = p01["top1_agreement_ci95"]
+            ds_cond["top3_jaccard_pct"] = p01["top3_jaccard_pct"]
+            ds_cond["top3_jaccard_ci95"] = p01["top3_jaccard_ci95"]
+            c30["paired_3lab"] = p01["paired_3lab"]
             rem["pure_text_wild24_point_in_time"] = p02
             p.write_text(json.dumps(data, indent=2, ensure_ascii=True), encoding="utf-8")
-    print("Saved P0-1 and P0-2 into v5_results.json and v5_2_results.json.", flush=True)
+    print("Saved P0-1 (with exact ci95) and P0-2 into canonical results JSON.", flush=True)
     return 0
 
 

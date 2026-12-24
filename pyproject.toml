@@ -20,6 +20,7 @@ dependencies = [
 [project.optional-dependencies]
 archive = ["zstandard>=0.23.0", "duckdb>=1.1.0"]
 research = ["numpy>=2.1.0", "scikit-learn>=1.6.0", "matplotlib>=3.10.0"]
+gpu = ["torch>=2.5.0", "transformers>=4.48.0", "sentencepiece>=0.2.0", "protobuf>=4.25.0"]
 dev = ["pytest>=8.3.0", "ruff>=0.8.0"]
 
 [project.scripts]

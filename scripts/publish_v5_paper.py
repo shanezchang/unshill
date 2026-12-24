@@ -866,11 +866,15 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
                     f"1.0 / {_r1(rfy['Content-Only LLM (1-Call Batch)']['filter_ms_per_thread'] / 1000.0)}--{_r1(hfy['Content-Only LLM (1-Call Batch)']['filter_ms_per_thread'] / 1000.0)}\\,s",
                 )
             )
+        strm_p11 = (v5.get("part11_v55_remediation") or {}).get("streaming_index_microbenchmark") or {}
+        idx_mem = float((strm_p11.get("thread_lookup_score_ms_in_memory") or {}).get("p50", 0.95))
+        idx_sql = float((strm_p11.get("thread_lookup_score_ms_sqlite_wal") or {}).get("p50", 0.98))
+        idx_rng = f"{idx_mem:.2f}--{idx_sql:.2f}\\,ms"
         sb_order.append(
             (
                 "Unshill Defense",
                 "\\unshill{} (Account-Level)",
-                f"0 / 0.94--0.97\\,ms idx (R50 {r50_cold}\\,ms; HN {hn24_cold}\\,ms)",
+                f"0 / {idx_rng} idx (R50 {r50_cold}\\,ms; HN {hn24_cold}\\,ms)",
             )
         )
         if "Unshill Defense (Comment-Scoped)" in hc:
@@ -878,7 +882,7 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
                 (
                     "Unshill Defense (Comment-Scoped)",
                     "\\unshill{} (Comment-Scoped)",
-                    f"0 / 0.94--0.97\\,ms idx (HN {hn24_cold}\\,ms cold)",
+                    f"0 / {idx_rng} idx (HN {hn24_cold}\\,ms cold)",
                 )
             )
 
@@ -941,7 +945,7 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
             "\\end{tabular}\n"
             "\\caption{\\textbf{Strong downstream RAG baselines on Pure-Text Wild HN-24 and synthetic-pitch Reddit Real-50.} "
             "Best active defense bolded per column (Peer\\% bolded among active HN filters; unified with Table~\\ref{tab:main-strong-clean}). "
-            "Cold latency reports measured per-thread uncached extraction (R50 vs.\\ HN-24); indexed serving (18/18-parity materialized $\\mathbf{x}_{18}$) runs in 0.94--0.97\\,ms p50/thread (Table~\\ref{tab:app-v55-remediation}). "
+            f"Cold latency reports measured per-thread uncached extraction (R50 vs.\\ HN-24); indexed serving (18/18-parity materialized $\\mathbf{{x}}_{{18}}$) runs in {idx_rng} p50/thread (Table~\\ref{{tab:app-v55-remediation}}). "
             "$^*$Reddit-50 organic peers were unhydrated ($n_u=1<2$), so 100.0\\% \\unshill{} retention holds by construction.}\n"
             "\\label{tab:app-strong-rag}\n"
             "\\end{table*}\n"

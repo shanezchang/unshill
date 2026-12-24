@@ -713,14 +713,14 @@ def render_v4_figures(v21: dict[str, Any], v4: dict[str, Any]) -> None:
     fig, axes = plt.subplots(1, 3, figsize=(11.4, 3.65), dpi=300, gridspec_kw={"width_ratios": [1.24, 1.0, 1.06]})
 
     offsets: dict[str, tuple[tuple[int, int], str, str, bool]] = {
-        "Unshill + LogReg (CV)": ((-20, 28), "right", "bottom", True),
-        "Unshill + GBDT (CV)": ((-16, 8), "right", "bottom", True),
+        "Unshill + LogReg (CV)": ((-20, 30), "right", "bottom", True),
+        "Unshill + GBDT (CV)": ((-16, 12), "right", "bottom", True),
         "Unshill (Zero-Shot)": ((14, -22), "left", "top", True),
         "URL-Only Filter": ((8, 5), "left", "bottom", True),
         "Text Buzzword Filter": ((10, -8), "left", "top", False),
         "FRAUDAR (Bipartite Graph)": ((8, -2), "left", "center", False),
         "FRAUDAR (CV-Tuned Thr.)": ((-10, -14), "right", "top", True),
-        "TF-IDF + LogReg (CV)": ((-14, -2), "right", "center", True),
+        "TF-IDF + LogReg (CV)": ((4, 31), "center", "bottom", True),
         "Dense Neural MLP (CV)": ((-14, -4), "right", "center", True),
         "BGE-small + LogReg (CV)": ((10, -14), "left", "top", True),
         "Unshill + BGE Fusion (CV)": ((14, 24), "center", "bottom", True),

@@ -529,7 +529,7 @@ def run_exact_streaming_benchmark() -> dict[str, Any]:
             "n_p": st["n_p"],
             "n_c": st["n_c"],
             "x18": [round(float(v), 5) for v in x18_stream[au]],
-            "owned_launch": sorted(st["owned_launch"])[:16],
+            "owned_launch": sorted(st["owned_launch"]),
         }
         serving_kv[au] = json.dumps(serving_rec, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
         full_state_blobs[au] = zlib.compress(
@@ -553,10 +553,10 @@ def run_exact_streaming_benchmark() -> dict[str, Any]:
     conn.executemany("INSERT INTO author_state(author, state_z) VALUES (?, ?);", list(full_state_blobs.items()))
     conn.commit()
 
-    # Measure single-author write-time upsert (read state -> materialize x_18 -> WAL commit) across 200 sampled authors
-    sample_aus = [acc["author"] for acc in all_accounts[:200]]
+    # Measure single-author write-time upsert (read state -> materialize x_18 -> WAL commit) across ALL 2,115 authors (zero sampling bias!)
     wal_write_us: list[float] = []
-    for au in sample_aus:
+    for acc in all_accounts:
+        au = acc["author"]
         t0 = time.perf_counter()
         raw_z = conn.execute("SELECT state_z FROM author_state WHERE author = ?", (au,)).fetchone()[0]
         st_loaded = json.loads(zlib.decompress(raw_z))
@@ -566,7 +566,7 @@ def run_exact_streaming_benchmark() -> dict[str, Any]:
                 "n_p": st_loaded["n_p"],
                 "n_c": st_loaded["n_c"],
                 "x18": [round(float(v), 5) for v in x18_new],
-                "owned_launch": sorted(st_loaded["owned_launch"])[:16],
+                "owned_launch": sorted(st_loaded["owned_launch"]),
             },
             separators=(",", ":"),
             ensure_ascii=True,

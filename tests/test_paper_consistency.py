@@ -317,3 +317,39 @@ def test_public_audit_has_zero_reddit_pii_or_raw_text() -> None:
         if p.name == AUDIT_PATH.name:
             assert not re.search(r'"body"\s*:', raw_text), "Raw body field found in public audit JSON"
         assert not re.search(r"\bu/[A-Za-z0-9_-]{3,}\b", raw_text), f"Raw Reddit u/ handle found in {p.name}"
+
+
+def test_v57_forensic_invariants() -> None:
+    """Lock physical consistency of streaming WAL, DeepSeek CI/p sign, and PIT SRR monotonicity."""
+    data = json.loads(AUDIT_PATH.read_text(encoding="utf-8"))
+    rem = data["part11_v55_remediation"]
+    assert "deepseek_v41_rag_control" not in rem, "Duplicate stale deepseek_v41_rag_control key present"
+
+    # 1. DeepSeek 3-lab Clean-HN-30 paired CI / p-value mathematical consistency
+    paired = rem["deepseek_batched_rag_3lab"]["clean_hn_30"]["paired_3lab"]
+    for key, rec in paired.items():
+        lo, hi = rec["ci95"]
+        p = rec["p"]
+        assert lo <= rec["delta_pts"] <= hi, f"{key}: delta {rec['delta_pts']} outside ci95 {rec['ci95']}"
+        if p > 0.05:
+            assert lo <= 0.0 <= hi, f"{key}: p={p} > 0.05 yet 0 not in ci95 {rec['ci95']}"
+        if p < 0.01:
+            assert lo > 0.0 or hi < 0.0, f"{key}: p={p} < 0.01 yet 0 inside ci95 {rec['ci95']}"
+
+    # 2. Streaming index 18/18 parity and full-2115 WAL write > materialize_x18 physical ordering
+    strm = rem["streaming_index_microbenchmark"]
+    par = strm["parity_all_18_features"]
+    assert par["exact_all_18_matched"] == par["accounts_checked"] and par["accounts_checked"] > 2000
+    assert par["max_abs_err_across_all_18"] == 0.0
+    assert strm["kv_hit_rate_pct"] == 100.0
+    mat_ms = strm["materialize_full_x18_us_per_author"]["p50"] / 1000.0
+    wal_ms = strm["sqlite_wal_full_upsert_ms_per_write"]["p50"]
+    assert wal_ms > mat_ms, f"WAL full upsert p50 ({wal_ms}ms) must exceed materialize_x18 p50 ({mat_ms}ms)"
+
+    # 3. Point-in-time HN-24 SRR monotonicity (account-level excises >= scoped -> SRR <= scoped)
+    pit = rem["pure_text_wild24_point_in_time"]["strict_point_in_time_t_lt_comment"]
+    assert pit["account_founders_excised"] >= pit["scoped_founders_excised"]
+    assert pit["srr_pit_account_pct"] <= pit["srr_pit_scoped_pct"], (
+        f"Account PIT SRR ({pit['srr_pit_account_pct']}%) exceeds Scoped PIT SRR ({pit['srr_pit_scoped_pct']}%)"
+    )
+    assert "mapping_note" in pit

@@ -16,6 +16,7 @@ from __future__ import annotations
 import collections
 import hashlib
 import json
+import os
 import pathlib
 import re
 import sys
@@ -45,13 +46,24 @@ OUT_PATH = pathlib.Path("outputs/paper_v5/hn_pure_text_wild_threads_v5.json")
 # Manually audited (story_id, comment_id, founder_author, target_stems, owned_domain) seeds
 # Every comment verified verbatim: zero URL, zero bare/obfuscated domain, zero disclosure, genuine third-party tech thread.
 
-_HANDLE_SALT = "unshill-public-hn-handle-salt-v1"
+_HANDLE_SALT = os.environ.get("UNSHILL_HANDLE_SALT", "unshill-public-hn-handle-salt-v1")
+
 
 def _hash_handle(raw: str) -> str:
     s = str(raw or "").strip()
     if not s or s.startswith("hn_u_"):
         return s
     return "hn_u_" + hashlib.sha256(f"{_HANDLE_SALT}:{s}".encode()).hexdigest()[:12]
+
+
+def _pseudonymize_history(h: dict[str, Any]) -> dict[str, Any]:
+    stories = [
+        {**s, "author": _hash_handle(s["author"])} if "author" in s else dict(s) for s in (h.get("stories") or [])
+    ]
+    comments = [
+        {**c, "author": _hash_handle(c["author"])} if "author" in c else dict(c) for c in (h.get("comments") or [])
+    ]
+    return {"stories": stories, "comments": comments}
 
 VERIFIED_PURE_TEXT_SEEDS: list[tuple[str, str, str, list[str], str]] = [
     ("40062817", "40065222", "hn_u_a22044420a1d", ["powersync"], "powersync.com"),
@@ -259,20 +271,25 @@ def main() -> int:
         )
         print(f"                BODY: {body.replace(chr(10), ' ')[:200]}", flush=True)
 
-    # Hydrate 100% of all thread participants via Algolia
+    # Hydrate 100% of all thread participants via Algolia (raw handles at runtime, pseudonymized on export)
     all_authors: set[str] = set()
     for th in selected:
-        all_authors.add(th["founder_author"])
+        all_authors.add(th["founder_comment"]["author"])
         for x in th["peer_comments"]:
             all_authors.add(x["author"])
 
     histories: dict[str, dict[str, Any]] = {}
     to_fetch: list[str] = []
     for au in sorted(all_authors):
-        if au in acct_lookup and (acct_lookup[au]["stories"] or acct_lookup[au]["comments"]):
-            histories[au] = acct_lookup[au]
+        hau = _hash_handle(au)
+        if hau in acct_lookup and (acct_lookup[hau]["stories"] or acct_lookup[hau]["comments"]):
+            histories[hau] = _pseudonymize_history(acct_lookup[hau])
+        elif au in acct_lookup and (acct_lookup[au]["stories"] or acct_lookup[au]["comments"]):
+            histories[hau] = _pseudonymize_history(acct_lookup[au])
+        elif hau in existing_hist and (existing_hist[hau].get("stories") or existing_hist[hau].get("comments")):
+            histories[hau] = _pseudonymize_history(existing_hist[hau])
         elif au in existing_hist and (existing_hist[au].get("stories") or existing_hist[au].get("comments")):
-            histories[au] = existing_hist[au]
+            histories[hau] = _pseudonymize_history(existing_hist[au])
         else:
             to_fetch.append(au)
 
@@ -280,16 +297,24 @@ def main() -> int:
 
     def _hyd(au: str) -> tuple[str, dict[str, Any]]:
         st, cm = _fetch_author_hn_history(au, polite_delay=0.12)
-        return au, {"stories": st, "comments": cm}
+        return _hash_handle(au), _pseudonymize_history({"stories": st, "comments": cm})
 
     with ThreadPoolExecutor(max_workers=4) as pool:
-        for i, (au, h) in enumerate(pool.map(_hyd, to_fetch), start=1):
-            histories[au] = h
+        for i, (hau, h) in enumerate(pool.map(_hyd, to_fetch), start=1):
+            histories[hau] = h
             if i % 25 == 0 or i == len(to_fetch):
-                non_empty = sum(1 for a in all_authors if histories.get(a, {}).get("stories") or histories.get(a, {}).get("comments"))
+                non_empty = sum(1 for v in histories.values() if v.get("stories") or v.get("comments"))
                 print(f"    hydrated {i}/{len(to_fetch)} (non_empty={non_empty}/{len(all_authors)})", flush=True)
 
-    non_empty_tot = sum(1 for a in all_authors if histories.get(a, {}).get("stories") or histories.get(a, {}).get("comments"))
+    # Consistently pseudonymize all exported handles before writing JSON
+    for th in selected:
+        th["op_author"] = _hash_handle(th["op_author"])
+        th["founder_author"] = _hash_handle(th["founder_author"])
+        th["founder_comment"]["author"] = _hash_handle(th["founder_comment"]["author"])
+        for x in th["peer_comments"]:
+            x["author"] = _hash_handle(x["author"])
+
+    non_empty_tot = sum(1 for v in histories.values() if v.get("stories") or v.get("comments"))
     OUT_PATH.write_text(
         json.dumps(
             {

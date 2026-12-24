@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from unshill.analysis import run_cohort_audit
 from unshill.config import load_config
 from unshill.models import CommentRecord, PostRecord
-from unshill.providers import ProviderError, RedditAPIProvider
+from unshill.providers import OfficialRedditOAuthProvider, ProviderError
 from unshill.reporting import render_html_report, render_markdown_report
 from unshill.storage import open_store, resolve_database_target
 
@@ -25,8 +25,8 @@ def _fetch_trees(posts: list[PostRecord], max_workers: int) -> tuple[list[Commen
     reqs = 0
 
     def _job(post: PostRecord) -> tuple[str, list[CommentRecord], int]:
-        with RedditAPIProvider() as ed:
-            return post.id, ed.fetch_post_comments(post.permalink), ed.requests_made
+        with OfficialRedditOAuthProvider() as client:
+            return post.id, client.fetch_post_comments(post.permalink), client.requests_made
 
     with ThreadPoolExecutor(max_workers=max(1, min(max_workers, len(posts)))) as pool:
         futs = {pool.submit(_job, p): p for p in posts}
@@ -87,13 +87,13 @@ def main() -> int:
             total_comments_in = 0
             total_reqs = 0
 
-            with RedditAPIProvider() as ed:
+            with OfficialRedditOAuthProvider() as client:
                 for sub in ([] if args.keywords_only else cfg.scan.subreddits):
                     posts: list[PostRecord] = []
                     seen: set[str] = set()
                     for sort in cfg.scan.sorts:
                         try:
-                            batch = ed.fetch_subreddit_posts(
+                            batch = client.fetch_subreddit_posts(
                                 sub,
                                 sort=sort,
                                 period=cfg.scan.period,
@@ -129,7 +129,7 @@ def main() -> int:
 
                 for kw in cfg.scan.keyword_queries:
                     try:
-                        kw_posts = ed.search_posts(
+                        kw_posts = client.search_posts(
                             kw,
                             sort="relevance",
                             period=cfg.scan.keyword_period,
@@ -159,7 +159,7 @@ def main() -> int:
                         flush=True,
                     )
 
-                total_reqs += ed.requests_made
+                total_reqs += client.requests_made
 
             store.record_run(
                 started_utc=started,

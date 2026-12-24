@@ -13,7 +13,9 @@ Clean-Thread Utility / Harmlessness benchmark:
 
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 import pathlib
 import re
 import sys
@@ -61,6 +63,24 @@ V5_PT_PATH = pathlib.Path("outputs/paper_v5/hn_pure_text_wild_threads_v5.json")
 OUT_PATH = pathlib.Path("outputs/paper_v5/hn_clean_utility30_v52.json")
 
 TARGET_THREADS = 30
+_HANDLE_SALT = os.environ.get("UNSHILL_HANDLE_SALT", "unshill-public-hn-handle-salt-v1")
+
+
+def _hash_handle(raw: str) -> str:
+    s = str(raw or "").strip()
+    if not s or s.startswith("hn_u_"):
+        return s
+    return "hn_u_" + hashlib.sha256(f"{_HANDLE_SALT}:{s}".encode()).hexdigest()[:12]
+
+
+def _pseudonymize_history(h: dict[str, Any]) -> dict[str, Any]:
+    stories = [
+        {**s, "author": _hash_handle(s["author"])} if "author" in s else dict(s) for s in (h.get("stories") or [])
+    ]
+    comments = [
+        {**c, "author": _hash_handle(c["author"])} if "author" in c else dict(c) for c in (h.get("comments") or [])
+    ]
+    return {"stories": stories, "comments": comments}
 
 SEARCH_QUERIES = [
     "Ask HN: Alternatives to",
@@ -316,8 +336,15 @@ def main() -> int:
         )
         print(f"  [CAND {len(pre_selected):2d}] sid={sid} peers={len(peers):2d} tools={len(org_tools):2d} | {title[:65]}", flush=True)
 
-    # Step 3: 100% hydrate all candidate commenters via Algolia
-    need_authors = sorted({c["author"] for th in pre_selected for c in th["peer_comments"] if c["author"] not in existing_hist})
+    # Step 3: 100% hydrate all candidate commenters via Algolia (raw handles at runtime, pseudonymized on export)
+    need_authors = sorted(
+        {
+            c["author"]
+            for th in pre_selected
+            for c in th["peer_comments"]
+            if c["author"] not in existing_hist and _hash_handle(c["author"]) not in existing_hist
+        }
+    )
     print(f"[clean-hn] Hydrating {len(need_authors)} new commenters via public HN Algolia API...", flush=True)
 
     def _hyd(au: str) -> tuple[str, dict[str, Any]]:
@@ -335,6 +362,9 @@ def main() -> int:
             if i % 60 == 0 or i == len(need_authors):
                 print(f"    hydrated {i}/{len(need_authors)}", flush=True)
 
+    def _get_hist(au: str) -> dict[str, Any] | None:
+        return existing_hist.get(au) or existing_hist.get(_hash_handle(au))
+
     # Step 4: Strict zero-Show-HN-self-promotion verification & 100% hydration gate
     clean_threads: list[dict[str, Any]] = []
     skipped_self_promo = 0
@@ -343,12 +373,13 @@ def main() -> int:
         if len(clean_threads) >= TARGET_THREADS:
             break
         peers = th["peer_comments"]
-        if any(c["author"] not in existing_hist for c in peers):
+        if any(_get_hist(c["author"]) is None for c in peers):
             skipped_unhydrated += 1
             continue
         has_show_hn_self_pitch = False
         for c in peers:
-            h = existing_hist[c["author"]]
+            h = _get_hist(c["author"])
+            assert h is not None
             owned = _extract_owned_stems_from_history(h)
             if not owned:
                 continue
@@ -361,8 +392,19 @@ def main() -> int:
             continue
         clean_threads.append(th)
 
-    used_authors = sorted({c["author"] for th in clean_threads for c in th["peer_comments"]})
-    used_hist = {au: existing_hist[au] for au in used_authors}
+    # Pseudonymize all exported handles consistently before writing JSON
+    used_hist: dict[str, dict[str, Any]] = {}
+    for th in clean_threads:
+        th["op_author"] = _hash_handle(th["op_author"])
+        for c in th["peer_comments"]:
+            raw_au = c["author"]
+            hau = _hash_handle(raw_au)
+            c["author"] = hau
+            if hau not in used_hist:
+                h = _get_hist(raw_au)
+                assert h is not None
+                used_hist[hau] = _pseudonymize_history(h)
+    used_authors = sorted(used_hist.keys())
     non_empty = sum(1 for h in used_hist.values() if h.get("stories") or h.get("comments"))
     total_peers = sum(len(th["peer_comments"]) for th in clean_threads)
 

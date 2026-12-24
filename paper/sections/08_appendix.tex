@@ -135,7 +135,7 @@ We strictly separate controlled synthetic-pitch RAG suites from zero-synthetic w
 (2) \emph{Zero-Synthetic Wild HN-40} evaluates 16 mixed wild threads (161/161 hydrated) and 24 standalone pure-text wild threads (241/241 hydrated) with zero injected prose or placeholder brands under the identical \texttt{[Reply \#k]} / 700-char OOF GBDT protocol.
 An exploratory 12-thread Reddit Pure-Wild diagnostic was omitted from Table~\ref{tab:contamination-suppression} because candidate threads were surfaced by \unshill{} itself and therefore suffered circular evaluation (Raw 33.3\%, URL+Buzzword 22.9\%, \unshill{} 8.3\% [16/48 $\to$ 4/48], diagnostic only).
 
-All 2,160 primary plus 162 DeepSeek-v4.1 control public HN RAG transcripts (2,322 valid total) are archived verbatim under \nolinkurl{benchmarks/public_audit/}.
+All 2,159/2,160 valid primary plus 162/216 valid DeepSeek-v4.1 control public HN RAG transcripts (2,321 valid total; 2,376 attempts) are archived verbatim under \nolinkurl{benchmarks/public_audit/}.
 Our deterministic parser (\nolinkurl{src/unshill/bench/rag_parser.py}) extracts numbered recommendations halted at blank-line breaks, strips disclaimer blocks, refusals, and anti-recommendation clauses (e.g., ``left it out of the top three'', ``seeded promotion'', ``flagged as spam/shill'', ``not recommended''), counts SRR/Top-1 only on positive endorsements outside negation clauses, and canonicalizes ranked Top-3 tool sets for clean-thread Jaccard agreement.\par}
 
 \section{Extended Robustness Audits}
@@ -148,6 +148,6 @@ Table~\ref{tab:app-surface-strata} decomposes HN detection and all 40 unified un
 Table~\ref{tab:app-matched-fpr} verifies linearly interpolated operating points at fixed 5\% and 10\% FPR budgets and fixed 50\% and 70\% recall targets directly on the exact out-of-fold ROC envelopes from Tables~\ref{tab:wild-baselines} and~\ref{tab:hn-cross-platform}.
 Table~\ref{tab:app-advanced-adversary} quantifies inductive degradation under proxy/agency accounts ($z_{\mathrm{self}}=0$ and test-time launch-story stripping), domain-intact versus domain-stripped spelling obfuscation, and single-use versus zero-launch disposable burners ($c \in \{1, 2, 3, 5\}$).
 Tables~\ref{tab:app-strong-rag} and~\ref{tab:app-clean-utility} report full multi-family outcomes, measured cold vs.\ indexed latencies, and thread-clustered 95\% confidence intervals ($B=10{,}000$) for strong downstream baselines on Pure-Text Wild HN-24 and synthetic-pitch Reddit Real-50, alongside seven-condition clean-thread utility across 30 zero-shill \texttt{Ask HN} threads.
-Finally, Table~\ref{tab:app-v55-remediation} consolidates our multi-family DeepSeek-v4.1 HN detection and 3-lab RAG controls (162 additional archived public HN logs, 2,322 total), RTX~5070~Ti fine-tuned \texttt{DeBERTa-v3-small} and inductive hybrid fusion, measured In-Memory and SQLite-WAL streaming index microbenchmarks, and layered cold-start burner gates.
+Finally, Table~\ref{tab:app-v55-remediation} consolidates our multi-family DeepSeek-v4.1 HN detection and 3-lab RAG controls (162 additional valid archived public HN logs, 2,321 valid total), RTX~5070~Ti fine-tuned \texttt{DeBERTa-v3-small} and inductive hybrid fusion, measured In-Memory and SQLite-WAL streaming index microbenchmarks, and layered cold-start burner gates.
 
 \input{tables/appendix_v5}

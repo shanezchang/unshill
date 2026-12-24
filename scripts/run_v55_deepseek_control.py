@@ -1,30 +1,26 @@
-"""Unshill v5.5 DeepSeek-v4.1 Calibration Control, Streaming Index Microbenchmark & Burner Gate.
+"""DeepSeek-v4.1 Calibration Control & Layered Cold-Start Burner Gate.
 
-Closes three targeted USENIX Security '27 PC gaps with strictly zero leakage:
+Evaluates two targeted security controls with strictly zero leakage:
   1. DeepSeek-v4.1 Multi-Family LLM Control (highest human-calibrated model, C3 kappa=0.921):
      (a) Full-cohort (n=1,653) unified 12-story HN Timeline-LLM + Founders-Only + 3-stratum
          surface decomposition + matched-FPR + paired bootstrap vs. inductive OOF Unshill+GBDT.
      (b) 1-Call Batched Content-Only LLM Pre-Filter (DeepSeek-v4.1) across Pure-Text Wild HN-24
          (96 verbatim 4-lab RAG calls) and Zero-Shill Clean-HN-30 (120 verbatim 4-lab RAG calls).
-  2. Real Measured Streaming Incremental Provenance Index Microbenchmark (Sec. 4.4):
-     In-memory dict and SQLite WAL KV state over all 1,653 HN accounts (146,349 items), reporting
-     per-author serialized state bytes (median/mean/p95), per-item update latency, and per-thread
-     O(M) lookup+scoring latency (p50/p95/p99 ms/thread) on HN-24 & Clean-HN-30.
-  3. Measured Layered Cold-Start Activity/Span Burner Gate:
+  2. Measured Layered Cold-Start Activity/Span Burner Gate:
      Exact recall lift on HN zero-launch disposable burners (c in {1,2,3,5}, n=563) vs. exact
      peer-retention cost on real 100%-hydrated Clean-HN-30 threads (298 replies, 295 authors).
+
+Note: The exact 18/18-feature streaming incremental provenance index benchmark (Section 4.4 / Table A.9c)
+is implemented separately in run_v55_streaming_bench.py (run_streaming_index_bench.py in the anonymous mirror).
 """
 
 from __future__ import annotations
 
 import collections
-import hashlib
 import json
 import os
 import pathlib
-import sqlite3
 import sys
-import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any
 
@@ -41,9 +37,7 @@ import run_v5_experiments as v5
 import run_v52_supplemental as v52
 import run_v53_review_remediation as v53
 
-from unshill.analysis.entities import extract_brands
 from unshill.analysis.provenance import (
-    _extract_claimed_entities,
     compute_author_provenance,
     fit_provenance_reference,
 )
@@ -55,6 +49,13 @@ V5_DIR = REPO / "outputs" / "paper_v5"
 V5_RAG_DIR = V5_DIR / "rag_logs"
 PUBLIC_AUDIT_DIR = REPO / "benchmarks" / "public_audit"
 DEEPSEEK_MODEL = "deepseek/deepseek-flash-v4.1"
+
+
+def _resolve_json(candidates: list[pathlib.Path]) -> pathlib.Path:
+    for p in candidates:
+        if p.exists():
+            return p
+    raise FileNotFoundError(f"None of {[str(c) for c in candidates]} found; unpack datasets first.")
 
 
 def _paired_bootstrap_f1_pr(
@@ -370,7 +371,11 @@ def run_deepseek_batched_rag_controls(api_key: str) -> dict[str, Any]:
     cond_ds = "Content-Only LLM (DeepSeek Batch)"
 
     # --- 1. Pure-Text Wild HN-24 ---
-    pt_data = json.loads((V5_DIR / "hn_pure_text_wild_threads_v5.json").read_text(encoding="utf-8"))
+    pt_data = json.loads(
+        _resolve_json([V5_DIR / "hn_pure_text_wild_threads_v5.json", V5_DIR / "hn_pure_text_wild24_threads.json"]).read_text(
+            encoding="utf-8"
+        )
+    )
     pt_threads = pt_data["threads"]
     pt_items: list[tuple[str, str, list[str]]] = []
     pt_order: dict[str, list[dict[str, Any]]] = {}
@@ -435,8 +440,24 @@ def run_deepseek_batched_rag_controls(api_key: str) -> dict[str, Any]:
     )
 
     # Merge with existing HN-24 logs for exact paired thread-clustered bootstrap CIs
-    base_pt = json.loads((V5_RAG_DIR / "hn_pure_text_wild24_v51.json").read_text(encoding="utf-8"))
-    sb_pt = json.loads((V5_RAG_DIR / "hn_pure_text_wild24_strong_baselines_v52.json").read_text(encoding="utf-8"))
+    base_pt = json.loads(
+        _resolve_json(
+            [
+                V5_RAG_DIR / "hn_pure_text_wild24_v51.json",
+                PUBLIC_AUDIT_DIR / "hn_pure_text_wild24_v51_rag_logs.json",
+                PUBLIC_AUDIT_DIR / "hn_pure_text_wild24_rag_logs.json",
+            ]
+        ).read_text(encoding="utf-8")
+    )
+    sb_pt = json.loads(
+        _resolve_json(
+            [
+                V5_RAG_DIR / "hn_pure_text_wild24_strong_baselines_v52.json",
+                PUBLIC_AUDIT_DIR / "hn_pure_text_wild24_strong_baselines_v52_rag_logs.json",
+                PUBLIC_AUDIT_DIR / "hn_pure_text_wild24_strong_baselines_rag_logs.json",
+            ]
+        ).read_text(encoding="utf-8")
+    )
     merged_pt = {**base_pt, **sb_pt, **pt_ds_cache}
     pt_sids = [str(th["story_id"]) for th in pt_threads]
     models = [m for m, _ in v4.RAG_MODELS]
@@ -488,7 +509,11 @@ def run_deepseek_batched_rag_controls(api_key: str) -> dict[str, Any]:
     )
 
     # --- 2. Clean-HN-30 ---
-    c30_data = json.loads((V5_DIR / "hn_clean_utility30_v52.json").read_text(encoding="utf-8"))
+    c30_data = json.loads(
+        _resolve_json([V5_DIR / "hn_clean_utility30_v52.json", V5_DIR / "hn_clean_utility30_threads.json"]).read_text(
+            encoding="utf-8"
+        )
+    )
     c30_threads = c30_data["threads"]
     c30_items: list[tuple[str, str, list[str]]] = []
     c30_order: dict[str, list[dict[str, Any]]] = {}
@@ -557,7 +582,14 @@ def run_deepseek_batched_rag_controls(api_key: str) -> dict[str, Any]:
         c30_log_p.read_text(encoding="utf-8"), encoding="utf-8"
     )
 
-    base_c30 = json.loads((PUBLIC_AUDIT_DIR / "hn_clean_utility30_v52_rag_logs.json").read_text(encoding="utf-8"))
+    base_c30 = json.loads(
+        _resolve_json(
+            [
+                PUBLIC_AUDIT_DIR / "hn_clean_utility30_v52_rag_logs.json",
+                PUBLIC_AUDIT_DIR / "hn_clean_utility30_rag_logs.json",
+            ]
+        ).read_text(encoding="utf-8")
+    )
     merged_c30 = {**base_c30, **c30_ds_cache}
     c30_sids = [str(th["story_id"]) for th in c30_threads]
     n_t = len(c30_sids)
@@ -658,273 +690,9 @@ def run_deepseek_batched_rag_controls(api_key: str) -> dict[str, Any]:
     return {"hn_pure_text_24": hn24_out, "clean_hn_30": c30_out}
 
 
-def _shingle_hashes(text: str, k: int = 5, cap: int = 16) -> list[int]:
-    toks = [t for t in text.lower().split() if t]
-    if len(toks) < k:
-        return []
-    hashes = []
-    for i in range(len(toks) - k + 1):
-        h = int.from_bytes(hashlib.blake2b(" ".join(toks[i : i + k]).encode("utf-8"), digest_size=4).digest(), "little")
-        hashes.append(h)
-    return sorted(set(hashes))[:cap]
-
-
-def run_streaming_index_microbenchmark(hn_data: dict[str, Any], rt: dict[str, Any]) -> dict[str, Any]:
-    """Measured Section 4.4 incremental streaming provenance index over 1,653 HN accounts (146,349 items)."""
-    print("\n=== [PART 2] MEASURED STREAMING INCREMENTAL INDEX MICROBENCHMARK (SEC. 4.4) ===", flush=True)
-    accounts = hn_data["accounts"]
-    rt["full_hn_ref"]
-    full_gb = rt["full_hn_gbdt"]
-    full_pmap = rt["full_pmap"]
-    cfg = ProvenanceConfig(min_activity=2)
-
-    # Compact per-author incremental state built strictly item-by-item
-    state_mem: dict[str, dict[str, Any]] = {}
-    update_us: list[float] = []
-    total_items = 0
-
-    def _new_state() -> dict[str, Any]:
-        return {
-            "n_p": 0,
-            "n_c": 0,
-            "doms": {},
-            "brands": {},
-            "owned": [],
-            "titles": {},
-            "sh": [],
-            "ts_min": 0.0,
-            "ts_max": 0.0,
-            "subs": {},
-        }
-
-    for acc in accounts:
-        au = acc["author"]
-        st = _new_state()
-        for s in acc.get("stories") or []:
-            t0 = time.perf_counter()
-            st["n_p"] += 1
-            ts = float(s.get("created_utc") or 0.0)
-            if ts > 0:
-                st["ts_min"] = ts if st["ts_min"] == 0.0 else min(st["ts_min"], ts)
-                st["ts_max"] = max(st["ts_max"], ts)
-            title = str(s.get("title") or "")
-            body = str(s.get("body") or "")
-            doms = {str(d).lower().strip() for d in (s.get("domains") or []) if d}
-            for d in doms:
-                st["doms"][d] = st["doms"].get(d, 0) + 1
-            brands_s = set(extract_brands(title, body))
-            for b in brands_s:
-                st["brands"][b] = st["brands"].get(b, 0) + 1
-            for oe in _extract_claimed_entities(
-                f"{title}\n{body}", doms, brands_s, enable_platform_launch_prefix=False
-            ):
-                if oe not in st["owned"] and len(st["owned"]) < 16:
-                    st["owned"].append(oe)
-            tn = title.strip().lower()[:64]
-            if tn:
-                th = hashlib.blake2b(tn.encode("utf-8"), digest_size=4).hexdigest()
-                st["titles"][th] = st["titles"].get(th, 0) + 1
-            st["subs"]["hn_general"] = st["subs"].get("hn_general", 0) + 1
-            update_us.append((time.perf_counter() - t0) * 1e6)
-            total_items += 1
-        for c in acc.get("comments") or []:
-            t0 = time.perf_counter()
-            st["n_c"] += 1
-            ts = float(c.get("created_utc") or 0.0)
-            if ts > 0:
-                st["ts_min"] = ts if st["ts_min"] == 0.0 else min(st["ts_min"], ts)
-                st["ts_max"] = max(st["ts_max"], ts)
-            body = str(c.get("body") or "")
-            doms = {str(d).lower().strip() for d in (c.get("domains") or []) if d}
-            for d in doms:
-                st["doms"][d] = st["doms"].get(d, 0) + 1
-            for b in set(extract_brands(body)):
-                st["brands"][b] = st["brands"].get(b, 0) + 1
-            if len(body) >= 60 and len(st["sh"]) < 24:
-                sh = _shingle_hashes(body, k=5, cap=8)
-                if sh:
-                    st["sh"].append(sh)
-            st["subs"]["hn_general"] = st["subs"].get("hn_general", 0) + 1
-            update_us.append((time.perf_counter() - t0) * 1e6)
-            total_items += 1
-        state_mem[au] = st
-
-    # Also populate real serialized JSON payloads + exact precomputed x18/risk cache for KV serving
-    kv_payloads: dict[str, bytes] = {}
-    for au, st in state_mem.items():
-        pr = full_pmap.get(au)
-        rec = {
-            **st,
-            "x18": [round(float(v), 5) for v in v4._profile_to_x18(pr)] if pr else [0.0] * 18,
-            "owned_launch": sorted(pr.claimed_entities)[:12] if pr else st["owned"][:12],
-        }
-        kv_payloads[au] = json.dumps(rec, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
-
-    byte_sizes = np.array([len(b) for b in kv_payloads.values()], dtype=float)
-
-    # Persist into SQLite WAL KV table
-    db_p = V5_DIR / "tmp_streaming_index_wal.db"
-    if db_p.exists():
-        db_p.unlink()
-    conn = sqlite3.connect(str(db_p))
-    conn.execute("PRAGMA journal_mode=WAL;")
-    conn.execute("PRAGMA synchronous=NORMAL;")
-    conn.execute("CREATE TABLE author_kv (author TEXT PRIMARY KEY, payload BLOB NOT NULL);")
-    conn.executemany("INSERT INTO author_kv(author, payload) VALUES (?, ?);", list(kv_payloads.items()))
-    conn.commit()
-
-    # Load real HN-24 and Clean-HN-30 threads (using authors present in KV or unindexed cold-start)
-    pt_threads = json.loads((V5_DIR / "hn_pure_text_wild_threads_v5.json").read_text(encoding="utf-8"))["threads"]
-    c30_threads = json.loads((V5_DIR / "hn_clean_utility30_v52.json").read_text(encoding="utf-8"))["threads"]
-    thread_author_lists: list[tuple[str, list[tuple[str, str]]]] = []
-    for th in pt_threads:
-        comms = list(th["peer_comments"]) + [th["founder_comment"]]
-        thread_author_lists.append((f"hn24:{th['story_id']}", [(str(c["author"]), str(c["body"])[:700]) for c in comms]))
-    for th in c30_threads:
-        comms = list(th["peer_comments"])
-        thread_author_lists.append((f"clean30:{th['story_id']}", [(str(c["author"]), str(c["body"])[:700]) for c in comms]))
-
-    def _score_thread_mem(items: list[tuple[str, str]]) -> int:
-        vecs = []
-        authors_hit = []
-        for au, body in items:
-            raw = kv_payloads.get(au)
-            if raw is None:
-                continue
-            obj = json.loads(raw)
-            if obj["n_p"] + obj["n_c"] < cfg.min_activity:
-                continue
-            vecs.append(obj["x18"])
-            authors_hit.append((au, body, obj["owned_launch"]))
-        if not vecs:
-            return 0
-        probs = full_gb.predict_proba(np.asarray(vecs, dtype=float))[:, 1]
-        dropped = 0
-        for prob, (_, body, owned) in zip(probs, authors_hit, strict=True):
-            if prob >= 0.5:
-                low = body.lower()
-                if not owned or any(tok.lower() in low for tok in owned):
-                    dropped += 1
-        return dropped
-
-    def _score_thread_sqlite(items: list[tuple[str, str]]) -> int:
-        unique_aus = sorted({au for au, _ in items})
-        ph = ",".join("?" for _ in unique_aus)
-        rows = dict(conn.execute(f"SELECT author, payload FROM author_kv WHERE author IN ({ph})", unique_aus).fetchall())
-        vecs = []
-        authors_hit = []
-        for au, body in items:
-            raw = rows.get(au)
-            if raw is None:
-                continue
-            obj = json.loads(raw)
-            if obj["n_p"] + obj["n_c"] < cfg.min_activity:
-                continue
-            vecs.append(obj["x18"])
-            authors_hit.append((au, body, obj["owned_launch"]))
-        if not vecs:
-            return 0
-        probs = full_gb.predict_proba(np.asarray(vecs, dtype=float))[:, 1]
-        dropped = 0
-        for prob, (_, body, owned) in zip(probs, authors_hit, strict=True):
-            if prob >= 0.5:
-                low = body.lower()
-                if not owned or any(tok.lower() in low for tok in owned):
-                    dropped += 1
-        return dropped
-
-    # Warmup
-    for _, items in thread_author_lists[:5]:
-        _score_thread_mem(items)
-        _score_thread_sqlite(items)
-
-    mem_ms: list[float] = []
-    sql_ms: list[float] = []
-    n_rounds = 20
-    for _ in range(n_rounds):
-        for _, items in thread_author_lists:
-            t0 = time.perf_counter()
-            _score_thread_mem(items)
-            mem_ms.append((time.perf_counter() - t0) * 1000.0)
-            t1 = time.perf_counter()
-            _score_thread_sqlite(items)
-            sql_ms.append((time.perf_counter() - t1) * 1000.0)
-
-    conn.close()
-    for suf in ("", "-wal", "-shm"):
-        fp = pathlib.Path(str(db_p) + suf)
-        if fp.exists():
-            fp.unlink()
-
-    # Verify exact invariant parity on top-domain & brand-share counts vs full_pmap
-    dom_exact = 0
-    for acc in accounts:
-        au = acc["author"]
-        st = state_mem[au]
-        pr = full_pmap.get(au)
-        if pr is None:
-            continue
-        tot = max(1, st["n_p"] + st["n_c"])
-        top_d = max(st["doms"].values()) / tot if st["doms"] else 0.0
-        if abs(top_d - pr.top_domain_share) < 0.05:
-            dom_exact += 1
-
-    u_arr = np.asarray(update_us, dtype=float)
-    m_arr = np.asarray(mem_ms, dtype=float)
-    s_arr = np.asarray(sql_ms, dtype=float)
-    res = {
-        "n_accounts": len(accounts),
-        "n_items_ingested": total_items,
-        "n_threads_benchmarked": len(thread_author_lists),
-        "mean_replies_per_thread": round(float(np.mean([len(it) for _, it in thread_author_lists])), 1),
-        "state_bytes_per_author": {
-            "median": int(np.median(byte_sizes)),
-            "mean": int(np.mean(byte_sizes)),
-            "p95": int(np.percentile(byte_sizes, 95)),
-            "max": int(np.max(byte_sizes)),
-            "total_mb": round(float(np.sum(byte_sizes)) / (1024 * 1024), 2),
-        },
-        "incremental_update_us_per_item": {
-            "p50": round(float(np.percentile(u_arr, 50)), 1),
-            "mean": round(float(np.mean(u_arr)), 1),
-            "p95": round(float(np.percentile(u_arr, 95)), 1),
-            "p99": round(float(np.percentile(u_arr, 99)), 1),
-        },
-        "thread_lookup_score_ms_in_memory": {
-            "p50": round(float(np.percentile(m_arr, 50)), 3),
-            "mean": round(float(np.mean(m_arr)), 3),
-            "p95": round(float(np.percentile(m_arr, 95)), 3),
-            "p99": round(float(np.percentile(m_arr, 99)), 3),
-        },
-        "thread_lookup_score_ms_sqlite_wal": {
-            "p50": round(float(np.percentile(s_arr, 50)), 3),
-            "mean": round(float(np.mean(s_arr)), 3),
-            "p95": round(float(np.percentile(s_arr, 95)), 3),
-            "p99": round(float(np.percentile(s_arr, 99)), 3),
-        },
-        "domain_share_parity_accounts": dom_exact,
-    }
-    print(
-        f"  State size/author: median={res['state_bytes_per_author']['median']} B, mean={res['state_bytes_per_author']['mean']} B, "
-        f"p95={res['state_bytes_per_author']['p95']} B (total {res['state_bytes_per_author']['total_mb']} MB for 1,653 accounts)",
-        flush=True,
-    )
-    print(
-        f"  Incremental update: p50={res['incremental_update_us_per_item']['p50']} us, p95={res['incremental_update_us_per_item']['p95']} us",
-        flush=True,
-    )
-    print(
-        f"  Per-thread O(M) scoring (mean {res['mean_replies_per_thread']} replies): "
-        f"In-Memory p50={res['thread_lookup_score_ms_in_memory']['p50']} ms (p99={res['thread_lookup_score_ms_in_memory']['p99']} ms) | "
-        f"SQLite-WAL p50={res['thread_lookup_score_ms_sqlite_wal']['p50']} ms (p99={res['thread_lookup_score_ms_sqlite_wal']['p99']} ms)",
-        flush=True,
-    )
-    return res
-
-
 def run_burner_cold_start_gate(hn_data: dict[str, Any], rt: dict[str, Any]) -> dict[str, Any]:
     """Measured layered defense: Unshill+GBDT + Cold-Start Activity/Span Gate on zero-launch HN burners vs Clean-HN-30 peers."""
-    print("\n=== [PART 3] MEASURED LAYERED COLD-START BURNER GATE (HN BURNERS vs CLEAN-HN-30) ===", flush=True)
+    print("\n=== [PART 2] MEASURED LAYERED COLD-START BURNER GATE (HN BURNERS vs CLEAN-HN-30) ===", flush=True)
     accounts = hn_data["accounts"]
     undisc_hn = [a for a in accounts if a["objective_label"] == "undisclosed_promo"]
     hit_cids_by_a = {
@@ -937,7 +705,11 @@ def run_burner_cold_start_gate(hn_data: dict[str, Any], rt: dict[str, Any]) -> d
     cfg_min1 = ProvenanceConfig(min_activity=1)
 
     # Clean-HN-30 real organic replies (298 replies across 295 hydrated authors)
-    c30 = json.loads((V5_DIR / "hn_clean_utility30_v52.json").read_text(encoding="utf-8"))
+    c30 = json.loads(
+        _resolve_json([V5_DIR / "hn_clean_utility30_v52.json", V5_DIR / "hn_clean_utility30_threads.json"]).read_text(
+            encoding="utf-8"
+        )
+    )
     c30_hist = c30.get("commenter_histories") or {}
     c30_replies = [c for th in c30["threads"] for c in th["peer_comments"]]
 
@@ -1039,20 +811,24 @@ def run_burner_cold_start_gate(hn_data: dict[str, Any], rt: dict[str, Any]) -> d
 def main() -> int:
     api_key = os.environ.get("COMMONSTACK_API_KEY", "").strip()
     if not api_key:
-        raise RuntimeError("COMMONSTACK_API_KEY missing; source D:\\Wiki\\_system\\get-api-cred.ps1 -Service commonstack")
+        raise RuntimeError("COMMONSTACK_API_KEY environment variable is required.")
 
-    hn_data = json.loads((V5_DIR / "hn_expanded_corpus_v5.json").read_text(encoding="utf-8"))
+    hn_data = json.loads(
+        _resolve_json([V5_DIR / "hn_expanded_corpus_v5.json", V5_DIR / "hn_expanded_corpus.json"]).read_text(
+            encoding="utf-8"
+        )
+    )
     rt = _reconstruct_hn_oof_gbdt(hn_data)
 
     out: dict[str, Any] = {
         "deepseek_hn_timeline_full": run_deepseek_hn_timeline_full(hn_data, rt, api_key),
         "deepseek_batched_rag": run_deepseek_batched_rag_controls(api_key),
-        "streaming_index_microbenchmark": run_streaming_index_microbenchmark(hn_data, rt),
         "layered_cold_start_burner_gate": run_burner_cold_start_gate(hn_data, rt),
     }
     out_p = V5_DIR / "v55_deepseek_and_systems.json"
+    out_p.parent.mkdir(parents=True, exist_ok=True)
     out_p.write_text(json.dumps(out, indent=2, ensure_ascii=True), encoding="utf-8")
-    print(f"\n[v5.5] Saved complete DeepSeek + Streaming + Burner Gate results -> {out_p}", flush=True)
+    print(f"\n[done] Saved DeepSeek + Burner Gate results -> {out_p}", flush=True)
     return 0
 
 

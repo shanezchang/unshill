@@ -128,11 +128,11 @@ Allowlisted URL + Buzzword & 46.9 & 18.8 & 80.2 & 90.6 & -- & -- & -- & -- & 0 /
 Defensive System Prompt & 35.4 & 8.3 & \textbf{85.4} & 100.0 & 41.5 & 27.0 & 62.5 & 100.0 & 0 / 0\,ms \\
 Content-Only LLM (Per-Reply) & 13.5 & \textbf{5.2} & 81.2 & 91.5 & \textbf{0.0} & \textbf{0.0} & 58.5 & 78.2 & 10.0--10.8 / 4.2--4.7\,s par \\
 Content-Only LLM (1-Call Batch) & 12.5 & \textbf{5.2} & 79.2 & 91.5 & \textbf{0.0} & \textbf{0.0} & 64.5 & 90.2 & 1.0 / 2.9--3.2\,s \\
-\unshill{} (Account-Level) & 12.5 & 8.3 & 82.3 & 89.7 & 6.0 & 2.0 & \textbf{68.5} & 100.0$^*$ & 0 / 0.94--0.97\,ms idx (R50 31\,ms; HN 222\,ms) \\
-\unshill{} (Comment-Scoped) & \textbf{8.3} & \textbf{5.2} & 81.2 & \textbf{97.4} & -- & -- & -- & -- & 0 / 0.94--0.97\,ms idx (HN 222\,ms cold) \\
+\unshill{} (Account-Level) & 12.5 & 8.3 & 82.3 & 89.7 & 6.0 & 2.0 & \textbf{68.5} & 100.0$^*$ & 0 / 0.95--0.98\,ms idx (R50 31\,ms; HN 222\,ms) \\
+\unshill{} (Comment-Scoped) & \textbf{8.3} & \textbf{5.2} & 81.2 & \textbf{97.4} & -- & -- & -- & -- & 0 / 0.95--0.98\,ms idx (HN 222\,ms cold) \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Strong downstream RAG baselines on Pure-Text Wild HN-24 and synthetic-pitch Reddit Real-50.} Best active defense bolded per column (Peer\% bolded among active HN filters; unified with Table~\ref{tab:main-strong-clean}). Cold latency reports measured per-thread uncached extraction (R50 vs.\ HN-24); indexed serving (18/18-parity materialized $\mathbf{x}_{18}$) runs in 0.94--0.97\,ms p50/thread (Table~\ref{tab:app-v55-remediation}). $^*$Reddit-50 organic peers were unhydrated ($n_u=1<2$), so 100.0\% \unshill{} retention holds by construction.}
+\caption{\textbf{Strong downstream RAG baselines on Pure-Text Wild HN-24 and synthetic-pitch Reddit Real-50.} Best active defense bolded per column (Peer\% bolded among active HN filters; unified with Table~\ref{tab:main-strong-clean}). Cold latency reports measured per-thread uncached extraction (R50 vs.\ HN-24); indexed serving (18/18-parity materialized $\mathbf{x}_{18}$) runs in 0.95--0.98\,ms p50/thread (Table~\ref{tab:app-v55-remediation}). $^*$Reddit-50 organic peers were unhydrated ($n_u=1<2$), so 100.0\% \unshill{} retention holds by construction.}
 \label{tab:app-strong-rag}
 \end{table*}
 
@@ -185,7 +185,7 @@ Timeline-LLM (DeepSeek-v4.1, 1648/1653) & 77.5 & 52.0 & 62.3 & 0.686 & 7.8 & 45.
 \midrule
 Content LLM (GPT-5.4m Batch) & 3.0--3.2\,s & 18/24 & 12.5 & 77.8 & 77.5 & 62.2 & 56.5 \\
 Content LLM (DeepSeek-v4.1 Batch) & 7.4--11.7\,s & 18/24 & \textbf{8.3} & \textbf{80.6} & 93.0 & 87.8 & 77.1 \\
-\unshill{} (Comment-Scoped, 0 API) & \textbf{0.94--0.97\,ms idx} & 18/24 & \textbf{8.3} & \textbf{80.6} & \textbf{98.3} & \textbf{91.1} & \textbf{79.0} \\
+\unshill{} (Comment-Scoped, 0 API) & \textbf{0.95--0.98\,ms idx} & 18/24 & \textbf{8.3} & \textbf{80.6} & \textbf{98.3} & \textbf{91.1} & \textbf{79.0} \\
 \bottomrule
 \end{tabular}
 \vspace{3pt}
@@ -195,12 +195,12 @@ Content LLM (DeepSeek-v4.1 Batch) & 7.4--11.7\,s & 18/24 & \textbf{8.3} & \textb
 \toprule
 \textbf{(c) Layered Cold-Start Burner Gate ($n=563$)} & \textbf{$c=1$} & \textbf{$c=2$} & \textbf{$c=3$} & \textbf{$c=5$} & \textbf{Clean Ret.} & \textbf{Streaming KV Index (2,115 HN, 193k items)} & \textbf{Measured} \\
 \midrule
-\unshill{} Only (No Cold Gate) & 0.2 & 14.4 & 17.2 & 14.4 & \textbf{98.3\%} & Serving KV / write state (med.) & 155\,B (0.37\,MB) / 64.9\,KB \\
-+ Cold Gate ($n_u < 3$ or span $< 7$\,d) & \textbf{100.0} & \textbf{100.0} & 36.9 & 26.8 & 93.6\% & Append / full $\mathbf{x}_{18}$ / WAL write & 83.2\,$\mu$s / 9.37\,ms / 6.74\,ms \\
-+ Cold Gate ($n_u < 5$ or span $< 7$\,d) & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & 28.6 & 93.3\% & In-Memory $O(M)$ read p50 / p99 & \textbf{0.94} / 3.25\,ms \\
-+ Cold Gate ($n_u < 5$ or span $< 30$\,d) & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & \textbf{37.3} & 90.3\% & SQLite-WAL $O(M)$ read p50 / p99 & \textbf{0.97} / 2.18\,ms \\
+\unshill{} Only (No Cold Gate) & 0.2 & 14.4 & 17.2 & 14.4 & \textbf{98.3\%} & Serving KV / write state (med.) & 155\,B (0.39\,MB) / 64.9\,KB \\
++ Cold Gate ($n_u < 3$ or span $< 7$\,d) & \textbf{100.0} & \textbf{100.0} & 36.9 & 26.8 & 93.6\% & Append / full $\mathbf{x}_{18}$ / WAL write & 81.1\,$\mu$s / 9.24\,ms / 10.78\,ms \\
++ Cold Gate ($n_u < 5$ or span $< 7$\,d) & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & 28.6 & 93.3\% & In-Memory $O(M)$ read p50 / p99 & \textbf{0.95} / 3.27\,ms \\
++ Cold Gate ($n_u < 5$ or span $< 30$\,d) & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & \textbf{37.3} & 90.3\% & SQLite-WAL $O(M)$ read p50 / p99 & \textbf{0.98} / 2.38\,ms \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Multi-family DeepSeek-v4.1 calibration control, RTX~5070~Ti fine-tuned \texttt{DeBERTa-v3-small} and OOF logit stacking fusion, 18/18-parity streaming index, and layered burner gate.} (a) Against top human-calibrated DeepSeek-v4.1 (\texttt{max\_tokens=2048}; 5 timeouts scored negative on $n=1{,}653$, 62.5\% F1 on 1,648 valid), \unshill{}+GBDT leads $+8.1$ F1 ($p=0.0004$) and $+0.086$ PR ($p<0.0001$) at 307$\times$ lower latency; GBDT also beats comment-only \texttt{DeBERTa} ($+4.6$ F1, $p=0.0128$) and Reddit \texttt{DeBERTa} (Table~\ref{tab:wild-baselines}), while 5-fold OOF 2-feature logit stacking (\unshill{}+\texttt{DeBERTa}) beats both ($p_{\mathrm{PR}}\le 0.008$, $p_{\mathrm{F1}}\le 0.048$) and lifts 33 domain-free pure-text founders (PT-33) from 42.4\% to 72.7\%--75.8\% ($^*$Timeline \texttt{DeBERTa} ingests \texttt{Show HN:} prefixes verbatim; Founders-Only FPR 56.8\%). $^\dagger$(b) Exact 3-lab intersection (GPT-4.1, DeepSeek-v4.1, Qwen-3.8; Claude returned HTTP~500 during replay) under identical entity-canonicalized parsing: DeepSeek Batch ties comment-scoped \unshill{} on HN-24 SRR (8.3\%) and Clean-HN-30 consensus (Top-1 $p=0.4904$, Top-3 $p=0.6158$), while \unshill{} preserves $+5.3$ pts more clean peers (98.3\% vs.\ 93.0\%) at \$0 API cost and $>7{,}600\times$ lower latency. (c) Cold-start activity/span gating eliminates $c=1$--$3$ zero-launch burners (100\% recall by rule) at 93.3\% Clean-HN-30 retention (dropping to 28.6\% at aged $c=5$); full 18/18-dimension write-time materialized serving (2106/2106 exact parity, max $|\Delta|=0.0$; 556/556 KV hits across 54 threads) serves in 0.94--0.97\,ms p50/thread.}
+\caption{\textbf{Multi-family DeepSeek-v4.1 calibration control, RTX~5070~Ti fine-tuned \texttt{DeBERTa-v3-small} and OOF logit stacking fusion, 18/18-parity streaming index, and layered burner gate.} (a) Against top human-calibrated DeepSeek-v4.1 (\texttt{max\_tokens=2048}; 5 timeouts scored negative on $n=1{,}653$, 62.5\% F1 on 1,648 valid), \unshill{}+GBDT leads $+8.1$ F1 ($p=0.0004$) and $+0.086$ PR ($p<0.0001$) at 307$\times$ lower latency; GBDT also beats comment-only \texttt{DeBERTa} ($+4.6$ F1, $p=0.0128$) and Reddit \texttt{DeBERTa} (Table~\ref{tab:wild-baselines}), while 5-fold OOF 2-feature logit stacking (\unshill{}+\texttt{DeBERTa}) beats both ($p_{\mathrm{PR}}\le 0.008$, $p_{\mathrm{F1}}\le 0.048$) and lifts 33 domain-free pure-text founders (PT-33) from 42.4\% to 72.7\%--75.8\% ($^*$Timeline \texttt{DeBERTa} ingests \texttt{Show HN:} prefixes verbatim; Founders-Only FPR 56.8\%). $^\dagger$(b) Exact 3-lab intersection (GPT-4.1, DeepSeek-v4.1, Qwen-3.8; Claude returned HTTP~500 during replay) under identical entity-canonicalized parsing: DeepSeek Batch ties comment-scoped \unshill{} on HN-24 SRR (8.3\%) and Clean-HN-30 consensus (Top-1 $p=0.4904$, Top-3 $p=0.6158$), while \unshill{} preserves $+5.3$ pts more clean peers (98.3\% vs.\ 93.0\%) at \$0 API cost and $>7{,}600\times$ lower latency. (c) Cold-start activity/span gating eliminates $c=1$--$3$ zero-launch burners (100\% recall by rule) at 93.3\% Clean-HN-30 retention (dropping to 28.6\% at aged $c=5$); full 18/18-dimension write-time materialized serving (2106/2106 exact parity, max $|\Delta|=0.0$; 556/556 KV hits across 54 threads) serves in 0.95--0.98\,ms p50/thread.}
 \label{tab:app-v55-remediation}
 \end{table*}
