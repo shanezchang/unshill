@@ -13,11 +13,12 @@ Reddit API restrictions and our voluntary collection halt also leave legacy Redd
 
 \paragraph{Lexical and Adversarial Limits.}
 Our entity lexicon targets English B2B SaaS, e-commerce, and developer communities; non-English forums require localized lexicons and priors.
-On the 33 \texttt{pure\_text\_only} Hacker News founders who never drop a domain anywhere, \unshill{}+GBDT recall drops to 42.4\% (LogReg 51.5\%, below Comment-Only LLM's 63.6\% and Timeline-LLM's 72.7\%), and stripping domains while applying regex-evading spelling obfuscation lowers Reddit GBDT recall to 14.9\%.
+On the 33 \texttt{pure\_text\_only} Hacker News founders who never drop a domain anywhere, standalone \unshill{}+GBDT recall drops to 42.4\% (LogReg 51.5\%, below LLM judges), though strictly inductive \unshill{}+\texttt{DeBERTa-v3-small} hybrid fusion lifts recall to 72.7\%--75.8\% (0.822 overall PR-AUC; Appendix Table~\ref{tab:app-v55-remediation}); stripping domains while applying regex-evading spelling obfuscation lowers standalone Reddit GBDT recall to 14.9\%.
 Per Proposition~\ref{prop:camouflage} and its Remark, even $k=1$ non-promotional post triggers step damping ($\lambda_u=0.45$) and caps single-invariant zero-shot scores above the quarantine cutoff ($\trust \ge 83$), while the fixed 75\%/25\% temporal split leaves an intermediate band ($1.86c < k < 3c - 3$) and requires single-community spillover above $3c$.
-Continuous interleaving ($k \ge 40$ with link and launch scrubbing), fresh zero-launch burners ($c=1$--$2$, 0.2\%--14.4\% GBDT recall), and commercial gray-market aged accounts or hired organic micro-gig shills bypass single-account bounds.
-Closing those gaps motivates multi-scale trailing windows, platform age and karma gates, coordinated graph signals, and lightweight distilled local reply classifiers such as DeBERTa~\citep{he2021deberta}.
+Continuous interleaving ($k \ge 40$ with link and launch scrubbing), aged burners ($c \ge 5$), and commercial gray-market aged accounts or hired organic micro-gig shills still bypass single-account bounds, even though our measured cold-start activity/span gate ($n_u < 5$ or span $< 7$\,d) raises fresh $c=1$--$3$ zero-launch burner recall from 0.2\%--17.2\% to 100.0\% at 93.3\% Clean-HN-30 retention.
+Closing the remaining multi-account and obfuscation gaps motivates multi-scale trailing windows and coordinated graph signals alongside hybrid provenance--transformer scoring.
 
+\phantomsection
 \section*{Ethics Statement and Data Governance}
 \label{sec:ethics}
 

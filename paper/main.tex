@@ -1,4 +1,4 @@
-% Unshill — Modular LaTeX Manuscript (v5.3 Preprint Release)
+% Unshill — Modular LaTeX Manuscript (v5.5 Preprint Release)
 % Compiles cleanly on Overleaf / TeX Live / Tectonic without external conference .sty files.
 % For official ACL/EMNLP submission, swap to \documentclass[11pt]{article} + \usepackage[review]{acl}.
 \documentclass[10pt,twocolumn]{article}
@@ -21,6 +21,14 @@
 \setlength{\dbltextfloatsep}{5.5pt plus 1.5pt minus 1.5pt}
 \setlength{\floatsep}{5pt plus 1.5pt minus 1.5pt}
 \setlength{\dblfloatsep}{4.5pt plus 1.5pt minus 1.5pt}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{10pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\setlength{\@dblfptop}{0pt}
+\setlength{\@dblfpsep}{12pt}
+\setlength{\@dblfpbot}{0pt plus 1fil}
+\makeatother
 \setlength{\abovecaptionskip}{3.5pt}
 \setlength{\belowcaptionskip}{0.5pt}
 \usepackage[small,compact]{titlesec}
@@ -28,7 +36,7 @@
 \usepackage{xcolor}
 \usepackage[round,authoryear]{natbib}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdfauthor={Shuai Zhang},pdftitle={Unshill: Defending Search-Augmented LLMs Against Link-less Astroturfing via Cross-Thread Behavioral Provenance (Preprint v5.3)}}
+\hypersetup{pdfauthor={Shuai Zhang},pdftitle={Unshill: Defending Search-Augmented LLMs Against Link-less Astroturfing via Cross-Thread Behavioral Provenance (Preprint v5.5)}}
 \raggedbottom
 
 \input{macros}
@@ -39,7 +47,7 @@
 \author{
   Shuai Zhang\\
   Independent Research \textperiodcentered{} ORCID: \href{https://orcid.org/0009-0009-2776-7483}{0009-0009-2776-7483}\\
-  \url{https://github.com/shanezchang/unshill} \textperiodcentered{} Preprint v5.3
+  \url{https://github.com/shanezchang/unshill} \textperiodcentered{} Preprint v5.5
 }
 
 \date{\vspace{-10pt}}

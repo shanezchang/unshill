@@ -2,8 +2,8 @@
   <defs>
     <style>
       .sans { font-family: Arial, 'Helvetica Neue', 'DejaVu Sans', sans-serif; }
-      .serif { font-family: Georgia, 'Times New Roman', serif; }
-      .math { font-family: Georgia, 'Times New Roman', serif; font-style: italic; }
+      .serif { font-family: Arial, 'Helvetica Neue', 'DejaVu Sans', sans-serif; }
+      .math { font-family: Arial, 'Helvetica Neue', 'DejaVu Sans', sans-serif; font-style: italic; }
       .mono { font-family: Consolas, 'Liberation Mono', monospace; }
       .hdr { font-size: 16.0px; font-weight: 700; }
       .sub { font-size: 14.5px; font-weight: 700; fill: #1E242B; }
@@ -90,14 +90,15 @@
     <line x1="376" y1="250" x2="632" y2="250" stroke="#2E7D6F" stroke-width="1"/>
     <text x="388" y="239" class="sans hdr" fill="#1C544A">(2b) Unshill Provenance</text>
 
-    <rect x="388" y="262" width="232" height="62" rx="4" fill="#FAF0F1" stroke="#B5525C" stroke-width="1"/>
-    <text x="398" y="285" class="sans tag" fill="#85323B">Founder: Flagged (high risk)</text>
-    <text x="398" y="309" class="sans body">Quarantined (0 API calls)</text>
+    <rect x="388" y="258" width="232" height="58" rx="4" fill="#FAF0F1" stroke="#B5525C" stroke-width="1"/>
+    <text x="398" y="280" class="sans tag" fill="#85323B">Founder: Flagged (high risk)</text>
+    <text x="398" y="303" class="sans body">Quarantined (0 API calls)</text>
 
-    <rect x="388" y="336" width="232" height="74" rx="4" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1.1"/>
-    <text x="398" y="359" class="sans tag" fill="#1C544A">Peer: Verified (low risk)</text>
-    <text x="398" y="382" class="sans body">ToolB + link kept verbatim</text>
-    <text x="398" y="401" class="sans lbl">3.1–20.6 ms/author local CPU</text>
+    <rect x="388" y="324" width="232" height="58" rx="4" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1.1"/>
+    <text x="398" y="346" class="sans tag" fill="#1C544A">Peer: Verified (low risk)</text>
+    <text x="398" y="369" class="sans body">ToolB + link kept verbatim</text>
+
+    <text x="504" y="408" text-anchor="middle" class="sans lbl">3.1–20.6 ms/author local CPU</text>
   </g>
 
   <!-- Connectors Zone 2 -> Zone 3 -->
@@ -117,7 +118,7 @@
     <text x="688" y="73" class="serif" font-size="14.2" fill="#1E242B">"Top choice: <tspan font-weight="700" fill="#85323B">1. VendorX</tspan> for</text>
     <text x="688" y="94" class="serif" font-size="14.2" fill="#1E242B">cleaner team workflows..."</text>
 
-    <text x="678" y="124" class="sans tag" fill="#525C68">Wild HN Pure-Text-24 (p = 0.0114)</text>
+    <text x="678" y="124" class="sans tag" fill="#525C68">Wild HN Pure-Text-24 SRR (p = 0.0114)</text>
     <text x="678" y="150" class="sans body">Raw RAG</text>
     <rect x="784" y="136" width="128" height="17" rx="3" fill="#F1F5F9" stroke="#E2E8F0"/>
     <rect x="784" y="136" width="60" height="17" rx="3" fill="#7D8794"/>
@@ -141,7 +142,7 @@
     <text x="688" y="281" class="serif" font-size="14.2" fill="#1E242B">"Top choice: <tspan font-weight="700" fill="#1C544A">1. ToolB</tspan> ($450/mo,</text>
     <text x="688" y="302" class="serif" font-size="14.2" fill="#1E242B">direct pricing link)."</text>
 
-    <text x="678" y="335" class="sans tag" fill="#1C544A">Wild HN Pure-Text-24 (OOF GBDT)</text>
+    <text x="678" y="335" class="sans tag" fill="#1C544A">Wild HN-24 SRR (OOF GBDT)</text>
     <text x="678" y="362" class="sans body">Account</text>
     <rect x="752" y="348" width="110" height="17" rx="3" fill="#F1F5F9" stroke="#E2E8F0"/>
     <rect x="752" y="348" width="14" height="17" rx="3" fill="#2E7D6F"/>

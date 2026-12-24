@@ -3,7 +3,7 @@
     <style>
       .sans { font-family: Arial, 'Helvetica Neue', 'DejaVu Sans', sans-serif; }
       .mono { font-family: Consolas, 'Liberation Mono', monospace; }
-      .math { font-family: Georgia, 'Times New Roman', serif; font-style: italic; }
+      .math { font-family: Arial, 'Helvetica Neue', 'DejaVu Sans', sans-serif; font-style: italic; }
       .hdr { font-size: 16.0px; font-weight: 700; }
       .mod { font-size: 14.8px; font-weight: 700; fill: #1E242B; }
       .body { font-size: 14.0px; fill: #262E38; }
@@ -67,7 +67,7 @@
     <rect x="336" y="164" width="364" height="114" rx="5" fill="#F8FAFC" stroke="#CBD5E1"/>
     <text x="346" y="186" class="sans mod" fill="#423861">2b. Targeted Structural Guards</text>
     <text x="346" y="210" class="sans body">• Base-rate lift (<tspan class="math">z</tspan><tspan font-size="11" dy="2">lift</tspan><tspan dy="-2">): Lift ≥ 5, prior &lt; 0.12</tspan></text>
-    <text x="346" y="234" class="sans body">• Bipartite (<tspan class="math">z</tspan><tspan font-size="11" dy="2">bip</tspan><tspan dy="-2">): </tspan><tspan class="math">w</tspan><tspan font-size="11" dy="2">0</tspan><tspan dy="-2">/log₂(2+deg</tspan><tspan font-size="11" dy="2">E</tspan><tspan dy="-2">(</tspan><tspan class="math">e</tspan><tspan>))</tspan></text>
+    <text x="346" y="234" class="sans body">• Bipartite (<tspan class="math">z</tspan><tspan font-size="11" dy="2">bip</tspan><tspan dy="-2">): </tspan><tspan class="math">w</tspan><tspan font-size="11" dy="2">0</tspan><tspan dy="-2">/log₂(2+deg</tspan><tspan font-size="11" dy="2">eff</tspan><tspan dy="-2">(</tspan><tspan class="math">e</tspan><tspan>))</tspan></text>
     <text x="346" y="258" class="sans body">• Temporal pivot (<tspan class="math">z</tspan><tspan font-size="11" dy="2">js</tspan><tspan dy="-2">): 75/25 </tspan><tspan class="math">D</tspan><tspan font-size="11" dy="2">JS</tspan><tspan dy="-2"> ≥ 0.85</tspan></text>
 
     <!-- 2c: Inductive Reference & Scoring -->

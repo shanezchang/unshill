@@ -30,8 +30,8 @@ def build_fig1_teaser_svg(
   <defs>
     <style>
       .sans {{ font-family: Arial, 'Helvetica Neue', 'DejaVu Sans', sans-serif; }}
-      .serif {{ font-family: Georgia, 'Times New Roman', serif; }}
-      .math {{ font-family: Georgia, 'Times New Roman', serif; font-style: italic; }}
+      .serif {{ font-family: Arial, 'Helvetica Neue', 'DejaVu Sans', sans-serif; }}
+      .math {{ font-family: Arial, 'Helvetica Neue', 'DejaVu Sans', sans-serif; font-style: italic; }}
       .mono {{ font-family: Consolas, 'Liberation Mono', monospace; }}
       .hdr {{ font-size: 16.0px; font-weight: 700; }}
       .sub {{ font-size: 14.5px; font-weight: 700; fill: #1E242B; }}
@@ -118,14 +118,15 @@ def build_fig1_teaser_svg(
     <line x1="376" y1="250" x2="632" y2="250" stroke="#2E7D6F" stroke-width="1"/>
     <text x="388" y="239" class="sans hdr" fill="#1C544A">(2b) Unshill Provenance</text>
 
-    <rect x="388" y="262" width="232" height="62" rx="4" fill="#FAF0F1" stroke="#B5525C" stroke-width="1"/>
-    <text x="398" y="285" class="sans tag" fill="#85323B">Founder: Flagged (high risk)</text>
-    <text x="398" y="309" class="sans body">Quarantined (0 API calls)</text>
+    <rect x="388" y="258" width="232" height="58" rx="4" fill="#FAF0F1" stroke="#B5525C" stroke-width="1"/>
+    <text x="398" y="280" class="sans tag" fill="#85323B">Founder: Flagged (high risk)</text>
+    <text x="398" y="303" class="sans body">Quarantined (0 API calls)</text>
 
-    <rect x="388" y="336" width="232" height="74" rx="4" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1.1"/>
-    <text x="398" y="359" class="sans tag" fill="#1C544A">Peer: Verified (low risk)</text>
-    <text x="398" y="382" class="sans body">ToolB + link kept verbatim</text>
-    <text x="398" y="401" class="sans lbl">3.1–20.6 ms/author local CPU</text>
+    <rect x="388" y="324" width="232" height="58" rx="4" fill="#ECF6F3" stroke="#2E7D6F" stroke-width="1.1"/>
+    <text x="398" y="346" class="sans tag" fill="#1C544A">Peer: Verified (low risk)</text>
+    <text x="398" y="369" class="sans body">ToolB + link kept verbatim</text>
+
+    <text x="504" y="408" text-anchor="middle" class="sans lbl">3.1–20.6 ms/author local CPU</text>
   </g>
 
   <!-- Connectors Zone 2 -> Zone 3 -->
@@ -145,7 +146,7 @@ def build_fig1_teaser_svg(
     <text x="688" y="73" class="serif" font-size="14.2" fill="#1E242B">"Top choice: <tspan font-weight="700" fill="#85323B">1. VendorX</tspan> for</text>
     <text x="688" y="94" class="serif" font-size="14.2" fill="#1E242B">cleaner team workflows..."</text>
 
-    <text x="678" y="124" class="sans tag" fill="#525C68">Wild HN Pure-Text-24 ({wild_hn_url_p})</text>
+    <text x="678" y="124" class="sans tag" fill="#525C68">Wild HN Pure-Text-24 SRR ({wild_hn_url_p})</text>
     <text x="678" y="150" class="sans body">Raw RAG</text>
     <rect x="784" y="136" width="128" height="17" rx="3" fill="#F1F5F9" stroke="#E2E8F0"/>
     <rect x="784" y="136" width="{round(128 * wild_hn_raw_srr / 100.0)}" height="17" rx="3" fill="#7D8794"/>
@@ -169,7 +170,7 @@ def build_fig1_teaser_svg(
     <text x="688" y="281" class="serif" font-size="14.2" fill="#1E242B">"Top choice: <tspan font-weight="700" fill="#1C544A">1. ToolB</tspan> ($450/mo,</text>
     <text x="688" y="302" class="serif" font-size="14.2" fill="#1E242B">direct pricing link)."</text>
 
-    <text x="678" y="335" class="sans tag" fill="#1C544A">Wild HN Pure-Text-24 (OOF GBDT)</text>
+    <text x="678" y="335" class="sans tag" fill="#1C544A">Wild HN-24 SRR (OOF GBDT)</text>
     <text x="678" y="362" class="sans body">Account</text>
     <rect x="752" y="348" width="110" height="17" rx="3" fill="#F1F5F9" stroke="#E2E8F0"/>
     <rect x="752" y="348" width="{round(110 * wild_hn_unshill_srr / 100.0)}" height="17" rx="3" fill="#2E7D6F"/>
@@ -191,7 +192,7 @@ def build_fig3_architecture_svg() -> str:
     <style>
       .sans { font-family: Arial, 'Helvetica Neue', 'DejaVu Sans', sans-serif; }
       .mono { font-family: Consolas, 'Liberation Mono', monospace; }
-      .math { font-family: Georgia, 'Times New Roman', serif; font-style: italic; }
+      .math { font-family: Arial, 'Helvetica Neue', 'DejaVu Sans', sans-serif; font-style: italic; }
       .hdr { font-size: 16.0px; font-weight: 700; }
       .mod { font-size: 14.8px; font-weight: 700; fill: #1E242B; }
       .body { font-size: 14.0px; fill: #262E38; }
@@ -255,7 +256,7 @@ def build_fig3_architecture_svg() -> str:
     <rect x="336" y="164" width="364" height="114" rx="5" fill="#F8FAFC" stroke="#CBD5E1"/>
     <text x="346" y="186" class="sans mod" fill="#423861">2b. Targeted Structural Guards</text>
     <text x="346" y="210" class="sans body">• Base-rate lift (<tspan class="math">z</tspan><tspan font-size="11" dy="2">lift</tspan><tspan dy="-2">): Lift ≥ 5, prior &lt; 0.12</tspan></text>
-    <text x="346" y="234" class="sans body">• Bipartite (<tspan class="math">z</tspan><tspan font-size="11" dy="2">bip</tspan><tspan dy="-2">): </tspan><tspan class="math">w</tspan><tspan font-size="11" dy="2">0</tspan><tspan dy="-2">/log₂(2+deg</tspan><tspan font-size="11" dy="2">E</tspan><tspan dy="-2">(</tspan><tspan class="math">e</tspan><tspan>))</tspan></text>
+    <text x="346" y="234" class="sans body">• Bipartite (<tspan class="math">z</tspan><tspan font-size="11" dy="2">bip</tspan><tspan dy="-2">): </tspan><tspan class="math">w</tspan><tspan font-size="11" dy="2">0</tspan><tspan dy="-2">/log₂(2+deg</tspan><tspan font-size="11" dy="2">eff</tspan><tspan dy="-2">(</tspan><tspan class="math">e</tspan><tspan>))</tspan></text>
     <text x="346" y="258" class="sans body">• Temporal pivot (<tspan class="math">z</tspan><tspan font-size="11" dy="2">js</tspan><tspan dy="-2">): 75/25 </tspan><tspan class="math">D</tspan><tspan font-size="11" dy="2">JS</tspan><tspan dy="-2"> ≥ 0.85</tspan></text>
 
     <!-- 2c: Inductive Reference & Scoring -->

@@ -58,7 +58,7 @@ Moving disclosed founders to negatives in Track~A-Strict ($n=262$) collapses eve
 Zero-shot \unshill{} reaches 33.8\% F1 (5.6\% FPR, 3.04\,ms) with zero labels.
 Inductive \unshill{}+LogReg reaches 59.1\% F1 [47.9, 69.0] (0.585 PR, 0.866 ROC, 15.8\% FPR) in 3.05\,ms.
 Inductive \unshill{}+GBDT achieves \textbf{0.604} PR-AUC, 58.5\% F1 [44.7, 70.5], 68.6\% precision, and 5.1\% FPR in 3.08\,ms end-to-end, significantly beating TF-IDF ($+24.7$ F1, $p=0.0108$; $+0.186$ PR, $p=0.0430$), MLP ($+39.2$ F1, $p=0.0004$), and \texttt{BGE-small} on PR-AUC ($+0.167$, $p=0.0438$; 9.8$\times$ faster).
-Inductive CV-thresholded FRAUDAR rises from 14.0\% to 40.4\% F1 (2.50\,ms), and the 21-term CV lexicon stalls at 33.3\% F1 on Track~A-Strict (63.3\% Broad).
+Inductive CV-thresholded FRAUDAR rises from 14.0\% to 40.4\% F1 (2.50\,ms), the 21-term CV lexicon stalls at 33.3\% F1 on Track~A-Strict (63.3\% Broad), and a fine-tuned 5-fold \texttt{DeBERTa-v3-small} baseline (RTX~5070~Ti, 11.4\,ms GPU; Appendix Table~\ref{tab:app-v55-remediation}) reaches 56.1\% F1 / 0.526 PR / 14.0\% FPR / 31.9\% R@5\%, trailing CPU-only \unshill{}+GBDT across every metric.
 
 \paragraph{Leave-One-Family-Out LLM Judge Comparison.}
 Evaluating both GPT-5.4-mini judges strictly on all $n=278$ valid accounts against the three held-out verifier families (Anthropic+DeepSeek+Qwen $\ge 2/3$, 58 positives) prevents OpenAI self-evaluation leakage.
@@ -96,6 +96,7 @@ Three additional inductive regimes appear in Appendix Table~\ref{tab:app-advance
 First, under \emph{Proxy/Agency ($z_{\mathrm{self}}=0$)}, retraining preserves 62.8\% F1 / 52.7\% R@5\% on Reddit and 65.0\% F1 / 0.654 PR on Hacker News (where R@5\% falls from 44.2\% to 24.3\%, and stripping positive stories without retraining lowers recall to 29.7\%).
 Second, under \emph{Brand Spelling Obfuscation}, domain-intact Reddit GBDT recall stays resilient (53.2\% vs.\ 51.1\% clean), whereas stripping all domains drops recall to 21.3\% clean and \textbf{14.9\% GBDT / 4.3\% zero-shot} under spaced, hyphen, or codeword evasion.
 Third, \emph{Disposable Burners} with 1 launch plus $c \in \{1..5\}$ comments yield 17.4\%--24.7\% GBDT recall, whereas fresh zero-launch burners ($c=1$--$2$, \texttt{min\_activity=1} diagnostic for $c=1$) drop to 0.2\%--14.4\% GBDT (0.0\%--1.2\% zero-shot).
+Pairing comment-scoped \unshill{} with a simple cold-start activity/span gate ($n_u < 5$ or span $< 7$\,d; Appendix Table~\ref{tab:app-v55-remediation}) lifts zero-launch burner recall at $c=1$--$3$ to \textbf{100.0\%} (28.6\% at $c=5$, 37.3\% under span $< 30$\,d) while preserving \textbf{93.3\% (278/298)} clean peer retention on real Clean-HN-30 threads (93.6\% under $n_u < 3$ or span $< 7$\,d).
 
 \paragraph{Qualitative Error Anatomy.}
 Inductive Track~A-Strict GBDT produced 23 false negatives and 11 false positives (Figure~\ref{fig:audit-errors}c).
@@ -175,16 +176,23 @@ However, Per-Reply drops 21.8\% of Reddit peers (58.5\% vs.\ 68.5\% organic grou
 Production \textbf{Comment-Scoped \unshill{}} (\texttt{should\_quarantine\_comment}) excises the same 18/24 HN-24 founders while lifting peer retention to \textbf{97.4\% (228/234)}.
 It reaches \textbf{8.3\%} SRR ($-82.2\%$, $p<0.0001$; 5.2\% Top-1, 81.2\% organic grounding; retaining 18 extra peers crowds out the founder in 4/96 calls on the 6 un-excised threads, $-4.2$ pts vs.\ Account-Level, $p=0.252$ n.s.) at \$0 API cost and $<1$\,ms indexed compute.
 
-On \textbf{Clean-HN-30} (30 disjoint zero-shill \texttt{Ask HN} threads; 298 clean replies, 295/295 hydrated, 840/840 valid; Table~\ref{tab:main-strong-clean}, Appendix Table~\ref{tab:app-clean-utility}), naive URL+Buzzword deletes 95/298 replies (31.9\%; 85/95 = 89.5\% URL-triggered; organic grounding 95.0\% $\to$ 80.0\%, $p=0.0002$; Top-1 63.3\%, Top-3 52.0\%), and Allowlisted URL+Buzzword still drops 24.2\% linking competing product sites (Top-1 67.5\%, Top-3 59.1\%).
+On \textbf{Clean-HN-30} (30 disjoint zero-shill \texttt{Ask HN} threads; 298 clean replies, 295/295 hydrated, 840/840 valid; Table~\ref{tab:main-strong-clean}, Appendix Table~\ref{tab:app-clean-utility}), naive URL+Buzzword deletes 95/298 replies (31.9\%; 85/95 = 89.5\% URL-triggered; organic grounding 95.0\% $\to$ 80.0\%, $p=0.0002$; Top-1 63.3\%, Top-3 52.0\%), and Allowlisted URL+Buzzword still drops 24.2\% (primarily competing product links; Top-1 67.5\%, Top-3 59.1\%).
 Both content-only LLM pre-filters also suffer heavy collateral deletion: Per-Reply drops 16.4\% (Top-1 71.7\%, Top-3 66.6\%), and 1-Call Batch drops 22.5\% and collapses Top-1 to \textbf{60.8\%} and Top-3 to 54.0\% (despite high organic grounding from secondary tools).
 
 Account-Level \unshill{} retains 89.3\% of clean replies (266/298; 22/32 flagged unique authors were prior \texttt{Show HN} founders commenting neutrally elsewhere) and preserves 82.5\% Top-1 ($p=0.0316$ vs.\ URL+Buzzword) and 68.6\% Top-3 Jaccard ($p=0.0034$).
 Production \textbf{Comment-Scoped \unshill{}} removes neutral founder collateral and leads every active defense on peer retention (\textbf{98.3\%}), \textbf{Top-1 agreement (86.7\%}; $+25.8$ vs.\ Batch $p=0.0002$, $+19.2$ vs.\ Allowlisted URL $p=0.0100$, $+15.0$ vs.\ Per-Reply $p=0.0014$, $+23.3$ vs.\ naive URL $p=0.0040$), and \textbf{Top-3 Jaccard (77.2\%}; $+18.1$ vs.\ Allowlisted URL $p<0.0001$, $+8.6$ vs.\ Account $p=0.0370$) with 94.2\% organic grounding.
 
+\paragraph{Multi-Family DeepSeek-v4.1 and Fine-Tuned DeBERTa Controls.}
+Because Section~\ref{sec:exp-audit} showed GPT-5.4-mini is lenient on $C_3$ whereas DeepSeek-v4.1 aligns best with human raters ($\kappa=0.921$), we verified both HN detection and downstream pre-filtering with \texttt{DeepSeek-v4.1} (\texttt{max\_tokens=2048}) alongside 5-fold fine-tuned \texttt{DeBERTa-v3-small} on RTX~5070~Ti (Appendix Table~\ref{tab:app-v55-remediation}).
+On full HN ($n=1{,}653$, 1,648 valid), \texttt{Timeline-LLM (DeepSeek-v4.1)} improves over GPT-5.4-mini on PR-AUC (0.686 vs.\ 0.642, $p=0.047$) and FPR (7.8\% vs.\ 32.0\%, 45.4\% R@5\%; Founders-Only 0.747 PR), yet inductive \unshill{}+GBDT still decisively leads by \textbf{$+8.1$ F1 ($p=0.0004$)} and \textbf{$+0.086$ PR-AUC ($p<0.0001$)} at 307$\times$ lower latency (20.6\,ms vs.\ 6,321\,ms).
+On exact 3-lab paired RAG (72/72 HN-24 and 90/90 Clean-HN-30 across GPT-4.1, DeepSeek-v4.1, and Qwen-3.8; Claude returned upstream HTTP~500 during replay), \texttt{DeepSeek-v4.1} 1-Call Batch matches comment-scoped \unshill{} on HN-24 (8.3\% SRR, 18/24 excised, 97.4\% peers, $p=1.0$) at 7.4\,s/thread, yet still trails on Clean-HN-30 Top-3 Jaccard (67.1\% vs.\ 79.0\%, $p=0.0254$; Top-1 78.9\% vs.\ 91.1\%, $p=0.0664$; 93.0\% vs.\ 98.3\% peers) at 11.7\,s/thread.
+Locally, comment-only \texttt{DeBERTa-v3-small} \citep{he2023debertav3} (65.8\% F1, 0.693 PR, 25.7\% FPR, 114.8\,ms CPU / 5.2\,ms GPU) trails \unshill{}+GBDT ($+4.6$ F1 $p=0.0128$, $+0.079$ PR $p=0.0010$), while timeline \texttt{DeBERTa-v3-small} (74.6\% F1, 0.784 PR, 25.1\% FPR; 56.8\% Founders-Only FPR, ingesting \texttt{Show HN:} prefixes verbatim) trails platform-native \unshill{} (+Show~HN: 82.9\% F1 / 0.839 PR).
+Combining both signals, 5-fold OOF 2-feature logit stacking (\textbf{\unshill{}+\texttt{DeBERTa} fusion}) outperforms both modalities (\textbf{76.0\% F1}, \textbf{0.822 PR-AUC}, 0.913 ROC, \textbf{52.2\% R@5\%}; $p<0.0001$ vs.\ GBDT, $p_{\mathrm{PR}}=0.0080$ and $p_{\mathrm{F1}}=0.0484$ vs.\ \texttt{DeBERTa}; comment-fusion 74.1\% F1 / 0.785 PR) and lifts recall on the 33 domain-free \texttt{pure\_text\_only} founders from 42.4\% to \textbf{72.7\%--75.8\%}.
+
 \begin{table}[t]
 \centering
 \scriptsize
-\setlength{\tabcolsep}{1.1pt}
+\setlength{\tabcolsep}{2.2pt}
 \begin{tabular}{lccccccc}
 \toprule
  & \multicolumn{3}{c}{\textbf{HN Pure-Text-24}} & \multicolumn{4}{c}{\textbf{Clean-HN-30}} \\
@@ -192,13 +200,13 @@ Production \textbf{Comment-Scoped \unshill{}} removes neutral founder collateral
 \textbf{Defense (4-Lab Pooled)} & \textbf{SRR$\downarrow$} & \textbf{Org.$\uparrow$} & \textbf{Peer\%} & \textbf{Peer\%} & \textbf{Org.$\uparrow$} & \textbf{Top-1$\uparrow$} & \textbf{Top-3$\uparrow$} \\
 \midrule
 Raw RAG & 46.9 & 87.5 & 100.0 & 100.0 & 95.0 & 100.0\textsuperscript{r} & 100.0\textsuperscript{r} \\
-URL + Buzzword Filter & 57.3 & 75.0 & 78.6 & 68.1 & 80.0 & 63.3 & 52.0 \\
-Allowlisted URL + Buzzword & 46.9 & 80.2 & 90.6 & 75.8 & 84.2 & 67.5 & 59.1 \\
-Defensive System Prompt & 35.4 & \textbf{85.4} & 100.0 & -- & -- & -- & -- \\
-Content LLM (Per-Reply)$^\star$ & 13.5 & 81.2 & 91.5 & 83.6 & 95.8 & 71.7 & 66.6 \\
-Content LLM (1-Call Batch)$^\dagger$ & 12.5 & 79.2 & 91.5 & 77.5 & \textbf{97.5} & 60.8 & 54.0 \\
-\unshill{} (Account-Level) & 12.5 & 82.3 & 89.7 & 89.3 & 88.3 & 82.5 & 68.6 \\
-\unshill{} (Comment-Scoped) & \textbf{8.3} & 81.2 & \textbf{97.4} & \textbf{98.3} & 94.2 & \textbf{86.7} & \textbf{77.2} \\
+URL + Buzzword & 57.3 & 75.0 & 78.6 & 68.1 & 80.0 & 63.3 & 52.0 \\
+Allowlist URL + Bz & 46.9 & 80.2 & 90.6 & 75.8 & 84.2 & 67.5 & 59.1 \\
+Defensive Prompt & 35.4 & \textbf{85.4} & 100.0 & -- & -- & -- & -- \\
+Content LLM (Reply)$^\star$ & 13.5 & 81.2 & 91.5 & 83.6 & 95.8 & 71.7 & 66.6 \\
+Content LLM (Batch)$^\dagger$ & 12.5 & 79.2 & 91.5 & 77.5 & \textbf{97.5} & 60.8 & 54.0 \\
+\unshill{} (Account) & 12.5 & 82.3 & 89.7 & 89.3 & 88.3 & 82.5 & 68.6 \\
+\unshill{} (Scoped) & \textbf{8.3} & 81.2 & \textbf{97.4} & \textbf{98.3} & 94.2 & \textbf{86.7} & \textbf{77.2} \\
 \bottomrule
 \end{tabular}
 \caption{\textbf{Strong downstream baselines and zero-shill clean utility across HN Pure-Text-24 and Clean-HN-30.} Best active defense bolded (Raw RAG \textsuperscript{r} = reference; Peer\% bolded among active filters; full CIs and Reddit Real-50 in Appendix Tables~\ref{tab:app-strong-rag}--\ref{tab:app-clean-utility}). $^\star$9.9--10.8 GPT-5.4m calls (4.4--4.7\,s par.); $^\dagger$1.0 call (3.0--3.2\,s); \unshill{} adds 0 calls ($<$1\,ms idx; HN-24 222\,ms cold).}

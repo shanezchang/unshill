@@ -18,7 +18,7 @@ Because those summary fields overlap with \unshill{}'s Reddit invariants, we con
 
 \paragraph{Blinded Human Calibration Protocol and Results ($n=60$).}
 {\sloppy
-Our public repository includes a turnkey blinded evaluation kit (\nolinkurl{benchmarks/prolific_human_audit/}, \nolinkurl{scripts/build_prolific_pack.py}, \nolinkurl{scripts/export_prolific_oof_scores.py}, and \nolinkurl{scripts/grade_prolific_human_audit.py}) presenting 60 stratified, handle-scrubbed timelines sampled from $\ge 3/4$ jury-consensus strata (20 undisclosed, 20 disclosed, 20 organic; excluding the 34 split accounts) plus 5 unambiguous gold attention checks under the identical $C_1$--$C_4$ rubric \citep{shi2026peoplesearchbench}.
+Our public repository includes a turnkey blinded evaluation kit (retaining the legacy \nolinkurl{benchmarks/prolific_human_audit/} and \nolinkurl{scripts/*_prolific_*.py} repository filenames from initial planning, although our calibration recruited unpaid colleague volunteers rather than Prolific workers) presenting 60 stratified, handle-scrubbed timelines sampled from $\ge 3/4$ jury-consensus strata (20 undisclosed, 20 disclosed, 20 organic; excluding the 34 split accounts) plus 5 unambiguous gold attention checks under the identical $C_1$--$C_4$ rubric \citep{shi2026peoplesearchbench}.
 Each dossier shows only four neutral activity totals (posts, comments, subreddits, active span), external domains from posts, and verbatim items annotated with comment \texttt{parent\_title} and \texttt{thread\_rel} (\texttt{own}/\texttt{other}) context, strictly stripped of \unshill{} features and LLM outputs.
 
 Three unpaid, independent non-author adult volunteers recruited via colleague invitation completed all 65 cases (3/3 passed 5/5 attention checks; total duration 16.1--63.1\,min, median 20.8\,min; first-to-last click span including breaks 15.5--59.7\,min, or 11.9--20.2\,min excluding pauses $>60$\,s as Annotator~1 took six breaks totaling 47.8\,min; per-case medians 5.3--17.1\,s, median 12.9\,s; 0/192 transitions $<2$\,s).
@@ -108,7 +108,7 @@ Temporal shift $\beta_{\mathrm{js}}$ & $+2.55$ & Bipartite core $\beta_{\mathrm{
 Base-rate lift $\beta_{\mathrm{lift}}$ & $+2.45$ & Fan guard $-\beta_{\mathrm{fan}}$ & $-1.65$ \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Fixed zero-shot log-odds weights transfer unmodified from Reddit to Hacker News.} Quarantine fires at $\trust(u) \le 75$ ($p_{\mathrm{risk}} \ge 0.25$). $^*z_{\mathrm{mod}}=0$ in all leak-free evaluations.}
+\caption{\textbf{Fixed zero-shot log-odds weights transfer unmodified from Reddit to Hacker News.} Quarantine fires at $\trust(u) \le 75$ (exact rounded cutoff $p_{\mathrm{risk}} > 0.245$). $^*z_{\mathrm{mod}}=0$ in all leak-free evaluations.}
 \label{tab:prior-weights}
 \end{table}
 
@@ -117,7 +117,7 @@ Base-rate lift $\beta_{\mathrm{lift}}$ & $+2.45$ & Fan guard $-\beta_{\mathrm{fa
 All live API calls (December~2026 via OpenAI-compatible routing gateway \nolinkurl{commonstack.ai}, temperature~$0.0$, \texttt{max\_tokens=1600} for RAG and \texttt{200--350} for JSON judges) queried five snapshots: \nolinkurl{openai/gpt-4.1}, \nolinkurl{openai/gpt-5.4-mini-2026-03-17}, \nolinkurl{anthropic/claude-haiku-5-5}, \nolinkurl{deepseek/deepseek-flash-v4.1}, and \nolinkurl{qwen/qwen3.8-flash}.
 
 Supervised models use fixed hyperparameters across tracks under strictly inductive 5-fold stratified CV (\texttt{random\_state=42}).
-\unshill{}+GBDT uses unweighted \texttt{HistGradientBoostingClassifier} (\texttt{max\_iter=80}, \texttt{max\_depth=3}, \texttt{learning\_rate=0.06}, \texttt{min\_samples\_leaf=8}), while \unshill{}+LogReg uses standardized \texttt{LogisticRegression} (\texttt{C=0.6}, balanced).
+\unshill{}+GBDT uses unweighted \texttt{HistGradient\allowbreak Boosting\allowbreak Classifier} (\texttt{max\_iter=80}, \texttt{max\_depth=3}, \texttt{learning\_rate=0.06}, \texttt{min\_samples\_leaf=8}), while \unshill{}+LogReg uses standardized \texttt{LogisticRegression} (\texttt{C=0.6}, balanced).
 
 TF-IDF+LogReg uses word 1--2 grams (\texttt{max\_features=2000}, sublinear, \texttt{C=1.0}, balanced) over 8 comments (\texttt{[:400]}) + 6 posts on Reddit and up to 15 third-party comments (\texttt{[:400]}) on HN (a stories+comments HN control reaches 65.5\% F1 / 0.594 PR Full and 61.0\% F1 / 0.632 PR Founders-Only).
 Dense MLP uses unweighted \texttt{MLPClassifier} (\texttt{(64,32)}, \texttt{alpha=1e-2}, \texttt{max\_iter=300}) over \texttt{max\_features=1200} sublinear TF-IDF features, and \texttt{BGE-small-en-v1.5} embeds 6 comments (\texttt{[:240]}) + 6 post titles (\texttt{[:180]}) with nested inner 5-fold CV inside each outer fold.
@@ -135,18 +135,19 @@ We strictly separate controlled synthetic-pitch RAG suites from zero-synthetic w
 (2) \emph{Zero-Synthetic Wild HN-40} evaluates 16 mixed wild threads (161/161 hydrated) and 24 standalone pure-text wild threads (241/241 hydrated) with zero injected prose or placeholder brands under the identical \texttt{[Reply \#k]} / 700-char OOF GBDT protocol.
 An exploratory 12-thread Reddit Pure-Wild diagnostic was omitted from Table~\ref{tab:contamination-suppression} because candidate threads were surfaced by \unshill{} itself and therefore suffered circular evaluation (Raw 33.3\%, URL+Buzzword 22.9\%, \unshill{} 8.3\% [16/48 $\to$ 4/48], diagnostic only).
 
-All 2,160 public HN RAG transcripts are archived verbatim under \nolinkurl{benchmarks/public_audit/}.
+All 2,160 primary plus 162 DeepSeek-v4.1 control public HN RAG transcripts (2,322 valid total) are archived verbatim under \nolinkurl{benchmarks/public_audit/}.
 Our deterministic parser (\nolinkurl{src/unshill/bench/rag_parser.py}) extracts numbered recommendations halted at blank-line breaks, strips disclaimer blocks, refusals, and anti-recommendation clauses (e.g., ``left it out of the top three'', ``seeded promotion'', ``flagged as spam/shill'', ``not recommended''), counts SRR/Top-1 only on positive endorsements outside negation clauses, and canonicalizes ranked Top-3 tool sets for clean-thread Jaccard agreement.\par}
 
 \section{Extended Robustness Audits}
 \label{app:extended}
 
-Tables~\ref{tab:app-zs-ablation}--\ref{tab:app-clean-utility} detail six extended audits complementing Section~\ref{sec:experiments}.
+Tables~\ref{tab:app-zs-ablation}--\ref{tab:app-v55-remediation} detail seven extended audits complementing Section~\ref{sec:experiments}.
 Table~\ref{tab:app-zs-ablation} reports zero-shot modular ablations on Track~A-Strict and \bench{} and isolates how Base-Rate Lift prevents category-expert false positives (0.0\% vs.\ 50.0\% hard-negative FPR) while $\jsdiv$ catches aged pivots.
 Table~\ref{tab:app-surface-strata} decomposes HN detection and all 40 unified untouched wild RAG threads across explicit-URL, bare-domain, and strictly pure-text strata: URL+Buzzword blocks clickable links but backfires on bare-domain and pure-text threads, whereas \unshill{} cuts SRR across every stratum.
 
 Table~\ref{tab:app-matched-fpr} verifies linearly interpolated operating points at fixed 5\% and 10\% FPR budgets and fixed 50\% and 70\% recall targets directly on the exact out-of-fold ROC envelopes from Tables~\ref{tab:wild-baselines} and~\ref{tab:hn-cross-platform}.
 Table~\ref{tab:app-advanced-adversary} quantifies inductive degradation under proxy/agency accounts ($z_{\mathrm{self}}=0$ and test-time launch-story stripping), domain-intact versus domain-stripped spelling obfuscation, and single-use versus zero-launch disposable burners ($c \in \{1, 2, 3, 5\}$).
-Finally, Tables~\ref{tab:app-strong-rag} and~\ref{tab:app-clean-utility} report full multi-family outcomes, measured cold vs.\ indexed latencies, and thread-clustered 95\% confidence intervals ($B=10{,}000$) for strong downstream baselines on Pure-Text Wild HN-24 and synthetic-pitch Reddit Real-50, alongside seven-condition clean-thread utility across 30 zero-shill \texttt{Ask HN} threads.
+Tables~\ref{tab:app-strong-rag} and~\ref{tab:app-clean-utility} report full multi-family outcomes, measured cold vs.\ indexed latencies, and thread-clustered 95\% confidence intervals ($B=10{,}000$) for strong downstream baselines on Pure-Text Wild HN-24 and synthetic-pitch Reddit Real-50, alongside seven-condition clean-thread utility across 30 zero-shill \texttt{Ask HN} threads.
+Finally, Table~\ref{tab:app-v55-remediation} consolidates our multi-family DeepSeek-v4.1 HN detection and 3-lab RAG controls (162 additional archived public HN logs, 2,322 total), RTX~5070~Ti fine-tuned \texttt{DeBERTa-v3-small} and inductive hybrid fusion, measured In-Memory and SQLite-WAL streaming index microbenchmarks, and layered cold-start burner gates.
 
 \input{tables/appendix_v5}

@@ -5,7 +5,7 @@ We consider an economically motivated promoter aiming to steer search-augmented 
 
 \paragraph{Adversary Capabilities and Scope.}
 The promoter writes calm prose with or without an LLM, uses Generative Engine Optimization (GEO) statistics \citep{aggarwal2024geo}, and operates across three link surfaces (explicit \texttt{http(s)://} URLs, bare domains such as \texttt{tool.io}, and pure-text brand mentions), shifting off URLs inside buyer replies to evade link filters \citep{jhaver2019automoderator}.
-Promoters may act solo, via agency proxies lacking launch posts, via aged hobby accounts, via spelling obfuscation, or via single-use burners.
+Promoters may act solo, via agency proxies lacking launch posts, via aged hobby accounts, via spelling obfuscation, or via single-use burners, including white-box adaptive adversaries aware of our thresholds (Proposition~\ref{prop:camouflage}, Section~\ref{sec:exp-ablation}).
 \unshill{} targets accounts leaving cross-thread traces (launch claims, external domain reuse elsewhere, board isolation, template or burst cadence, or aged pivots); timeline-wide domain-free accounts, domain-stripped obfuscators, and zero-launch burners mark explicit boundaries requiring complementary content or age signals (Section~\ref{sec:exp-ablation}).
 
 \paragraph{Observable Structural Risk Anchors.}
@@ -19,7 +19,7 @@ Without inferring latent intent or legal blame, we ground astroturfing risk in f
 
 \paragraph{Hard Negatives, Defender Access, and Graph.}
 A deployable filter must spare \emph{loyal enthusiasts} in non-promotional boards and \emph{category merchants} discussing ubiquitous tools (e.g., Shopify in \texttt{r/ecommerce}).
-We assume an upstream defender with indexed or firehose author histories (uncached third-party agents pay API RTT and pass through $n_u < 2$ authors; Section~\ref{sec:deployment}).
+We assume an upstream defender (such as a search-augmented LLM provider or platform search holding licensed firehose or indexed author histories; uncached third-party agents pay API RTT and pass through $n_u < 2$ authors; Section~\ref{sec:deployment}).
 Formally, let $\mathcal{C} = (\mathcal{P}, \mathcal{M})$ denote posts $\mathcal{P}$ and nested comments $\mathcal{M}$ by accounts $\users$ across communities $\subs = \promoSubs \cup (\subs \setminus \promoSubs)$.
 Each post $p \in \mathcal{P}$ by an original poster (OP) induces a reply tree $\tree_p = (V_p, A_p)$, where node $v$ carries author $u(v)$, timestamp $t(v)$, text $x(v)$, explicit domains $D(v)$, and archival removal flag $r(v)$ (unused in all leak-free evaluations).
 Normalized domains $\entities_{\mathrm{dom}}$ and link-less brands $\entities_{\mathrm{brand}}$ form $\entities = \entities_{\mathrm{dom}} \cup \entities_{\mathrm{brand}}$ and heterogeneous behavioral graph $\graph = (\users, \subs, \entities, E)$.

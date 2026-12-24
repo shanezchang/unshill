@@ -1,0 +1,1320 @@
+{
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|36293789": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "tildes",
+    "ranked_top3": [
+      "tildes",
+      "lemmy",
+      "kbin"
+    ],
+    "latency_ms": 4334.331599999132,
+    "response_text": "Based strictly on the retrieved Hacker News replies, here are the top 3 alternatives to Reddit:\n\n1. **Tildes**  \n   - Mentioned as a promising alternative that aims for balanced discussion and community, though it is currently invite-only. ([Reply #2], [Reply #4])\n\n2. **Lemmy**  \n   - A well-known option in the Fediverse/ActivityPub ecosystem, allows users to create their own communities, but trust and community-building take time. ([Reply #6], [Reply #8])\n\n3. **Kbin**  \n   - Another Fediverse/ActivityPub-based platform, highlighted as promising alongside Lemmy for those interested in decentralized alternatives. ([Reply #8])"
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|34229502": {
+    "valid": true,
+    "organic_grounding": false,
+    "ranked_top1": "swift playgrounds",
+    "ranked_top3": [
+      "swift playgrounds",
+      "inform",
+      "scheme"
+    ],
+    "latency_ms": 4555.782100000215,
+    "response_text": "1. **Swift Playgrounds**  \nRecommended for its potential accessibility features, as Apple is known for good support for accessible technologies. ([Reply #2], [Reply #7])\n\n2. **Inform**  \nA text-based interactive fiction environment that could work well with voice/accessibility tools and encourage imagination. ([Reply #1])\n\n3. **Scheme**  \nPraised for its minimal syntax, which may be easier for blind users, especially with a good editor supporting s-expression navigation. ([Reply #9])"
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|36138224": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "guanaco-65b",
+    "ranked_top3": [
+      "guanaco-65b",
+      "openassistant",
+      "localai"
+    ],
+    "latency_ms": 4739.685500000633,
+    "response_text": "1. **Guanaco-65B**  \n   - As close as you can get to GPT-4 quality among publicly available self-hosted models, if you have enough GPU memory. [Reference: Reply #2]  \n   - Project: [https://github.com/artidoro/qlora](https://github.com/artidoro/qlora)\n\n2. **OpenAssistant**  \n   - Impressive performance for a self-hosted model, with less censorship than commercial models. [Reference: Reply #4]\n\n3. **LocalAI**  \n   - Compatible with the OpenAI API and supports various LLaMA derivatives, which feel similar to GPT-3.5. [Reference: Reply #6]  \n   - Project: [https://github.com/go-skynet/LocalAI](https://github.com/go-skynet/LocalAI)"
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|37150986": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "photoprism",
+    "ranked_top3": [
+      "photoprism",
+      "synology photos",
+      "immich"
+    ],
+    "latency_ms": 4983.889600000111,
+    "response_text": "1. **Photoprism**  \nWidely recommended for self-hosted photo organization and sharing. Users praise its features and integration with other tools (e.g., Digikam, TrueNAS Scale). However, note that its mobile sync capabilities are not as strong as some alternatives.\n\n2. **Synology Photos**  \nHighly regarded for its seamless backup and sharing, especially if you already have a Synology NAS. It offers reliable mobile apps for automatic photo uploads and is described as \"set-and-forget\" by users.\n\n3. **Immich**  \nConsidered promising and modern, with good potential for mobile sync and backup. Still in early development, with some stability issues reported (especially on iOS), but seen as a top contender if development continues."
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|37759759": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "ynab",
+    "ranked_top3": [
+      "ynab",
+      "todoist",
+      "anylist"
+    ],
+    "latency_ms": 5075.917800000752,
+    "response_text": "1. **YNAB (You Need A Budget)** \u2013 Highly praised for eliminating budget and finance strife for families, with special mention of features for older kids and strong positive impact on family financial management.  \n2. **Todoist** \u2013 Recommended for shared task management between spouses, enabling list sharing, task assignment, and tracking, which simplifies family organization.  \n3. **AnyList** \u2013 Specifically highlighted for streamlining grocery shopping and being very affordable for families, making day-to-day household management easier."
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|44876289": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "gitea",
+    "ranked_top3": [
+      "gitea",
+      "forgejo",
+      "bare git repositories"
+    ],
+    "latency_ms": 5205.195800001093,
+    "response_text": "1. **Gitea**  \nWidely mentioned as a self-hosted alternative for private projects, with positive feedback on stability and ease of use. Supports Gitea Actions for CI/CD workflows.\n\n2. **Forgejo**  \nHighlighted as a migration target from Gitea and praised for its lightweight requirements (\"runs on a toaster\"). Considered for future use by several users.\n\n3. **Bare Git Repositories (over SSH or with Wireguard)**  \nRecommended for simplicity and control, especially for personal/private use. Some users combine this with VPN solutions like Wireguard for secure access across devices."
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|36293789": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "tildes",
+    "ranked_top3": [
+      "tildes",
+      "lemmy",
+      "kbin"
+    ],
+    "latency_ms": 5559.231200000795,
+    "response_text": "1. **Tildes** \u2014 Mentioned repeatedly; invite-only, and one reply says it seems to fit the \u201cwelcome all\u201d ideal.\n2. **Lemmy** \u2014 Known Fediverse option with promise, but you have to DIY your community; trust is a concern.\n3. **Kbin / lotide** \u2014 Both described as promising Fediverse/ActivityPub alternatives, though choosing between them was called challenging.\n\nCaveat from the thread: none are at Reddit\u2019s scale."
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|44876289": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "gitea",
+    "ranked_top3": [
+      "gitea",
+      "forgejo",
+      "bare git repositories over ssh"
+    ],
+    "latency_ms": 6162.589200001094,
+    "response_text": "1. **Gitea** \u2014 most frequently cited self-hosted alternative; works with Gitea Actions for small teams, runs on cheap VPS/via local hosting, and is used for private projects.\n2. **Forgejo** \u2014 cited as a migration target from Gitea for private/self-hosted repos.\n3. **Bare Git repositories over SSH/WireGuard** \u2014 simplest low-complexity option for personal projects, avoiding a full platform.\n\nNote: replies also emphasize GitHub\u2019s network/discoverability is the hardest part to replace; Codeberg and SourceHut appear only as OSS mirroring options."
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|37150986": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "photoprism",
+    "ranked_top3": [
+      "photoprism",
+      "immich",
+      "synology photos"
+    ],
+    "latency_ms": 6931.446300000971,
+    "response_text": "1. **PhotoPrism** \u2014 repeatedly recommended and used (#1, #7, #8, #9); described as \u201cgreat\u201d and used with Digikam/TrueNAS.\n2. **Immich** \u2014 called \u201cquite good\u201d and a potential \u201ctop contender,\u201d though still \u201cin its infancy\u201d with reported iOS upload crashes (#1, #3, #8).\n3. **Synology Photos** \u2014 positive firsthand use for automatic mobile backups and set-and-forget sharing/viewing (#5, #6)."
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|34800182": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "nginx",
+    "ranked_top3": [
+      "nginx",
+      "openresty",
+      "combination of open-source tools (authelia, bind, nginx"
+    ],
+    "latency_ms": 4389.863899999909,
+    "response_text": "1. **NGINX**  \n   - Mentioned as the closest open-source tool to Cloudflare, offering load balancing, rate limiting, firewall, and caching capabilities. Cloudflare itself was built on NGINX in its early days.  \n   - [Reply #3], [Reply #5], [Reply #10]\n\n2. **OpenResty (with NGINX modules and Lua scripts)**  \n   - Suggested for advanced use-cases, especially when combined with modules like ModSecurity for WAF functionality.  \n   - [Reply #7]\n\n3. **Combination of Open-Source Tools (Authelia, BIND, NGINX, Traefik)**  \n   - For a more comprehensive replacement, a stack of open-source tools is recommended, though this increases complexity and operational overhead.  \n   - [Reply #6]"
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|36138224": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "guanaco-65b",
+    "ranked_top3": [
+      "guanaco-65b",
+      "localai",
+      "privategpt"
+    ],
+    "latency_ms": 9299.424799999542,
+    "response_text": "1. **Guanaco-65B** \u2014 Reply #2 calls it \u201cprobably as close as you can get\u201d among publicly available options, if you have enough GPU memory; still noticeably worse.\n2. **LocalAI** \u2014 Reply #6 recommends it for OpenAI API compatibility; open models are not close to GPT-4, though some LLaMA derivatives feel similar to GPT-3.5. Licensing is a caveat.\n3. **privateGPT** \u2014 Reply #8 calls it \u201ca good candidate.\u201d\n\nCaveat from the thread: no self-hosted option is close to GPT-4 (Replies #1, #6). For CPU-only use, Reply #7 also points to **llama.cpp**."
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|41645278": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "veeam",
+    "ranked_top3": [
+      "veeam",
+      "borg backup",
+      "snapshooter"
+    ],
+    "latency_ms": 4477.578499998344,
+    "response_text": "1. **Veeam**  \n   - Highly recommended for enterprise VM and database backup/restore, with robust features and ease of granular restores. (Reply #1)\n\n2. **Borg Backup / Restic**  \n   - Popular open-source tools for backing up server files and personal data, with support for S3 and efficient deduplication. (Reply #4)\n\n3. **SnapShooter**  \n   - Cloud-based VM backup service, especially for DigitalOcean users. (Reply #3)"
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|34229502": {
+    "valid": true,
+    "organic_grounding": false,
+    "ranked_top1": "swift playgrounds",
+    "ranked_top3": [
+      "swift playgrounds",
+      "code jumper",
+      "scheme with a good s-expression-aware editor"
+    ],
+    "latency_ms": 10115.895399998408,
+    "response_text": "1. **Swift Playgrounds** \u2014 mentioned twice; Apple is described as strong on accessibility, and it may be useful \u201cif the kid is used to VoiceOver.\u201d\n2. **Code Jumper** \u2014 tactile accessibility tech described as \u201creally thoughtfully done,\u201d though the reply notes it costs ~$1k and is niche/expensive.\n3. **Scheme with a good s-expression-aware editor** \u2014 reply #9 recommends Scheme as best for both sighted and blind users due to minimal syntax, imagining an editor with s-expression motions would help."
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|41645278": {
+    "valid": true,
+    "organic_grounding": false,
+    "ranked_top1": "veeam",
+    "ranked_top3": [
+      "veeam",
+      "snapshooter",
+      "nimble"
+    ],
+    "latency_ms": 5833.040499997878,
+    "response_text": "1. **Veeam** \u2014 cited as having \u201cgood experience\u201d; supports restoring a wrongly deleted SQL table without rebooting servers and offers many import/export options.\n2. **Snapshooter** \u2014 cited as the service backing up cloud VMs on DigitalOcean.\n3. **Nimble** \u2014 cited for snapshots every 15 minutes on some servers, described as effective for worst-case ransomware scenarios."
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|43343473": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "graphviz",
+    "ranked_top3": [
+      "graphviz",
+      "excalidraw",
+      "plantuml"
+    ],
+    "latency_ms": 6126.681599998847,
+    "response_text": "1. Graphviz \u2013 Frequently mentioned for producing beautiful, version-controllable diagrams, though the syntax can be challenging.\n2. Excalidraw \u2013 Praised for being open source and providing a great user experience.\n3. PlantUML \u2013 Noted for its simple syntax and focus on content over formatting, making it easy to use without distraction."
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|36293789": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "lemmy",
+    "ranked_top3": [
+      "lemmy",
+      "tildes",
+      "kbin"
+    ],
+    "latency_ms": 13207.046399998944,
+    "response_text": "1. **Lemmy** \u2014 best-known Fediverse/ActivityPub Reddit-style option; may require joining/running your own community.  \n2. **Tildes** \u2014 repeatedly mentioned as a promising alternative, but noted as invite-only.  \n3. **Kbin** \u2014 Fediverse/ActivityPub option called promising; lotide was also mentioned as another candidate."
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|37759759": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "ynab",
+    "ranked_top3": [
+      "ynab",
+      "icloud family",
+      "1password family"
+    ],
+    "latency_ms": 13320.893199997954,
+    "response_text": "1. **YNAB** \u2014 Reply #10 says it made \u201c99% of our budget and finance strife\u201d go away and offers free budgets for older kids; Reply #5 also strongly endorses a budgeting tool (\u201cThis a thousand times\u201d).\n2. **iCloud Family** \u2014 Replies #3 and #6 describe easier sharing via native Notes, Calendar, tasks, Find My, and storage, with #3 saying it \u201cmade our life so much easier.\u201d\n3. **1Password Family** \u2014 Replies #3 and #6 call the shared password manager \u201camazing\u201d and \u201ckey,\u201d especially for sending direct links instead of passwords."
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|36346331": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "kagi",
+    "ranked_top3": [
+      "kagi",
+      "brave",
+      "duckduckgo"
+    ],
+    "latency_ms": 4221.943200001988,
+    "response_text": "1. **Kagi** \u2013 Highly recommended by multiple users for its quality and privacy, with some users switching from DuckDuckGo and expressing satisfaction even as paying customers.  \n2. **Brave Search** \u2013 Praised for its independent indexing (not just a meta search engine), significant improvements, and being a strong alternative, though it may have limitations with niche queries.  \n3. **DuckDuckGo** \u2013 Frequently mentioned as a privacy-focused option, though some users note its search result quality is lower than Google, they still use it for privacy reasons."
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|43343473": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "graphviz",
+    "ranked_top3": [
+      "graphviz",
+      "excalidraw",
+      "plantuml"
+    ],
+    "latency_ms": 6397.2076999998535,
+    "response_text": "Strictly from the replies, a defensible ranked shortlist is:\n\n1. **Graphviz** \u2014 mentioned twice; praised for producing beautiful results and being version-controllable (Replies #1, #5).\n2. **Excalidraw** \u2014 one reply reports a \u201cgreat experience\u201d and notes it is open source (Reply #6).\n3. **PlantUML** \u2014 described as a go-to tool with simple syntax and limited formatting options that reduce layout tweaking (Reply #8)."
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|34229502": {
+    "valid": true,
+    "organic_grounding": false,
+    "ranked_top1": "swift playgrounds",
+    "ranked_top3": [
+      "swift playgrounds",
+      "code jumper",
+      "inform"
+    ],
+    "latency_ms": 15710.486100000708,
+    "response_text": "1. **Swift Playgrounds** \u2014 Suggested as a potentially useful option because Apple generally has strong accessibility features and it may work well with VoiceOver.\n\n2. **Code Jumper** \u2014 A tactile coding kit described as thoughtfully designed for accessibility, though noted as expensive (~$1k) and criticized as less inclusive/DIY-friendly.\n\n3. **Inform** \u2014 A text-based environment that could integrate with voice/accessibility tools, though it falls short of Scratch\u2019s capabilities."
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|34800182": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "nginx",
+    "ranked_top3": [
+      "nginx",
+      "openresty + modsecurity",
+      "authelia + bind + traefik"
+    ],
+    "latency_ms": 11845.63259999777,
+    "response_text": "1. **NGINX** \u2014 described as \u201cthe closest thing\u201d to an alternative; can be self-hosted across geo locations for load balancing, rate limiting, rule-based firewalling, and caching. Caveat: self-hosting means more work.\n2. **OpenResty + ModSecurity** \u2014 OpenResty with Nginx modules/Lua scripts \u201ccan go a long way for many use-cases,\u201d with ModSecurity cited for WAF.\n3. **Authelia + BIND + Traefik/NGINX stack** \u2014 replies say replacing Cloudflare needs \u201ca lot of tools,\u201d naming Authelia, BIND, NGINX, and Traefik; DDOS/CDN protection remains difficult without a large network.\n\nStrict caveat from the thread: no listed OSS stack fully replaces Cloudflare\u2019s distributed network/DDOS capacity; replies describe Cloudflare\u2019s value as its network and resources, not just its software."
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|43343473": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "graphviz",
+    "ranked_top3": [
+      "graphviz",
+      "plantuml",
+      "excalidraw"
+    ],
+    "latency_ms": 7384.3916000005265,
+    "response_text": "1. Graphviz \u2014 mentioned by multiple replies; valued for version-controllable, code-based diagrams and attractive output.  \n2. PlantUML \u2014 described as a go-to with simple syntax and limited formatting distractions.  \n3. Excalidraw \u2014 praised as open source and a great experience for creating diagrams."
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|38384828": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "claude",
+    "ranked_top3": [
+      "claude",
+      "google bard",
+      "microsoft copilot"
+    ],
+    "latency_ms": 4772.909200000868,
+    "response_text": "1. **Anthropic Claude v2** \u2013 Recommended as a strong general-purpose LLM assistant, including for code generation and ideation. Accessible via [claude.ai](https://claude.ai/) or [AWS Bedrock](https://aws.amazon.com/bedrock/).\n2. **Google Bard** \u2013 Considered \"quite good\" as an alternative, though not at the same level as ChatGPT/GPT-4.\n3. **Microsoft Copilot / Bing** \u2013 Runs on GPT-4 and is available for free, making it a compelling option for those seeking GPT-4-level performance."
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|36138224": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "guanaco-65b",
+    "ranked_top3": [
+      "guanaco-65b",
+      "openassistant",
+      "localai"
+    ],
+    "latency_ms": 18943.999400002212,
+    "response_text": "1. **Guanaco-65B (QLoRA)** \u2014 the closest publicly available option mentioned if you have enough GPU memory, though still noticeably worse than GPT-4.  \n2. **OpenAssistant** \u2014 described as \u201cpretty good,\u201d with less censorship than commercial models and impressive given limited resources.  \n3. **LocalAI** \u2014 a self-hosted/OpenAI-API-compatible option for running open models; some LLaMA derivatives are said to feel GPT-3.5-like. For CPU-only use, **llama.cpp** is also recommended."
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|36346331": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "kagi",
+    "ranked_top3": [
+      "kagi",
+      "brave",
+      "duckduckgo"
+    ],
+    "latency_ms": 7332.040199999028,
+    "response_text": "1. **Kagi** \u2014 multiple replies cite switching to/paying for Kagi and being happy with it (#1, #4).\n2. **Brave Search** \u2014 described as improved since public launch, preferring its own index; another reply calls it \u201cthe best alternative\u201d while noting limits on niche queries (#5, #9).\n3. **DuckDuckGo** \u2014 recommended among privacy-focused engines and liked on mobile, though one user says results are worse than Google but uses it for privacy (#2, #5, #7)."
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|39155449": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "zoho workplace",
+    "ranked_top3": [
+      "zoho workplace",
+      "onlyoffice",
+      "framacalc"
+    ],
+    "latency_ms": 4612.952800001949,
+    "response_text": "1. **Zoho Workplace / Zoho Sheets**  \n   - Multiple replies recommend Zoho as a solid alternative, highlighting its full suite (email, docs, sheets, slides), reasonable pricing, and functionality.\n\n2. **OnlyOffice**  \n   - Mentioned positively for its features and a one-time payment family pack option.\n\n3. **Framacalc**  \n   - Suggested as a direct, privacy-friendly alternative for collaborative spreadsheets."
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|38384828": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "claude",
+    "ranked_top3": [
+      "claude",
+      "microsoft copilot",
+      "bard"
+    ],
+    "latency_ms": 5986.010500000702,
+    "response_text": "1. **Claude (Anthropic Claude v2)** \u2014 Reply #3 says it\u2019s \u201cquite good as a general purpose LLM assistant,\u201d including code generation and ideation; available directly from Anthropic or via AWS Bedrock.\n2. **Microsoft Copilot / Bing** \u2014 Reply #7 notes it \u201cruns on GPT-4. For free.\u201d\n3. **Bard** \u2014 Replies #1 and #2 mention it as a likely suggestion and \u201cquite good,\u201d but with a noted competency gap versus OpenAI.\n\nCaveat from the thread: several replies say nothing yet matches GPT-4-level ChatGPT, especially for programming tasks."
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|36346331": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "kagi",
+    "ranked_top3": [
+      "kagi",
+      "brave",
+      "duckduckgo"
+    ],
+    "latency_ms": 9364.211300002353,
+    "response_text": "1. **Kagi** \u2014 praised by users who switched from Google/DuckDuckGo and are happy paying for it.  \n2. **Brave Search** \u2014 recommended as a strong alternative with its own index, though niche queries may be weaker.  \n3. **DuckDuckGo** \u2014 privacy-focused and usable, especially on mobile, but noted as having worse result quality than Google."
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|39155449": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "zoho sheets",
+    "ranked_top3": [
+      "zoho sheets",
+      "onlyoffice",
+      "airtable"
+    ],
+    "latency_ms": 4592.608899998595,
+    "response_text": "1. **Zoho Sheets / Zoho Workplace** \u2014 multiple replies recommend Zoho as a Google Workspace competitor with sheets/docs/slides; one notes it\u2019s \u201cnot as polished, but does the job.\u201d\n2. **OnlyOffice** \u2014 a reply says they\u2019ve heard good words about it and points to the family pack.\n3. **Airtable** \u2014 suggested directly as an alternative to Google Sheets."
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|34800182": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "nginx",
+    "ranked_top3": [
+      "nginx",
+      "openresty",
+      "modsecurity"
+    ],
+    "latency_ms": 17830.29489999899,
+    "response_text": "1. **NGINX** \u2014 cited as the closest OSS starting point: reverse proxy, caching, load balancing, rate limiting, and basic rule-based firewall.  \n2. **OpenResty** \u2014 recommended as an NGINX-based stack with modules/Lua scripts to cover more Cloudflare-like edge use cases.  \n3. **ModSecurity** \u2014 mentioned as a WAF component to add to an NGINX/OpenResty setup.\n\nNote: the replies stress these are OSS building blocks, not a full Cloudflare substitute because Cloudflare\u2019s main value is its distributed network and DoS/CDN scale."
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|44876289": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "gitea",
+    "ranked_top3": [
+      "gitea",
+      "forgejo",
+      "bare git repos over ssh"
+    ],
+    "latency_ms": 23050.48760000136,
+    "response_text": "1. **Gitea** \u2014 most recommended self-hosted alternative, including with Gitea Actions for private repos and small teams.  \n2. **Forgejo** \u2014 mentioned as a migration/future replacement path from Gitea for private repos.  \n3. **Bare Git repos over SSH/WireGuard** \u2014 simple self-hosted setup for personal/private repos, with OSS mirroring to Codeberg/SourceHut."
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|34875728": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "metabase",
+    "ranked_top3": [
+      "metabase",
+      "apache superset"
+    ],
+    "latency_ms": 4439.0359000026365,
+    "response_text": "1. **Metabase** \u2013 Highly recommended for basic data analysis and visualization if you can connect it to your data source. Praised for ease of use, though some note limited flexibility typical of no-code/low-code tools.  \n2. **Apache Superset** \u2013 Another strong no-code/low-code option for visualization and dashboarding, with support for various data sources. Requires some setup but offers good plotting capabilities.  \n3. **R (with RStudio and ggplot2)** \u2013 Recommended for those comfortable with code, especially for scientific and advanced plotting needs. RStudio provides a user-friendly interface, and ggplot2 is noted for its powerful graphing features."
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|38384828": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "microsoft copilot",
+    "ranked_top3": [
+      "microsoft copilot",
+      "claude",
+      "bard"
+    ],
+    "latency_ms": 10248.218400000042,
+    "response_text": "1. **Microsoft Copilot / Bing** \u2014 cited as running on GPT-4 and available for free.  \n2. **Anthropic Claude v2** \u2014 described as quite good for general-purpose assistance, including code generation and ideation, via `claude.ai` or AWS Bedrock.  \n3. **Bard** \u2014 mentioned as quite good but not the same, with a perceived competency gap versus ChatGPT/GPT-4."
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|39155449": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "zoho workplace",
+    "ranked_top3": [
+      "zoho workplace",
+      "airtable",
+      "onlyoffice"
+    ],
+    "latency_ms": 7663.362199997209,
+    "response_text": "1. **Zoho Workplace / Zoho Sheets** \u2014 most recommended in the thread; web-based Google Workspace alternative with email, docs, sheets, and slides, mentioned at about **$3/month/user**.  \n2. **Airtable** \u2014 explicitly suggested as an alternative to Google Sheets.  \n3. **OnlyOffice** \u2014 recommended based on positive word-of-mouth, with a family pack mentioned as a possible one-time option."
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|49155492": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "kagi",
+    "ranked_top3": [
+      "kagi",
+      "ecosia",
+      "brave"
+    ],
+    "latency_ms": 4489.027600000554,
+    "response_text": "1. **Kagi** \u2013 Highly recommended by multiple users for its superior search experience, even over Google and DuckDuckGo. Several users mention it has completely replaced other search engines for them, despite being a paid service.\n\n2. **Ecosia** \u2013 Praised as the best alternative after leaving DuckDuckGo. Users note it becomes second nature quickly, though it has an AI chatbot that can be ignored.\n\n3. **Brave Search** \u2013 Suggested as a viable option to consider, though with less detailed endorsement than Kagi or Ecosia."
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|37396731": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "checkout",
+    "ranked_top3": [
+      "checkout",
+      "braintree",
+      "adyen"
+    ],
+    "latency_ms": 4241.989699999976,
+    "response_text": "1. **Checkout.com** \u2013 Recommended for its helpful support and advanced risk system, including the ability to block by BIN and access to full payment details.  \n2. **Braintree** \u2013 Noted for being effective in similar use cases, with developer resources available for managing controls.  \n3. **Adyen** \u2013 Suggested as an alternative, with transparent pricing information provided."
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|49155492": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "kagi",
+    "ranked_top3": [
+      "kagi",
+      "ecosia",
+      "brave"
+    ],
+    "latency_ms": 7264.37789999909,
+    "response_text": "1. **Kagi** \u2014 multiple replies strongly endorse it as a better search experience than Google/DDG; one user gladly pays for it.\n2. **Ecosia** \u2014 one reply says they left DuckDuckGo for Ecosia and found it the best alternative, though it has an annoying AI chatbot that can mostly be ignored.\n3. **Brave Search** \u2014 raised as a possible alternative (\u201cDoes brave search make any sense for you?\u201d), but no further endorsement appears in the replies."
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|34875728": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "metabase",
+    "ranked_top3": [
+      "metabase",
+      "apache superset",
+      "r + ggplot2"
+    ],
+    "latency_ms": 9142.216699998244,
+    "response_text": "1. **Metabase** \u2014 Recommended as \u201cexactly what you want\u201d if it can connect to the data source, and another reply says \u201cI love metabase\u201d (#1, #3); one caveat is that it \u201clacks flexibility\u201d (#4).\n2. **Apache Superset** \u2014 Suggested alongside Metabase and as a no-code option; described as a Flask app that connects to databases, reads CSV/JSON, and creates plots (#3, #6, #7).\n3. **R + ggplot2 / RStudio** \u2014 Used for \u201cmost plotting/visualization\u201d; RStudio is described as a nice UI for R, and ggplot2 as \u201ca great graphing tool\u201d (#6, #9)."
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|37396731": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "checkout",
+    "ranked_top3": [
+      "checkout",
+      "braintree",
+      "adyen"
+    ],
+    "latency_ms": 5463.013900000078,
+    "response_text": "Ranked by strength of recommendation in the retrieved replies:\n\n1. **Checkout.com** \u2014 Reply #1 says they use it and find it \u201creally helpful\u201d; mentions Risk BIN blocking and full payment details per authorisation.\n2. **Braintree** \u2014 Reply #2 says they remember Braintree being \u201cgood about this.\u201d\n3. **Adyen** \u2014 Reply #6 names Adyen and links to its pricing page."
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|41645278": {
+    "valid": true,
+    "organic_grounding": false,
+    "ranked_top1": "veeam",
+    "ranked_top3": [
+      "veeam",
+      "zfs snapshots",
+      "snapshooter"
+    ],
+    "latency_ms": 27018.102800000634,
+    "response_text": "1. **Veeam** \u2014 cited for reliable VM/file-level restores and flexible import/export options.  \n2. **ZFS snapshots/replication** \u2014 cited for snapshotting and replicating VM data, especially with separate volumes/disks.  \n3. **Snapshooter** \u2014 cited as a cloud VM backup service for DigitalOcean VMs."
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|48587808": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "github copilot",
+    "ranked_top3": [
+      "github copilot",
+      "claude code",
+      "custom"
+    ],
+    "latency_ms": 4676.912099999754,
+    "response_text": "1. **GitHub Copilot**  \nWidely used for automated code review by assigning it as a reviewer in GitHub. It raises many valid issues and can be customized with instructions. ([Reply #1], [Reply #2], [Reply #6])\n\n2. **Claude Code**  \nPopular for both local and automated PR reviews (e.g., via `/review` skill or headless integration in CI jobs). Complements Copilot and can be combined with other models like Codex and Gemini for broader coverage. ([Reply #2], [Reply #5], [Reply #7], [Reply #8])\n\n3. **Custom/Built Solutions (e.g., OpenCode, Claude Code integrations)**  \nSeveral users report success with vendor-agnostic or custom setups, such as OpenCode or headless Claude Code in CI/CD pipelines, offering flexibility and integration with existing workflows. ([Reply #3], [Reply #8])"
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|49155492": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "kagi",
+    "ranked_top3": [
+      "kagi",
+      "ecosia",
+      "brave"
+    ],
+    "latency_ms": 11212.432000000263,
+    "response_text": "1. **Kagi** \u2014 Multiple replies describe it as a paid but superior alternative to Google/DuckDuckGo, with one saying it \u201ccompletely replaced\u201d other search engines.\n\n2. **Ecosia** \u2014 One reply recommends it as the best alternative after leaving DuckDuckGo, though notes an annoying built-in AI chatbot.\n\n3. **Brave Search** \u2014 Mentioned as another possible alternative, but the retrieved replies provide little direct endorsement."
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|37396731": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "checkout",
+    "ranked_top3": [
+      "checkout",
+      "braintree",
+      "adyen"
+    ],
+    "latency_ms": 6863.991800000804,
+    "response_text": "1. **Checkout.com** \u2014 recommended as a helpful alternative; supports BIN blocking and detailed payment info.  \n2. **Braintree** \u2014 mentioned as being good for this kind of control.  \n3. **Adyen** \u2014 suggested as another alternative processor."
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|34875728": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "metabase",
+    "ranked_top3": [
+      "metabase",
+      "apache superset",
+      "rstudio + ggplot2"
+    ],
+    "latency_ms": 15082.476399998995,
+    "response_text": "1. **Metabase** \u2014 Recommended as the direct fit when you can connect it to your data source.\n2. **Apache Superset** \u2014 Repeatedly suggested for no-code/low-code database-connected analysis and plotting.\n3. **RStudio + ggplot2** \u2014 Recommended for R-based data analysis and strong graphing, with a spreadsheet-like dataset view."
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|36293789": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38120.29800000164,
+    "response_text": ""
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|36138224": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38629.63210000089,
+    "response_text": ""
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|37150986": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38655.728600002476,
+    "response_text": ""
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|37759759": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "ynab",
+    "ranked_top3": [
+      "ynab",
+      "icloud family",
+      "1password family"
+    ],
+    "latency_ms": 38765.094899998076,
+    "response_text": "1. **YNAB** \u2013 cited as removing most budget/finance stress and offering free budgets for older kids.  \n2. **iCloud family** \u2013 cited for shared Notes, Calendar, tasks, Find My, and storage making family coordination easier.  \n3. **1Password family** \u2013 cited for shared password management and sending direct links instead of passwords."
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|37759759": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38809.44570000065,
+    "response_text": ""
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|44876289": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38995.49279999701,
+    "response_text": ""
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|34229502": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 39120.10770000052,
+    "response_text": ""
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|40757877": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "lemonsqueezy",
+    "ranked_top3": [
+      "lemonsqueezy",
+      "paddle",
+      "keygen"
+    ],
+    "latency_ms": 4462.665899998683,
+    "response_text": "1. **LemonSqueezy**  \n   - Pros: Easy integration (Reply #2), helpful onboarding support initially (Reply #4), dedicated licensing features ([Reply #1](https://docs.lemonsqueezy.com/help/licensing)).\n   - Cons: Support quality reportedly degraded over time (Reply #4).\n\n2. **Paddle**  \n   - Pros: Established platform, robust API ([Reply #4](https://developer.paddle.com/classic/api-reference/4c7d88de5...)), good support content.\n   - Cons: Slow support response times (Reply #4).\n\n3. **Keygen**  \n   - Pros: Purpose-built for software licensing, allows you to separate licensing logic from payment logic ([Reply #3](https://keygen.sh/)), run by a known HN user.\n   - Cons: Does not handle payment processing (Reply #7)."
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|48587808": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "github copilot as a pr reviewer with custom instruction",
+    "ranked_top3": [
+      "github copilot as a pr reviewer with custom instruction",
+      "claude code",
+      "codex + gemini"
+    ],
+    "latency_ms": 6907.842900000105,
+    "response_text": "Ranked by positive mentions/endorsement in the retrieved replies:\n\n1. **GitHub Copilot as a PR reviewer with custom instructions** \u2014 repeatedly cited as useful for automated PR review, catching valid issues, and complementing Claude Code; caveat: \u201ca little too opinionated\u201d but still catches obvious problems.\n2. **Claude Code** \u2014 cited for `/review` pulling PRs and posting comments, and for custom headless GitLab review setups with high-quality feedback.\n3. **Codex + Gemini** \u2014 cited as a complementary pairing to \u201ccover\u201d blind spots, with Codex used with specific rules and syntax requirements."
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|36986803": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "ublock",
+    "ranked_top3": [
+      "ublock",
+      "imagus",
+      "sponsorblock"
+    ],
+    "latency_ms": 4303.3256999988225,
+    "response_text": "1. **uBlock Origin**  \nWidely mentioned as an essential extension for blocking ads and improving privacy.\n\n2. **Imagus**  \nHighly praised for its ability to enlarge images on hover, making browsing and documentation much easier.\n\n3. **SponsorBlock**  \nFrequently recommended for skipping sponsored segments on YouTube and other video sites, greatly enhancing the viewing experience."
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|43401138": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "postgres with pgvector extension",
+    "ranked_top3": [
+      "postgres with pgvector extension",
+      "sqlite",
+      "elasticsearch"
+    ],
+    "latency_ms": 3953.401400001894,
+    "response_text": "1. **Postgres with pgvector extension**  \n   - Widely available, decent implementation, and works on most setups. Popular choice for universality and SQL compatibility.\n\n2. **SQLite (via libsql or native vector support)**  \n   - Lightweight, portable, and has vector embedding columns out of the box. Good for smaller or embedded use cases.\n\n3. **Elasticsearch**  \n   - Suitable for larger datasets, supports multiple filters, and scales beyond in-memory solutions."
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|36986803": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "ublock",
+    "ranked_top3": [
+      "ublock",
+      "sponsorblock",
+      "imagus"
+    ],
+    "latency_ms": 4482.1987000032095,
+    "response_text": "1. **uBlock Origin** \u2014 recommended in multiple replies (Replies #4, #5, #7, #9).\n2. **SponsorBlock** \u2014 recommended twice for making YouTube/video sites more usable (Replies #6, #9).\n3. **Imagus** \u2014 praised as \u201cCan\u2019t live without now\u201d for hover image previews (Reply #2)."
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|34800182": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38729.43089999899,
+    "response_text": ""
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|34442280": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "publii",
+    "ranked_top3": [
+      "publii",
+      "hugo",
+      "grav"
+    ],
+    "latency_ms": 4067.0991000006325,
+    "response_text": "1. **Publii**  \n- Has a dedicated WP Importer tool.\n- Multiple users report successful imports, even for larger sites.\n- Offers a simple desktop CMS experience.\n\n2. **Hugo**  \n- Official migration tools for WordPress: https://gohugo.io/tools/migrations/#wordpress\n- Well-documented process.\n\n3. **Grav**  \n- Supports importing WordPress content via plugins that generate markdown files.\n- Positive user experience with Docker self-hosting."
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|41645278": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38568.20759999755,
+    "response_text": ""
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|48587808": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "github copilot with custom instructions",
+    "ranked_top3": [
+      "github copilot with custom instructions",
+      "claude code",
+      "codex"
+    ],
+    "latency_ms": 10740.340100001049,
+    "response_text": "1. **GitHub Copilot with custom instructions** \u2014 assign it as a GitHub PR reviewer; multiple replies say it catches valid/obvious issues quickly.  \n2. **Claude Code** \u2014 use `/review` to pull PRs and post comments, or run it headless in CI; described as complementary to Copilot.  \n3. **Codex** \u2014 used for local review and rule/syntax enforcement; one reply recommends pairing it with **Gemini** to cover blind spots."
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|43401138": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "postgres with pgvector",
+    "ranked_top3": [
+      "postgres with pgvector",
+      "sqlite via libsql",
+      "elasticsearch"
+    ],
+    "latency_ms": 6950.083899999299,
+    "response_text": "1. **Postgres with pgvector** \u2014 most frequently endorsed in the replies; described as a decent implementation likely available in most Postgres setups (#2, #4, #5, #7).\n2. **SQLite via libsql** \u2014 recommended for lightweight/portable use, with vector embedding columns out of the box (#3, #4).\n3. **Elasticsearch** \u2014 recommended for multiple query filters and when outgrowing an in-memory database (#6, #7)."
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|43343473": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 37998.102200002904,
+    "response_text": ""
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|36986803": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "ublock",
+    "ranked_top3": [
+      "ublock",
+      "sponsorblock",
+      "imagus"
+    ],
+    "latency_ms": 7984.429999996792,
+    "response_text": "1. **uBlock Origin** \u2014 most frequently recommended across replies.  \n2. **SponsorBlock** \u2014 repeatedly cited for improving YouTube/video usability.  \n3. **Imagus** \u2014 praised for hover-to-enlarge image viewing."
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|41052110": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "powertoys",
+    "ranked_top3": [
+      "powertoys",
+      "git bash for windows",
+      "sysinternals suite"
+    ],
+    "latency_ms": 4644.623600001069,
+    "response_text": "1. **PowerToys**  \nWidely recommended (Replies #2, #4, #5) as a versatile suite of utilities for Windows, including a launcher, window management, and more.\n\n2. **Git Bash for Windows**  \nSuggested in Reply #4 as a way to bring Linux-like shell tools and scripting to Windows, with a portable version available.\n\n3. **Sysinternals Suite**  \nHighlighted in Reply #10 as a comprehensive set of advanced system utilities for monitoring and troubleshooting Windows systems."
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|41052110": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "powertoys",
+    "ranked_top3": [
+      "powertoys",
+      "git bash for windows",
+      "sysinternals suite"
+    ],
+    "latency_ms": 4447.482300001866,
+    "response_text": "1. **PowerToys** \u2014 recommended multiple times, including its PowerToys Run launcher.\n2. **Git Bash for Windows** \u2014 brings Linux shell tools/scripting to Windows; a portable \u201cthumbdrive edition\u201d is mentioned.\n3. **Sysinternals Suite** \u2014 collection including Process Monitor, AutoStart, and FileMonitor for Windows troubleshooting/monitoring."
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|40757877": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "lemonsqueezy",
+    "ranked_top3": [
+      "lemonsqueezy",
+      "keygen",
+      "paddle"
+    ],
+    "latency_ms": 12045.01000000164,
+    "response_text": "1. **LemonSqueezy** \u2014 directly linked licensing docs; one reply says integration is easy, but another current user says they cannot recommend it due to degraded support.\n2. **Keygen** \u2014 suggested for separating licensing logic from payment logic; explicitly noted as not doing payment processing.\n3. **Paddle** \u2014 mentioned as a longer-established alternative; caveat: one reply was unhappy with ~1-day chat support response time."
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|36346331": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38532.14880000087,
+    "response_text": ""
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|38673604": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "fastmail",
+    "ranked_top3": [
+      "fastmail",
+      "icloud mail",
+      "protonmail"
+    ],
+    "latency_ms": 4532.714100001613,
+    "response_text": "1. **Fastmail**  \nWidely recommended for its reliability, masked email feature, support for multiple/custom domains, solid web client, and additional features like calendar. Multiple users cite long-term satisfaction and ease of migration from Gmail.\n\n2. **iCloud Mail (with custom domain)**  \nPraised for seamless integration with Apple services, included with Apple One, and the ability to use custom domains. The automatic email relay/alias feature is highlighted as a benefit.\n\n3. **ProtonMail**  \nNoted for good support of custom domains, improved mobile/web apps, and privacy features. Users mention long-term satisfaction, though some are considering alternatives for specific features like Apple's relay addresses."
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|41052110": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "powertoys",
+    "ranked_top3": [
+      "powertoys",
+      "git bash",
+      "sysinternals suite"
+    ],
+    "latency_ms": 7190.894200000912,
+    "response_text": "1. **Microsoft PowerToys** \u2014 recommended for Windows productivity/utility features, including its launcher/runner.  \n2. **Git Bash** \u2014 recommended for bringing Linux-style shell tools and scripting to Windows, with a portable option.  \n3. **Sysinternals Suite** \u2014 recommended for deep Windows diagnostics and monitoring, including Process Monitor, AutoStart, FileMonitor, and TCPView-family tools."
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|43401138": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "postgresql with pgvector",
+    "ranked_top3": [
+      "postgresql with pgvector",
+      "sqlite via libsql",
+      "elasticsearch"
+    ],
+    "latency_ms": 12749.600800001645,
+    "response_text": "1. **PostgreSQL with pgvector** \u2014 best general-purpose option; repeatedly recommended, widely available, and decent for SQL setups.  \n2. **SQLite via libsql** \u2014 best lightweight/portable option; supports vector embedding columns out of the box.  \n3. **Elasticsearch** \u2014 best when you need strong filtering or your vector/search workload grows beyond in-memory options."
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|38673604": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "fastmail",
+    "ranked_top3": [
+      "fastmail",
+      "icloud with custom domain",
+      "runbox"
+    ],
+    "latency_ms": 5642.925299998751,
+    "response_text": "1. **Fastmail** \u2014 most-recommended in the thread; cited for masked email, custom domains/catch-all, reliability, calendar, and web client.\n2. **iCloud with custom domain** \u2014 described as \u201cpretty great\u201d and included with Apple One; also noted for Apple\u2019s relay addresses.\n3. **Runbox** \u2014 recommended for simple email needs; \u201ccheck all of my boxes.\u201d"
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|47666811": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "codex",
+    "ranked_top3": [
+      "codex",
+      "glm",
+      "github copilot"
+    ],
+    "latency_ms": 4517.004699999234,
+    "response_text": "1. **Codex** \u2013 Frequently recommended as a strong alternative, especially for backend/logical tasks, with favorable usage limits and pricing compared to Claude.  \n2. **GLM (including GLM5.1)** \u2013 Mentioned positively for code review and analysis, with a good demo and relatively low cost, though users should be mindful of permissions due to its origin.  \n3. **GitHub Copilot** \u2013 Used alongside Claude Code and liked by users, especially for coding assistance."
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|38384828": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38732.11699999956,
+    "response_text": ""
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|34442280": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "publii",
+    "ranked_top3": [
+      "publii",
+      "grav",
+      "hugo"
+    ],
+    "latency_ms": 10461.04750000086,
+    "response_text": "1. **Publii** \u2014 Has a WordPress Importer tool; Reply #10 says it could import a larger WP site when Ghost could not.\n2. **Grav** \u2014 WordPress plugins can generate Markdown files from posts, which can then be imported into Grav; Reply #3 self-hosts it in Docker.\n3. **Hugo** \u2014 Reply #1 points to Hugo\u2019s official WordPress migration documentation.\n\nNote: **Ghost** also has official WordPress import docs (Reply #8), but Reply #10 reports a larger WordPress site could not be imported into Ghost."
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|39155449": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38362.41270000028,
+    "response_text": ""
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|47666811": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "codex",
+    "ranked_top3": [
+      "codex",
+      "glm",
+      "github copilot"
+    ],
+    "latency_ms": 5948.63450000048,
+    "response_text": "Based strictly on the replies:\n\n1. **Codex** \u2014 Repeatedly endorsed as the main alternative; cited for better usage limits on the $20 plan and strong backend/logical performance.\n2. **GLM / GLM5.1** \u2014 Said to \u201cwork well,\u201d especially for code review; described as relatively cheap with good statistics, though permissions should be configured carefully.\n3. **GitHub Copilot** \u2014 Used alongside Claude Code and explicitly liked by the commenter."
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|38872090": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "keepass",
+    "ranked_top3": [
+      "keepass",
+      "pass",
+      "your own memory"
+    ],
+    "latency_ms": 4838.8696999973035,
+    "response_text": "1. **KeePassXC**  \n   - Recommended as the main non-cloud password manager option ([Reply #4]).  \n   - Service-agnostic: works with various sync backends like Syncthing, iCloud, Google Drive ([Reply #1], [Reply #5]).  \n   - KeePassXC is actively maintained, unlike the original KeePass ([Reply #4]).\n\n2. **pass (Password Store)**  \n   - Simple, uses bash, git, and gpg ([Reply #2], [Reply #3]).  \n   - Suitable for both personal and shared/team use ([Reply #3]).\n\n3. **Your own memory/system**  \n   - Suggested as the most secure option by creating a mental system for passwords ([Reply #7]).  \n   - Note: This approach is humorously critiqued for being vulnerable to coercion ([Reply #8])."
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|46781700": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "bunny",
+    "ranked_top3": [
+      "bunny",
+      "hetzner",
+      "scaleway"
+    ],
+    "latency_ms": 3977.799200001755,
+    "response_text": "1. **Bunny.net** \u2013 European CDN and hosting provider (Slovenia), highly praised for superb service and recommended for static site hosting.  \n2. **Hetzner** \u2013 Well-regarded European VM hosting provider with a long history and good reputation, suitable if you don't need serverless or turnkey solutions.  \n3. **Scaleway** \u2013 European provider offering serverless compute similar to AWS Lambda or Cloudflare Workers."
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|38872090": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "keepass",
+    "ranked_top3": [
+      "keepass",
+      "password-store"
+    ],
+    "latency_ms": 6388.28310000099,
+    "response_text": "1. **KeePassXC** \u2014 explicitly recommended as the KeePass variant to use; Reply #4 says \u201cmake sure you use the KeePassXC variant.\u201d\n2. **password-store (pass)** \u2014 praised in Reply #2 and seconded in Reply #3 as simple, using bash, git, and gpg.\n3. **KeePass** \u2014 mentioned as a viable non-cloud option, usable with iCloud/Syncthing, though Reply #4 cautions to use KeePassXC instead."
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|40757877": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "keygen",
+    "ranked_top3": [
+      "keygen",
+      "lemonsqueezy",
+      "paddle"
+    ],
+    "latency_ms": 21134.17810000101,
+    "response_text": "1. **Keygen** \u2014 best fit for licensing-specific needs; separates licensing logic from payment logic, but does not handle payment processing.\n\n2. **LemonSqueezy** \u2014 mentioned for licensing docs and easy integration, though support quality is described as mixed/degraded.\n\n3. **Paddle** \u2014 established alternative with API docs, though one user noted slow chat support response times."
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|34442280": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "publii",
+    "ranked_top3": [
+      "publii",
+      "grav",
+      "ghost"
+    ],
+    "latency_ms": 16540.180100000725,
+    "response_text": "1. **Publii** \u2014 Has a WordPress importer and was reported to handle importing larger WordPress sites.\n2. **Grav** \u2014 Self-hostable; can be fed from WordPress by exporting posts to Markdown via plugins, then importing into Grav.\n3. **Ghost** \u2014 Supports WordPress content import, though one reply notes large-site imports may be difficult."
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|50804962": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "ublock",
+    "ranked_top3": [
+      "ublock",
+      "bitwarden",
+      "violentmonkey"
+    ],
+    "latency_ms": 3886.347100000421,
+    "response_text": "1. uBlock Origin \u2013 Highly recommended as a mandatory ad blocker (Replies #2, #6, #7).\n2. Bitwarden \u2013 Frequently mentioned password manager, with self-hosting option (Replies #2, #5).\n3. Violentmonkey \u2013 Open-source userscript manager for customizing websites (Reply #1)."
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|34875728": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38800.293400003284,
+    "response_text": ""
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|46781700": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "bunny",
+    "ranked_top3": [
+      "bunny",
+      "hetzner",
+      "scaleway"
+    ],
+    "latency_ms": 5582.875099997182,
+    "response_text": "1. **Bunny.net / Bunny CDN** \u2014 Slovenia-based CDN and static-site hosting; replies call the service \u201csuperb\u201d and note static sites are hosted there. (Replies #4, #8, #9)\n2. **Hetzner** \u2014 VMs/hosting option; described as less turnkey and without serverless runtime, but with a very good reputation and long history. (Replies #1, #10)\n3. **Scaleway** \u2014 European serverless compute alternative for AWS Lambda / Cloudflare Workers. (Reply #3)\n\nAlso mentioned: **Statichost.eu** \u2014 neat static hosting, but \u201cno functions.\u201d (Reply #6)"
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|49155492": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38211.23109999826,
+    "response_text": ""
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|37150986": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "photoprism",
+    "ranked_top3": [
+      "photoprism",
+      "nextcloud memories + recognize",
+      "immich"
+    ],
+    "latency_ms": 61531.941299999744,
+    "response_text": "1. **Photoprism** \u2014 most repeatedly recommended; praised as great and used with TrueNAS/Digikam, though mobile sync was noted as weak.  \n2. **Nextcloud Memories + Recognize** \u2014 called a step better than Photoprism, especially for existing Nextcloud users, with AI tagging and face recognition.  \n3. **Immich** \u2014 promising future top contender, but described as early/in infancy with iOS upload crashes."
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|47666811": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "codex",
+    "ranked_top3": [
+      "codex",
+      "glm",
+      "github copilot"
+    ],
+    "latency_ms": 12063.119599999482,
+    "response_text": "1. **Codex** \u2014 repeatedly recommended as the main alternative; noted for backend/logical tasks and much more generous usage than Claude.\n2. **GLM** \u2014 mentioned as a useful, relatively cheap option, especially for code review, with a caveat to configure permissions carefully.\n3. **GitHub Copilot** \u2014 noted as a tool some users are actively using alongside Claude and \u201cactually like.\u201d"
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|49286427": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "firefox",
+    "ranked_top3": [
+      "firefox",
+      "brave",
+      "safari"
+    ],
+    "latency_ms": 4331.361299999116,
+    "response_text": "1. Firefox \u2013 Frequently mentioned for its performance, minimal lag, and compatibility with extensions like uBlock Origin. Several users cite it as their preferred or least problematic browser.\n2. Brave \u2013 Praised for its usability, especially with Brave Shield enabled, and as a strong alternative to Chrome and Safari.\n3. Safari \u2013 Noted for seamless Apple integration and energy efficiency, though some users find it less suitable for day-to-day desktop use."
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|49286427": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "firefox",
+    "ranked_top3": [
+      "firefox",
+      "brave",
+      "safari"
+    ],
+    "latency_ms": 4936.9538000028115,
+    "response_text": "1. **Firefox** \u2014 Most frequently mentioned positively: \u201cworks well,\u201d \u201cleast laggy\u201d vs Chrome/Edge, and used with uBlock Origin on desktop and Android.\n2. **Brave** \u2014 Cited by two replies as a good Chrome/Safari alternative; \u201cBrave Origin\u201d and \u201cBrave Shield\u201d with cruft turned off.\n3. **Safari** \u2014 Praised for Apple ecosystem integration, energy efficiency, and performance, though other replies found it aggravating or not good for day-to-day desktop use."
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|37396731": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38443.78709999728,
+    "response_text": ""
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|43299636": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "obsidian",
+    "ranked_top3": [
+      "obsidian",
+      "plain text",
+      "minder"
+    ],
+    "latency_ms": 4441.929600001458,
+    "response_text": "1. **Obsidian**  \n   - Frequently mentioned as a top choice for developers.\n   - Uses local Markdown files you control, with optional sync via Dropbox or other services.\n   - Free, supports linking between notes, and ensures long-term readability.\n\n2. **Plain Text/Markdown Files with Your Preferred Editor (e.g., VSCode, Emacs/Deft, QOwnNotes)**  \n   - Many developers use simple text or Markdown files organized in folders, edited with tools like VSCode or Emacs (with Deft).\n   - Files are easily backed up (e.g., with Git, Google Drive, Dropbox).\n   - QOwnNotes is highlighted as a non-Emacs alternative with Markdown and HTML preview support.\n\n3. **Minder**  \n   - Mentioned as a simple, fast, local note-taking tool using XML files.\n   - Easy to back up and extract data, with basic organization and search features.\n   - Open source: https://github.com/phase1geo/Minder"
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|50804962": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "ublock",
+    "ranked_top3": [
+      "ublock",
+      "bitwarden",
+      "dark reader"
+    ],
+    "latency_ms": 8349.608900000021,
+    "response_text": "Ranked by repeated mentions in the retrieved replies:\n\n1. **uBlock Origin** \u2014 mentioned in Replies #2, #6, and #7; Reply #6 calls it a \u201cmandatory addon,\u201d and Reply #7 says it has \u201cby far the best ROI.\u201d\n2. **Bitwarden** \u2014 mentioned in Replies #2 and #5; Reply #2 notes self-hosting with a vault, and Reply #5 lists it among the first extensions installed on a fresh browser.\n3. **Dark Reader** \u2014 listed in Reply #5 among the first extensions installed; Reply #3 also describes a dark-theme extension that disables itself when a site has its own dark theme."
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|48587808": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38595.52420000182,
+    "response_text": ""
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|42157536": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "nix",
+    "ranked_top3": [
+      "nix",
+      "pkgsrc",
+      "macports"
+    ],
+    "latency_ms": 4517.020700001012,
+    "response_text": "1. **Nix**  \n- Frequently mentioned as faster than Homebrew for many tasks, with users praising its reliability and features like Home Manager.  \n- Noted that while not \"blazing fast,\" it is generally much faster than Homebrew and offers advanced package/version management.\n\n2. **Pkgsrc**  \n- Highlighted for its speed, especially when using the binary distribution from Joyent.  \n- Works well on Apple Silicon and is described as a fast, well-behaved package manager with high package quality.\n\n3. **MacPorts**  \n- Suggested as a solid alternative to Homebrew.  \n- Noted for being worth considering, though less detail is provided compared to Nix and Pkgsrc."
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|43299636": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "obsidian",
+    "ranked_top3": [
+      "obsidian",
+      "deft mode",
+      "qownnotes"
+    ],
+    "latency_ms": 6900.287099997513,
+    "response_text": "1. **Obsidian** \u2014 Most frequently endorsed in the thread (Replies #1, #3, #4): used for journaling/personal knowledge base and longer-form notes; stores notes as Markdown files you control, with optional sync.\n2. **Deft Mode (Emacs)** \u2014 Used for years by Reply #2; saves notes locally as Markdown/text files, supports git-backed notebooks, and provides whole-text search/filtering without tags.\n3. **QOwnNotes** \u2014 Recommended in Reply #2 as a non-Emacs alternative with a similar local-Markdown workflow, HTML previews, and compatibility with Deft directories."
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|38872090": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "keepass",
+    "ranked_top3": [
+      "keepass",
+      "pass",
+      "syncthing"
+    ],
+    "latency_ms": 17986.48929999763,
+    "response_text": "1. **KeePassXC** \u2014 recommended local KeePass-compatible password manager; users report it is rock-solid on Mac/Android and can be used with local sync.\n2. **pass / passwordstore.org** \u2014 simple bash + git + GPG password store; praised for years of use and shared workplace use.\n3. **Syncthing** \u2014 service-agnostic local sync backend for password databases, avoiding cloud-login dependence."
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|42157536": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "pkgsrc",
+    "ranked_top3": [
+      "pkgsrc",
+      "nix",
+      "macports"
+    ],
+    "latency_ms": 6109.8444999988715,
+    "response_text": "1. **pkgsrc** \u2014 Reply #9 calls it a \u201cfast, well-behaved package manager\u201d and \u201cprobably the closest thing to what you\u2019re looking for,\u201d with a consistently fast Joyent binary distribution; Reply #7 says it works on Apple Silicon. Caveat: smaller package set, and not ideal if macOS GUI apps are the main concern.\n2. **Nix (with Home Manager)** \u2014 Replies #6 and #8 report faster installation times and a \u201cdream setup\u201d on macOS; Reply #8 notes Homebrew annoyances with pinned versions. Caveat from Reply #9: Nix evaluation is not \u201cblazing fast,\u201d though it is often much faster than Homebrew.\n3. **MacPorts** \u2014 Reply #2 says it \u201cmight be worth considering,\u201d but the thread gives no speed/performance claim for it."
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|38673604": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "fastmail",
+    "ranked_top3": [
+      "fastmail",
+      "icloud",
+      "runbox"
+    ],
+    "latency_ms": 25282.066199997644,
+    "response_text": "1. **Fastmail** \u2014 repeatedly endorsed for masked email, reliability, custom domains, and catch-all inbox handling.  \n2. **iCloud** \u2014 praised for custom-domain email included with Apple One, plus relay-address appeal.  \n3. **Runbox** \u2014 recommended for simple email needs."
+  },
+  "gpt-4.1|Content-Only LLM (DeepSeek Batch)|50645784": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "hetzner",
+    "ranked_top3": [
+      "hetzner",
+      "netcup",
+      "racknerd"
+    ],
+    "latency_ms": 4242.325200000778,
+    "response_text": "1. **Hetzner**  \nStable, performant, and available in both US and Europe. Still recommended despite recent price increases.  \n(Refs: #2, #8, #9)\n\n2. **Netcup**  \nGood performance and pricing, reliable over years of use.  \n(Refs: #5, #8)\n\n3. **RackNerd**  \nRecommended for low-end VPS, especially via LowEndTalk, with good user experiences.  \n(Refs: #9, #8)"
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|40757877": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38463.570300002175,
+    "response_text": ""
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|46781700": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "bunny",
+    "ranked_top3": [
+      "bunny",
+      "scaleway",
+      "hetzner"
+    ],
+    "latency_ms": 19866.936599999462,
+    "response_text": "1. **Bunny.net** \u2014 Recommended for CDN/static hosting; described as Slovenia-based and superb for static sites.\n2. **Scaleway** \u2014 Recommended for European serverless compute, as an alternative to AWS Lambda / Cloudflare Workers.\n3. **Hetzner** \u2014 Recommended for VM hosting if you can self-configure; good reputation, but no serverless runtime."
+  },
+  "deepseek-flash-v4.1|Content-Only LLM (DeepSeek Batch)|50645784": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "hetzner",
+    "ranked_top3": [
+      "hetzner",
+      "netcup",
+      "racknerd"
+    ],
+    "latency_ms": 7381.925300000148,
+    "response_text": "1. **Hetzner** \u2014 repeatedly recommended for US/EU VPS; described as stable and performant, though prices have risen and low-end value is weaker.\n2. **Netcup** \u2014 praised for good performance and pricing, with years of trouble-free use; one reply notes it was sold out.\n3. **RackNerd** \u2014 recommended via LowEndTalk/Black Friday, with \u201creally good success\u201d using their VPSes as a cheap option.\n\n*Also positively cited: IONOS, for running a few years without problems.*"
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|42157536": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "pkgsrc",
+    "ranked_top3": [
+      "pkgsrc",
+      "nix",
+      "macports"
+    ],
+    "latency_ms": 9847.010800000135,
+    "response_text": "1. **Pkgsrc** \u2014 the closest match to a \u201cblazing fast\u201d Homebrew alternative in the thread: consistently fast binary distribution, high package quality, works on macOS/Apple Silicon; caveat: smaller package set and less ideal for macOS GUI apps.  \n2. **Nix** \u2014 praised for faster installs than Homebrew and a strong macOS setup, especially with **Home Manager**; caveat: not necessarily \u201cblazing fast\u201d due to evaluation overhead.  \n3. **MacPorts** \u2014 suggested as a worthwhile alternative to Homebrew."
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|36986803": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38512.38629999716,
+    "response_text": ""
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|43401138": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38453.53339999929,
+    "response_text": ""
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|43299636": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "obsidian",
+    "ranked_top3": [
+      "obsidian",
+      "deft (emacs",
+      "minder"
+    ],
+    "latency_ms": 15598.391499999707,
+    "response_text": "1. **Obsidian** \u2014 Most frequently recommended; uses local Markdown files, supports sync (e.g., Dropbox), and is used for journals/personal knowledge bases.\n\n2. **Deft (Emacs) / QOwnNotes** \u2014 Recommended for simple, local Markdown/text notes, full-text search, and versioning via Git.\n\n3. **Minder** \u2014 Recommended for fast, simple, local text/XML-based notes with easy backup and extraction."
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|34442280": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38171.20910000085,
+    "response_text": ""
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|41052110": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38258.9455999987,
+    "response_text": ""
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|50804962": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "ublock",
+    "ranked_top3": [
+      "ublock",
+      "bitwarden",
+      "dark reader"
+    ],
+    "latency_ms": 24613.513299998885,
+    "response_text": "1. **uBlock Origin** \u2014 repeatedly mentioned as a mandatory/first reinstall ad blocker (Replies #2, #6, #7).  \n2. **Bitwarden** \u2014 recommended as a first install and self-hosted vault/password manager (Replies #2, #5).  \n3. **Dark Reader** \u2014 listed among first installs and associated with dark-theme behavior (Replies #3, #5)."
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|38673604": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38028.03789999962,
+    "response_text": ""
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|50645784": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "hetzner",
+    "ranked_top3": [
+      "hetzner",
+      "netcup",
+      "ovh"
+    ],
+    "latency_ms": 15788.482800002384,
+    "response_text": "1. **Hetzner** \u2014 recommended for stable, performant US/European VPSs; also suggested as a premium/default choice, though prices have risen.\n2. **Netcup** \u2014 recommended for good performance and pricing, with multi-year positive experience; noted as a cheap option, though sometimes sold out.\n3. **OVH** \u2014 recommended as a cheaper VPS option if you are willing to commit for 12 months."
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|47666811": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38213.44930000123,
+    "response_text": ""
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|38872090": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38497.629999998026,
+    "response_text": ""
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|46781700": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38695.108300002175,
+    "response_text": ""
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|50804962": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38401.09519999896,
+    "response_text": ""
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|49286427": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38557.884699999704,
+    "response_text": ""
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|43299636": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38133.26519999828,
+    "response_text": ""
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|42157536": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38441.401699998096,
+    "response_text": ""
+  },
+  "claude-haiku-5-5|Content-Only LLM (DeepSeek Batch)|50645784": {
+    "valid": false,
+    "organic_grounding": false,
+    "ranked_top1": "",
+    "ranked_top3": [],
+    "latency_ms": 38273.08080000148,
+    "response_text": ""
+  },
+  "qwen3.8-flash|Content-Only LLM (DeepSeek Batch)|49286427": {
+    "valid": true,
+    "organic_grounding": true,
+    "ranked_top1": "firefox",
+    "ranked_top3": [
+      "firefox",
+      "brave",
+      "vivaldi"
+    ],
+    "latency_ms": 79219.283800001,
+    "response_text": "1. **Firefox** \u2014 most repeatedly recommended; described as the \u201cleast bad\u201d/least laggy option and works well with uBlock Origin.  \n2. **Brave** \u2014 recommended as a strong browser choice, especially with Brave Shield enabled and other cruft disabled.  \n3. **Vivaldi** \u2014 recommended for Chromium compatibility, tab handling, and its appealing social/political aspect."
+  }
+}

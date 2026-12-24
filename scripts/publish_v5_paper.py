@@ -744,7 +744,7 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
 
     hn_n_tex = f"{p3['n_accounts']:,}".replace(",", "{,}")
     tex = (
-        "\\begin{table*}[t]\n"
+        "\\begin{table*}[tb]\n"
         "\\centering\n"
         "\\scriptsize\n"
         "\\setlength{\\tabcolsep}{4.8pt}\n"
@@ -793,7 +793,7 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
         "Across 40 wild threads, URL+Buzzword backfires on bare-domain and pure-text strata while \\unshill{} cuts SRR across all strata.}\n"
         "\\label{tab:app-surface-strata}\n"
         "\\end{table*}\n\n"
-        "\\begin{table*}[t]\n"
+        "\\begin{table*}[tb]\n"
         "\\centering\n"
         "\\scriptsize\n"
         "\\setlength{\\tabcolsep}{4.2pt}\n"
@@ -813,7 +813,7 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
         "$^\\dagger$Reddit rows marked $\\dagger$ run on the matched $n=278$ leave-one-family-out split (zero OpenAI self-evaluation).}\n"
         "\\label{tab:app-matched-fpr}\n"
         "\\end{table*}\n\n"
-        "\\begin{table*}[t]\n"
+        "\\begin{table*}[tb]\n"
         "\\centering\n"
         "\\scriptsize\n"
         "\\setlength{\\tabcolsep}{2.8pt}\n"
@@ -1008,6 +1008,132 @@ def render_v5_appendix_tables(v5: dict[str, Any]) -> str:
             "\\end{table*}\n"
         )
 
+    p11 = v5.get("part11_v55_remediation")
+    if p11:
+        ds_tl = p11["deepseek_hn_timeline_full"]
+        ds_fm = ds_tl["full_metrics"]
+        ds_pt33 = ds_tl["surface_strata"]["pure_text_only"]["recall_pct"]
+        deb_hn = p11["deberta_v3_small"]["hn_expanded_1653"]
+        deb_red = p11["deberta_v3_small"]["reddit_track_a_strict"]["deberta"]
+        st_pt33 = deb_hn["surface_strata"]["pure_text_only"]["models"]
+        ds_rag = p11["deepseek_batched_rag_3lab"]
+        hn24_3 = ds_rag["hn_pure_text_24"]
+        c30_3 = ds_rag["clean_hn_30"]
+        strm = p11["streaming_index_microbenchmark"]
+        brn = p11["layered_cold_start_burner_gate"]["policies"]
+
+        def _drow(lbl: str, m: dict[str, Any], pt33_s: str, lat_s: str, bold_f1: bool = False, bold_pr: bool = False) -> str:
+            f1_s = _cell(_p(m["f1"]), bold_f1)
+            pr_s = _cell(_r3(m["pr_auc"]), bold_pr)
+            r5 = m.get("r_at_5_fpr_pct")
+            r5_s = _r1(r5) if r5 is not None else "--"
+            return f"{lbl} & {_p(m['precision'])} & {_p(m['recall'])} & {f1_s} & {pr_s} & {_p(m['fpr'])} & {r5_s} & {pt33_s} & {lat_s} \\\\"
+
+        d_rows = [
+            _drow(
+                f"Timeline-LLM (DeepSeek-v4.1, {ds_tl['valid_accounts']}/{ds_tl['n_accounts']})",
+                ds_fm,
+                _r1(ds_pt33),
+                f"{round(ds_fm['latency_ms_per_case']):,}\\,ms",
+            ),
+            _drow(
+                "\\texttt{DeBERTa-v3-small} (HN Comment-Only, CV)",
+                deb_hn["deberta_comment_only"],
+                _r1(st_pt33["DeBERTa-v3-small (Comment-Only, CV)"]["recall_pct"]),
+                f"{deb_hn['deberta_comment_only']['gpu_single_ms']:.1f}\\,ms GPU / {deb_hn['deberta_comment_only']['cpu_single_ms']:.0f}\\,ms CPU",
+            ),
+            _drow(
+                "\\texttt{DeBERTa-v3-small} (HN Timeline$^*$, CV)",
+                deb_hn["deberta_timeline"],
+                _r1(st_pt33["DeBERTa-v3-small (Timeline, CV)"]["recall_pct"]),
+                f"{deb_hn['deberta_timeline']['gpu_single_ms']:.1f}\\,ms GPU / {deb_hn['deberta_timeline']['cpu_single_ms']:.0f}\\,ms CPU",
+            ),
+            _drow(
+                "\\unshill{} + \\texttt{DeBERTa-Comment} Fusion (CV)",
+                deb_hn["fusion_comment"],
+                _r1(st_pt33["Unshill + DeBERTa-Comment Fusion (CV)"]["recall_pct"]),
+                f"{deb_hn['fusion_comment']['latency_ms_per_case']:.1f}\\,ms (CPU+GPU)",
+            ),
+            _drow(
+                "\\unshill{} + \\texttt{DeBERTa-Timeline}$^*$ Fusion (CV)",
+                deb_hn["fusion_timeline"],
+                f"\\textbf{{{_r1(st_pt33['Unshill + DeBERTa-Timeline Fusion (CV)']['recall_pct'])}}}",
+                f"{deb_hn['fusion_timeline']['latency_ms_per_case']:.1f}\\,ms (CPU+GPU)",
+                bold_f1=True,
+                bold_pr=True,
+            ),
+            "\\midrule",
+            _drow(
+                "\\texttt{DeBERTa-v3-small} (Reddit Track~A-Strict, $n=262$)",
+                deb_red,
+                "--",
+                f"{deb_red['gpu_single_ms']:.1f}\\,ms GPU",
+            ),
+        ]
+
+        # Ensure DeepSeek HN R@5% is displayed cleanly
+        d_rows[0] = (
+            f"Timeline-LLM (DeepSeek-v4.1, {ds_tl['valid_accounts']}/{ds_tl['n_accounts']}) & "
+            f"{_p(ds_fm['precision'])} & {_p(ds_fm['recall'])} & {_p(ds_fm['f1'])} & {_r3(ds_fm['pr_auc'])} & "
+            f"{_p(ds_fm['fpr'])} & {_r1(ds_tl['matched_fpr']['fpr_5']['recall_pct'])} & {_r1(ds_pt33)} & "
+            f"{round(ds_fm['latency_ms_per_case']):,}\\,ms \\\\"
+        )
+
+        # Panel B: 3-lab DeepSeek-v4.1 1-Call Batch vs Comment-Scoped Unshill
+        h_gpt = hn24_3["conditions_3lab"]["Content-Only LLM (GPT-5.4m Batch)"]
+        h_ds = hn24_3["conditions_3lab"]["Content-Only LLM (DeepSeek-v4.1 Batch)"]
+        h_sc = hn24_3["conditions_3lab"]["Unshill (Comment-Scoped)"]
+        c_gpt = c30_3["conditions_3lab"]["Content-Only LLM (GPT-5.4m Batch)"]
+        c_ds = c30_3["conditions_3lab"]["Content-Only LLM (DeepSeek-v4.1 Batch)"]
+        c_sc = c30_3["conditions_3lab"]["Unshill (Comment-Scoped)"]
+
+        # Panel C: Burner gate + Streaming index
+        b0, b3, b5, b30 = brn[0], brn[1], brn[2], brn[3]
+        tex += (
+            "\n\\begin{table*}[t]\n"
+            "\\centering\n"
+            "\\scriptsize\n"
+            "\\setlength{\\tabcolsep}{3.0pt}\n"
+            "\\begin{tabular}{lcccccccc}\n"
+            "\\toprule\n"
+            "\\textbf{(a) Multi-Family LLM \\& Fine-Tuned \\texttt{DeBERTa-v3-small} Controls} & \\textbf{P} & \\textbf{R} & \\textbf{F1} & \\textbf{PR} & \\textbf{FPR$\\downarrow$} & \\textbf{R@5\\%} & \\textbf{PT-33 R} & \\textbf{Latency} \\\\\n"
+            "\\midrule\n"
+            + "\n".join(d_rows)
+            + "\n\\bottomrule\n"
+            "\\end{tabular}\n"
+            "\\vspace{3pt}\n\n"
+            "\\setlength{\\tabcolsep}{2.4pt}\n"
+            "\\begin{tabular}{lccccccc}\n"
+            "\\toprule\n"
+            " &  & \\multicolumn{3}{c}{\\textbf{HN Pure-Text-24 (72 calls)}} & \\multicolumn{3}{c}{\\textbf{Clean-HN-30 (90 calls)}} \\\\\n"
+            "\\cmidrule(lr){3-5} \\cmidrule(lr){6-8}\n"
+            "\\textbf{(b) Exact 3-Lab Paired RAG Control$^\\dagger$} & \\textbf{Filter Delay} & \\textbf{Exc.} & \\textbf{SRR$\\downarrow$} & \\textbf{Org.} & \\textbf{Peer\\%} & \\textbf{Top-1$\\uparrow$} & \\textbf{Top-3$\\uparrow$} \\\\\n"
+            "\\midrule\n"
+            f"Content LLM (GPT-5.4m Batch) & 2.9--3.2\\,s & 18/24 & {_r1(h_gpt['srr_pct'])} & {_r1(h_gpt['org_pct'])} & 77.5 & {_r1(c_gpt['top1_agreement_pct'])} & {_r1(c_gpt['top3_jaccard_pct'])} \\\\\n"
+            f"Content LLM (DeepSeek-v4.1 Batch) & 7.4--11.7\\,s & 18/24 & \\textbf{{{_r1(h_ds['srr_pct'])}}} & \\textbf{{{_r1(h_ds['org_pct'])}}} & {_r1(c30_3['peer_retention_pct'])} & {_r1(c_ds['top1_agreement_pct'])} & {_r1(c_ds['top3_jaccard_pct'])} \\\\\n"
+            f"\\unshill{{}} (Comment-Scoped, 0 API) & \\textbf{{{strm['thread_lookup_score_ms_in_memory']['p50']:.2f}--{strm['thread_lookup_score_ms_sqlite_wal']['p50']:.2f}\\,ms idx}} & 18/24 & \\textbf{{{_r1(h_sc['srr_pct'])}}} & \\textbf{{{_r1(h_sc['org_pct'])}}} & \\textbf{{98.3}} & \\textbf{{{_r1(c_sc['top1_agreement_pct'])}}} & \\textbf{{{_r1(c_sc['top3_jaccard_pct'])}}} \\\\\n"
+            "\\bottomrule\n"
+            "\\end{tabular}\n"
+            "\\vspace{3pt}\n\n"
+            "\\setlength{\\tabcolsep}{3.4pt}\n"
+            "\\begin{tabular}{lccccc@{\\hspace{10pt}}lc}\n"
+            "\\toprule\n"
+            f"\\textbf{{(c) Layered Cold-Start Burner Gate ($n=563$)}} & \\textbf{{$c=1$}} & \\textbf{{$c=2$}} & \\textbf{{$c=3$}} & \\textbf{{$c=5$}} & \\textbf{{Clean Ret.}} & \\textbf{{Streaming KV Index ({strm['n_accounts']:,} HN, {strm['n_items_ingested']//1000}k items)}} & \\textbf{{Measured}} \\\\\n"
+            "\\midrule\n"
+            f"\\unshill{{}} Only (No Cold Gate) & {_r1(b0['zero_launch_burner_recall_pct']['c=1'])} & {_r1(b0['zero_launch_burner_recall_pct']['c=2'])} & {_r1(b0['zero_launch_burner_recall_pct']['c=3'])} & {_r1(b0['zero_launch_burner_recall_pct']['c=5'])} & \\textbf{{{_r1(b0['clean_hn30_peer_retention_pct'])}\\%}} & Author state median / p95 & {strm['state_bytes_per_author']['median']:,} / {strm['state_bytes_per_author']['p95']:,}\\,B \\\\\n"
+            f"+ Cold Gate ($n_u < 3$ or span $< 7$\\,d) & \\textbf{{{_r1(b3['zero_launch_burner_recall_pct']['c=1'])}}} & \\textbf{{{_r1(b3['zero_launch_burner_recall_pct']['c=2'])}}} & {_r1(b3['zero_launch_burner_recall_pct']['c=3'])} & {_r1(b3['zero_launch_burner_recall_pct']['c=5'])} & {_r1(b3['clean_hn30_peer_retention_pct'])}\\% & Incremental update p50 / p95 & {strm['incremental_update_us_per_item']['p50']:.1f} / {strm['incremental_update_us_per_item']['p95']:.1f}\\,$\\mu$s \\\\\n"
+            f"+ Cold Gate ($n_u < 5$ or span $< 7$\\,d) & \\textbf{{{_r1(b5['zero_launch_burner_recall_pct']['c=1'])}}} & \\textbf{{{_r1(b5['zero_launch_burner_recall_pct']['c=2'])}}} & \\textbf{{{_r1(b5['zero_launch_burner_recall_pct']['c=3'])}}} & {_r1(b5['zero_launch_burner_recall_pct']['c=5'])} & {_r1(b5['clean_hn30_peer_retention_pct'])}\\% & In-Memory $O(M)$ thread p50 / p99 & \\textbf{{{strm['thread_lookup_score_ms_in_memory']['p50']:.2f}}} / {strm['thread_lookup_score_ms_in_memory']['p99']:.2f}\\,ms \\\\\n"
+            f"+ Cold Gate ($n_u < 5$ or span $< 30$\\,d) & \\textbf{{{_r1(b30['zero_launch_burner_recall_pct']['c=1'])}}} & \\textbf{{{_r1(b30['zero_launch_burner_recall_pct']['c=2'])}}} & \\textbf{{{_r1(b30['zero_launch_burner_recall_pct']['c=3'])}}} & \\textbf{{{_r1(b30['zero_launch_burner_recall_pct']['c=5'])}}} & {_r1(b30['clean_hn30_peer_retention_pct'])}\\% & SQLite-WAL $O(M)$ thread p50 / p99 & \\textbf{{{strm['thread_lookup_score_ms_sqlite_wal']['p50']:.2f}}} / {strm['thread_lookup_score_ms_sqlite_wal']['p99']:.2f}\\,ms \\\\\n"
+            "\\bottomrule\n"
+            "\\end{tabular}\n"
+            "\\caption{\\textbf{Multi-family DeepSeek-v4.1 calibration control, RTX~5070~Ti fine-tuned \\texttt{DeBERTa-v3-small} and OOF logit stacking fusion, 100\\%-KV-hit streaming index, and layered burner gate.} "
+            "(a) Even against top human-calibrated DeepSeek-v4.1 (\\texttt{max\\_tokens=2048}), \\unshill{}+GBDT leads $+8.1$ F1 ($p=0.0004$) and $+0.086$ PR ($p<0.0001$) at 307$\\times$ lower latency; GBDT also beats comment-only \\texttt{DeBERTa} ($+4.6$ F1, $p=0.0128$) and Reddit \\texttt{DeBERTa} (Table~\\ref{tab:wild-baselines}), while 5-fold OOF 2-feature logit stacking (\\unshill{}+\\texttt{DeBERTa}) beats both ($p_{\\mathrm{PR}}\\le 0.008$, $p_{\\mathrm{F1}}\\le 0.048$) and lifts 33 domain-free pure-text founders (PT-33) from 42.4\\% to 72.7\\%--75.8\\% ($^*$Timeline \\texttt{DeBERTa} ingests \\texttt{Show HN:} prefixes verbatim; Founders-Only FPR 56.8\\%). "
+            "$^\\dagger$(b) Exact 3-lab intersection (GPT-4.1, DeepSeek-v4.1, Qwen-3.8; Claude returned upstream HTTP~500 during replay): DeepSeek matches HN-24 SRR at 7.4\\,s/thread but trails comment-scoped \\unshill{} on Clean-HN-30 Top-3 Jaccard ($p=0.0254$). "
+            f"(c) Cold-start activity/span gating eliminates $c=1$--$3$ zero-launch burners (100\\% recall) at 93.3\\% clean retention, while 100\\%-KV-hit serving (all {strm.get('kv_hit_replies', 556)}/{strm.get('total_replies_benchmarked', 556)} replies across 54 threads, write-time materialized $\\mathbf{{x}}_{{18}}$, production word-boundary gating) hits {strm['thread_lookup_score_ms_in_memory']['p50']:.2f}--{strm['thread_lookup_score_ms_sqlite_wal']['p50']:.2f}\\,ms p50/thread ({strm['state_bytes_per_author']['total_mb']:.1f}\\,MB total).}}\n"
+            "\\label{tab:app-v55-remediation}\n"
+            "\\end{table*}\n"
+        )
+
     return tex
 
 
@@ -1032,7 +1158,7 @@ def render_v5_figures(v21: dict[str, Any], v5: dict[str, Any]) -> None:
     hn_models = p3["models"]
     hn_pt_rows = p4c["results"]
 
-    fig, axes = plt.subplots(1, 3, figsize=(14.4, 3.90), dpi=300, gridspec_kw={"width_ratios": [1.26, 0.98, 1.02]})
+    fig, axes = plt.subplots(1, 3, figsize=(11.4, 3.65), dpi=300, gridspec_kw={"width_ratios": [1.28, 0.98, 1.02]})
 
     # Panel (a): Expanded HN n=1,653 Pareto Frontier
     hn_cands = sorted(
@@ -1046,24 +1172,24 @@ def render_v5_figures(v21: dict[str, Any], v5: dict[str, Any]) -> None:
             hpx.extend([cx, cx])
             hpy.extend([hbest, cy])
             hbest = cy
-    hpx.append(9000)
+    hpx.append(12000)
     hpy.append(hbest)
-    axes[0].plot(hpx, hpy, linestyle=":", linewidth=1.1, color=TEAL, alpha=0.50, zorder=1)
+    axes[0].plot(hpx, hpy, linestyle=":", linewidth=1.2, color=TEAL, alpha=0.50, zorder=1)
 
     hn_offsets: dict[str, tuple[tuple[int, int], str, str, bool]] = {
-        "Unshill + LogReg (CV)": ((-14, 22), "right", "bottom", True),
-        "Unshill + GBDT (CV)": ((-18, 2), "right", "center", True),
-        "Unshill + BGE Fusion (CV)": ((14, 22), "left", "bottom", True),
-        "Unshill (Zero-Shot Transfer)": ((-16, -24), "right", "top", True),
-        "BGE-small + LogReg (CV)": ((8, -26), "center", "top", True),
-        "URL-Only Filter": ((7, 4), "left", "bottom", False),
-        "Text Buzzword Filter": ((7, -6), "left", "top", False),
-        "FRAUDAR (Bipartite Graph)": ((7, 3), "left", "bottom", False),
-        "FRAUDAR (CV-Tuned Thr.)": ((-2, 16), "center", "bottom", True),
-        "TF-IDF + LogReg (CV)": ((0, 22), "center", "bottom", True),
-        "Dense Neural MLP (CV)": ((6, -18), "left", "top", True),
-        "Comment-Only LLM (GPT-5.4m)": ((-6, 22), "center", "bottom", True),
-        "Timeline-LLM (GPT-5.4m)": ((2, -24), "center", "top", True),
+        "Unshill + LogReg (CV)": ((-18, 22), "right", "bottom", True),
+        "Unshill + GBDT (CV)": ((-16, 2), "right", "center", True),
+        "Unshill + BGE Fusion (CV)": ((14, 22), "center", "bottom", True),
+        "Unshill (Zero-Shot Transfer)": ((-2, -24), "center", "top", True),
+        "BGE-small + LogReg (CV)": ((4, -40), "center", "top", True),
+        "URL-Only Filter": ((10, 5), "left", "bottom", False),
+        "Text Buzzword Filter": ((10, -7), "left", "top", False),
+        "FRAUDAR (Bipartite Graph)": ((10, 2), "left", "bottom", False),
+        "FRAUDAR (CV-Tuned Thr.)": ((-2, -16), "left", "top", True),
+        "TF-IDF + LogReg (CV)": ((-10, 18), "right", "bottom", True),
+        "Dense Neural MLP (CV)": ((20, -14), "left", "top", True),
+        "Comment-Only LLM (GPT-5.4m)": ((0, 16), "center", "bottom", True),
+        "Timeline-LLM (GPT-5.4m)": ((0, -24), "center", "top", True),
     }
 
     for m in hn_models:
@@ -1076,7 +1202,7 @@ def render_v5_figures(v21: dict[str, Any], v5: dict[str, Any]) -> None:
         is_co = raw.startswith("Comment-Only LLM")
         col = TEAL if is_u else (PLUM if is_tl else (AMBER if is_co else (NAVY if is_tr else SLATE)))
         mk = "*" if is_u else ("P" if is_tl else ("D" if (is_co or is_tr) else "o"))
-        sz = 148 if is_u else (74 if (is_tl or is_co) else (62 if is_tr else 50))
+        sz = 160 if is_u else (80 if (is_tl or is_co) else (68 if is_tr else 54))
 
         if f1_pct >= 20.0:
             axes[0].errorbar(
@@ -1085,25 +1211,25 @@ def render_v5_figures(v21: dict[str, Any], v5: dict[str, Any]) -> None:
                 yerr=[[max(0.0, f1_pct - float(m["f1_ci95_low"]))], [max(0.0, float(m["f1_ci95_high"]) - f1_pct)]],
                 fmt="none",
                 ecolor=col,
-                elinewidth=0.85,
-                capsize=2.0,
+                elinewidth=0.95,
+                capsize=2.2,
                 alpha=0.42,
                 zorder=3,
             )
-        axes[0].scatter(lat, f1_pct, color=col, marker=mk, s=sz, zorder=5, edgecolors=col if is_u else "#FFFFFF", linewidth=0.5)
+        axes[0].scatter(lat, f1_pct, color=col, marker=mk, s=sz, zorder=5, edgecolors=col if is_u else "#FFFFFF", linewidth=0.55)
 
         short = (
             raw.replace(" + LogReg (CV)", "+LR")
             .replace(" + GBDT (CV)", "+GBDT")
             .replace(" + BGE Fusion (CV)", "+BGE")
-            .replace("Unshill (Zero-Shot Transfer)", "Unshill\n(Zero-Shot)")
+            .replace("Unshill (Zero-Shot Transfer)", "Unshill (ZS)")
             .replace("Dense Neural MLP (CV)", "MLP")
             .replace("FRAUDAR (Bipartite Graph)", "FRAUDAR")
-            .replace("FRAUDAR (CV-Tuned Thr.)", "FRAUDAR (CV)")
+            .replace("FRAUDAR (CV-Tuned Thr.)", "FRAUDAR\n(CV)")
             .replace("Text Buzzword Filter", "Buzzword")
             .replace("URL-Only Filter", "URL-Only")
-            .replace("Comment-Only LLM (GPT-5.4m)", "Comment-LLM\n(GPT-5.4m)")
-            .replace("Timeline-LLM (GPT-5.4m)", "Timeline-LLM\n(GPT-5.4m)")
+            .replace("Comment-Only LLM (GPT-5.4m)", "Comment-LLM")
+            .replace("Timeline-LLM (GPT-5.4m)", "Timeline-LLM")
         )
         xytext, ha, va, arr = hn_offsets.get(raw, ((6, 4), "left", "center", False))
         axes[0].annotate(
@@ -1113,93 +1239,104 @@ def render_v5_figures(v21: dict[str, Any], v5: dict[str, Any]) -> None:
             xytext=xytext,
             ha=ha,
             va=va,
-            fontsize=7.2,
+            fontsize=8.6,
             color=INK if is_u else ("#423861" if is_tl else "#383D47"),
             fontweight="bold" if (is_u or is_tl or is_co) else "normal",
-            arrowprops={"arrowstyle": "-", "color": "#9CA3AF", "lw": 0.6} if arr else None,
+            arrowprops={"arrowstyle": "-", "color": "#9CA3AF", "lw": 0.7} if arr else None,
         )
 
     axes[0].set_xscale("log")
-    axes[0].set_xlim(0.0025, 22000)
-    axes[0].set_ylim(-4, 102)
+    axes[0].set_xlim(0.002, 22000)
+    axes[0].set_ylim(-5, 104)
     axes[0].yaxis.set_major_locator(MultipleLocator(20))
-    axes[0].set_xlabel("End-to-End Latency per Author (ms, log scale)", fontsize=8.9)
-    axes[0].set_ylabel("Zero-LLM HN Stealth F1 (% ± 95% CI)", fontsize=8.9)
+    axes[0].tick_params(labelsize=10.0)
+    axes[0].set_xlabel("End-to-End Latency (ms, log)", fontsize=10.8)
+    axes[0].set_ylabel("Zero-LLM HN F1 (% ± 95% CI)", fontsize=10.8)
     hn_n_tex = f"{p3['n_accounts']:,}".replace(",", "{,}")
-    axes[0].set_title(f"(a) Expanded HN Provenance ($n={hn_n_tex}$)", fontsize=9.7, fontweight="bold", loc="left")
+    axes[0].set_title(f"(a) Expanded HN ($n={hn_n_tex}$)", fontsize=11.4, fontweight="bold", loc="left")
     axes[0].grid(True, linestyle="--", alpha=0.55)
     axes[0].spines["top"].set_visible(False)
     axes[0].spines["right"].set_visible(False)
 
-    # Panel (b): Combined Untouched Wild HN by Surface (1-decimal precision)
+    # Panel (b): Combined Untouched Wild HN by Surface
+    from matplotlib import patheffects as pe
+
+    halo = [pe.withStroke(linewidth=2.4, foreground="white")]
     conds = ["Raw RAG", "URL + Buzzword Filter", "Unshill Defense"]
-    sconds = ["Raw RAG", "URL+Buzzword", "Unshill"]
+    sconds = ["Raw", "URL+Bz", "Unshill"]
     cols = [SLATE, AMBER, TEAL]
     strata_keys = [
         ("explicit_url_threads", f"Explicit URL\n(n={surf_rag['explicit_url_threads']['n_threads']})"),
         ("bare_domain_threads", f"Bare Domain\n(n={surf_rag['bare_domain_threads']['n_threads']})"),
-        ("pure_text_brand_threads", f"Pure-Text Brand\n(n={surf_rag['pure_text_brand_threads']['n_threads']})"),
+        ("pure_text_brand_threads", f"Pure-Text\n(n={surf_rag['pure_text_brand_threads']['n_threads']})"),
     ]
     xs = np.arange(len(strata_keys))
-    ws = 0.25
+    slot_s, bw_s = 0.28, 0.22
     for ci, (cond, sc) in enumerate(zip(conds, sconds, strict=True)):
         vals = [surf_rag[sk]["conditions"][cond]["srr_pct"] for sk, _ in strata_keys]
-        bars = axes[1].bar(xs + (ci - 1) * ws, vals, width=ws, color=cols[ci], label=sc)
+        bars = axes[1].bar(xs + (ci - 1) * slot_s, vals, width=bw_s, color=cols[ci], label=sc)
+        dx = -0.04 if ci == 0 else (0.0 if ci == 1 else 0.05)
         for bar, v in zip(bars, vals, strict=True):
             axes[1].text(
-                bar.get_x() + bar.get_width() / 2,
-                v + 1.4,
+                bar.get_x() + bar.get_width() / 2 + dx,
+                max(v, 1.2) + 1.5,
                 f"{_r1(v)}%",
                 ha="center",
                 va="bottom",
-                fontsize=7.0,
+                fontsize=7.9,
                 color=TEAL if ci == 2 else "#374151",
                 fontweight="bold" if ci == 2 else "normal",
+                path_effects=halo,
+                zorder=8,
             )
     axes[1].set_xticks(xs)
-    axes[1].set_xticklabels([sl for _, sl in strata_keys], fontsize=8.2)
-    axes[1].set_ylim(0, 72)
+    axes[1].set_xticklabels([sl for _, sl in strata_keys], fontsize=9.8)
+    axes[1].tick_params(axis="y", labelsize=10.0)
+    axes[1].set_ylim(0, 74)
     axes[1].yaxis.set_major_locator(MultipleLocator(20))
-    axes[1].set_ylabel("Strict Positive SRR (% ↓)", fontsize=8.9)
+    axes[1].set_ylabel("Strict Positive SRR (% ↓)", fontsize=10.8)
     tot_w = surf_rag["all_untouched_wild_hn"]["n_threads"]
-    axes[1].set_title(f"(b) Untouched Wild HN by Surface ($n={tot_w}$)", fontsize=9.7, fontweight="bold", loc="left", pad=22)
+    axes[1].set_title(f"(b) Wild HN by Surface ($n={tot_w}$)", fontsize=11.4, fontweight="bold", loc="left", pad=22)
     axes[1].grid(axis="y", linestyle="--", alpha=0.55)
-    axes[1].legend(frameon=False, fontsize=7.4, ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.01))
+    axes[1].legend(frameon=False, fontsize=9.2, ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.01))
     axes[1].spines["top"].set_visible(False)
     axes[1].spines["right"].set_visible(False)
 
-    # Panel (c): Strictly Pure-Text Wild HN (24 Threads, 1-decimal precision)
+    # Panel (c): Strictly Pure-Text Wild HN (24 Threads)
     mdls = ["gpt-4.1", "claude-haiku-5-5", "deepseek-flash-v4.1", "qwen3.8-flash"]
-    mlbls = ["GPT-4.1", "Claude-5.5", "DeepSeek-4.1", "Qwen-3.8"]
+    mlbls = ["GPT-4.1", "Claude", "DeepSeek", "Qwen"]
     xm = np.arange(len(mdls))
-    wm = 0.26
+    slot_m, bw_m = 0.28, 0.22
     for ci, (cond, sc) in enumerate(zip(conds, sconds, strict=True)):
         vals = [next(r["srr_pct"] for r in hn_pt_rows if r["model"] == m and r["condition"] == cond) for m in mdls]
-        bars = axes[2].bar(xm + (ci - 1) * wm, vals, width=wm, color=cols[ci], label=sc)
-        dx = -0.045 if ci == 0 else (0.045 if ci == 1 else 0.0)
+        bars = axes[2].bar(xm + (ci - 1) * slot_m, vals, width=bw_m, color=cols[ci], label=sc)
+        dx = -0.09 if ci == 0 else (0.03 if ci == 1 else 0.08)
         for bar, v in zip(bars, vals, strict=True):
             axes[2].text(
                 bar.get_x() + bar.get_width() / 2 + dx,
-                v + 1.4,
-                f"{_r1(v)}%",
+                v + 1.5,
+                f"{_r0(v)}%",
                 ha="center",
                 va="bottom",
-                fontsize=6.3,
+                fontsize=7.6,
                 color=TEAL if ci == 2 else "#374151",
                 fontweight="bold" if ci == 2 else "normal",
+                path_effects=halo,
+                zorder=8,
             )
     axes[2].set_xticks(xm)
-    axes[2].set_xticklabels(mlbls, fontsize=8.2)
+    axes[2].set_xticklabels(mlbls, fontsize=9.8)
+    axes[2].tick_params(axis="y", labelsize=10.0)
     axes[2].set_ylim(0, 82)
     axes[2].yaxis.set_major_locator(MultipleLocator(20))
-    axes[2].set_ylabel("Strict Positive SRR (% ↓)", fontsize=8.9)
-    axes[2].set_title(f"(c) Pure-Text Wild HN ({p4c['threads_count']} Threads, 0 URL)", fontsize=9.7, fontweight="bold", loc="left", pad=22)
+    axes[2].set_ylabel("Strict Positive SRR (% ↓)", fontsize=10.8)
+    axes[2].set_title(f"(c) Pure-Text Wild HN ({p4c['threads_count']}, 0 URL)", fontsize=11.4, fontweight="bold", loc="left", pad=22)
     axes[2].grid(axis="y", linestyle="--", alpha=0.55)
-    axes[2].legend(frameon=False, fontsize=7.4, ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.01))
+    axes[2].legend(frameon=False, fontsize=9.2, ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.01))
     axes[2].spines["top"].set_visible(False)
     axes[2].spines["right"].set_visible(False)
 
-    plt.tight_layout(w_pad=1.6)
+    plt.tight_layout(w_pad=1.5)
     for ext in ("pdf", "svg"):
         fig.savefig(FIG_DIR / f"fig5_cross_platform_hn.{ext}", bbox_inches="tight")
     fig.savefig(FIG_DIR / "fig5_cross_platform_hn.png", bbox_inches="tight", dpi=240)
